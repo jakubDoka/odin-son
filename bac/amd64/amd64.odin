@@ -5,10 +5,8 @@ import "../../utils/arna"
 import "../../utils/bit_arr"
 import "../../utils/fmt"
 import "base:intrinsics"
-import "core:io"
 import "core:math"
 import "core:mem"
-import "core:os"
 import "core:slice"
 
 Reg :: bac.Reg

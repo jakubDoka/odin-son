@@ -6,11 +6,9 @@ import "../utils/fmt"
 import "base:intrinsics"
 import "base:runtime"
 import "core:container/queue"
-import "core:container/xar"
 import "core:io"
 import "core:math"
 import "core:mem"
-import "core:os"
 import "core:simd"
 import "core:slice"
 
@@ -1035,7 +1033,6 @@ verify :: proc(prc: ^Proc) {
 					bit_arr.set(seen_intern_slots, idx)
 				} else {
 					when !ODIN_DISABLE_ASSERT {
-						fmt.eprintln(idx, u32(arr[idx].id), grub, prc.interner.len)
 					}
 				}
 			}

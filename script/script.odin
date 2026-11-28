@@ -741,14 +741,14 @@ run_generated :: proc() -> int {
 			"odinc/mini",
 			"-target:freestanding_wasm32",
 			"-no-entry-point",
-			"-o:size",
-			"-disable-assert",
-			"-no-bounds-check",
-			"-no-type-assert",
+			//"-o:size",
+			//"-disable-assert",
+			//"-no-bounds-check",
+			//"-no-type-assert",
 			`-extra-linker-flags:"-z stack-size=8388608 --export=source_buffer
        --export=output_buffer --export=__stack_pointer"`,
 		)
-		cmd("wasm-opt", "-Oz", "mini.wasm", "-o", "mini.wasm")
+		//cmd("wasm-opt", "-Oz", "mini.wasm", "-o", "mini.wasm")
 		cmd("mv", "mini.wasm", "odinc/mini")
 	case "build-unicorn":
 		// the submodule is `update = none` so it is only fetched by people who need it

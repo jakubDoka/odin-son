@@ -413,7 +413,7 @@ data_deps :: proc(
 	return inode.inps[meta.input_start:][:len]
 }
 
-MASK_SIZE :: size_of(int) * 8
+MASK_SIZE :: size_of(i64) * 8
 
 Lrg_Meta :: bit_field u32 {
 	index:      u32  | 23,

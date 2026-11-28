@@ -12,6 +12,33 @@ import "core:strings"
 SOURCE_CAPACITY :: 1024 * 1024
 OUTPUT_CAPACITY :: 16 * 1024 * 1024
 
+@(export, link_name = "__ashrti3", linkage = "strong")
+__ashrti3 :: proc "c" (a: i128, b: u32) -> i128 {
+	bits :: 64
+
+	ti_int :: struct #raw_union {
+		using s: struct {
+			lo, hi: u64,
+		},
+		all:     i128,
+	}
+
+	input, result: ti_int
+	input.all = a
+	hi := i64(input.hi)
+	if b & bits != 0 {
+		result.hi = u64(hi >> (bits - 1))
+		result.lo = u64(hi >> (b - bits))
+	} else if b == 0 {
+		return a
+	} else {
+		result.hi = u64(hi >> b)
+		result.lo = (input.hi << (bits - b)) | (input.lo >> b)
+	}
+
+	return result.all
+}
+
 @(export)
 source_buffer: [SOURCE_CAPACITY]u8
 
@@ -39,9 +66,6 @@ Compiler_State :: struct {
 state: Compiler_State
 
 init_arenas :: proc() {
-	arna.scratch[0].reserved = 8 * 1024 * 1024
-	arna.scratch[1].reserved = 8 * 1024 * 1024
-
 	state.types.mems.prc.reserved = 8 * 1024 * 1024
 	state.types.mems.regalloc.reserved = 4 * 1024 * 1024
 	state.types.mems.scratch.reserved = 2 * 1024 * 1024

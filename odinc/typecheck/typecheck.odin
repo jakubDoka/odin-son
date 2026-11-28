@@ -234,7 +234,8 @@ preprocess_list :: proc(
 		if len(l.names) == 0 {
 			@(rodata, static)
 			SENTINEL := ast.Ident{}
-			append(&listr, Ast_Field{false, &SENTINEL, type, dv, l.tag.text})
+			cnt := append(&listr, Ast_Field{false, &SENTINEL, type, dv, l.tag.text})
+			assert(cnt == 1)
 		}
 		for n in l.names {
 			if poly, ok := n.derived.(^ast.Poly_Type); ok {
@@ -4256,6 +4257,7 @@ typecheck :: proc(
 			ty = &VOID
 		}
 	case ^ast.Return_Stmt:
+		assert(ctx.prc_id != 0)
 		prc := &ctx.procs[ctx.prc_id]
 		mark_unreachable(ctx)
 		if len(d.results) != len(prc.rets) {
@@ -4444,6 +4446,8 @@ typecheck_sig :: proc(
 	ty: ^Proc_Type,
 	concrete: bool,
 ) {
+	context.allocator, _ = arna.scrath()
+
 	lists := []^ast.Field_List{prc.params, prc.results}
 
 	if has_polys(ctx, prc) do return

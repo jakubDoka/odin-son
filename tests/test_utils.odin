@@ -12,6 +12,7 @@ import "../utils/wabt"
 import "base:intrinsics"
 import "base:runtime"
 import "core:debug/trace"
+import "core:diff"
 import "core:dynlib"
 import "core:fmt"
 import "core:hash"
@@ -27,9 +28,9 @@ import rex_wasm "core:rexcode/ir/wasm"
 import "core:rexcode/isa"
 import "core:rexcode/isa/arm64"
 import "core:rexcode/isa/x86"
-import "core:simd"
 import "core:strings"
 import "core:sync"
+import "core:terminal/ansi"
 import "core:testing"
 
 TEST_OUT_DIR :: "print-tests"
@@ -690,141 +691,34 @@ handle_golden_file :: proc(dsb: ^strings.Builder, diff_path: string) {
 	}
 }
 
-Line :: struct {
-	hash:    u32,
-	content: string,
-	_:       [0][]u8,
-}
-
-split_lines :: proc(input: string) -> #soa[]Line {
-	lines: #soa[dynamic]Line
-
-	start := 0
-	for i in 0 ..< len(input) {
-		if input[i] == '\n' {
-			append(&lines, Line{content = input[start:i]})
-			start = i + 1
-		}
+print_diff :: proc(out: ^strings.Builder, old, new: string) {
+	d, err := diff.diff_text(
+		old,
+		new,
+		context.temp_allocator,
+		context.temp_allocator,
+	)
+	if err != nil {
+		return
 	}
 
-	append(&lines, Line{content = input[start:]})
+	RED :: ansi.CSI + ansi.FG_RED + ansi.SGR
+	GREEN :: ansi.CSI + ansi.FG_GREEN + ansi.SGR
+	RESET :: ansi.CSI + ansi.RESET + ansi.SGR
 
-	for &l in lines {
-		l.hash = hash.fnv32(transmute([]u8)l.content)
-	}
+	it := diff.span_iterator_make(d)
+	for span in diff.span_iterate(&it) {
+		text := span.text
 
-	return lines[:]
-}
-
-lcs_lines :: proc(a, b: string) -> []Line #no_bounds_check {
-	lines_a := split_lines(a)
-	lines_b := split_lines(b)
-
-	len_a := len(lines_a)
-	len_b := len(lines_b)
-
-	UNIT :: u32
-
-	dp := make([][]UNIT, len_a + 1)
-
-	for i in 0 ..= len_a {
-		dp[i] = make([]UNIT, len_b + 1)
-	}
-
-	for i in 0 ..< len_a {
-		j := 0
-
-		VEC :: #simd[64 / size_of(UNIT)]UNIT
-
-		search: VEC = lines_a[i].hash
-		inc: VEC = 1
-		next := dp[i + 1]
-		curr := dp[i]
-
-		for j + len(inc) * 2 <= len_b {
-			hay := intrinsics.unaligned_load((^VEC)(raw_data(lines_b.hash[j:])))
-			cmp := simd.lanes_ne(hay, search)
-			mask := transmute(u16)simd.extract_lsbs(cmp)
-
-			if mask != 0 do break
-			intrinsics.unaligned_store(
-				(^#simd[16]u32)(&next[j + len(inc)]),
-				intrinsics.unaligned_load((^VEC)(&curr[j])) + inc,
-			)
-			j += len(inc)
-		}
-
-		for j < len_b {
-			if lines_a[i].hash == lines_b[j].hash {
-				dp[i + 1][j + 1] = dp[i][j] + 1
-			} else {
-				dp[i + 1][j + 1] = max(dp[i + 1][j], dp[i][j + 1])
+		for line in strings.split_lines_iterator(&text) {
+			switch span.op {
+			case .Equal:
+				fmt.sbprintfln(out, " %s", line)
+			case .Delete:
+				fmt.sbprintfln(out, RED + "-%s" + RESET, line)
+			case .Insert:
+				fmt.sbprintfln(out, GREEN + "+%s" + RESET, line)
 			}
-			j += 1
-		}
-	}
-
-	result := make([]Line, dp[len_a][len_b])
-
-	i := len_a
-	j := len_b
-	k := dp[len_a][len_b]
-
-	for i > 0 && j > 0 {
-		if lines_a[i - 1].hash == lines_b[j - 1].hash {
-			k -= 1
-			result[k] = lines_a[i - 1]
-
-			i -= 1
-			j -= 1
-		} else if dp[i - 1][j] >= dp[i][j - 1] {
-			i -= 1
-		} else {
-			j -= 1
-		}
-	}
-
-	return result
-}
-
-print_diff :: proc(out: ^strings.Builder, a, b: string) {
-	lines_a := split_lines(a)
-	lines_b := split_lines(b)
-
-	lcs := lcs_lines(a, b)
-
-	i := 0
-	j := 0
-	k := 0
-
-	for i < len(lines_a) || j < len(lines_b) {
-		if k < len(lcs) &&
-		   i < len(lines_a) &&
-		   j < len(lines_b) &&
-		   lines_a[i].hash == lcs[k].hash &&
-		   lines_b[j].hash == lcs[k].hash {
-			fmt.sbprintfln(out, " %s", lines_a[i].content)
-			i += 1
-			j += 1
-			k += 1
-		} else if j < len(lines_b) &&
-		   (k >= len(lcs) || lines_b[j].hash != lcs[k].hash) {
-			if .Terminal_Color in context.logger.options {
-				fmt.sbprintfln(out, "\x1b[32m+%s\x1b[0m", lines_b[j].content)
-			} else {
-				fmt.sbprintfln(out, "+%s", lines_b[j].content)
-			}
-			j += 1
-		} else if i < len(lines_a) &&
-		   (k >= len(lcs) || lines_a[i].hash != lcs[k].hash) {
-			if .Terminal_Color in context.logger.options {
-				fmt.sbprintfln(out, "\x1b[31m-%s\x1b[0m", lines_a[i].content)
-			} else {
-				fmt.sbprintfln(out, "-%s", lines_b[j].content)
-			}
-			i += 1
-		} else {
-			fmt.panicf("unreachable %#v", lcs)
 		}
 	}
 }
@@ -853,7 +747,6 @@ disasm_wasm :: proc(sb: ^strings.Builder, module: []u8) {
 		_, _, stderr, _ := os.process_exec(p, context.temp_allocator)
 		os.write(os.stderr, stderr)
 	}
-
 }
 
 Disasm_Scope :: struct(

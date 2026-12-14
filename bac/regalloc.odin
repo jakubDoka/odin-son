@@ -256,7 +256,7 @@ rm_intern_slice :: proc(
 rm_intern_single :: proc(interner: ^RM_Interner, reg: Reg) -> RM_Intern_Idx {
 	buf: [4]i64
 	mask := Reg_Mask {
-		masks      = raw_data(&buf),
+		masks      = transmute([^]i64)raw_data(&buf),
 		kind       = reg.kind,
 		bit_length = interner.mask_len,
 	}

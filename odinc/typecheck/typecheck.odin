@@ -1139,8 +1139,8 @@ resolve_struct_fields :: proc(
 
 field_tag :: proc(ctx: ^Gen_Ctx, node: ^ast.Node, text: string) -> string {
 	if text == "" do return ""
-	tag, _, ok := strconv.unquote_string(text, ctx.types.allocator)
-	if !ok do error(ctx, node, "invalid field tag %v", text)
+	tag, _, err := strconv.unquote_string(text, ctx.types.allocator)
+	if err != nil do error(ctx, node, "invalid field tag %v", text)
 	return tag
 }
 
@@ -2756,15 +2756,15 @@ typecheck :: proc(
 				break match
 			}
 			inner := d.tok.text[1:len(d.tok.text) - 1]
-			r, _, _, ok := strconv.unquote_char(inner, '\'')
-			if !ok {
+			r, _, _, err := strconv.unquote_char(inner, '\'')
+			if err != nil {
 				ty = error(ctx, node, "malformed rune literal")
 				break match
 			}
 			value.rune = r
 		case .String:
-			_, _, ok := strconv.unquote_string(d.tok.text)
-			if !ok {
+			_, _, err := strconv.unquote_string(d.tok.text)
+			if err != nil {
 				ty = error(ctx, node, "invalid string literal")
 				break match
 			}

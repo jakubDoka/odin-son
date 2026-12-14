@@ -1658,11 +1658,11 @@ offset_iter_next :: proc(
 	}
 }
 
-interner_zip :: proc(prc: ^Proc) -> (r: #soa[]SS_Entry(Node_ID)) {
-	r.hash = prc.mem.ptr[prc.interner.hash_idx * PRECISION:]
-	r.id = ([^]Node_ID)(prc.mem.ptr)[prc.interner.node_idx:]
-	runtime.raw_soa_footer(&r).len = prc.interner.cap
-	return
+interner_zip :: proc(prc: ^Proc) -> #soa[]SS_Entry(Node_ID) {
+	return soa_zip(
+		hash = prc.mem.ptr[prc.interner.hash_idx * PRECISION:][:prc.interner.cap],
+		id = ([^]Node_ID)(prc.mem.ptr)[prc.interner.node_idx:][:prc.interner.cap],
+	)
 }
 
 Intern_Vec :: #simd[16]u8
@@ -1805,13 +1805,15 @@ grow_search_space :: proc(
 	hashes, _ := mem.alloc_bytes(new_cap, align_of(Intern_Vec))
 	nodes, _ := mem.alloc_bytes(new_cap * size_of(V), align_of(V))
 
-	mem.copy_non_overlapping(raw_data(hashes), ss.hash, len(ss))
+	mem.copy_non_overlapping(raw_data(hashes), raw_data(ss.hash), len(ss))
 	mem.zero_slice(hashes[len(ss):new_cap])
-	mem.copy_non_overlapping(raw_data(nodes), ss.id, len(ss) * size_of(V))
+	mem.copy_non_overlapping(
+		raw_data(nodes),
+		raw_data(ss.id),
+		len(ss) * size_of(V),
+	)
 
-	ss.hash = raw_data(hashes)
-	ss.id = ([^]V)(raw_data(nodes))
-	runtime.raw_soa_footer(ss).len = new_cap
+	ss^ = soa_zip(hash = hashes, id = ([^]V)(raw_data(nodes))[:new_cap])
 }
 
 interner_grow :: proc(prc: ^Proc, new_cap: int) {
@@ -1821,9 +1823,9 @@ interner_grow :: proc(prc: ^Proc, new_cap: int) {
 	grow_search_space(&iview, new_cap, arna.allocator(prc.mem))
 
 	prc.interner.hash_idx =
-		(uintptr(iview.hash) - uintptr(prc.mem.ptr)) / PRECISION
+		(uintptr(raw_data(iview.hash)) - uintptr(prc.mem.ptr)) / PRECISION
 	prc.interner.node_idx =
-		(uintptr(iview.id) - uintptr(prc.mem.ptr)) / PRECISION
+		(uintptr(raw_data(iview.id)) - uintptr(prc.mem.ptr)) / PRECISION
 	prc.interner.cap = new_cap
 }
 

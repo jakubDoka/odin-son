@@ -269,13 +269,13 @@ regalloc_round :: proc(
 		mem.zero_slice(into.data.hash[from.len - from.old:max(into.len, from.len)])
 		into.len = from.len - from.old
 		mem.copy_non_overlapping(
-			into.data.hash,
-			from.data.hash[from.old:],
+			raw_data(into.data.hash),
+			raw_data(from.data.hash[from.old:]),
 			into.len,
 		)
 		mem.copy_non_overlapping(
-			into.data.id,
-			from.data.id[from.old:],
+			raw_data(into.data.id),
+			raw_data(from.data.id[from.old:]),
 			into.len * size_of(Liveout),
 		)
 

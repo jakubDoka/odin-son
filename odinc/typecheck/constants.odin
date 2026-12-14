@@ -31,8 +31,8 @@ constant_string :: proc(ctx: ^Gen_Ctx, meta: ^Check_Meta) -> string {
 		return string(ctx.globals[data.idx].bytes[data.offset:][:length])
 	}
 
-	value, _, ok := strconv.unquote_string(meta.string^)
-	assert(ok)
+	value, _, err := strconv.unquote_string(meta.string^)
+	assert(err == nil)
 	return value
 }
 
@@ -164,7 +164,12 @@ constant_binary :: proc(
 
 	err: string
 	if wide {
-		result.int, err = constant_integer(op, constant_int(lhs), constant_int(rhs), signed)
+		result.int, err = constant_integer(
+			op,
+			constant_int(lhs),
+			constant_int(rhs),
+			signed,
+		)
 	} else {
 		value: i64
 		value, err = constant_integer(op, i64(lhs.int), i64(rhs.int), signed)
@@ -280,11 +285,18 @@ identical_core :: proc(a, b: Type) -> bool {
 		if len(x.fields) != len(y.fields) || x.size != y.size do return false
 		for f, i in x.fields {
 			g := y.fields[i]
-			if f.name != g.name || f.ty != g.ty || f.offset != g.offset || f.tag != g.tag {
+			if f.name != g.name ||
+			   f.ty != g.ty ||
+			   f.offset != g.offset ||
+			   f.tag != g.tag {
 				return false
 			}
 		}
-		return x.align == y.align && x.raw_union == y.raw_union && x.packed == y.packed
+		return(
+			x.align == y.align &&
+			x.raw_union == y.raw_union &&
+			x.packed == y.packed \
+		)
 	case ^Union:
 		y := unpack_type(b).(^Union) or_return
 		return slice.equal(x.variants, y.variants) && x.tag_ty == y.tag_ty
@@ -384,7 +396,9 @@ typecheck_conversion :: proc(
 		if to == .F32 do value.float = f64(f32(value.float))
 	} else if to == .Bool {
 		value.int = i128(
-			bool(in_set(from, FLOAT_TYPES) ? src.float != 0 : constant_int(src) != 0),
+			bool(
+				in_set(from, FLOAT_TYPES) ? src.float != 0 : constant_int(src) != 0,
+			),
 		)
 	} else if in_set(from, FLOAT_TYPES) {
 		switch {

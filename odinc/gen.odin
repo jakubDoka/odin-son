@@ -3057,8 +3057,8 @@ emit_arbitrary_store :: proc(
 }
 
 emit_string :: proc(ctx: ^Gen_Ctx, prop: Prop, value: string) -> Node_ID {
-	str, _, ok := strconv.unquote_string(value, ctx.types.allocator)
-	assert(ok)
+	str, _, err := strconv.unquote_string(value, ctx.types.allocator)
+	assert(err == nil)
 
 	idx := typecheck.add_global(ctx, transmute([]u8)str, 1)
 	g := bac.add_global(ctx, "str", idx)

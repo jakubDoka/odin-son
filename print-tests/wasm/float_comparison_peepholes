@@ -8,7 +8,6 @@
   (func $opaque32 (type 0) (param f32) (result f32)
     local.get 0
     return
-    end
   )
   (func $test_f32 (type 1) (param f32 f32) (result i64)
     i64.const 1
@@ -43,7 +42,6 @@
     f32.eq
     select
     return
-    end
   )
   (func $test_f64 (type 2) (param f64 f64) (result i64)
     i64.const 10
@@ -78,7 +76,6 @@
     f64.eq
     select
     return
-    end
   )
   (func $test_mixed_patterns (type 3) (param f32) (result i64)
     (local i64 f32)
@@ -86,7 +83,7 @@
     call $opaque32
     local.set 2
     local.get 0
-    f32.const +1
+    f32.const 1
     f32.add
     call $opaque32
     local.set 0
@@ -123,13 +120,12 @@
     f32.lt
     select
     return
-    end
   )
   (func $main (type 4) (result i64)
     (local i64 i64 i64 i64 i64 i64 i64 f64 f64 f32 f32)
-    f32.const +10
+    f32.const 10
     local.tee 9
-    f32.const +20
+    f32.const 20
     local.tee 10
     call $test_f32
     local.set 0
@@ -137,13 +133,13 @@
     local.get 10
     call $test_f32
     local.set 1
-    f32.const +30
+    f32.const 30
     local.get 9
     call $test_f32
     local.set 2
-    f64.const +10
+    f64.const 10
     local.tee 7
-    f64.const +20
+    f64.const 20
     local.tee 8
     call $test_f64
     local.set 3
@@ -151,11 +147,11 @@
     local.get 8
     call $test_f64
     local.set 4
-    f64.const +30
+    f64.const 30
     local.get 7
     call $test_f64
     local.set 5
-    f32.const +42
+    f32.const 42
     call $test_mixed_patterns
     local.set 6
     local.get 0
@@ -172,19 +168,15 @@
     local.get 6
     i64.add
     return
-    end
   )
   (table (;0;) 1 1 funcref)
-  (memory (;0;) 16)
-  (global (;0;) (mut i64)   i64.const 1048576
-)
+  (memory (;0;) i64 16)
+  (global (;0;) (mut i64) i64.const 1048576)
   (export "main" (func 4))
   (export "__stack_pointer" (global 0))
   (export "memory" (memory 0))
-  (elem (;0;)   i32.const 1
- func)
-  (data (;0;)   i64.const 1048576
- "")
+  (elem (;0;) (offset i32.const 1) func)
+  (data (;0;) (offset i64.const 1048576) "")
 )
 =========== OPT LEVEL: none ===========
 (module
@@ -196,7 +188,6 @@
   (func $opaque32 (type 0) (param f32) (result f32)
     local.get 0
     return
-    end
   )
   (func $test_f32 (type 1) (param f32 f32) (result i64)
     i64.const 1
@@ -231,7 +222,6 @@
     f32.eq
     select
     return
-    end
   )
   (func $test_f64 (type 2) (param f64 f64) (result i64)
     i64.const 10
@@ -266,7 +256,6 @@
     f64.eq
     select
     return
-    end
   )
   (func $test_mixed_patterns (type 3) (param f32) (result i64)
     (local i64 f32)
@@ -274,7 +263,7 @@
     call $opaque32
     local.set 2
     local.get 0
-    f32.const +1
+    f32.const 1
     f32.add
     call $opaque32
     local.set 0
@@ -311,13 +300,12 @@
     f32.lt
     select
     return
-    end
   )
   (func $main (type 4) (result i64)
     (local i64 i64 i64 i64 i64 i64 i64 f64 f64 f32 f32)
-    f32.const +10
+    f32.const 10
     local.tee 10
-    f32.const +20
+    f32.const 20
     local.tee 9
     call $test_f32
     local.set 6
@@ -325,13 +313,13 @@
     local.get 9
     call $test_f32
     local.set 5
-    f32.const +30
+    f32.const 30
     local.get 10
     call $test_f32
     local.set 4
-    f64.const +10
+    f64.const 10
     local.tee 8
-    f64.const +20
+    f64.const 20
     local.tee 7
     call $test_f64
     local.set 3
@@ -339,11 +327,11 @@
     local.get 7
     call $test_f64
     local.set 2
-    f64.const +30
+    f64.const 30
     local.get 8
     call $test_f64
     local.set 1
-    f32.const +42
+    f32.const 42
     call $test_mixed_patterns
     local.set 0
     local.get 6
@@ -360,19 +348,15 @@
     local.get 0
     i64.add
     return
-    end
   )
   (table (;0;) 1 1 funcref)
-  (memory (;0;) 16)
-  (global (;0;) (mut i64)   i64.const 1048576
-)
+  (memory (;0;) i64 16)
+  (global (;0;) (mut i64) i64.const 1048576)
   (export "main" (func 4))
   (export "__stack_pointer" (global 0))
   (export "memory" (memory 0))
-  (elem (;0;)   i32.const 1
- func)
-  (data (;0;)   i64.const 1048576
- "")
+  (elem (;0;) (offset i32.const 1) func)
+  (data (;0;) (offset i64.const 1048576) "")
 )
 =========== OPT LEVEL: moderate-quick ===========
 (module
@@ -384,7 +368,6 @@
   (func $opaque32 (type 0) (param f32) (result f32)
     local.get 0
     return
-    end
   )
   (func $test_f32 (type 1) (param f32 f32) (result i64)
     i64.const 1
@@ -419,7 +402,6 @@
     f32.eq
     select
     return
-    end
   )
   (func $test_f64 (type 2) (param f64 f64) (result i64)
     i64.const 10
@@ -454,7 +436,6 @@
     f64.eq
     select
     return
-    end
   )
   (func $test_mixed_patterns (type 3) (param f32) (result i64)
     (local i64 f32)
@@ -462,7 +443,7 @@
     call $opaque32
     local.set 2
     local.get 0
-    f32.const +1
+    f32.const 1
     f32.add
     call $opaque32
     local.set 0
@@ -499,13 +480,12 @@
     f32.lt
     select
     return
-    end
   )
   (func $main (type 4) (result i64)
     (local i64 i64 i64 i64 i64 i64 i64 f64 f64 f32 f32)
-    f32.const +10
+    f32.const 10
     local.tee 9
-    f32.const +20
+    f32.const 20
     local.tee 10
     call $test_f32
     local.set 0
@@ -513,13 +493,13 @@
     local.get 10
     call $test_f32
     local.set 1
-    f32.const +30
+    f32.const 30
     local.get 9
     call $test_f32
     local.set 2
-    f64.const +10
+    f64.const 10
     local.tee 7
-    f64.const +20
+    f64.const 20
     local.tee 8
     call $test_f64
     local.set 3
@@ -527,11 +507,11 @@
     local.get 8
     call $test_f64
     local.set 4
-    f64.const +30
+    f64.const 30
     local.get 7
     call $test_f64
     local.set 5
-    f32.const +42
+    f32.const 42
     call $test_mixed_patterns
     local.set 6
     local.get 0
@@ -548,19 +528,15 @@
     local.get 6
     i64.add
     return
-    end
   )
   (table (;0;) 1 1 funcref)
-  (memory (;0;) 16)
-  (global (;0;) (mut i64)   i64.const 1048576
-)
+  (memory (;0;) i64 16)
+  (global (;0;) (mut i64) i64.const 1048576)
   (export "main" (func 4))
   (export "__stack_pointer" (global 0))
   (export "memory" (memory 0))
-  (elem (;0;)   i32.const 1
- func)
-  (data (;0;)   i64.const 1048576
- "")
+  (elem (;0;) (offset i32.const 1) func)
+  (data (;0;) (offset i64.const 1048576) "")
 )
 =========== OPT LEVEL: moderate ===========
 (module
@@ -572,7 +548,6 @@
   (func $opaque32 (type 0) (param f32) (result f32)
     local.get 0
     return
-    end
   )
   (func $test_f32 (type 1) (param f32 f32) (result i64)
     i64.const 1
@@ -607,7 +582,6 @@
     f32.eq
     select
     return
-    end
   )
   (func $test_f64 (type 2) (param f64 f64) (result i64)
     i64.const 10
@@ -642,7 +616,6 @@
     f64.eq
     select
     return
-    end
   )
   (func $test_mixed_patterns (type 3) (param f32) (result i64)
     (local i64 f32)
@@ -650,7 +623,7 @@
     call $opaque32
     local.set 2
     local.get 0
-    f32.const +1
+    f32.const 1
     f32.add
     call $opaque32
     local.set 0
@@ -687,13 +660,12 @@
     f32.lt
     select
     return
-    end
   )
   (func $main (type 4) (result i64)
     (local i64 i64 i64 i64 i64 i64 i64 f64 f64 f32 f32)
-    f32.const +10
+    f32.const 10
     local.tee 10
-    f32.const +20
+    f32.const 20
     local.tee 9
     call $test_f32
     local.set 6
@@ -701,13 +673,13 @@
     local.get 9
     call $test_f32
     local.set 5
-    f32.const +30
+    f32.const 30
     local.get 10
     call $test_f32
     local.set 4
-    f64.const +10
+    f64.const 10
     local.tee 8
-    f64.const +20
+    f64.const 20
     local.tee 7
     call $test_f64
     local.set 3
@@ -715,11 +687,11 @@
     local.get 7
     call $test_f64
     local.set 2
-    f64.const +30
+    f64.const 30
     local.get 8
     call $test_f64
     local.set 1
-    f32.const +42
+    f32.const 42
     call $test_mixed_patterns
     local.set 0
     local.get 6
@@ -736,19 +708,15 @@
     local.get 0
     i64.add
     return
-    end
   )
   (table (;0;) 1 1 funcref)
-  (memory (;0;) 16)
-  (global (;0;) (mut i64)   i64.const 1048576
-)
+  (memory (;0;) i64 16)
+  (global (;0;) (mut i64) i64.const 1048576)
   (export "main" (func 4))
   (export "__stack_pointer" (global 0))
   (export "memory" (memory 0))
-  (elem (;0;)   i32.const 1
- func)
-  (data (;0;)   i64.const 1048576
- "")
+  (elem (;0;) (offset i32.const 1) func)
+  (data (;0;) (offset i64.const 1048576) "")
 )
 =========== OPT LEVEL: all ===========
 (module
@@ -760,7 +728,6 @@
   (func $opaque32 (type 0) (param f32) (result f32)
     local.get 0
     return
-    end
   )
   (func $test_f32 (type 1) (param f32 f32) (result i64)
     i64.const 1
@@ -795,7 +762,6 @@
     f32.eq
     select
     return
-    end
   )
   (func $test_f64 (type 2) (param f64 f64) (result i64)
     i64.const 10
@@ -830,7 +796,6 @@
     f64.eq
     select
     return
-    end
   )
   (func $test_mixed_patterns (type 3) (param f32) (result i64)
     (local i64 f32)
@@ -838,7 +803,7 @@
     call $opaque32
     local.set 2
     local.get 0
-    f32.const +1
+    f32.const 1
     f32.add
     call $opaque32
     local.set 0
@@ -875,13 +840,12 @@
     f32.lt
     select
     return
-    end
   )
   (func $main (type 4) (result i64)
     (local i64 i64 i64 i64 i64 i64 i64 f64 f64 f32 f32)
-    f32.const +10
+    f32.const 10
     local.tee 10
-    f32.const +20
+    f32.const 20
     local.tee 9
     call $test_f32
     local.set 6
@@ -889,13 +853,13 @@
     local.get 9
     call $test_f32
     local.set 5
-    f32.const +30
+    f32.const 30
     local.get 10
     call $test_f32
     local.set 4
-    f64.const +10
+    f64.const 10
     local.tee 8
-    f64.const +20
+    f64.const 20
     local.tee 7
     call $test_f64
     local.set 3
@@ -903,11 +867,11 @@
     local.get 7
     call $test_f64
     local.set 2
-    f64.const +30
+    f64.const 30
     local.get 8
     call $test_f64
     local.set 1
-    f32.const +42
+    f32.const 42
     call $test_mixed_patterns
     local.set 0
     local.get 6
@@ -924,19 +888,15 @@
     local.get 0
     i64.add
     return
-    end
   )
   (table (;0;) 1 1 funcref)
-  (memory (;0;) 16)
-  (global (;0;) (mut i64)   i64.const 1048576
-)
+  (memory (;0;) i64 16)
+  (global (;0;) (mut i64) i64.const 1048576)
   (export "main" (func 4))
   (export "__stack_pointer" (global 0))
   (export "memory" (memory 0))
-  (elem (;0;)   i32.const 1
- func)
-  (data (;0;)   i64.const 1048576
- "")
+  (elem (;0;) (offset i32.const 1) func)
+  (data (;0;) (offset i64.const 1048576) "")
 )
 =========== OPT LEVEL: aggresive ===========
 (module
@@ -976,7 +936,6 @@
     f32.eq
     select
     return
-    end
   )
   (func $test_f64 (type 1) (param f64 f64) (result i64)
     i64.const 10
@@ -1011,13 +970,12 @@
     f64.eq
     select
     return
-    end
   )
   (func $main (type 2) (result i64)
     (local i64 i64 i64 i64 i64 i64 f64 f64 f32 f32)
-    f32.const +10
+    f32.const 10
     local.tee 9
-    f32.const +20
+    f32.const 20
     local.tee 8
     call $test_f32
     local.set 5
@@ -1025,13 +983,13 @@
     local.get 8
     call $test_f32
     local.set 4
-    f32.const +30
+    f32.const 30
     local.get 9
     call $test_f32
     local.set 3
-    f64.const +10
+    f64.const 10
     local.tee 7
-    f64.const +20
+    f64.const 20
     local.tee 6
     call $test_f64
     local.set 2
@@ -1039,7 +997,7 @@
     local.get 6
     call $test_f64
     local.set 1
-    f64.const +30
+    f64.const 30
     local.get 7
     call $test_f64
     local.set 0
@@ -1057,17 +1015,13 @@
     i64.const 100
     i64.add
     return
-    end
   )
   (table (;0;) 1 1 funcref)
-  (memory (;0;) 16)
-  (global (;0;) (mut i64)   i64.const 1048576
-)
+  (memory (;0;) i64 16)
+  (global (;0;) (mut i64) i64.const 1048576)
   (export "main" (func 2))
   (export "__stack_pointer" (global 0))
   (export "memory" (memory 0))
-  (elem (;0;)   i32.const 1
- func)
-  (data (;0;)   i64.const 1048576
- "")
+  (elem (;0;) (offset i32.const 1) func)
+  (data (;0;) (offset i64.const 1048576) "")
 )

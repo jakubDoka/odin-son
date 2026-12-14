@@ -742,7 +742,7 @@ lcs_lines :: proc(a, b: string) -> []Line #no_bounds_check {
 		curr := dp[i]
 
 		for j + len(inc) * 2 <= len_b {
-			hay := intrinsics.unaligned_load((^VEC)(lines_b.hash[j:]))
+			hay := intrinsics.unaligned_load((^VEC)(raw_data(lines_b.hash[j:])))
 			cmp := simd.lanes_ne(hay, search)
 			mask := transmute(u16)simd.extract_lsbs(cmp)
 

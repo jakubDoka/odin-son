@@ -52,6 +52,8 @@ unsafe extern "C" {
         r#mem: *mut arna_Allocator,
         r#temps: *mut arna_Temps,
     ) -> Node_ID;
+    pub fn bac_delete_scope(r#prc: *mut Proc, r#scope: Node_ID);
+    pub fn bac_merge_return(r#prc: *mut Proc, r#args: Slice<Node_ID>) -> Node_ID;
     pub fn bac_push_scope_value(
         r#prc: *mut Proc,
         r#scope: Node_ID,
@@ -60,20 +62,18 @@ unsafe extern "C" {
         r#type: u64,
     ) -> isize;
     pub fn bac_set_scope_value(r#prc: *mut Proc, r#scope: Node_ID, r#idx: isize, r#value: Node_ID);
-    pub fn bac_delete_scope(r#prc: *mut Proc, r#scope: Node_ID);
     pub fn bac_truncate_scope(r#prc: *mut Proc, r#scope: Node_ID, r#to_len: isize);
-    pub fn bac_merge_return(r#prc: *mut Proc, r#args: Slice<Node_ID>) -> Node_ID;
     pub fn bac_compile(r#ctx: Codegen_Emit_Ctx) -> Codegen_Output;
     pub fn bac_opt(r#ctx: Peep_Ctx);
-    pub fn bac_inline_graph(r#prc: *mut Proc, r#call: Node_ID, r#from: *mut Proc);
-    pub fn bac_inline_stencil(r#prc: *mut Proc, r#call: Node_ID, r#from: Stencil);
-    pub fn bac_mount_stencil(r#prc: *mut Proc, r#stencil: Stencil);
     pub fn bac_apply_peeps(r#ctx: Peep_Ctx) -> bool;
-    pub fn bac_get_stencil(r#prc: *mut Proc) -> Stencil;
-    pub fn bac_loopopt(r#prc: *mut Proc) -> bool;
-    pub fn bac_memopt(r#prc: *mut Proc) -> bool;
     pub fn bac_compact(r#prc: *mut Proc);
     pub fn bac_compute_latices(r#ctx: *mut Proc, r#scratch: runtime_Allocator) -> bool;
+    pub fn bac_get_stencil(r#prc: *mut Proc) -> Stencil;
+    pub fn bac_mount_stencil(r#prc: *mut Proc, r#stencil: Stencil);
+    pub fn bac_inline_graph(r#prc: *mut Proc, r#call: Node_ID, r#from: *mut Proc);
+    pub fn bac_inline_stencil(r#prc: *mut Proc, r#call: Node_ID, r#from: Stencil);
+    pub fn bac_loopopt(r#prc: *mut Proc) -> bool;
+    pub fn bac_memopt(r#prc: *mut Proc) -> bool;
     pub fn bac_schedule_graph(
         r#prc: *mut Proc,
         r#gs: *mut Schedule,
@@ -93,10 +93,80 @@ unsafe extern "C" {
         r#mode: Regalloc_Mode,
         r#scratch: runtime_Allocator,
     ) -> Regalloc_Output;
-    pub fn bac_add_local_addr(r#prc: *mut Proc, r#name: String, r#local: Node_ID) -> Node_ID;
-    pub fn bac_add_local(r#prc: *mut Proc, r#name: String, r#mem: Node_ID) -> Node_ID;
-    pub fn bac_add_loop(r#prc: *mut Proc, r#name: String, r#ctrl: Node_ID) -> Node_ID;
+    pub static bac_NIL_NODE: Nil_Node;
+    pub fn bac_add_always(r#prc: *mut Proc, r#name: String, r#inputs: Slice<Node_ID>) -> Node_ID;
+    pub fn bac_add_bin_op(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#type: Bin_Op,
+        r#dt: Node_Datatype,
+        r#lhs: Node_ID,
+        r#rhs: Node_ID,
+        r#lane: Lane_Type,
+    ) -> Node_ID;
+    pub fn bac_add_c_int(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#dt: Node_Datatype,
+        r#value: i64,
+    ) -> Node_ID;
+    pub fn bac_add_call(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#inputs: Slice<Node_ID>,
+        r#extra: Call,
+    ) -> Node_ID;
+    pub fn bac_add_call_end(r#prc: *mut Proc, r#name: String, r#call: Node_ID) -> Node_ID;
+    pub fn bac_add_copy(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#ctrl: Node_ID,
+        r#mem: Node_ID,
+        r#dst: Node_ID,
+        r#src: Node_ID,
+        r#size: Node_ID,
+    ) -> Node_ID;
+    pub fn bac_add_dbg_scope(r#prc: *mut Proc, r#name: String, r#inputs: Slice<Node_ID>)
+    -> Node_ID;
+    pub fn bac_add_dbg_sym_decl(r#prc: *mut Proc, r#name: String) -> Node_ID;
+    pub fn bac_add_dbg_sym_update(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#new_value: Node_ID,
+        r#prev_update: Node_ID,
+    ) -> Node_ID;
+    pub fn bac_add_efficiency_stat(
+        r#stats: *mut Stats,
+        r#kind: Efficiency_Stat_Kind,
+        r#total: isize,
+        r#ideal: isize,
+    );
+    pub fn bac_add_else(r#prc: *mut Proc, r#name: String, r#ctrl: Node_ID) -> Node_ID;
+    pub fn bac_add_end(r#prc: *mut Proc, r#name: String, r#inputs: Slice<Node_ID>) -> Node_ID;
+    pub fn bac_add_entry(r#prc: *mut Proc, r#name: String) -> Node_ID;
+    pub fn bac_add_global(r#prc: *mut Proc, r#name: String, r#idx: u32) -> Node_ID;
+    pub fn bac_add_global_addr(r#prc: *mut Proc, r#name: String, r#global: Node_ID) -> Node_ID;
+    pub fn bac_add_if(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#ctrl: Node_ID,
+        r#cond: Node_ID,
+    ) -> Node_ID;
     pub fn bac_add_jump(r#prc: *mut Proc, r#name: String, r#ctrl: Node_ID) -> Node_ID;
+    pub fn bac_add_load(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#dt: Node_Datatype,
+        r#ctrl: Node_ID,
+        r#mem: Node_ID,
+        r#addr: Node_ID,
+    ) -> Node_ID;
+    pub fn bac_add_local(r#prc: *mut Proc, r#name: String, r#mem: Node_ID) -> Node_ID;
+    pub fn bac_add_local_addr(r#prc: *mut Proc, r#name: String, r#local: Node_ID) -> Node_ID;
+    pub fn bac_add_loop(r#prc: *mut Proc, r#name: String, r#ctrl: Node_ID) -> Node_ID;
+    pub fn bac_add_mem(r#prc: *mut Proc, r#name: String, r#ctrl: Node_ID) -> Node_ID;
+    pub fn bac_add_merge_mem(r#prc: *mut Proc, r#name: String, r#inputs: Slice<Node_ID>)
+    -> Node_ID;
     pub fn bac_add_param(
         r#prc: *mut Proc,
         r#name: String,
@@ -157,24 +227,7 @@ unsafe extern "C" {
     ) -> Node_ID;
     pub fn bac_add_sym(r#prc: *mut Proc, r#name: String, r#entry: Node_ID) -> Node_ID;
     pub fn bac_add_then(r#prc: *mut Proc, r#name: String, r#ctrl: Node_ID) -> Node_ID;
-    pub fn bac_add_if(
-        r#prc: *mut Proc,
-        r#name: String,
-        r#ctrl: Node_ID,
-        r#cond: Node_ID,
-    ) -> Node_ID;
-    pub fn bac_add_global_addr(r#prc: *mut Proc, r#name: String, r#global: Node_ID) -> Node_ID;
-    pub fn bac_add_load(
-        r#prc: *mut Proc,
-        r#name: String,
-        r#dt: Node_Datatype,
-        r#ctrl: Node_ID,
-        r#mem: Node_ID,
-        r#addr: Node_ID,
-    ) -> Node_ID;
-    pub fn bac_add_mem(r#prc: *mut Proc, r#name: String, r#ctrl: Node_ID) -> Node_ID;
-    pub fn bac_buf_checkpoint(r#buf: *mut Codegen_Emit_Buf) -> Codegen_Emit_Buf_Checkpoint;
-    pub fn bac_apply_peep(r#prc: *mut Proc, r#id: Node_ID) -> Node_ID;
+    pub fn bac_add_trap(r#prc: *mut Proc, r#name: String, r#inputs: Slice<Node_ID>) -> Node_ID;
     pub fn bac_add_un_op(
         r#prc: *mut Proc,
         r#name: String,
@@ -183,11 +236,14 @@ unsafe extern "C" {
         r#oprnd: Node_ID,
         r#lane: Lane_Type,
     ) -> Node_ID;
-    pub fn bac_connect(r#prc: *mut Proc, r#use: Node_ID, r#def: Node_ID) -> isize;
+    pub fn bac_apply_peep(r#prc: *mut Proc, r#id: Node_ID) -> Node_ID;
+    pub fn bac_buf_checkpoint(r#buf: *mut Codegen_Emit_Buf) -> Codegen_Emit_Buf_Checkpoint;
     pub fn bac_buf_output(
         r#buf: Codegen_Emit_Buf,
         r#check: Codegen_Emit_Buf_Checkpoint,
     ) -> Codegen_Output;
+    pub fn bac_connect(r#prc: *mut Proc, r#use: Node_ID, r#def: Node_ID) -> isize;
+    pub fn bac_delete_node_node(r#prc: *mut Proc, r#node: *mut Node);
     pub fn bac_delete_node_node_id(r#prc: *mut Proc, r#id: Node_ID);
     pub fn bac_expand_node(r#prc: *mut Proc, r#id: Node_ID) -> Expanded_Node;
     pub fn bac_find_node(
@@ -197,36 +253,13 @@ unsafe extern "C" {
         out0: *mut Node_ID,
     ) -> bool;
     pub fn bac_find_or_create_node(r#prc: *mut Proc, r#kind: Node_Type) -> Node_ID;
-    pub fn bac_delete_node_node(r#prc: *mut Proc, r#node: *mut Node);
     pub fn bac_get_inputs_node(r#prc: *mut Proc, r#node: *mut Node) -> Slice<Node_ID>;
-    pub fn bac_get_node(r#prc: *mut Proc, r#id: Node_ID) -> *mut Node;
     pub fn bac_get_inputs_node_id(r#prc: *mut Proc, r#id: Node_ID) -> Slice<Node_ID>;
+    pub fn bac_get_node(r#prc: *mut Proc, r#id: Node_ID) -> *mut Node;
     pub fn bac_get_sym_count(r#prc: *mut Proc, out0: *mut Node_ID) -> isize;
-    pub fn bac_add_end(r#prc: *mut Proc, r#name: String, r#inputs: Slice<Node_ID>) -> Node_ID;
-    pub fn bac_add_efficiency_stat(
-        r#stats: *mut Stats,
-        r#kind: Efficiency_Stat_Kind,
-        r#total: isize,
-        r#ideal: isize,
-    );
-    pub fn bac_add_dbg_sym_update(
-        r#prc: *mut Proc,
-        r#name: String,
-        r#new_value: Node_ID,
-        r#prev_update: Node_ID,
-    ) -> Node_ID;
-    pub fn bac_add_else(r#prc: *mut Proc, r#name: String, r#ctrl: Node_ID) -> Node_ID;
-    pub fn bac_add_entry(r#prc: *mut Proc, r#name: String) -> Node_ID;
-    pub fn bac_add_copy(
-        r#prc: *mut Proc,
-        r#name: String,
-        r#ctrl: Node_ID,
-        r#mem: Node_ID,
-        r#dst: Node_ID,
-        r#src: Node_ID,
-        r#size: Node_ID,
-    ) -> Node_ID;
-    pub fn bac_add_call_end(r#prc: *mut Proc, r#name: String, r#call: Node_ID) -> Node_ID;
+    pub fn bac_init_custom_fmt();
+    pub fn bac_lane_from_dt(r#ty: Node_Datatype, out0: *mut Lane_Type) -> bool;
+    pub fn bac_pin(r#prc: *mut Proc, r#id: Node_ID);
     pub fn bac_schedule_peeps(r#prc: *mut Proc, r#schedule: *mut Schedule);
     pub fn bac_set_input(
         r#prc: *mut Proc,
@@ -235,32 +268,40 @@ unsafe extern "C" {
         r#value: Node_ID,
         r#subsume_on_intern: bool,
     ) -> Node_ID;
-    pub fn bac_pin(r#prc: *mut Proc, r#id: Node_ID);
-    pub fn bac_lane_from_dt(r#ty: Node_Datatype, out0: *mut Lane_Type) -> bool;
+    pub fn bac_set_local_size(r#prc: *mut Proc, r#loc: Node_ID, r#size: i32);
+    pub fn bac_sloc_scope(r#prc: *mut Proc, r#sloc: Sloc, out0: *mut *mut Proc) -> Sloc;
     pub fn bac_sym_iter_next(
         r#prc: *mut Proc,
         r#sym: Node_ID,
         r#iter: *mut isize,
         out0: *mut Sym_Ref,
     ) -> bool;
-    pub fn bac_sloc_scope(r#prc: *mut Proc, r#sloc: Sloc, out0: *mut *mut Proc) -> Sloc;
     pub fn bac_unpin(r#prc: *mut Proc, r#id: Node_ID, r#no_delete: bool);
     pub static bac_amd64_CC_TABLE: [Call_Conv; 2];
-    pub static bac_arm64_CC_TABLE: [Call_Conv; 1];
-    pub static bac_amd64_SPEC: Node_Spec;
-    pub static bac_arm64_SPEC: Node_Spec;
-    pub static bac_arm64_OPT_HINTS: Opt_Config;
-    pub static bac_intel_xelp_CC_TABLE: [Call_Conv; 1];
-    pub static bac_intel_xelp_SPEC: Node_Spec;
-    pub static bac_intel_xelp_OPT_HINTS: Opt_Config;
-    pub static bac_ssa_SPEC: Node_Spec;
-    pub fn bac_set_local_size(r#prc: *mut Proc, r#loc: Node_ID, r#size: i32);
     pub static bac_amd64_OPT_HINTS: Opt_Config;
+    pub static bac_amd64_SPEC: Node_Spec;
+    pub static bac_arm64_CC_TABLE: [Call_Conv; 1];
+    pub static bac_arm64_OPT_HINTS: Opt_Config;
+    pub static bac_arm64_SPEC: Node_Spec;
+    pub static bac_intel_xelp_CC_TABLE: [Call_Conv; 1];
+    pub static bac_intel_xelp_OPT_HINTS: Opt_Config;
+    pub static bac_intel_xelp_SPEC: Node_Spec;
+    pub static bac_ssa_SPEC: Node_Spec;
     pub fn bac_add_arbitrary_load(
         r#ctx: *mut Proc,
         r#cfg: Node_ID,
         r#mem: Node_ID,
         r#addr: Node_ID,
+        r#rsize: isize,
+        r#extra_offset: isize,
+        r#unit: Node_Datatype,
+    ) -> Node_ID;
+    pub fn bac_add_arbitrary_store(
+        r#ctx: *mut Proc,
+        r#cfg: Node_ID,
+        r#mem: Node_ID,
+        r#addr: Node_ID,
+        r#rvalue: Node_ID,
         r#rsize: isize,
         r#extra_offset: isize,
         r#unit: Node_Datatype,
@@ -274,6 +315,7 @@ unsafe extern "C" {
         r#base: Node_ID,
         r#offset: isize,
     ) -> Node_ID;
+    pub fn bac_add_field_offset(r#prc: *mut Proc, r#base: Node_ID, r#offset: isize) -> Node_ID;
     pub fn bac_add_field_store(
         r#ctx: *mut Proc,
         r#name: String,
@@ -283,15 +325,12 @@ unsafe extern "C" {
         r#offset: isize,
         r#value: Node_ID,
     ) -> Node_ID;
-    pub fn bac_add_arbitrary_store(
-        r#ctx: *mut Proc,
-        r#cfg: Node_ID,
-        r#mem: Node_ID,
-        r#addr: Node_ID,
-        r#rvalue: Node_ID,
-        r#rsize: isize,
-        r#extra_offset: isize,
-        r#unit: Node_Datatype,
+    pub fn bac_add_lazy_phi(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#dt: Node_Datatype,
+        r#reg: Node_ID,
+        r#lhs: Node_ID,
     ) -> Node_ID;
     pub fn bac_add_scope(r#prc: *mut Proc, r#name: String, r#cfg: Node_ID) -> Node_ID;
     pub fn bac_arg_gen_finalize(r#ctx: *mut Proc, r#gen: *mut ssa_Param_Gen) -> Slice<Param_Spec>;
@@ -302,14 +341,6 @@ unsafe extern "C" {
         r#name: String,
         r#apa: ssa_Abi_Param,
         out0: *mut Node_ID,
-    ) -> Node_ID;
-    pub fn bac_add_field_offset(r#prc: *mut Proc, r#base: Node_ID, r#offset: isize) -> Node_ID;
-    pub fn bac_add_lazy_phi(
-        r#prc: *mut Proc,
-        r#name: String,
-        r#dt: Node_Datatype,
-        r#reg: Node_ID,
-        r#lhs: Node_ID,
     ) -> Node_ID;
     pub fn bac_break_block(r#prc: *mut Proc, r#scope: *mut Node_ID, r#state: *mut ssa_Block_State);
     pub fn bac_compute_index_offset(
@@ -322,38 +353,20 @@ unsafe extern "C" {
     pub fn bac_end_block(r#prc: *mut Proc, r#scope: *mut Node_ID, r#state: *mut ssa_Block_State);
     pub fn bac_end_else(r#prc: *mut Proc, r#else_scope: *mut Node_ID, r#state: *mut ssa_If_State);
     pub fn bac_end_if(r#prc: *mut Proc, r#then_scope: *mut Node_ID, r#state: *mut ssa_If_State);
-    pub fn bac_add_dbg_scope(r#prc: *mut Proc, r#name: String, r#inputs: Slice<Node_ID>)
-    -> Node_ID;
-    pub fn bac_add_c_int(
-        r#prc: *mut Proc,
-        r#name: String,
-        r#dt: Node_Datatype,
-        r#value: i64,
-    ) -> Node_ID;
-    pub fn bac_add_always(r#prc: *mut Proc, r#name: String, r#inputs: Slice<Node_ID>) -> Node_ID;
-    pub static bac_NIL_NODE: Nil_Node;
-    pub fn bac_add_bin_op(
-        r#prc: *mut Proc,
-        r#name: String,
-        r#type: Bin_Op,
-        r#dt: Node_Datatype,
-        r#lhs: Node_ID,
-        r#rhs: Node_ID,
-        r#lane: Lane_Type,
-    ) -> Node_ID;
-    pub fn bac_add_call(
-        r#prc: *mut Proc,
-        r#name: String,
-        r#inputs: Slice<Node_ID>,
-        r#extra: Call,
-    ) -> Node_ID;
-    pub fn bac_add_dbg_sym_decl(r#prc: *mut Proc, r#name: String) -> Node_ID;
-    pub fn bac_add_global(r#prc: *mut Proc, r#name: String, r#idx: u32) -> Node_ID;
-    pub fn bac_add_merge_mem(r#prc: *mut Proc, r#name: String, r#inputs: Slice<Node_ID>)
-    -> Node_ID;
-    pub fn bac_add_trap(r#prc: *mut Proc, r#name: String, r#inputs: Slice<Node_ID>) -> Node_ID;
-    pub fn bac_init_custom_fmt();
     pub fn bac_end_loop(r#prc: *mut Proc, r#node_scope: *mut Node_ID, r#state: *mut ssa_Loop_State);
+    pub fn bac_get_scope_value(r#prc: *mut Proc, r#scope: Node_ID, r#idx: isize) -> Node_ID;
+    pub fn bac_loop_control(
+        r#variant: ssa_Loop_Control,
+        r#ctx: *mut Proc,
+        r#scope: Node_ID,
+        r#loop: *mut ssa_Loop_State,
+    );
+    pub fn bac_make_call(
+        r#prc: *mut Proc,
+        r#args: Slice<Node_ID>,
+        r#extra: Call,
+        out0: *mut Node_ID,
+    ) -> Node_ID;
     pub fn bac_start_block(r#state: *mut ssa_Block_State);
     pub fn bac_start_else(r#prc: *mut Proc, r#then_scope: *mut Node_ID, r#state: *mut ssa_If_State);
     pub fn bac_start_if(
@@ -362,26 +375,13 @@ unsafe extern "C" {
         r#state: *mut ssa_If_State,
         r#cond: Node_ID,
     );
-    pub fn bac_make_call(
-        r#prc: *mut Proc,
-        r#args: Slice<Node_ID>,
-        r#extra: Call,
-        out0: *mut Node_ID,
-    ) -> Node_ID;
-    pub fn bac_loop_control(
-        r#variant: ssa_Loop_Control,
-        r#ctx: *mut Proc,
-        r#scope: Node_ID,
-        r#loop: *mut ssa_Loop_State,
-    );
-    pub fn bac_get_scope_value(r#prc: *mut Proc, r#scope: Node_ID, r#idx: isize) -> Node_ID;
     pub fn bac_start_loop(r#prc: *mut Proc, r#scope: Node_ID, r#state: *mut ssa_Loop_State);
-    pub static bac_wasm_CC_TABLE: [Call_Conv; 1];
     pub fn bac_start_loop_increment(
         r#prc: *mut Proc,
         r#node_scope: *mut Node_ID,
         r#state: *mut ssa_Loop_State,
     );
+    pub static bac_wasm_CC_TABLE: [Call_Conv; 1];
     pub static bac_wasm_OPT_HINTS: Opt_Config;
     pub static bac_wasm_SPEC: Node_Spec;
 }
@@ -509,26 +509,27 @@ const _: () = assert!(core::mem::align_of::<Node_ID>() == 4);
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 256)]
+    #[abi(size = 272)]
     pub struct Codegen_Emit_Ctx {
         #[abi(offset = 0)] pub r#prc: *mut Proc,
         #[abi(offset = 8)] pub r#schedule: *mut Schedule,
         #[abi(offset = 16)] pub r#dbg_data: *mut Dbg_Data,
         #[abi(offset = 24)] pub r#abi: *mut Call_Conv,
-        #[abi(offset = 32)] pub r#buf: Codegen_Emit_Buf,
-        #[abi(offset = 80)] pub r#emit_got_imports: bool,
-        #[abi(offset = 84)] pub r#lib_calls: Lib_Calls,
-        #[abi(offset = 96)] pub r#regalloc_mode: Regalloc_Mode,
-        #[abi(offset = 104)] pub r#ra_out: Regalloc_Output,
-        #[abi(offset = 144)] pub r#param_specs: Slice<Param_Spec>,
-        #[abi(offset = 160)] pub r#stack_param_offset: Slice<DynamicArray<i32>>,
-        #[abi(offset = 176)] pub r#spill_slot_base: Slice<i32>,
-        #[abi(offset = 192)] pub r#spill_slot_size: Slice<i32>,
-        #[abi(offset = 208)] pub r#instr_offsets: Slice<u32>,
-        #[abi(offset = 224)] pub r#code_start: usize,
-        #[abi(offset = 232)] pub r#constants_start: usize,
-        #[abi(offset = 240)] pub r#last_off: usize,
-        #[abi(offset = 248)] pub r#sloc: Sloc,
+        #[abi(offset = 32)] pub r#cc_table: Slice<Call_Conv>,
+        #[abi(offset = 48)] pub r#buf: Codegen_Emit_Buf,
+        #[abi(offset = 96)] pub r#emit_got_imports: bool,
+        #[abi(offset = 100)] pub r#lib_calls: Lib_Calls,
+        #[abi(offset = 112)] pub r#regalloc_mode: Regalloc_Mode,
+        #[abi(offset = 120)] pub r#ra_out: Regalloc_Output,
+        #[abi(offset = 160)] pub r#param_specs: Slice<Param_Spec>,
+        #[abi(offset = 176)] pub r#stack_param_offset: Slice<DynamicArray<i32>>,
+        #[abi(offset = 192)] pub r#spill_slot_base: Slice<i32>,
+        #[abi(offset = 208)] pub r#spill_slot_size: Slice<i32>,
+        #[abi(offset = 224)] pub r#instr_offsets: Slice<u32>,
+        #[abi(offset = 240)] pub r#code_start: usize,
+        #[abi(offset = 248)] pub r#constants_start: usize,
+        #[abi(offset = 256)] pub r#last_off: usize,
+        #[abi(offset = 264)] pub r#sloc: Sloc,
     }
 }
 crate::abi_struct! {
@@ -552,19 +553,19 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 112)]
-    pub struct Stencil {
-        #[abi(offset = 0)] pub r#mem: Slice<u8>,
-        #[abi(offset = 16)] pub r#meta: Proc_Meta,
+    #[abi(size = 16)]
+    pub struct runtime_Allocator {
+        #[abi(offset = 0)] pub r#procedure: runtime_Allocator_Proc,
+        #[abi(offset = 8)] pub r#data: *mut core::ffi::c_void,
     }
 }
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 16)]
-    pub struct runtime_Allocator {
-        #[abi(offset = 0)] pub r#procedure: runtime_Allocator_Proc,
-        #[abi(offset = 8)] pub r#data: *mut core::ffi::c_void,
+    #[abi(size = 112)]
+    pub struct Stencil {
+        #[abi(offset = 0)] pub r#mem: Slice<u8>,
+        #[abi(offset = 16)] pub r#meta: Proc_Meta,
     }
 }
 crate::abi_struct! {
@@ -596,12 +597,13 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 72)]
+    #[abi(size = 88)]
     pub struct Regalloc {
         #[abi(offset = 0)] pub r#spec: *mut Regalloc_Spec,
         #[abi(offset = 8)] pub r#cc: *mut Call_Conv,
         #[abi(offset = 16)] pub r#rms: RM_Interner,
         #[abi(offset = 56)] pub r#param_specs: Slice<Param_Spec>,
+        #[abi(offset = 72)] pub r#cc_table: Slice<Call_Conv>,
     }
 }
 crate::abi_enum! {
@@ -624,6 +626,46 @@ crate::abi_struct! {
         #[abi(offset = 34)] pub r#computed: bool,
     }
 }
+crate::abi_struct! {
+    #[derive(AbiStruct)]
+    #[repr(C, align(4))]
+    #[abi(size = 48)]
+    pub struct Nil_Node {
+        #[abi(offset = 0)] pub r#base: Node,
+        #[abi(offset = 44)] pub r#cfg: Cfg,
+    }
+}
+crate::abi_enum! {
+    #[derive(AbiEnum)]
+    #[repr(u16)]
+    #[abi(raw = Bin_Op_Raw, counter = Bin_Op_Counter, size = 2, align = 2)]
+    pub enum Bin_Op {
+        Add = 28,
+        Sub,
+        And,
+        Or,
+        Xor,
+        Eq,
+        Ne,
+        Le,
+        Lt,
+        Gt,
+        Ge,
+        U_Lt,
+        U_Gt,
+        U_Le,
+        U_Ge,
+        Shl,
+        Shr,
+        U_Shr,
+        Mul,
+        Div,
+        U_Div,
+        Rem,
+        U_Rem,
+        U_Mul_Hi,
+    }
+}
 crate::abi_enum! {
     #[derive(AbiEnum)]
     #[repr(u8)]
@@ -640,6 +682,83 @@ crate::abi_enum! {
         V128,
         V256,
         V512,
+    }
+}
+crate::abi_enum! {
+    #[derive(AbiEnum)]
+    #[repr(u8)]
+    #[abi(raw = Lane_Type_Raw, counter = Lane_Type_Counter, size = 1, align = 1)]
+    pub enum Lane_Type {
+        I8 = 0,
+        I16,
+        I32,
+        I64,
+        F32,
+        F64,
+    }
+}
+crate::abi_struct! {
+    #[derive(AbiStruct)]
+    #[repr(C, align(4))]
+    #[abi(size = 16)]
+    pub struct Call {
+        #[abi(offset = 0)] pub r#field_0: Cfg,
+        #[abi(offset = 4)] pub r#flags: Call_flags,
+        #[abi(offset = 8)] pub r#cid: u32,
+        #[abi(offset = 12)] pub r#rets: [Node_Datatype; 4],
+    }
+}
+crate::abi_struct! {
+    #[derive(AbiStruct)]
+    #[repr(C, align(8))]
+    #[abi(size = 320)]
+    pub struct Stats {
+        #[abi(offset = 0)] pub r#efficiency: [Efficiency_Stat; 20],
+    }
+}
+crate::abi_enum! {
+    #[derive(AbiEnum)]
+    #[repr(isize)]
+    #[abi(raw = Efficiency_Stat_Kind_Raw, counter = Efficiency_Stat_Kind_Counter, size = 8, align = 8)]
+    pub enum Efficiency_Stat_Kind {
+        graph_waste = 0,
+        late_schedule_rounds,
+        ifg_rounds,
+        regalloc_rounds,
+        regalloc_memory_overhead,
+        regalloc_wasted_lrgs,
+        peephole_rounds,
+        splits_inserted,
+        pressure_splits_inserted,
+        fail_count_ratio,
+        kill_splits_inserted,
+        conflict_splits_inserted,
+        clones,
+        inlines,
+        duplicated_nodes,
+        deleted_nodes,
+        immediate_deletes,
+        redundant_peep,
+        sroad_locals,
+        sroa_slot_mismatch,
+    }
+}
+crate::abi_enum! {
+    #[derive(AbiEnum)]
+    #[repr(u16)]
+    #[abi(raw = Un_Op_Raw, counter = Un_Op_Counter, size = 2, align = 2)]
+    pub enum Un_Op {
+        Neg = 60,
+        Not,
+        Cast,
+        Conv,
+        U_Conv,
+        Splat,
+        Ctz,
+        Popcnt,
+        Simd_Extract_Lsbs,
+        Simd_Extract_Msbs,
+        Simd_Reduce_Add_Bisect,
     }
 }
 crate::abi_struct! {
@@ -668,35 +787,21 @@ crate::abi_struct! {
         #[abi(offset = 40)] pub r#dbg_locs: usize,
     }
 }
-crate::abi_enum! {
-    #[derive(AbiEnum)]
-    #[repr(u16)]
-    #[abi(raw = Un_Op_Raw, counter = Un_Op_Counter, size = 2, align = 2)]
-    pub enum Un_Op {
-        Neg = 60,
-        Not,
-        Cast,
-        Conv,
-        U_Conv,
-        Splat,
-        Ctz,
-        Popcnt,
-        Simd_Extract_Lsbs,
-        Simd_Extract_Msbs,
-        Simd_Reduce_Add_Bisect,
-    }
-}
-crate::abi_enum! {
-    #[derive(AbiEnum)]
-    #[repr(u8)]
-    #[abi(raw = Lane_Type_Raw, counter = Lane_Type_Counter, size = 1, align = 1)]
-    pub enum Lane_Type {
-        I8 = 0,
-        I16,
-        I32,
-        I64,
-        F32,
-        F64,
+crate::abi_struct! {
+    #[derive(AbiStruct)]
+    #[repr(C, align(4))]
+    #[abi(size = 44)]
+    pub struct Node {
+        #[abi(offset = 0)] pub r#spec: Node_spec,
+        #[abi(offset = 4)] pub r#gvn_group: Node_gvn_group,
+        #[abi(offset = 8)] pub r#input_idx: u32,
+        #[abi(offset = 12)] pub r#input_count: u16,
+        #[abi(offset = 14)] pub r#input_cap: u16,
+        #[abi(offset = 16)] pub r#output_idx: u32,
+        #[abi(offset = 20)] pub r#output_count: u16,
+        #[abi(offset = 22)] pub r#output_cap: u16,
+        #[abi(offset = 24)] pub r#tag: Tag,
+        #[abi(offset = 44)] pub r#extra: [u32; 0],
     }
 }
 crate::abi_struct! {
@@ -794,68 +899,6 @@ crate::abi_enum! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(4))]
-    #[abi(size = 44)]
-    pub struct Node {
-        #[abi(offset = 0)] pub r#spec: Node_spec,
-        #[abi(offset = 4)] pub r#gvn_group: Node_gvn_group,
-        #[abi(offset = 8)] pub r#input_idx: u32,
-        #[abi(offset = 12)] pub r#input_count: u16,
-        #[abi(offset = 14)] pub r#input_cap: u16,
-        #[abi(offset = 16)] pub r#output_idx: u32,
-        #[abi(offset = 20)] pub r#output_count: u16,
-        #[abi(offset = 22)] pub r#output_cap: u16,
-        #[abi(offset = 24)] pub r#tag: Tag,
-        #[abi(offset = 44)] pub r#extra: [u32; 0],
-    }
-}
-crate::abi_struct! {
-    #[derive(AbiStruct)]
-    #[repr(C, align(8))]
-    #[abi(size = 320)]
-    pub struct Stats {
-        #[abi(offset = 0)] pub r#efficiency: [Efficiency_Stat; 20],
-    }
-}
-crate::abi_enum! {
-    #[derive(AbiEnum)]
-    #[repr(isize)]
-    #[abi(raw = Efficiency_Stat_Kind_Raw, counter = Efficiency_Stat_Kind_Counter, size = 8, align = 8)]
-    pub enum Efficiency_Stat_Kind {
-        graph_waste = 0,
-        late_schedule_rounds,
-        ifg_rounds,
-        regalloc_rounds,
-        regalloc_memory_overhead,
-        regalloc_wasted_lrgs,
-        peephole_rounds,
-        splits_inserted,
-        pressure_splits_inserted,
-        fail_count_ratio,
-        kill_splits_inserted,
-        conflict_splits_inserted,
-        clones,
-        inlines,
-        duplicated_nodes,
-        deleted_nodes,
-        immediate_deletes,
-        redundant_peep,
-        sroad_locals,
-        sroa_slot_mismatch,
-    }
-}
-crate::abi_struct! {
-    #[derive(AbiStruct)]
-    #[repr(C, align(4))]
-    #[abi(size = 12)]
-    pub struct Sym_Ref {
-        #[abi(offset = 0)] pub r#type: Sym_Ref_Type,
-        #[abi(offset = 4)] pub r#id: u32,
-        #[abi(offset = 8)] pub r#node: Node_ID,
-    }
-}
-crate::abi_struct! {
-    #[derive(AbiStruct)]
-    #[repr(C, align(4))]
     #[abi(size = 8)]
     pub struct Sloc {
         #[abi(offset = 0)] pub bytes: [u8; 8],
@@ -913,6 +956,16 @@ impl Sloc {
 }
 crate::abi_struct! {
     #[derive(AbiStruct)]
+    #[repr(C, align(4))]
+    #[abi(size = 12)]
+    pub struct Sym_Ref {
+        #[abi(offset = 0)] pub r#type: Sym_Ref_Type,
+        #[abi(offset = 4)] pub r#id: u32,
+        #[abi(offset = 8)] pub r#node: Node_ID,
+    }
+}
+crate::abi_struct! {
+    #[derive(AbiStruct)]
     #[repr(C, align(8))]
     #[abi(size = 96)]
     pub struct Call_Conv {
@@ -929,20 +982,6 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 176)]
-    pub struct Node_Spec {
-        #[abi(offset = 0)] pub r#node_extra_sizes: Slice<u8>,
-        #[abi(offset = 16)] pub r#inheritance_table: Slice<u16>,
-        #[abi(offset = 32)] pub r#node_flags: Slice<Node_Spec_node_flags>,
-        #[abi(offset = 48)] pub r#node_extra_types: Slice<usize>,
-        #[abi(offset = 64)] pub r#node_kind: usize,
-        #[abi(offset = 72)] pub r#regalloc: Regalloc_Spec,
-        #[abi(offset = 136)] pub r#codegen: Codegen_Spec,
-    }
-}
-crate::abi_struct! {
-    #[derive(AbiStruct)]
-    #[repr(C, align(8))]
     #[abi(size = 16)]
     pub struct Opt_Config {
         #[abi(offset = 0)] pub r#select_types: Opt_Config_select_types,
@@ -950,6 +989,20 @@ crate::abi_struct! {
         #[abi(offset = 3)] pub r#min_popcnt_type: Node_Datatype,
         #[abi(offset = 4)] pub r#min_ctz_type: Node_Datatype,
         #[abi(offset = 8)] pub r#flags: Opt_Config_flags,
+    }
+}
+crate::abi_struct! {
+    #[derive(AbiStruct)]
+    #[repr(C, align(8))]
+    #[abi(size = 160)]
+    pub struct Node_Spec {
+        #[abi(offset = 0)] pub r#node_extra_sizes: Slice<u8>,
+        #[abi(offset = 16)] pub r#inheritance_table: Slice<u16>,
+        #[abi(offset = 32)] pub r#node_flags: Slice<Node_Spec_node_flags>,
+        #[abi(offset = 48)] pub r#node_extra_types: Slice<usize>,
+        #[abi(offset = 64)] pub r#node_kind: usize,
+        #[abi(offset = 72)] pub r#regalloc: Regalloc_Spec,
+        #[abi(offset = 120)] pub r#codegen: Codegen_Spec,
     }
 }
 crate::abi_struct! {
@@ -998,57 +1051,6 @@ crate::abi_struct! {
     pub struct ssa_If_State {
         #[abi(offset = 0)] pub r#if_: Node_ID,
         #[abi(offset = 4)] pub r#branch: ssa_If_State_branch,
-    }
-}
-crate::abi_struct! {
-    #[derive(AbiStruct)]
-    #[repr(C, align(4))]
-    #[abi(size = 48)]
-    pub struct Nil_Node {
-        #[abi(offset = 0)] pub r#base: Node,
-        #[abi(offset = 44)] pub r#cfg: Cfg,
-    }
-}
-crate::abi_enum! {
-    #[derive(AbiEnum)]
-    #[repr(u16)]
-    #[abi(raw = Bin_Op_Raw, counter = Bin_Op_Counter, size = 2, align = 2)]
-    pub enum Bin_Op {
-        Add = 28,
-        Sub,
-        And,
-        Or,
-        Xor,
-        Eq,
-        Ne,
-        Le,
-        Lt,
-        Gt,
-        Ge,
-        U_Lt,
-        U_Gt,
-        U_Le,
-        U_Ge,
-        Shl,
-        Shr,
-        U_Shr,
-        Mul,
-        Div,
-        U_Div,
-        Rem,
-        U_Rem,
-        U_Mul_Hi,
-    }
-}
-crate::abi_struct! {
-    #[derive(AbiStruct)]
-    #[repr(C, align(4))]
-    #[abi(size = 16)]
-    pub struct Call {
-        #[abi(offset = 0)] pub r#field_0: Cfg,
-        #[abi(offset = 4)] pub r#flags: Call_flags,
-        #[abi(offset = 8)] pub r#cid: u32,
-        #[abi(offset = 12)] pub r#rets: [Node_Datatype; 4],
     }
 }
 crate::abi_struct! {
@@ -1174,12 +1176,11 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 64)]
+    #[abi(size = 48)]
     pub struct Regalloc_Spec {
         #[abi(offset = 0)] pub r#datatype_to_reg_kind: [Reg_Kind; 11],
         #[abi(offset = 24)] pub r#spill_boundary: Slice<isize>,
-        #[abi(offset = 40)] pub r#call_clobbers: Slice<Slice<i64>>,
-        #[abi(offset = 56)] pub r#collect_meta: *mut core::ffi::c_void,
+        #[abi(offset = 40)] pub r#collect_meta: *mut core::ffi::c_void,
     }
 }
 crate::abi_struct! {
@@ -1233,34 +1234,63 @@ crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(4))]
     #[abi(size = 4)]
-    pub struct Node_Output {
+    pub struct Cfg {
+        #[abi(offset = 0)] pub r#idepth: u32,
+    }
+}
+crate::abi_struct! {
+    #[derive(AbiStruct)]
+    #[repr(C, align(4))]
+    #[abi(size = 4)]
+    pub struct Call_flags {
         #[abi(offset = 0)] pub bytes: [u8; 4],
     }
 }
-impl Node_Output {
-    pub fn r#id(self) -> u64 {
+impl Call_flags {
+    pub fn r#ccid(self) -> u64 {
         let mut b = [0; 8];
         b[..4].copy_from_slice(&self.bytes);
-        (u64::from_le_bytes(b) >> 0) & 4194303
+        (u64::from_le_bytes(b) >> 0) & 67108863
     }
-    pub fn set_id(&mut self, value: u64) {
-        assert!(value <= 4194303);
+    pub fn set_ccid(&mut self, value: u64) {
+        assert!(value <= 67108863);
         let mut b = [0; 8];
         b[..4].copy_from_slice(&self.bytes);
-        let bits = (u64::from_le_bytes(b) & !(4194303u64 << 0)) | (value << 0);
+        let bits = (u64::from_le_bytes(b) & !(67108863u64 << 0)) | (value << 0);
         self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
     }
-    pub fn r#idx(self) -> u64 {
+    pub fn r#ret_count(self) -> u64 {
         let mut b = [0; 8];
         b[..4].copy_from_slice(&self.bytes);
-        (u64::from_le_bytes(b) >> 22) & 1023
+        (u64::from_le_bytes(b) >> 26) & 15
     }
-    pub fn set_idx(&mut self, value: u64) {
-        assert!(value <= 1023);
+    pub fn set_ret_count(&mut self, value: u64) {
+        assert!(value <= 15);
         let mut b = [0; 8];
         b[..4].copy_from_slice(&self.bytes);
-        let bits = (u64::from_le_bytes(b) & !(1023u64 << 22)) | (value << 22);
+        let bits = (u64::from_le_bytes(b) & !(15u64 << 26)) | (value << 26);
         self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
+    }
+    pub fn r#imported(self) -> u64 {
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        (u64::from_le_bytes(b) >> 30) & 1
+    }
+    pub fn set_imported(&mut self, value: u64) {
+        assert!(value <= 1);
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        let bits = (u64::from_le_bytes(b) & !(1u64 << 30)) | (value << 30);
+        self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
+    }
+}
+crate::abi_struct! {
+    #[derive(AbiStruct)]
+    #[repr(C, align(8))]
+    #[abi(size = 16)]
+    pub struct Efficiency_Stat {
+        #[abi(offset = 0)] pub r#total: isize,
+        #[abi(offset = 8)] pub r#ideal: isize,
     }
 }
 crate::abi_struct! {
@@ -1329,11 +1359,36 @@ crate::abi_struct! {
 }
 crate::abi_struct! {
     #[derive(AbiStruct)]
-    #[repr(C, align(8))]
-    #[abi(size = 16)]
-    pub struct Efficiency_Stat {
-        #[abi(offset = 0)] pub r#total: isize,
-        #[abi(offset = 8)] pub r#ideal: isize,
+    #[repr(C, align(4))]
+    #[abi(size = 4)]
+    pub struct Node_Output {
+        #[abi(offset = 0)] pub bytes: [u8; 4],
+    }
+}
+impl Node_Output {
+    pub fn r#id(self) -> u64 {
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        (u64::from_le_bytes(b) >> 0) & 4194303
+    }
+    pub fn set_id(&mut self, value: u64) {
+        assert!(value <= 4194303);
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        let bits = (u64::from_le_bytes(b) & !(4194303u64 << 0)) | (value << 0);
+        self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
+    }
+    pub fn r#idx(self) -> u64 {
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        (u64::from_le_bytes(b) >> 22) & 1023
+    }
+    pub fn set_idx(&mut self, value: u64) {
+        assert!(value <= 1023);
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        let bits = (u64::from_le_bytes(b) & !(1023u64 << 22)) | (value << 22);
+        self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
     }
 }
 crate::abi_enum! {
@@ -1356,6 +1411,12 @@ crate::abi_struct! {
         #[abi(offset = 12)] pub r#data_align: i32,
     }
 }
+pub type Opt_Config_select_types = u16;
+const _: () = assert!(core::mem::size_of::<Opt_Config_select_types>() == 2);
+const _: () = assert!(core::mem::align_of::<Opt_Config_select_types>() == 2);
+pub type Opt_Config_flags = u64;
+const _: () = assert!(core::mem::size_of::<Opt_Config_flags>() == 8);
+const _: () = assert!(core::mem::align_of::<Opt_Config_flags>() == 8);
 pub type Node_Spec_node_flags = u8;
 const _: () = assert!(core::mem::size_of::<Node_Spec_node_flags>() == 1);
 const _: () = assert!(core::mem::align_of::<Node_Spec_node_flags>() == 1);
@@ -1371,12 +1432,6 @@ crate::abi_struct! {
         #[abi(offset = 32)] pub r#pre_regalloc_hook: Pre_Regalloc_Hook,
     }
 }
-pub type Opt_Config_select_types = u16;
-const _: () = assert!(core::mem::size_of::<Opt_Config_select_types>() == 2);
-const _: () = assert!(core::mem::align_of::<Opt_Config_select_types>() == 2);
-pub type Opt_Config_flags = u64;
-const _: () = assert!(core::mem::size_of::<Opt_Config_flags>() == 8);
-const _: () = assert!(core::mem::align_of::<Opt_Config_flags>() == 8);
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(4))]
@@ -1384,60 +1439,6 @@ crate::abi_struct! {
     pub union ssa_If_State_branch {
         #[abi(offset = 0)] pub r#else_scope: Node_ID,
         #[abi(offset = 0)] pub r#then_scope: Node_ID,
-    }
-}
-crate::abi_struct! {
-    #[derive(AbiStruct)]
-    #[repr(C, align(4))]
-    #[abi(size = 4)]
-    pub struct Cfg {
-        #[abi(offset = 0)] pub r#idepth: u32,
-    }
-}
-crate::abi_struct! {
-    #[derive(AbiStruct)]
-    #[repr(C, align(4))]
-    #[abi(size = 4)]
-    pub struct Call_flags {
-        #[abi(offset = 0)] pub bytes: [u8; 4],
-    }
-}
-impl Call_flags {
-    pub fn r#ccid(self) -> u64 {
-        let mut b = [0; 8];
-        b[..4].copy_from_slice(&self.bytes);
-        (u64::from_le_bytes(b) >> 0) & 67108863
-    }
-    pub fn set_ccid(&mut self, value: u64) {
-        assert!(value <= 67108863);
-        let mut b = [0; 8];
-        b[..4].copy_from_slice(&self.bytes);
-        let bits = (u64::from_le_bytes(b) & !(67108863u64 << 0)) | (value << 0);
-        self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
-    }
-    pub fn r#ret_count(self) -> u64 {
-        let mut b = [0; 8];
-        b[..4].copy_from_slice(&self.bytes);
-        (u64::from_le_bytes(b) >> 26) & 15
-    }
-    pub fn set_ret_count(&mut self, value: u64) {
-        assert!(value <= 15);
-        let mut b = [0; 8];
-        b[..4].copy_from_slice(&self.bytes);
-        let bits = (u64::from_le_bytes(b) & !(15u64 << 26)) | (value << 26);
-        self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
-    }
-    pub fn r#imported(self) -> u64 {
-        let mut b = [0; 8];
-        b[..4].copy_from_slice(&self.bytes);
-        (u64::from_le_bytes(b) >> 30) & 1
-    }
-    pub fn set_imported(&mut self, value: u64) {
-        assert!(value <= 1);
-        let mut b = [0; 8];
-        b[..4].copy_from_slice(&self.bytes);
-        let bits = (u64::from_le_bytes(b) & !(1u64 << 30)) | (value << 30);
-        self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
     }
 }
 crate::abi_struct! {

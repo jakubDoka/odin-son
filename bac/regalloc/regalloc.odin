@@ -115,6 +115,16 @@ regalloc_round :: proc(
 	def_count: int
 	ctx.gmetas, def_count = prc.collect_meta(prc, ra, sched)
 
+	call_clobbers := make([][]i64, len(ra.cc_table))
+	for cc, i in ra.cc_table {
+		call_clobbers[i] = make([]i64, len(cc.caller_saved))
+		for list, j in cc.caller_saved {
+			for el in list {
+				call_clobbers[i][j] |= 1 << el.index
+			}
+		}
+	}
+
 	ctx.instr_placement = make([dynamic]Instr_Placement, block_base)
 
 	for bb, j in sched.bbs {
@@ -462,9 +472,9 @@ regalloc_round :: proc(
 			clobbers := ctx.gmetas[inode.gvn].clobbers
 			if inode.itype == .Call {
 				call := bac.get_extra(prc, inode, Call)
-				clobbers = ra.call_clobbers[call.ccid]
+				clobbers = call_clobbers[call.ccid]
 			} else if inode.itype in bac.CALLS {
-				clobbers = ra.call_clobbers[0]
+				clobbers = call_clobbers[0]
 			}
 
 			if len(clobbers) != 0 {
@@ -1200,8 +1210,8 @@ regalloc_round :: proc(
 				}
 			}
 
-			if len(ctx.ra.call_clobbers[0]) != 0 {
-				clobbs := ctx.ra.call_clobbers[0][lrg.mask.kind]
+			if len(call_clobbers[0]) != 0 {
+				clobbs := call_clobbers[0][lrg.mask.kind]
 				if lrg.mask.masks[0] & clobbs != 0 {
 					lrg.mask.masks[0] &= clobbs
 				}

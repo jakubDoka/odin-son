@@ -248,10 +248,7 @@ meta_of :: proc(
 	IOUT :: bac.INVALID_RM_INDEX
 
 	if node.gvn == 1 {
-		if ra.cc == nil {
-			ra.cc = &CC_TABLE[XELP_CC]
-		}
-
+		bac.ensure_cc(ra, CC_TABLE[:])
 		seed_rm_interner(ra)
 	}
 
@@ -336,7 +333,7 @@ meta_of :: proc(
 	case .Param:
 		return {out = bac.param_mask(prc, ra, node)}
 	case .Return:
-		return bac.cc_node_meta(prc, ra, node, CC_TABLE[:])
+		return bac.cc_node_meta(prc, ra, node)
 	case:
 		fmt.panicf("TODO: %v", node)
 	}

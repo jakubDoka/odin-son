@@ -13,6 +13,16 @@ pub use sys::Un_Op as UnOp;
 pub use sys::ssa_Loop_Control as LoopControl;
 pub use sys::ssa_Node_Type as NodeType;
 impl Proc<'_> {
+    pub unsafe fn r#delete_scope(&self, r#scope: NodeId) {
+        let result = unsafe { sys::bac_delete_scope(self.raw_ptr(), r#scope.0) };
+        result
+    }
+    pub unsafe fn r#merge_return(&self, r#args: &[NodeId]) -> NodeId {
+        let result =
+            unsafe { sys::bac_merge_return(self.raw_ptr(), sys::Slice::from(r#args).cast()) };
+        let result = NodeId(result);
+        result
+    }
     pub unsafe fn r#push_scope_value(
         &self,
         r#scope: NodeId,
@@ -30,18 +40,8 @@ impl Proc<'_> {
             unsafe { sys::bac_set_scope_value(self.raw_ptr(), r#scope.0, r#idx, r#value.0) };
         result
     }
-    pub unsafe fn r#delete_scope(&self, r#scope: NodeId) {
-        let result = unsafe { sys::bac_delete_scope(self.raw_ptr(), r#scope.0) };
-        result
-    }
     pub unsafe fn r#truncate_scope(&self, r#scope: NodeId, r#to_len: isize) {
         let result = unsafe { sys::bac_truncate_scope(self.raw_ptr(), r#scope.0, r#to_len) };
-        result
-    }
-    pub unsafe fn r#merge_return(&self, r#args: &[NodeId]) -> NodeId {
-        let result =
-            unsafe { sys::bac_merge_return(self.raw_ptr(), sys::Slice::from(r#args).cast()) };
-        let result = NodeId(result);
         result
     }
     pub unsafe fn r#loopopt(&self) -> bool {
@@ -52,8 +52,177 @@ impl Proc<'_> {
         let result = unsafe { sys::bac_memopt(self.raw_ptr()) };
         result
     }
-    pub unsafe fn r#add_local_addr(&self, r#name: &str, r#local: NodeId) -> NodeId {
-        let result = unsafe { sys::bac_add_local_addr(self.raw_ptr(), r#name.into(), r#local.0) };
+    pub unsafe fn r#add_always(&self, r#name: &str, r#inputs: &[NodeId]) -> NodeId {
+        let result = unsafe {
+            sys::bac_add_always(
+                self.raw_ptr(),
+                r#name.into(),
+                sys::Slice::from(r#inputs).cast(),
+            )
+        };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_bin_op(
+        &self,
+        r#name: &str,
+        r#type: BinOp,
+        r#dt: Datatype,
+        r#lhs: NodeId,
+        r#rhs: NodeId,
+        r#lane: Lane,
+    ) -> NodeId {
+        let result = unsafe {
+            sys::bac_add_bin_op(
+                self.raw_ptr(),
+                r#name.into(),
+                r#type,
+                r#dt,
+                r#lhs.0,
+                r#rhs.0,
+                r#lane,
+            )
+        };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_c_int(&self, r#name: &str, r#dt: Datatype, r#value: i64) -> NodeId {
+        let result = unsafe { sys::bac_add_c_int(self.raw_ptr(), r#name.into(), r#dt, r#value) };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_call(&self, r#name: &str, r#inputs: &[NodeId], r#extra: Call) -> NodeId {
+        let result = unsafe {
+            sys::bac_add_call(
+                self.raw_ptr(),
+                r#name.into(),
+                sys::Slice::from(r#inputs).cast(),
+                r#extra.0,
+            )
+        };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_call_end(&self, r#name: &str, r#call: NodeId) -> NodeId {
+        let result = unsafe { sys::bac_add_call_end(self.raw_ptr(), r#name.into(), r#call.0) };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_copy(
+        &self,
+        r#name: &str,
+        r#ctrl: NodeId,
+        r#mem: NodeId,
+        r#dst: NodeId,
+        r#src: NodeId,
+        r#size: NodeId,
+    ) -> NodeId {
+        let result = unsafe {
+            sys::bac_add_copy(
+                self.raw_ptr(),
+                r#name.into(),
+                r#ctrl.0,
+                r#mem.0,
+                r#dst.0,
+                r#src.0,
+                r#size.0,
+            )
+        };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_dbg_scope(&self, r#name: &str, r#inputs: &[NodeId]) -> NodeId {
+        let result = unsafe {
+            sys::bac_add_dbg_scope(
+                self.raw_ptr(),
+                r#name.into(),
+                sys::Slice::from(r#inputs).cast(),
+            )
+        };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_dbg_sym_decl(&self, r#name: &str) -> NodeId {
+        let result = unsafe { sys::bac_add_dbg_sym_decl(self.raw_ptr(), r#name.into()) };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_dbg_sym_update(
+        &self,
+        r#name: &str,
+        r#new_value: NodeId,
+        r#prev_update: NodeId,
+    ) -> NodeId {
+        let result = unsafe {
+            sys::bac_add_dbg_sym_update(
+                self.raw_ptr(),
+                r#name.into(),
+                r#new_value.0,
+                r#prev_update.0,
+            )
+        };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_else(&self, r#name: &str, r#ctrl: NodeId) -> NodeId {
+        let result = unsafe { sys::bac_add_else(self.raw_ptr(), r#name.into(), r#ctrl.0) };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_end(&self, r#name: &str, r#inputs: &[NodeId]) -> NodeId {
+        let result = unsafe {
+            sys::bac_add_end(
+                self.raw_ptr(),
+                r#name.into(),
+                sys::Slice::from(r#inputs).cast(),
+            )
+        };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_entry(&self, r#name: &str) -> NodeId {
+        let result = unsafe { sys::bac_add_entry(self.raw_ptr(), r#name.into()) };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_global(&self, r#name: &str, r#idx: u32) -> NodeId {
+        let result = unsafe { sys::bac_add_global(self.raw_ptr(), r#name.into(), r#idx) };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_global_addr(&self, r#name: &str, r#global: NodeId) -> NodeId {
+        let result = unsafe { sys::bac_add_global_addr(self.raw_ptr(), r#name.into(), r#global.0) };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_if(&self, r#name: &str, r#ctrl: NodeId, r#cond: NodeId) -> NodeId {
+        let result = unsafe { sys::bac_add_if(self.raw_ptr(), r#name.into(), r#ctrl.0, r#cond.0) };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_jump(&self, r#name: &str, r#ctrl: NodeId) -> NodeId {
+        let result = unsafe { sys::bac_add_jump(self.raw_ptr(), r#name.into(), r#ctrl.0) };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_load(
+        &self,
+        r#name: &str,
+        r#dt: Datatype,
+        r#ctrl: NodeId,
+        r#mem: NodeId,
+        r#addr: NodeId,
+    ) -> NodeId {
+        let result = unsafe {
+            sys::bac_add_load(
+                self.raw_ptr(),
+                r#name.into(),
+                r#dt,
+                r#ctrl.0,
+                r#mem.0,
+                r#addr.0,
+            )
+        };
         let result = NodeId(result);
         result
     }
@@ -62,13 +231,29 @@ impl Proc<'_> {
         let result = NodeId(result);
         result
     }
+    pub unsafe fn r#add_local_addr(&self, r#name: &str, r#local: NodeId) -> NodeId {
+        let result = unsafe { sys::bac_add_local_addr(self.raw_ptr(), r#name.into(), r#local.0) };
+        let result = NodeId(result);
+        result
+    }
     pub unsafe fn r#add_loop(&self, r#name: &str, r#ctrl: NodeId) -> NodeId {
         let result = unsafe { sys::bac_add_loop(self.raw_ptr(), r#name.into(), r#ctrl.0) };
         let result = NodeId(result);
         result
     }
-    pub unsafe fn r#add_jump(&self, r#name: &str, r#ctrl: NodeId) -> NodeId {
-        let result = unsafe { sys::bac_add_jump(self.raw_ptr(), r#name.into(), r#ctrl.0) };
+    pub unsafe fn r#add_mem(&self, r#name: &str, r#ctrl: NodeId) -> NodeId {
+        let result = unsafe { sys::bac_add_mem(self.raw_ptr(), r#name.into(), r#ctrl.0) };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_merge_mem(&self, r#name: &str, r#inputs: &[NodeId]) -> NodeId {
+        let result = unsafe {
+            sys::bac_add_merge_mem(
+                self.raw_ptr(),
+                r#name.into(),
+                sys::Slice::from(r#inputs).cast(),
+            )
+        };
         let result = NodeId(result);
         result
     }
@@ -234,44 +419,14 @@ impl Proc<'_> {
         let result = NodeId(result);
         result
     }
-    pub unsafe fn r#add_if(&self, r#name: &str, r#ctrl: NodeId, r#cond: NodeId) -> NodeId {
-        let result = unsafe { sys::bac_add_if(self.raw_ptr(), r#name.into(), r#ctrl.0, r#cond.0) };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_global_addr(&self, r#name: &str, r#global: NodeId) -> NodeId {
-        let result = unsafe { sys::bac_add_global_addr(self.raw_ptr(), r#name.into(), r#global.0) };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_load(
-        &self,
-        r#name: &str,
-        r#dt: Datatype,
-        r#ctrl: NodeId,
-        r#mem: NodeId,
-        r#addr: NodeId,
-    ) -> NodeId {
+    pub unsafe fn r#add_trap(&self, r#name: &str, r#inputs: &[NodeId]) -> NodeId {
         let result = unsafe {
-            sys::bac_add_load(
+            sys::bac_add_trap(
                 self.raw_ptr(),
                 r#name.into(),
-                r#dt,
-                r#ctrl.0,
-                r#mem.0,
-                r#addr.0,
+                sys::Slice::from(r#inputs).cast(),
             )
         };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_mem(&self, r#name: &str, r#ctrl: NodeId) -> NodeId {
-        let result = unsafe { sys::bac_add_mem(self.raw_ptr(), r#name.into(), r#ctrl.0) };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#apply_peep(&self, r#id: NodeId) -> NodeId {
-        let result = unsafe { sys::bac_apply_peep(self.raw_ptr(), r#id.0) };
         let result = NodeId(result);
         result
     }
@@ -293,6 +448,11 @@ impl Proc<'_> {
                 r#lane,
             )
         };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#apply_peep(&self, r#id: NodeId) -> NodeId {
+        let result = unsafe { sys::bac_apply_peep(self.raw_ptr(), r#id.0) };
         let result = NodeId(result);
         result
     }
@@ -324,70 +484,8 @@ impl Proc<'_> {
         let result = (NodeId(out0), result);
         result
     }
-    pub unsafe fn r#add_end(&self, r#name: &str, r#inputs: &[NodeId]) -> NodeId {
-        let result = unsafe {
-            sys::bac_add_end(
-                self.raw_ptr(),
-                r#name.into(),
-                sys::Slice::from(r#inputs).cast(),
-            )
-        };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_dbg_sym_update(
-        &self,
-        r#name: &str,
-        r#new_value: NodeId,
-        r#prev_update: NodeId,
-    ) -> NodeId {
-        let result = unsafe {
-            sys::bac_add_dbg_sym_update(
-                self.raw_ptr(),
-                r#name.into(),
-                r#new_value.0,
-                r#prev_update.0,
-            )
-        };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_else(&self, r#name: &str, r#ctrl: NodeId) -> NodeId {
-        let result = unsafe { sys::bac_add_else(self.raw_ptr(), r#name.into(), r#ctrl.0) };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_entry(&self, r#name: &str) -> NodeId {
-        let result = unsafe { sys::bac_add_entry(self.raw_ptr(), r#name.into()) };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_copy(
-        &self,
-        r#name: &str,
-        r#ctrl: NodeId,
-        r#mem: NodeId,
-        r#dst: NodeId,
-        r#src: NodeId,
-        r#size: NodeId,
-    ) -> NodeId {
-        let result = unsafe {
-            sys::bac_add_copy(
-                self.raw_ptr(),
-                r#name.into(),
-                r#ctrl.0,
-                r#mem.0,
-                r#dst.0,
-                r#src.0,
-                r#size.0,
-            )
-        };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_call_end(&self, r#name: &str, r#call: NodeId) -> NodeId {
-        let result = unsafe { sys::bac_add_call_end(self.raw_ptr(), r#name.into(), r#call.0) };
-        let result = NodeId(result);
+    pub unsafe fn r#pin(&self, r#id: NodeId) {
+        let result = unsafe { sys::bac_pin(self.raw_ptr(), r#id.0) };
         result
     }
     pub unsafe fn r#set_input(
@@ -409,16 +507,12 @@ impl Proc<'_> {
         let result = NodeId(result);
         result
     }
-    pub unsafe fn r#pin(&self, r#id: NodeId) {
-        let result = unsafe { sys::bac_pin(self.raw_ptr(), r#id.0) };
+    pub unsafe fn r#set_local_size(&self, r#loc: NodeId, r#size: i32) {
+        let result = unsafe { sys::bac_set_local_size(self.raw_ptr(), r#loc.0, r#size) };
         result
     }
     pub unsafe fn r#unpin(&self, r#id: NodeId, r#no_delete: bool) {
         let result = unsafe { sys::bac_unpin(self.raw_ptr(), r#id.0, r#no_delete) };
-        result
-    }
-    pub unsafe fn r#set_local_size(&self, r#loc: NodeId, r#size: i32) {
-        let result = unsafe { sys::bac_set_local_size(self.raw_ptr(), r#loc.0, r#size) };
         result
     }
     pub unsafe fn r#add_arbitrary_load(
@@ -436,6 +530,31 @@ impl Proc<'_> {
                 r#cfg.0,
                 r#mem.0,
                 r#addr.0,
+                r#rsize,
+                r#extra_offset,
+                r#unit,
+            )
+        };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_arbitrary_store(
+        &self,
+        r#cfg: NodeId,
+        r#mem: NodeId,
+        r#addr: NodeId,
+        r#rvalue: NodeId,
+        r#rsize: isize,
+        r#extra_offset: isize,
+        r#unit: Datatype,
+    ) -> NodeId {
+        let result = unsafe {
+            sys::bac_add_arbitrary_store(
+                self.raw_ptr(),
+                r#cfg.0,
+                r#mem.0,
+                r#addr.0,
+                r#rvalue.0,
                 r#rsize,
                 r#extra_offset,
                 r#unit,
@@ -467,6 +586,11 @@ impl Proc<'_> {
         let result = NodeId(result);
         result
     }
+    pub unsafe fn r#add_field_offset(&self, r#base: NodeId, r#offset: isize) -> NodeId {
+        let result = unsafe { sys::bac_add_field_offset(self.raw_ptr(), r#base.0, r#offset) };
+        let result = NodeId(result);
+        result
+    }
     pub unsafe fn r#add_field_store(
         &self,
         r#name: &str,
@@ -490,41 +614,6 @@ impl Proc<'_> {
         let result = NodeId(result);
         result
     }
-    pub unsafe fn r#add_arbitrary_store(
-        &self,
-        r#cfg: NodeId,
-        r#mem: NodeId,
-        r#addr: NodeId,
-        r#rvalue: NodeId,
-        r#rsize: isize,
-        r#extra_offset: isize,
-        r#unit: Datatype,
-    ) -> NodeId {
-        let result = unsafe {
-            sys::bac_add_arbitrary_store(
-                self.raw_ptr(),
-                r#cfg.0,
-                r#mem.0,
-                r#addr.0,
-                r#rvalue.0,
-                r#rsize,
-                r#extra_offset,
-                r#unit,
-            )
-        };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_scope(&self, r#name: &str, r#cfg: NodeId) -> NodeId {
-        let result = unsafe { sys::bac_add_scope(self.raw_ptr(), r#name.into(), r#cfg.0) };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_field_offset(&self, r#base: NodeId, r#offset: isize) -> NodeId {
-        let result = unsafe { sys::bac_add_field_offset(self.raw_ptr(), r#base.0, r#offset) };
-        let result = NodeId(result);
-        result
-    }
     pub unsafe fn r#add_lazy_phi(
         &self,
         r#name: &str,
@@ -534,6 +623,11 @@ impl Proc<'_> {
     ) -> NodeId {
         let result =
             unsafe { sys::bac_add_lazy_phi(self.raw_ptr(), r#name.into(), r#dt, r#reg.0, r#lhs.0) };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_scope(&self, r#name: &str, r#cfg: NodeId) -> NodeId {
+        let result = unsafe { sys::bac_add_scope(self.raw_ptr(), r#name.into(), r#cfg.0) };
         let result = NodeId(result);
         result
     }
@@ -584,100 +678,6 @@ impl Proc<'_> {
         };
         result
     }
-    pub unsafe fn r#add_dbg_scope(&self, r#name: &str, r#inputs: &[NodeId]) -> NodeId {
-        let result = unsafe {
-            sys::bac_add_dbg_scope(
-                self.raw_ptr(),
-                r#name.into(),
-                sys::Slice::from(r#inputs).cast(),
-            )
-        };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_c_int(&self, r#name: &str, r#dt: Datatype, r#value: i64) -> NodeId {
-        let result = unsafe { sys::bac_add_c_int(self.raw_ptr(), r#name.into(), r#dt, r#value) };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_always(&self, r#name: &str, r#inputs: &[NodeId]) -> NodeId {
-        let result = unsafe {
-            sys::bac_add_always(
-                self.raw_ptr(),
-                r#name.into(),
-                sys::Slice::from(r#inputs).cast(),
-            )
-        };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_bin_op(
-        &self,
-        r#name: &str,
-        r#type: BinOp,
-        r#dt: Datatype,
-        r#lhs: NodeId,
-        r#rhs: NodeId,
-        r#lane: Lane,
-    ) -> NodeId {
-        let result = unsafe {
-            sys::bac_add_bin_op(
-                self.raw_ptr(),
-                r#name.into(),
-                r#type,
-                r#dt,
-                r#lhs.0,
-                r#rhs.0,
-                r#lane,
-            )
-        };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_call(&self, r#name: &str, r#inputs: &[NodeId], r#extra: Call) -> NodeId {
-        let result = unsafe {
-            sys::bac_add_call(
-                self.raw_ptr(),
-                r#name.into(),
-                sys::Slice::from(r#inputs).cast(),
-                r#extra.0,
-            )
-        };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_dbg_sym_decl(&self, r#name: &str) -> NodeId {
-        let result = unsafe { sys::bac_add_dbg_sym_decl(self.raw_ptr(), r#name.into()) };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_global(&self, r#name: &str, r#idx: u32) -> NodeId {
-        let result = unsafe { sys::bac_add_global(self.raw_ptr(), r#name.into(), r#idx) };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_merge_mem(&self, r#name: &str, r#inputs: &[NodeId]) -> NodeId {
-        let result = unsafe {
-            sys::bac_add_merge_mem(
-                self.raw_ptr(),
-                r#name.into(),
-                sys::Slice::from(r#inputs).cast(),
-            )
-        };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_trap(&self, r#name: &str, r#inputs: &[NodeId]) -> NodeId {
-        let result = unsafe {
-            sys::bac_add_trap(
-                self.raw_ptr(),
-                r#name.into(),
-                sys::Slice::from(r#inputs).cast(),
-            )
-        };
-        let result = NodeId(result);
-        result
-    }
     pub unsafe fn r#end_loop(&self, r#node_scope: &mut NodeId, r#state: &mut sys::ssa_Loop_State) {
         let result = unsafe {
             sys::bac_end_loop(
@@ -686,6 +686,24 @@ impl Proc<'_> {
                 r#state,
             )
         };
+        result
+    }
+    pub unsafe fn r#get_scope_value(&self, r#scope: NodeId, r#idx: isize) -> NodeId {
+        let result = unsafe { sys::bac_get_scope_value(self.raw_ptr(), r#scope.0, r#idx) };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#make_call(&self, r#args: &[NodeId], r#extra: Call) -> (NodeId, NodeId) {
+        let mut out0 = Default::default();
+        let result = unsafe {
+            sys::bac_make_call(
+                self.raw_ptr(),
+                sys::Slice::from(r#args).cast(),
+                r#extra.0,
+                &mut out0,
+            )
+        };
+        let result = (NodeId(out0), NodeId(result));
         result
     }
     pub unsafe fn r#start_else(&self, r#then_scope: &mut NodeId, r#state: &mut sys::ssa_If_State) {
@@ -705,24 +723,6 @@ impl Proc<'_> {
         r#cond: NodeId,
     ) {
         let result = unsafe { sys::bac_start_if(self.raw_ptr(), r#scope.0, r#state, r#cond.0) };
-        result
-    }
-    pub unsafe fn r#make_call(&self, r#args: &[NodeId], r#extra: Call) -> (NodeId, NodeId) {
-        let mut out0 = Default::default();
-        let result = unsafe {
-            sys::bac_make_call(
-                self.raw_ptr(),
-                sys::Slice::from(r#args).cast(),
-                r#extra.0,
-                &mut out0,
-            )
-        };
-        let result = (NodeId(out0), NodeId(result));
-        result
-    }
-    pub unsafe fn r#get_scope_value(&self, r#scope: NodeId, r#idx: isize) -> NodeId {
-        let result = unsafe { sys::bac_get_scope_value(self.raw_ptr(), r#scope.0, r#idx) };
-        let result = NodeId(result);
         result
     }
     pub unsafe fn r#start_loop(&self, r#scope: NodeId, r#state: &mut sys::ssa_Loop_State) {
@@ -745,6 +745,18 @@ impl Proc<'_> {
     }
 }
 impl Builder<'_> {
+    pub fn r#delete_scope(&self, r#scope: &Node) {
+        let r#scope = self.check(r#scope);
+        let result = unsafe { self.proc.r#delete_scope(r#scope) };
+        result
+    }
+    pub fn r#merge_return(&self, r#args: &[&Node]) -> &Node {
+        self.proc.with_node_ids(r#args, |r#args| {
+            let result = unsafe { self.proc.r#merge_return(r#args) };
+            let result = unsafe { self.proc.get_node(result) };
+            result
+        })
+    }
     pub fn r#push_scope_value(
         &self,
         r#scope: &Node,
@@ -766,22 +778,10 @@ impl Builder<'_> {
         let result = unsafe { self.proc.r#set_scope_value(r#scope, r#idx, r#value) };
         result
     }
-    pub fn r#delete_scope(&self, r#scope: &Node) {
-        let r#scope = self.check(r#scope);
-        let result = unsafe { self.proc.r#delete_scope(r#scope) };
-        result
-    }
     pub fn r#truncate_scope(&self, r#scope: &Node, r#to_len: isize) {
         let r#scope = self.check(r#scope);
         let result = unsafe { self.proc.r#truncate_scope(r#scope, r#to_len) };
         result
-    }
-    pub fn r#merge_return(&self, r#args: &[&Node]) -> &Node {
-        self.proc.with_node_ids(r#args, |r#args| {
-            let result = unsafe { self.proc.r#merge_return(r#args) };
-            let result = unsafe { self.proc.get_node(result) };
-            result
-        })
     }
     pub fn r#loopopt(&self) -> bool {
         let result = unsafe { self.proc.r#loopopt() };
@@ -791,9 +791,151 @@ impl Builder<'_> {
         let result = unsafe { self.proc.r#memopt() };
         result
     }
-    pub fn r#add_local_addr(&self, r#name: &'static str, r#local: &Node) -> &Node {
-        let r#local = self.check(r#local);
-        let result = unsafe { self.proc.r#add_local_addr(r#name, r#local) };
+    pub fn r#add_always(&self, r#name: &'static str, r#inputs: &[&Node]) -> &Node {
+        self.proc.with_node_ids(r#inputs, |r#inputs| {
+            let result = unsafe { self.proc.r#add_always(r#name, r#inputs) };
+            let result = unsafe { self.proc.get_node(result) };
+            result
+        })
+    }
+    pub fn r#add_bin_op(
+        &self,
+        r#name: &'static str,
+        r#type: BinOp,
+        r#dt: Datatype,
+        r#lhs: &Node,
+        r#rhs: &Node,
+        r#lane: Lane,
+    ) -> &Node {
+        let r#lhs = self.check(r#lhs);
+        let r#rhs = self.check(r#rhs);
+        let result = unsafe {
+            self.proc
+                .r#add_bin_op(r#name, r#type, r#dt, r#lhs, r#rhs, r#lane)
+        };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
+    pub fn r#add_c_int(&self, r#name: &'static str, r#dt: Datatype, r#value: i64) -> &Node {
+        let result = unsafe { self.proc.r#add_c_int(r#name, r#dt, r#value) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
+    pub fn r#add_call(&self, r#name: &'static str, r#inputs: &[&Node], r#extra: Call) -> &Node {
+        self.proc.with_node_ids(r#inputs, |r#inputs| {
+            let result = unsafe { self.proc.r#add_call(r#name, r#inputs, r#extra) };
+            let result = unsafe { self.proc.get_node(result) };
+            result
+        })
+    }
+    pub fn r#add_call_end(&self, r#name: &'static str, r#call: &Node) -> &Node {
+        let r#call = self.check(r#call);
+        let result = unsafe { self.proc.r#add_call_end(r#name, r#call) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
+    pub fn r#add_copy(
+        &self,
+        r#name: &'static str,
+        r#ctrl: &Node,
+        r#mem: &Node,
+        r#dst: &Node,
+        r#src: &Node,
+        r#size: &Node,
+    ) -> &Node {
+        let r#ctrl = self.check(r#ctrl);
+        let r#mem = self.check(r#mem);
+        let r#dst = self.check(r#dst);
+        let r#src = self.check(r#src);
+        let r#size = self.check(r#size);
+        let result = unsafe {
+            self.proc
+                .r#add_copy(r#name, r#ctrl, r#mem, r#dst, r#src, r#size)
+        };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
+    pub fn r#add_dbg_scope(&self, r#name: &'static str, r#inputs: &[&Node]) -> &Node {
+        self.proc.with_node_ids(r#inputs, |r#inputs| {
+            let result = unsafe { self.proc.r#add_dbg_scope(r#name, r#inputs) };
+            let result = unsafe { self.proc.get_node(result) };
+            result
+        })
+    }
+    pub fn r#add_dbg_sym_decl(&self, r#name: &'static str) -> &Node {
+        let result = unsafe { self.proc.r#add_dbg_sym_decl(r#name) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
+    pub fn r#add_dbg_sym_update(
+        &self,
+        r#name: &'static str,
+        r#new_value: &Node,
+        r#prev_update: &Node,
+    ) -> &Node {
+        let r#new_value = self.check(r#new_value);
+        let r#prev_update = self.check(r#prev_update);
+        let result = unsafe {
+            self.proc
+                .r#add_dbg_sym_update(r#name, r#new_value, r#prev_update)
+        };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
+    pub fn r#add_else(&self, r#name: &'static str, r#ctrl: &Node) -> &Node {
+        let r#ctrl = self.check(r#ctrl);
+        let result = unsafe { self.proc.r#add_else(r#name, r#ctrl) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
+    pub fn r#add_end(&self, r#name: &'static str, r#inputs: &[&Node]) -> &Node {
+        self.proc.with_node_ids(r#inputs, |r#inputs| {
+            let result = unsafe { self.proc.r#add_end(r#name, r#inputs) };
+            let result = unsafe { self.proc.get_node(result) };
+            result
+        })
+    }
+    pub fn r#add_entry(&self, r#name: &'static str) -> &Node {
+        let result = unsafe { self.proc.r#add_entry(r#name) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
+    pub fn r#add_global(&self, r#name: &'static str, r#idx: u32) -> &Node {
+        let result = unsafe { self.proc.r#add_global(r#name, r#idx) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
+    pub fn r#add_global_addr(&self, r#name: &'static str, r#global: &Node) -> &Node {
+        let r#global = self.check(r#global);
+        let result = unsafe { self.proc.r#add_global_addr(r#name, r#global) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
+    pub fn r#add_if(&self, r#name: &'static str, r#ctrl: &Node, r#cond: &Node) -> &Node {
+        let r#ctrl = self.check(r#ctrl);
+        let r#cond = self.check(r#cond);
+        let result = unsafe { self.proc.r#add_if(r#name, r#ctrl, r#cond) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
+    pub fn r#add_jump(&self, r#name: &'static str, r#ctrl: &Node) -> &Node {
+        let r#ctrl = self.check(r#ctrl);
+        let result = unsafe { self.proc.r#add_jump(r#name, r#ctrl) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
+    pub fn r#add_load(
+        &self,
+        r#name: &'static str,
+        r#dt: Datatype,
+        r#ctrl: &Node,
+        r#mem: &Node,
+        r#addr: &Node,
+    ) -> &Node {
+        let r#ctrl = self.check(r#ctrl);
+        let r#mem = self.check(r#mem);
+        let r#addr = self.check(r#addr);
+        let result = unsafe { self.proc.r#add_load(r#name, r#dt, r#ctrl, r#mem, r#addr) };
         let result = unsafe { self.proc.get_node(result) };
         result
     }
@@ -803,17 +945,30 @@ impl Builder<'_> {
         let result = unsafe { self.proc.get_node(result) };
         result
     }
+    pub fn r#add_local_addr(&self, r#name: &'static str, r#local: &Node) -> &Node {
+        let r#local = self.check(r#local);
+        let result = unsafe { self.proc.r#add_local_addr(r#name, r#local) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
     pub fn r#add_loop(&self, r#name: &'static str, r#ctrl: &Node) -> &Node {
         let r#ctrl = self.check(r#ctrl);
         let result = unsafe { self.proc.r#add_loop(r#name, r#ctrl) };
         let result = unsafe { self.proc.get_node(result) };
         result
     }
-    pub fn r#add_jump(&self, r#name: &'static str, r#ctrl: &Node) -> &Node {
+    pub fn r#add_mem(&self, r#name: &'static str, r#ctrl: &Node) -> &Node {
         let r#ctrl = self.check(r#ctrl);
-        let result = unsafe { self.proc.r#add_jump(r#name, r#ctrl) };
+        let result = unsafe { self.proc.r#add_mem(r#name, r#ctrl) };
         let result = unsafe { self.proc.get_node(result) };
         result
+    }
+    pub fn r#add_merge_mem(&self, r#name: &'static str, r#inputs: &[&Node]) -> &Node {
+        self.proc.with_node_ids(r#inputs, |r#inputs| {
+            let result = unsafe { self.proc.r#add_merge_mem(r#name, r#inputs) };
+            let result = unsafe { self.proc.get_node(result) };
+            result
+        })
     }
     pub fn r#add_param(
         &self,
@@ -960,45 +1115,12 @@ impl Builder<'_> {
         let result = unsafe { self.proc.get_node(result) };
         result
     }
-    pub fn r#add_if(&self, r#name: &'static str, r#ctrl: &Node, r#cond: &Node) -> &Node {
-        let r#ctrl = self.check(r#ctrl);
-        let r#cond = self.check(r#cond);
-        let result = unsafe { self.proc.r#add_if(r#name, r#ctrl, r#cond) };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#add_global_addr(&self, r#name: &'static str, r#global: &Node) -> &Node {
-        let r#global = self.check(r#global);
-        let result = unsafe { self.proc.r#add_global_addr(r#name, r#global) };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#add_load(
-        &self,
-        r#name: &'static str,
-        r#dt: Datatype,
-        r#ctrl: &Node,
-        r#mem: &Node,
-        r#addr: &Node,
-    ) -> &Node {
-        let r#ctrl = self.check(r#ctrl);
-        let r#mem = self.check(r#mem);
-        let r#addr = self.check(r#addr);
-        let result = unsafe { self.proc.r#add_load(r#name, r#dt, r#ctrl, r#mem, r#addr) };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#add_mem(&self, r#name: &'static str, r#ctrl: &Node) -> &Node {
-        let r#ctrl = self.check(r#ctrl);
-        let result = unsafe { self.proc.r#add_mem(r#name, r#ctrl) };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#apply_peep(&self, r#id: &Node) -> &Node {
-        let r#id = self.check(r#id);
-        let result = unsafe { self.proc.r#apply_peep(r#id) };
-        let result = unsafe { self.proc.get_node(result) };
-        result
+    pub fn r#add_trap(&self, r#name: &'static str, r#inputs: &[&Node]) -> &Node {
+        self.proc.with_node_ids(r#inputs, |r#inputs| {
+            let result = unsafe { self.proc.r#add_trap(r#name, r#inputs) };
+            let result = unsafe { self.proc.get_node(result) };
+            result
+        })
     }
     pub fn r#add_un_op(
         &self,
@@ -1010,6 +1132,12 @@ impl Builder<'_> {
     ) -> &Node {
         let r#oprnd = self.check(r#oprnd);
         let result = unsafe { self.proc.r#add_un_op(r#name, r#type, r#dt, r#oprnd, r#lane) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
+    pub fn r#apply_peep(&self, r#id: &Node) -> &Node {
+        let r#id = self.check(r#id);
+        let result = unsafe { self.proc.r#apply_peep(r#id) };
         let result = unsafe { self.proc.get_node(result) };
         result
     }
@@ -1040,64 +1168,9 @@ impl Builder<'_> {
         let result = (unsafe { self.proc.get_node(result.0) }, result.1);
         result
     }
-    pub fn r#add_end(&self, r#name: &'static str, r#inputs: &[&Node]) -> &Node {
-        self.proc.with_node_ids(r#inputs, |r#inputs| {
-            let result = unsafe { self.proc.r#add_end(r#name, r#inputs) };
-            let result = unsafe { self.proc.get_node(result) };
-            result
-        })
-    }
-    pub fn r#add_dbg_sym_update(
-        &self,
-        r#name: &'static str,
-        r#new_value: &Node,
-        r#prev_update: &Node,
-    ) -> &Node {
-        let r#new_value = self.check(r#new_value);
-        let r#prev_update = self.check(r#prev_update);
-        let result = unsafe {
-            self.proc
-                .r#add_dbg_sym_update(r#name, r#new_value, r#prev_update)
-        };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#add_else(&self, r#name: &'static str, r#ctrl: &Node) -> &Node {
-        let r#ctrl = self.check(r#ctrl);
-        let result = unsafe { self.proc.r#add_else(r#name, r#ctrl) };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#add_entry(&self, r#name: &'static str) -> &Node {
-        let result = unsafe { self.proc.r#add_entry(r#name) };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#add_copy(
-        &self,
-        r#name: &'static str,
-        r#ctrl: &Node,
-        r#mem: &Node,
-        r#dst: &Node,
-        r#src: &Node,
-        r#size: &Node,
-    ) -> &Node {
-        let r#ctrl = self.check(r#ctrl);
-        let r#mem = self.check(r#mem);
-        let r#dst = self.check(r#dst);
-        let r#src = self.check(r#src);
-        let r#size = self.check(r#size);
-        let result = unsafe {
-            self.proc
-                .r#add_copy(r#name, r#ctrl, r#mem, r#dst, r#src, r#size)
-        };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#add_call_end(&self, r#name: &'static str, r#call: &Node) -> &Node {
-        let r#call = self.check(r#call);
-        let result = unsafe { self.proc.r#add_call_end(r#name, r#call) };
-        let result = unsafe { self.proc.get_node(result) };
+    pub fn r#pin(&self, r#id: &Node) {
+        let r#id = self.check(r#id);
+        let result = unsafe { self.proc.r#pin(r#id) };
         result
     }
     pub fn r#set_input(
@@ -1116,19 +1189,14 @@ impl Builder<'_> {
         let result = unsafe { self.proc.get_node(result) };
         result
     }
-    pub fn r#pin(&self, r#id: &Node) {
-        let r#id = self.check(r#id);
-        let result = unsafe { self.proc.r#pin(r#id) };
+    pub fn r#set_local_size(&self, r#loc: &Node, r#size: i32) {
+        let r#loc = self.check(r#loc);
+        let result = unsafe { self.proc.r#set_local_size(r#loc, r#size) };
         result
     }
     pub fn r#unpin(&self, r#id: &Node, r#no_delete: bool) {
         let r#id = self.check(r#id);
         let result = unsafe { self.proc.r#unpin(r#id, r#no_delete) };
-        result
-    }
-    pub fn r#set_local_size(&self, r#loc: &Node, r#size: i32) {
-        let r#loc = self.check(r#loc);
-        let result = unsafe { self.proc.r#set_local_size(r#loc, r#size) };
         result
     }
     pub fn r#add_arbitrary_load(
@@ -1146,45 +1214,6 @@ impl Builder<'_> {
         let result = unsafe {
             self.proc
                 .r#add_arbitrary_load(r#cfg, r#mem, r#addr, r#rsize, r#extra_offset, r#unit)
-        };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#add_field_load(
-        &self,
-        r#name: &'static str,
-        r#dt: Datatype,
-        r#cfg: &Node,
-        r#mem: &Node,
-        r#base: &Node,
-        r#offset: isize,
-    ) -> &Node {
-        let r#cfg = self.check(r#cfg);
-        let r#mem = self.check(r#mem);
-        let r#base = self.check(r#base);
-        let result = unsafe {
-            self.proc
-                .r#add_field_load(r#name, r#dt, r#cfg, r#mem, r#base, r#offset)
-        };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#add_field_store(
-        &self,
-        r#name: &'static str,
-        r#cfg: &Node,
-        r#mem: &Node,
-        r#base: &Node,
-        r#offset: isize,
-        r#value: &Node,
-    ) -> &Node {
-        let r#cfg = self.check(r#cfg);
-        let r#mem = self.check(r#mem);
-        let r#base = self.check(r#base);
-        let r#value = self.check(r#value);
-        let result = unsafe {
-            self.proc
-                .r#add_field_store(r#name, r#cfg, r#mem, r#base, r#offset, r#value)
         };
         let result = unsafe { self.proc.get_node(result) };
         result
@@ -1217,15 +1246,48 @@ impl Builder<'_> {
         let result = unsafe { self.proc.get_node(result) };
         result
     }
-    pub fn r#add_scope(&self, r#name: &'static str, r#cfg: &Node) -> &Node {
+    pub fn r#add_field_load(
+        &self,
+        r#name: &'static str,
+        r#dt: Datatype,
+        r#cfg: &Node,
+        r#mem: &Node,
+        r#base: &Node,
+        r#offset: isize,
+    ) -> &Node {
         let r#cfg = self.check(r#cfg);
-        let result = unsafe { self.proc.r#add_scope(r#name, r#cfg) };
+        let r#mem = self.check(r#mem);
+        let r#base = self.check(r#base);
+        let result = unsafe {
+            self.proc
+                .r#add_field_load(r#name, r#dt, r#cfg, r#mem, r#base, r#offset)
+        };
         let result = unsafe { self.proc.get_node(result) };
         result
     }
     pub fn r#add_field_offset(&self, r#base: &Node, r#offset: isize) -> &Node {
         let r#base = self.check(r#base);
         let result = unsafe { self.proc.r#add_field_offset(r#base, r#offset) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
+    pub fn r#add_field_store(
+        &self,
+        r#name: &'static str,
+        r#cfg: &Node,
+        r#mem: &Node,
+        r#base: &Node,
+        r#offset: isize,
+        r#value: &Node,
+    ) -> &Node {
+        let r#cfg = self.check(r#cfg);
+        let r#mem = self.check(r#mem);
+        let r#base = self.check(r#base);
+        let r#value = self.check(r#value);
+        let result = unsafe {
+            self.proc
+                .r#add_field_store(r#name, r#cfg, r#mem, r#base, r#offset, r#value)
+        };
         let result = unsafe { self.proc.get_node(result) };
         result
     }
@@ -1242,6 +1304,12 @@ impl Builder<'_> {
         let result = unsafe { self.proc.get_node(result) };
         result
     }
+    pub fn r#add_scope(&self, r#name: &'static str, r#cfg: &Node) -> &Node {
+        let r#cfg = self.check(r#cfg);
+        let result = unsafe { self.proc.r#add_scope(r#name, r#cfg) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
     pub fn r#compute_index_offset(&self, r#base: &Node, r#index: &Node, r#stride: i64) -> &Node {
         let r#base = self.check(r#base);
         let r#index = self.check(r#index);
@@ -1254,73 +1322,11 @@ impl Builder<'_> {
         let result = unsafe { self.proc.r#decl_local(r#loc, r#name, r#type) };
         result
     }
-    pub fn r#add_dbg_scope(&self, r#name: &'static str, r#inputs: &[&Node]) -> &Node {
-        self.proc.with_node_ids(r#inputs, |r#inputs| {
-            let result = unsafe { self.proc.r#add_dbg_scope(r#name, r#inputs) };
-            let result = unsafe { self.proc.get_node(result) };
-            result
-        })
-    }
-    pub fn r#add_c_int(&self, r#name: &'static str, r#dt: Datatype, r#value: i64) -> &Node {
-        let result = unsafe { self.proc.r#add_c_int(r#name, r#dt, r#value) };
+    pub fn r#get_scope_value(&self, r#scope: &Node, r#idx: isize) -> &Node {
+        let r#scope = self.check(r#scope);
+        let result = unsafe { self.proc.r#get_scope_value(r#scope, r#idx) };
         let result = unsafe { self.proc.get_node(result) };
         result
-    }
-    pub fn r#add_always(&self, r#name: &'static str, r#inputs: &[&Node]) -> &Node {
-        self.proc.with_node_ids(r#inputs, |r#inputs| {
-            let result = unsafe { self.proc.r#add_always(r#name, r#inputs) };
-            let result = unsafe { self.proc.get_node(result) };
-            result
-        })
-    }
-    pub fn r#add_bin_op(
-        &self,
-        r#name: &'static str,
-        r#type: BinOp,
-        r#dt: Datatype,
-        r#lhs: &Node,
-        r#rhs: &Node,
-        r#lane: Lane,
-    ) -> &Node {
-        let r#lhs = self.check(r#lhs);
-        let r#rhs = self.check(r#rhs);
-        let result = unsafe {
-            self.proc
-                .r#add_bin_op(r#name, r#type, r#dt, r#lhs, r#rhs, r#lane)
-        };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#add_call(&self, r#name: &'static str, r#inputs: &[&Node], r#extra: Call) -> &Node {
-        self.proc.with_node_ids(r#inputs, |r#inputs| {
-            let result = unsafe { self.proc.r#add_call(r#name, r#inputs, r#extra) };
-            let result = unsafe { self.proc.get_node(result) };
-            result
-        })
-    }
-    pub fn r#add_dbg_sym_decl(&self, r#name: &'static str) -> &Node {
-        let result = unsafe { self.proc.r#add_dbg_sym_decl(r#name) };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#add_global(&self, r#name: &'static str, r#idx: u32) -> &Node {
-        let result = unsafe { self.proc.r#add_global(r#name, r#idx) };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#add_merge_mem(&self, r#name: &'static str, r#inputs: &[&Node]) -> &Node {
-        self.proc.with_node_ids(r#inputs, |r#inputs| {
-            let result = unsafe { self.proc.r#add_merge_mem(r#name, r#inputs) };
-            let result = unsafe { self.proc.get_node(result) };
-            result
-        })
-    }
-    pub fn r#add_trap(&self, r#name: &'static str, r#inputs: &[&Node]) -> &Node {
-        self.proc.with_node_ids(r#inputs, |r#inputs| {
-            let result = unsafe { self.proc.r#add_trap(r#name, r#inputs) };
-            let result = unsafe { self.proc.get_node(result) };
-            result
-        })
     }
     pub fn r#make_call(&self, r#args: &[&Node], r#extra: Call) -> (&Node, &Node) {
         self.proc.with_node_ids(r#args, |r#args| {
@@ -1330,12 +1336,6 @@ impl Builder<'_> {
             });
             result
         })
-    }
-    pub fn r#get_scope_value(&self, r#scope: &Node, r#idx: isize) -> &Node {
-        let r#scope = self.check(r#scope);
-        let result = unsafe { self.proc.r#get_scope_value(r#scope, r#idx) };
-        let result = unsafe { self.proc.get_node(result) };
-        result
     }
 }
 impl<'p, 'a> IfState<'p, 'a> {

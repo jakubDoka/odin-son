@@ -85,7 +85,7 @@ Peep_Fn :: proc(_: Peep_Ctx, _: Expanded_Node) -> Maybe(Node_ID)
 Sccp_Compute_Fn :: proc(_: ^Proc, _: Expanded_Node) -> Lattice
 
 Codegen_Spec :: struct {
-	emit_proc:      proc(_: Codegen_Emit_Ctx) -> Codegen_Emit_Output,
+	emit_proc:          proc(_: Codegen_Emit_Ctx) -> Codegen_Emit_Output,
 	sccp_compute:       Sccp_Compute_Fn,
 	peep:               Peep_Fn,
 	post_schedule_peep: PS_Peep_Fn,
@@ -143,6 +143,7 @@ Codegen_Emit_Ctx :: struct {
 	using schedule:     ^Schedule,
 	using dbg_data:     ^Dbg_Data,
 	using abi:          ^Call_Conv,
+	cc_table:           []Call_Conv,
 	using buf:          Codegen_Emit_Buf,
 	emit_got_imports:   bool,
 	lib_calls:          Lib_Calls,
@@ -683,7 +684,6 @@ cc_node_meta :: proc(
 	prc: ^Proc,
 	ra: ^Regalloc,
 	node: Expanded_Node,
-	cc_table: []Call_Conv,
 ) -> Regalloc_Node_Meta {
 	cc := ra.cc
 	// NOTE: this handles the edge case where there is no memory returned,
@@ -693,29 +693,29 @@ cc_node_meta :: proc(
 	call: ^Call = get_extra(prc, node, Call)
 	if call != nil {
 		prefix = CALL_PREFIX
-		cc = &cc_table[call.ccid]
+		cc = &ra.cc_table[call.ccid]
+	} else if node.itype in CALLS {
+		cc = &ra.cc_table[0]
 	}
 
 	real_len := len(node.inps)
 	for ; get_node(prc, node.inps[real_len - 1]).itype == .Local;
 	    real_len -= 1 {}
 
-	inited := prefix
-
-	nmasks := make([]RM_Intern_Idx, real_len - inited)
+	nmasks := make([]RM_Intern_Idx, real_len - prefix)
+	arg_end := real_len
+	if is_indirect_call(node) && !cc.is_syscall {
+		arg_end -= 1
+	}
 
 	banks := cc.args
 	if node.itype == .Return do banks = ra.rets
 
 	counts := make([]int, len(ra.spill_boundary))
-	for n, i in node.inps[inited:real_len] {
+	for n, i in node.inps[prefix:arg_end] {
 		rk := prc.datatype_to_reg_kind[get_node(prc, n).dt]
 		nmasks[i] = rm_intern_single(ra, banks[rk][counts[rk]])
 		counts[rk] += 1
-	}
-
-	if is_indirect_call(node) && !cc.is_syscall {
-		nmasks[len(nmasks) - 1] = {}
 	}
 
 	return {out = INVALID_RM_INDEX, input_start = u8(prefix), masks = nmasks}
@@ -775,7 +775,7 @@ ret_mask :: proc(
 		idx += int(ra.datatype_to_reg_kind[a] == kind)
 	}
 
-	return rm_intern_single(ra, ra.rets[kind][idx])
+	return rm_intern_single(ra, ra.cc_table[call.ccid].rets[kind][idx])
 }
 
 emit :: #force_no_inline proc(buf: ^arna.Allocator, bytes: []u8) {

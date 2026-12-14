@@ -61,7 +61,6 @@ main :: proc() {
 				},
 				datatype_to_reg_kind = #partial{.I8 ..= .V512 = intel_xelp.RK_GRF},
 				spill_boundary = {intel_xelp.GRF_COUNT, intel_xelp.FLAG_COUNT},
-				cc_table = intel_xelp.CC_TABLE[:],
 				common_reg_specs = {
 					// TODO: this is not ideal to reserve so many registers for shit
 					// and instead support this in the regalloc but that is a big task
@@ -139,7 +138,6 @@ main :: proc() {
 					.F32 ..= .V512 = amd64.RK_VECTOR,
 				},
 				spill_boundary = {int(amd64.FLAGS) + 1, 16},
-				cc_table = amd64.CC_TABLE[:],
 				common_reg_specs = {
 					{"GPA", amd64.RK_GENERAL, {0xFFFF & ~i64(1 << uint(amd64.RSP))}},
 					{
@@ -196,7 +194,6 @@ main :: proc() {
 					.V128 = wasm.RK_V128,
 				},
 				spill_boundary = {0 ..= wasm.RK_COUNT = 64},
-				cc_table = wasm.CC_TABLE[:],
 			},
 			"bac/wasm",
 		)
@@ -237,7 +234,6 @@ main :: proc() {
 					.F32 ..= .V512 = arm64.RK_VECTOR,
 				},
 				spill_boundary = {int(arm64.FLAGS) + 1, 32},
-				cc_table = arm64.CC_TABLE[:],
 				common_reg_specs = {
 					{"GPA", arm64.RK_GENERAL, {0x3FFFFFFF}},
 					{
@@ -245,7 +241,11 @@ main :: proc() {
 						arm64.RK_GENERAL,
 						{~i64(1 << uint(arm64.SP) | 1 << 30 | 1 << uint(arm64.FLAGS))},
 					},
-					{"GPA_SPLIT", arm64.RK_GENERAL, {~i64(1 << uint(arm64.SP) | 1 << 30)}},
+					{
+						"GPA_SPLIT",
+						arm64.RK_GENERAL,
+						{~i64(1 << uint(arm64.SP) | 1 << 30)},
+					},
 					{"VEC", arm64.RK_VECTOR, {0xFFFFFFFF}},
 					{"VEC_SPILL", arm64.RK_VECTOR, {~i64(0)}},
 				},

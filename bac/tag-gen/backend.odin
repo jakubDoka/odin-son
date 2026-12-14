@@ -74,8 +74,8 @@ load_backend_packages :: proc(
 					ident := field.field.derived.(^ast.Ident) or_continue
 					if ident.name != "tag" do continue
 					lit := field.value.derived.(^ast.Basic_Lit) or_continue
-					unq_tags, _, ok := strconv.unquote_string(lit.tok.text)
-					if ok do tags = strings.split(unq_tags, ",")
+					unq_tags, _, err := strconv.unquote_string(lit.tok.text)
+					if err == nil do tags = strings.split(unq_tags, ",")
 				}
 			}
 

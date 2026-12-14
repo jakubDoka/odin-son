@@ -32,7 +32,6 @@ Spec_Gen_Input :: struct {
 	classes:              []Class_Array,
 	datatype_to_reg_kind: [bac.Node_Datatype]bac.Reg_Kind,
 	spill_boundary:       []int,
-	cc_table:             []bac.Call_Conv,
 	no_spec_tables:       bool,
 	common_reg_specs:     []Common_Reg_Spec,
 }
@@ -153,7 +152,7 @@ generate_spec :: proc(
 				}
 
 				field := reflect.struct_field_by_name(id, "_")
-				if field.is_using {
+				if .Using in field.flags {
 					assert(field.offset == 0)
 					collect_inheritable(field.type.id, inheritable)
 				}
@@ -181,20 +180,6 @@ generate_spec :: proc(
 			pack.name,
 		)
 		fmt.fprintf(file, "SPEC := %vNode_Spec{{\n", qual)
-
-		os.write_string(file, "\tcall_clobbers = {\n")
-		for cc in spec.cc_table {
-			clobbers := make([]int, len(cc.caller_saved))
-
-			for &slot, i in clobbers {
-				for reg in cc.caller_saved[i] {
-					slot |= 1 << reg.index
-				}
-			}
-
-			fmt.fprintf(file, "\t\t%w,\n", clobbers)
-		}
-		os.write_string(file, "\t},\n")
 
 		fmt.fprintf(
 			file,
@@ -241,7 +226,7 @@ generate_spec :: proc(
 				slot^ |= 1 << uint(idx)
 
 				field := reflect.struct_field_by_name(t, "_")
-				if field.is_using {
+				if .Using in field.flags {
 					assert(field.offset == 0)
 					mark_inherits(slot, field.type.id, inheritable)
 				}

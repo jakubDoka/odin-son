@@ -176,7 +176,6 @@ reg_word_forbidden_bases :: proc(word: i64, #any_int width: uint) -> i64 {
 Regalloc_Spec :: struct {
 	datatype_to_reg_kind: [Node_Datatype]Reg_Kind,
 	spill_boundary:       []int,
-	call_clobbers:        [][]i64,
 	collect_meta:         proc(
 		prc: ^Proc,
 		ra: ^Regalloc,
@@ -202,6 +201,16 @@ Regalloc :: struct {
 	using cc:    ^Call_Conv,
 	using rms:   RM_Interner,
 	param_specs: []Param_Spec,
+	cc_table:    []Call_Conv,
+}
+
+ensure_cc :: proc(ra: ^Regalloc, table: []Call_Conv) {
+	if ra.cc_table == nil {
+		ra.cc_table = table
+	}
+	if ra.cc == nil {
+		ra.cc = &ra.cc_table[0]
+	}
 }
 
 Regalloc_Output :: struct {

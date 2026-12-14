@@ -1097,9 +1097,7 @@ meta_of_raw :: proc(
 	IOUT :: bac.INVALID_RM_INDEX
 
 	if node.gvn == 1 {
-		if ra.cc == nil {
-			ra.cc = &CC_TABLE[AMD64_SYSTEMV_CC]
-		}
+		bac.ensure_cc(ra, CC_TABLE[:])
 		seed_rm_interner(ra)
 	}
 
@@ -1230,7 +1228,7 @@ meta_of_raw :: proc(
 	case .Local_Addr, .Global_Addr, .Proc_Addr:
 		return {out = out}
 	case .Copy, .Set, .Call, .Return:
-		return bac.cc_node_meta(prc, ra, node, CC_TABLE[:])
+		return bac.cc_node_meta(prc, ra, node)
 	case .Param:
 		return {out = bac.param_mask(prc, ra, node)}
 	case .Ret:
@@ -2025,7 +2023,7 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: Node_ID, is_consecutive: bool) {
 	case .Call:
 		call := bac.get_extra(ctx, node, bac.Call)
 
-		cc := CC_TABLE[call.ccid]
+		cc := ctx.cc_table[call.ccid]
 		if cc.is_syscall {
 			// syscall
 			emit(ctx.code, {0x0F, 0x05})

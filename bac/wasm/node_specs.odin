@@ -5,12 +5,9 @@ Reg_Kind :: bac.Reg_Kind
 
 Class_Flag :: bac.Class_Flag
 
-import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/personal/odin/jit/bac/meta2/meta2.odin(177:3)
+import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/personal/odin/jit/bac/meta2/meta2.odin(175:3)
 
 @(tag = "api", rodata, export, link_name = "bac_wasm_SPEC")SPEC := bac.Node_Spec{
-	call_clobbers = {
-		{},
-	},
 	datatype_to_reg_kind = {.Void = 0, .Mem = 0, .I8 = 1, .I16 = 1, .I32 = 1, .I64 = 0, .F32 = 3, .F64 = 2, .V128 = 4, .V256 = 0, .V512 = 0},
 	spill_boundary = {64, 64, 64, 64, 64, 64},
 	collect_meta = collect_meta,

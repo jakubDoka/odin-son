@@ -115,6 +115,7 @@ compile :: proc(ctx: bac.Codegen_Emit_Ctx) -> (res: bac.Codegen_Output) {
 		ra.spec = ctx.node_spec
 		ra.cc = ctx.abi
 		ra.param_specs = ctx.param_specs
+		ra.cc_table = ctx.cc_table
 
 		ctx.ra_out = regalloc.regalloc(
 			&ra,
@@ -122,6 +123,9 @@ compile :: proc(ctx: bac.Codegen_Emit_Ctx) -> (res: bac.Codegen_Output) {
 			ctx.schedule,
 			ctx.regalloc_mode,
 		)
+
+		ctx.cc_table = ra.cc_table
+		ctx.abi = ra.cc
 	}
 
 	check := bac.buf_checkpoint(&ctx.buf)

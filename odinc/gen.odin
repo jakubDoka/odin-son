@@ -979,6 +979,7 @@ emit_proc_code :: proc(
 	emit_ctx.schedule = &schedule
 	emit_ctx.dbg_data = &dbg_data
 	emit_ctx.abi = ra.cc
+	emit_ctx.cc_table = ra.cc_table
 	emit_ctx.buf = {
 		code      = &ctx.mems.code,
 		constants = &ctx.mems.constants,

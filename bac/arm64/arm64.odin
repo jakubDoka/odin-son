@@ -353,10 +353,7 @@ meta_of :: #force_inline proc(
 	IOUT :: bac.INVALID_RM_INDEX
 
 	if node.gvn == 1 {
-		if ra.cc == nil {
-			ra.cc = &CC_TABLE[ARM64_SYSTEMV_CC]
-		}
-
+		bac.ensure_cc(ra, CC_TABLE[:])
 		seed_rm_interner(ra)
 	}
 
@@ -440,7 +437,7 @@ meta_of :: #force_inline proc(
 	case .If:
 		return {out = IOUT, input_start = 1, masks = dup({single(ra, FLAGS)})}
 	case .Call, .Return, .Set, .Copy:
-		return bac.cc_node_meta(prc, ra, node, CC_TABLE[:])
+		return bac.cc_node_meta(prc, ra, node)
 	case .Ret:
 		return {out = bac.ret_mask(prc, ra, node)}
 	case .Param:

@@ -28,8 +28,9 @@ SPEC_NOT_PRESENT :: (#load("node_specs.odin", string) or_else "") == ""
 WASM_SYSTEMV_CC :: 0
 
 @(tag = "api", rodata, export, link_name = "bac_wasm_OPT_HINTS")
-OPT_HINTS := bac.Opt_Hints {
-	select_types = ~{.Mem, .Void},
+OPT_HINTS := bac.Opt_Config {
+	select_types  = ~{.Mem, .Void},
+	smallest_type = .I32,
 }
 
 @(tag = "api", rodata, export, link_name = "bac_wasm_CC_TABLE")
@@ -92,14 +93,14 @@ when SPEC_NOT_PRESENT {
 
 peep :: proc(
 	ctx: bac.Peep_Ctx,
-	node: bac.Expanded_Node,
-	_: $T,
+	node: $N/bac.Expanded_Node,
 ) -> Maybe(bac.Node_ID) {
 	inp: bac.Expanded_Node
 	if 0 < len(node.inps) {
 		inp = expand_node(ctx, node.inps[0])
 	}
 	kind := wtype(node)
+
 	#partial switch kind {
 	case .Simd_Extract_Lsbs:
 		assert(node.itype == .Simd_Extract_Lsbs)
@@ -127,38 +128,6 @@ peep :: proc(
 			lsbssh,
 			lane = node.lane,
 		)
-	case .Add ..= .And_Not, .Neg, .Not:
-		NARROW_DTS :: bit_set[bac.Node_Datatype]{.I8, .I16}
-		if node.dt in bac.VECTOR_DTS ||
-		   bac.operation_datatype(ctx, node) not_in NARROW_DTS {
-			break
-		}
-
-		signed := kind in bit_set[Node_Type]{.Le, .Lt, .Gt, .Ge, .Div, .Rem, .Shr}
-		ext: bac.Un_Op = signed ? .Conv : .U_Conv
-		inps: [2]bac.Node_ID
-		for inp, i in node.inps {
-			inps[i] = inp
-			inp_dt := get_node(ctx, inp).dt
-			if inp_dt in NARROW_DTS {
-				inp_ext := ext
-				if .Shl <= kind && kind <= .U_Shr && i == 1 do inp_ext = .U_Conv
-				inps[i] = bac.add_un_op(ctx, "iext", inp_ext, .I32, inp)
-				bac.worklist_add(ctx, ctx.worklist, inps[i])
-			}
-		}
-
-		comparison := .Eq <= kind && kind <= .U_Ge
-		dt := comparison ? node.dt : bac.Node_Datatype.I32
-		wide := bac.add_raw(ctx, "iwide", node.rtype, dt, inps[:len(node.inps)])
-		bac.worklist_add(ctx, ctx.worklist, wide)
-		if comparison do return wide
-
-		// Consumers must still observe overflow at the original width, including stores.
-		return bac.add_un_op(ctx, "inar", .U_Conv, node.dt, wide)
-	}
-
-	#partial switch kind {
 	case .Shl ..= .U_Shr:
 		if node.dt not_in bac.INT_DTS do break
 
@@ -223,8 +192,30 @@ peep :: proc(
 			bac.add_c_int(ctx, "shzero", node.dt, 0),
 			in_range,
 		)
-	case .Ctz:
-		return bac.normalize_ctz(ctx, node, .I32, struct{}{})
+	case .U_Mul_Hi:
+		// no widening multiply, the product is assembled from 32-bit halves
+		low := bac.add_c_int(ctx, "umhk", .I64, 0xffffffff)
+		half := bac.add_c_int(ctx, "umhh", .I64, 32)
+		al := bin(ctx, .And, node.inps[0], low)
+		ah := bin(ctx, .U_Shr, node.inps[0], half)
+		bl := bin(ctx, .And, node.inps[1], low)
+		bh := bin(ctx, .U_Shr, node.inps[1], half)
+
+		t := bin(ctx, .Mul, al, bl)
+		u := bin(ctx, .Add, bin(ctx, .Mul, ah, bl), bin(ctx, .U_Shr, t, half))
+		v := bin(ctx, .Add, bin(ctx, .Mul, al, bh), bin(ctx, .And, u, low))
+		high := bin(ctx, .Add, bin(ctx, .Mul, ah, bh), bin(ctx, .U_Shr, u, half))
+		return bin(ctx, .Add, high, bin(ctx, .U_Shr, v, half))
+
+		bin :: proc(
+			ctx: bac.Peep_Ctx,
+			kind: bac.Bin_Op,
+			lhs, rhs: bac.Node_ID,
+		) -> bac.Node_ID {
+			res := bac.add_bin_op(ctx, "umh", kind, .I64, lhs, rhs)
+			bac.worklist_add(ctx, ctx.worklist, res)
+			return res
+		}
 	case .Conv, .U_Conv:
 		if inp.dt not_in bac.INT_DTS ||
 		   node.dt not_in bac.INT_DTS ||
@@ -244,16 +235,13 @@ peep :: proc(
 		}
 
 		if wtype(inp) == .Load && len(inp.outs) == 1 {
-			(^Mem_Op)(bac.get_next_extra_slot(ctx, u16(Node_Type.WASM_Load), 0))^ = {
-				source = inp.dt,
-				signed = signed,
-			}
 			return bac.add_raw(
 				ctx,
 				"sxld",
 				u16(Node_Type.WASM_Load),
 				node.dt,
 				inp.inps,
+				extra = &Mem_Op{source = inp.dt, signed = signed},
 			)
 		}
 	case .Load, .Store:
@@ -271,30 +259,17 @@ peep :: proc(
 		}
 
 		if off != 0 || changed {
-			(^Mem_Op)(bac.get_next_extra_slot(ctx, u16(op), 0))^ = {
-				source = node.dt,
-				offset = i64(off),
-			}
 			inps := slice.clone(node.inps)
 			inps[2] = base
-			return bac.add_raw(ctx, "offm", u16(op), node.dt, inps)
-		}
-	case .And_Not:
-		return bac.add_bin_op(
-			ctx,
-			"ana",
-			.And,
-			node.dt,
-			node.inps[0],
-			bac.add_bin_op(
+			return bac.add_raw(
 				ctx,
-				"ann",
-				.Xor,
+				"offm",
+				u16(op),
 				node.dt,
-				node.inps[1],
-				bac.add_c_int(ctx, "acn", node.dt, -1),
-			),
-		)
+				inps,
+				extra = &Mem_Op{source = node.dt, offset = i64(off)},
+			)
+		}
 	case .Neg:
 		if node.dt <= .I64 {
 			return bac.add_bin_op(
@@ -349,8 +324,7 @@ peep :: proc(
 
 post_schedule_peep :: proc(
 	ctx: bac.PS_Peep_Ctx,
-	node: bac.Expanded_Node,
-	_: $T,
+	node: $N/bac.Expanded_Node,
 ) -> bac.Node_ID {
 	return 0
 }
@@ -358,8 +332,7 @@ post_schedule_peep :: proc(
 meta_of :: #force_inline proc(
 	prc: ^bac.Proc,
 	ra: ^bac.Regalloc,
-	node: bac.Expanded_Node,
-	_: $T,
+	node: $N/bac.Expanded_Node,
 ) -> bac.Regalloc_Node_Meta {
 	out := bac.INVALID_RM_INDEX
 
@@ -410,7 +383,11 @@ meta_of :: #force_inline proc(
 		unreachable()
 	case:
 		fallthrough
-	case .Nil ..= .Dbg_Scope, .Simd_Reduce_Add_Bisect, .Simd_Extract_Lsbs:
+	case .Nil ..=
+	     .Dbg_Scope,
+	     .Simd_Reduce_Add_Bisect,
+	     .Simd_Extract_Lsbs,
+	     .U_Mul_Hi:
 		fmt.panicf("should not reach these: %v", node)
 	case .Poison ..=
 	     .Global,
@@ -428,7 +405,6 @@ meta_of :: #force_inline proc(
 	     .Drop,
 	     .Set,
 	     .Copy,
-	     .And_Not,
 	     .Conv,
 	     .U_Conv,
 	     .Stub,
@@ -443,6 +419,7 @@ meta_of :: #force_inline proc(
 	     .Splat,
 	     .Simd_Extract_Msbs,
 	     .Ctz,
+	     .Popcnt,
 	     .WASM_Shl ..=
 	     .WASM_U_Shr,
 	     .Select,
@@ -584,7 +561,7 @@ pre_regalloc_hook :: proc(
 		input_count: u8,
 	}
 
-	meta_of :: proc(ctx: ^Ctx, node: bac.Expanded_Node, _: $T) -> Meta {
+	meta_of :: proc(ctx: ^Ctx, node: $N/bac.Expanded_Node) -> Meta {
 		// TODO: this is uselss to be strongly typed, we anyway just use the
 		// length, and wether the out is invalid
 		switch wtype(node) {
@@ -643,7 +620,7 @@ pre_regalloc_hook :: proc(
 				input_start = 1,
 				input_count = u8(len(node.inps) - 1),
 			}
-		case .Add ..= .And_Not, .WASM_Shl ..= .WASM_U_Shr:
+		case .Add ..= .U_Mul_Hi, .WASM_Shl ..= .WASM_U_Shr:
 			return {def = true, input_count = 2}
 		case .Select:
 			return {def = true, input_count = 3}
@@ -655,7 +632,8 @@ pre_regalloc_hook :: proc(
 		     .Extract_Lane_U,
 		     .Splat,
 		     .Simd_Extract_Msbs,
-		     .Ctz:
+		     .Ctz,
+		     .Popcnt:
 			return {def = true, input_count = 1}
 		case .CInt, .Local_Addr, .Ret, .Param, .Global_Addr, .Proc_Addr:
 			return {def = true}
@@ -686,7 +664,7 @@ pre_regalloc_hook :: proc(
 				when SPEC_NOT_PRESENT {
 					meta: Meta
 				} else {
-					meta := meta_of(ctx, inode, struct{}{})
+					meta := meta_of(ctx, inode)
 				}
 				meta.input_count += meta.input_start
 
@@ -877,7 +855,7 @@ LOCAL_TO_WASM := [Local_Type]Type {
 	.v128 = .vec,
 }
 
-emit_function :: proc(ectx: bac.Codegen_Emit_Ctx) -> bac.Codegen_Emit_Output {
+emit_proc :: proc(ectx: bac.Codegen_Emit_Ctx) -> bac.Codegen_Emit_Output {
 	context.allocator, _ = arna.scrath(ectx.prc.temps)
 
 	ctx: Ctx
@@ -973,7 +951,7 @@ emit_function :: proc(ectx: bac.Codegen_Emit_Ctx) -> bac.Codegen_Emit_Output {
 		}
 
 		for instr in bb.instrs {
-			emit_instr(&ctx, instr, i, struct{}{})
+			emit_instr(&ctx, instr, i)
 		}
 
 		if bac.cfg_blocks_end_block(&ctx.cfg_blocks) {
@@ -995,7 +973,7 @@ emit_function :: proc(ectx: bac.Codegen_Emit_Ctx) -> bac.Codegen_Emit_Output {
 }
 
 @(disabled = SPEC_NOT_PRESENT)
-emit_instr :: proc(ctx: ^Ctx, instr: bac.Node_ID, block_idx: int, _: $T) {
+emit_instr :: proc(ctx: ^$C/Ctx, instr: bac.Node_ID, block_idx: int) {
 	node := expand_node(ctx, instr)
 	kind := wtype(node)
 	op := NODE_TO_OP[kind][node.dt]
@@ -1035,8 +1013,8 @@ emit_instr :: proc(ctx: ^Ctx, instr: bac.Node_ID, block_idx: int, _: $T) {
 	     .Dbg_Scope,
 	     .Simd_Reduce_Add_Bisect,
 	     .Simd_Extract_Lsbs,
-	     .And_Not,
-	     .Neg:
+	     .Neg,
+	     .U_Mul_Hi:
 		fmt.panicf("Should not reach this: %v", node)
 	case .Poison ..= .Phi, .Stub:
 	case .CInt:
@@ -1066,7 +1044,7 @@ emit_instr :: proc(ctx: ^Ctx, instr: bac.Node_ID, block_idx: int, _: $T) {
 		}
 	case .WASM_Shl ..= .WASM_U_Shr, .Select:
 		emit_op(ctx.code, op)
-	case .Add ..= .U_Rem, .Drop, .Not, .Ctz:
+	case .Add ..= .U_Rem, .Drop, .Not, .Ctz, .Popcnt:
 		if node.dt == .V128 {
 			fmt.assertf(lane_op != .V128_Load, "%v", node)
 			emit_op_fd(ctx.code, lane_op)

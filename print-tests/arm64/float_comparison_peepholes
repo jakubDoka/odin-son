@@ -1,0 +1,782 @@
+=========== OPT LEVEL: none-quick ===========
+opaque32:
+    ret
+test_f32:
+    movz x0, #1
+    movz x1, #2
+    movz x2, #3
+    movz x3, #6
+    movz x4, #4
+    movz x5, #5
+    movz x6, #0
+    fcmp s0, s1
+    csel x3, x3, x6, ls
+    fcmp s0, s1
+    csel x3, x5, x3, gt
+    fcmp s0, s1
+    csel x3, x4, x3, ge
+    fcmp s0, s1
+    csel x2, x2, x3, mi
+    fcmp s0, s1
+    csel x1, x1, x2, ne
+    fcmp s0, s1
+    csel x0, x0, x1, eq
+    ret
+test_f64:
+    movz x0, #10
+    movz x1, #20
+    movz x2, #30
+    movz x3, #60
+    movz x4, #40
+    movz x5, #50
+    movz x6, #0
+    fcmp d0, d1
+    csel x3, x3, x6, ls
+    fcmp d0, d1
+    csel x3, x5, x3, gt
+    fcmp d0, d1
+    csel x3, x4, x3, ge
+    fcmp d0, d1
+    csel x2, x2, x3, mi
+    fcmp d0, d1
+    csel x1, x1, x2, ne
+    fcmp d0, d1
+    csel x0, x0, x1, eq
+    ret
+test_mixed_patterns:
+    sub sp, sp, #16
+    stp x29, x30, [xzr]
+    orr v8.16b, v0.16b, v0.16b
+    orr v0.16b, v8.16b, v8.16b
+    bl 0xffffff5c
+    orr v9.16b, v0.16b, v0.16b
+    adr x0, 0xec0
+    ldr s0, [x0]
+    fadd s0, s0, s8
+    bl 0xffffff5c
+    movz x0, #100
+    movz x1, #200
+    movz x2, #0
+    fcmp s9, s0
+    csel x1, x1, x2, eq
+    fcmp s9, s0
+    csel x1, x1, x2, ge
+    fcmp s9, s0
+    csel x1, x1, x2, gt
+    fcmp s9, s0
+    csel x0, x0, x1, ne
+    fcmp s9, s0
+    csel x0, x0, x1, ls
+    fcmp s9, s0
+    csel x0, x0, x1, mi
+    ldp x29, x30, [xzr]
+    add sp, sp, #16
+    ret
+main:
+    sub sp, sp, #64
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    str x24, [xzr, #40]
+    stp x29, x30, [xzr, #48]
+    adr x0, 0xe54
+    ldr s0, [x0]
+    orr v8.16b, v0.16b, v0.16b
+    adr x0, 0xe58
+    ldr s0, [x0]
+    orr v9.16b, v0.16b, v0.16b
+    orr v0.16b, v8.16b, v8.16b
+    orr v1.16b, v9.16b, v9.16b
+    bl 0xfffffef0
+    mov x19, x0
+    orr v1.16b, v9.16b, v9.16b
+    orr v0.16b, v9.16b, v9.16b
+    bl 0xfffffef0
+    mov x20, x0
+    adr x0, 0xe5c
+    ldr s0, [x0]
+    orr v1.16b, v8.16b, v8.16b
+    bl 0xfffffef0
+    mov x21, x0
+    adr x0, 0xe60
+    ldr d0, [x0]
+    orr v8.16b, v0.16b, v0.16b
+    adr x0, 0xe68
+    ldr d0, [x0]
+    orr v9.16b, v0.16b, v0.16b
+    orr v0.16b, v8.16b, v8.16b
+    orr v1.16b, v9.16b, v9.16b
+    bl 0xffffff40
+    mov x22, x0
+    orr v1.16b, v9.16b, v9.16b
+    orr v0.16b, v9.16b, v9.16b
+    bl 0xffffff40
+    mov x23, x0
+    adr x0, 0xe70
+    ldr d0, [x0]
+    orr v1.16b, v8.16b, v8.16b
+    bl 0xffffff40
+    mov x24, x0
+    adr x0, 0xe78
+    ldr s0, [x0]
+    bl 0xffffff90
+    add x1, x19, x20
+    add x1, x1, x21
+    add x1, x1, x22
+    add x1, x1, x23
+    add x1, x1, x24
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldr x24, [xzr, #40]
+    ldp x29, x30, [xzr, #48]
+    add sp, sp, #64
+    ret
+=========== OPT LEVEL: none ===========
+opaque32:
+    ret
+test_f32:
+    movz x6, #1
+    movz x5, #2
+    movz x4, #3
+    movz x3, #6
+    movz x2, #4
+    movz x1, #5
+    movz x0, #0
+    fcmp s0, s1
+    csel x0, x3, x0, ls
+    fcmp s0, s1
+    csel x0, x1, x0, gt
+    fcmp s0, s1
+    csel x0, x2, x0, ge
+    fcmp s0, s1
+    csel x0, x4, x0, mi
+    fcmp s0, s1
+    csel x0, x5, x0, ne
+    fcmp s0, s1
+    csel x0, x6, x0, eq
+    ret
+test_f64:
+    movz x6, #10
+    movz x5, #20
+    movz x4, #30
+    movz x3, #60
+    movz x2, #40
+    movz x1, #50
+    movz x0, #0
+    fcmp d0, d1
+    csel x0, x3, x0, ls
+    fcmp d0, d1
+    csel x0, x1, x0, gt
+    fcmp d0, d1
+    csel x0, x2, x0, ge
+    fcmp d0, d1
+    csel x0, x4, x0, mi
+    fcmp d0, d1
+    csel x0, x5, x0, ne
+    fcmp d0, d1
+    csel x0, x6, x0, eq
+    ret
+test_mixed_patterns:
+    sub sp, sp, #16
+    stp x29, x30, [xzr]
+    orr v8.16b, v0.16b, v0.16b
+    orr v0.16b, v8.16b, v8.16b
+    bl 0xffffff5c
+    orr v9.16b, v0.16b, v0.16b
+    adr x0, 0xedc
+    ldr s0, [x0]
+    fadd s0, s0, s8
+    bl 0xffffff5c
+    movz x2, #100
+    movz x0, #200
+    movz x1, #0
+    fcmp s9, s0
+    csel x0, x0, x1, eq
+    fcmp s9, s0
+    csel x0, x0, x1, ge
+    fcmp s9, s0
+    csel x1, x0, x1, gt
+    fcmp s9, s0
+    csel x0, x2, x1, ne
+    fcmp s9, s0
+    csel x0, x0, x1, ls
+    fcmp s9, s0
+    csel x0, x0, x1, mi
+    ldp x29, x30, [xzr]
+    add sp, sp, #16
+    ret
+main:
+    sub sp, sp, #64
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    str x24, [xzr, #40]
+    stp x29, x30, [xzr, #48]
+    adr x0, 0xe70
+    ldr s9, [x0]
+    adr x0, 0xe74
+    ldr s8, [x0]
+    orr v0.16b, v9.16b, v9.16b
+    orr v1.16b, v8.16b, v8.16b
+    bl 0xfffffef0
+    mov x24, x0
+    orr v1.16b, v8.16b, v8.16b
+    orr v0.16b, v8.16b, v8.16b
+    bl 0xfffffef0
+    mov x23, x0
+    adr x0, 0xe78
+    ldr s0, [x0]
+    orr v1.16b, v9.16b, v9.16b
+    bl 0xfffffef0
+    mov x22, x0
+    adr x0, 0xe7c
+    ldr d9, [x0]
+    adr x0, 0xe84
+    ldr d8, [x0]
+    orr v0.16b, v9.16b, v9.16b
+    orr v1.16b, v8.16b, v8.16b
+    bl 0xffffff40
+    mov x21, x0
+    orr v1.16b, v8.16b, v8.16b
+    orr v0.16b, v8.16b, v8.16b
+    bl 0xffffff40
+    mov x20, x0
+    adr x0, 0xe8c
+    ldr d0, [x0]
+    orr v1.16b, v9.16b, v9.16b
+    bl 0xffffff40
+    mov x19, x0
+    adr x0, 0xe94
+    ldr s0, [x0]
+    bl 0xffffff90
+    add x2, x24, x23
+    add x2, x2, x22
+    add x2, x2, x21
+    add x2, x2, x20
+    add x1, x2, x19
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldr x24, [xzr, #40]
+    ldp x29, x30, [xzr, #48]
+    add sp, sp, #64
+    ret
+=========== OPT LEVEL: moderate-quick ===========
+opaque32:
+    ret
+test_f32:
+    movz x0, #1
+    movz x1, #2
+    movz x2, #3
+    movz x3, #6
+    movz x4, #4
+    movz x5, #5
+    movz x6, #0
+    fcmp s0, s1
+    csel x3, x3, x6, ls
+    fcmp s0, s1
+    csel x3, x5, x3, gt
+    fcmp s0, s1
+    csel x3, x4, x3, ge
+    fcmp s0, s1
+    csel x2, x2, x3, mi
+    fcmp s0, s1
+    csel x1, x1, x2, ne
+    fcmp s0, s1
+    csel x0, x0, x1, eq
+    ret
+test_f64:
+    movz x0, #10
+    movz x1, #20
+    movz x2, #30
+    movz x3, #60
+    movz x4, #40
+    movz x5, #50
+    movz x6, #0
+    fcmp d0, d1
+    csel x3, x3, x6, ls
+    fcmp d0, d1
+    csel x3, x5, x3, gt
+    fcmp d0, d1
+    csel x3, x4, x3, ge
+    fcmp d0, d1
+    csel x2, x2, x3, mi
+    fcmp d0, d1
+    csel x1, x1, x2, ne
+    fcmp d0, d1
+    csel x0, x0, x1, eq
+    ret
+test_mixed_patterns:
+    sub sp, sp, #16
+    stp x29, x30, [xzr]
+    orr v8.16b, v0.16b, v0.16b
+    orr v0.16b, v8.16b, v8.16b
+    bl 0xffffff5c
+    orr v9.16b, v0.16b, v0.16b
+    adr x0, 0xec0
+    ldr s0, [x0]
+    fadd s0, s0, s8
+    bl 0xffffff5c
+    movz x0, #100
+    movz x1, #200
+    movz x2, #0
+    fcmp s9, s0
+    csel x1, x1, x2, eq
+    fcmp s9, s0
+    csel x1, x1, x2, ge
+    fcmp s9, s0
+    csel x1, x1, x2, gt
+    fcmp s9, s0
+    csel x0, x0, x1, ne
+    fcmp s9, s0
+    csel x0, x0, x1, ls
+    fcmp s9, s0
+    csel x0, x0, x1, mi
+    ldp x29, x30, [xzr]
+    add sp, sp, #16
+    ret
+main:
+    sub sp, sp, #64
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    str x24, [xzr, #40]
+    stp x29, x30, [xzr, #48]
+    adr x0, 0xe54
+    ldr s0, [x0]
+    orr v8.16b, v0.16b, v0.16b
+    adr x0, 0xe58
+    ldr s0, [x0]
+    orr v9.16b, v0.16b, v0.16b
+    orr v0.16b, v8.16b, v8.16b
+    orr v1.16b, v9.16b, v9.16b
+    bl 0xfffffef0
+    mov x19, x0
+    orr v1.16b, v9.16b, v9.16b
+    orr v0.16b, v9.16b, v9.16b
+    bl 0xfffffef0
+    mov x20, x0
+    adr x0, 0xe5c
+    ldr s0, [x0]
+    orr v1.16b, v8.16b, v8.16b
+    bl 0xfffffef0
+    mov x21, x0
+    adr x0, 0xe60
+    ldr d0, [x0]
+    orr v8.16b, v0.16b, v0.16b
+    adr x0, 0xe68
+    ldr d0, [x0]
+    orr v9.16b, v0.16b, v0.16b
+    orr v0.16b, v8.16b, v8.16b
+    orr v1.16b, v9.16b, v9.16b
+    bl 0xffffff40
+    mov x22, x0
+    orr v1.16b, v9.16b, v9.16b
+    orr v0.16b, v9.16b, v9.16b
+    bl 0xffffff40
+    mov x23, x0
+    adr x0, 0xe70
+    ldr d0, [x0]
+    orr v1.16b, v8.16b, v8.16b
+    bl 0xffffff40
+    mov x24, x0
+    adr x0, 0xe78
+    ldr s0, [x0]
+    bl 0xffffff90
+    add x1, x19, x20
+    add x1, x1, x21
+    add x1, x1, x22
+    add x1, x1, x23
+    add x1, x1, x24
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldr x24, [xzr, #40]
+    ldp x29, x30, [xzr, #48]
+    add sp, sp, #64
+    ret
+=========== OPT LEVEL: moderate ===========
+opaque32:
+    ret
+test_f32:
+    movz x6, #1
+    movz x5, #2
+    movz x4, #3
+    movz x3, #6
+    movz x2, #4
+    movz x1, #5
+    movz x0, #0
+    fcmp s0, s1
+    csel x0, x3, x0, ls
+    fcmp s0, s1
+    csel x0, x1, x0, gt
+    fcmp s0, s1
+    csel x0, x2, x0, ge
+    fcmp s0, s1
+    csel x0, x4, x0, mi
+    fcmp s0, s1
+    csel x0, x5, x0, ne
+    fcmp s0, s1
+    csel x0, x6, x0, eq
+    ret
+test_f64:
+    movz x6, #10
+    movz x5, #20
+    movz x4, #30
+    movz x3, #60
+    movz x2, #40
+    movz x1, #50
+    movz x0, #0
+    fcmp d0, d1
+    csel x0, x3, x0, ls
+    fcmp d0, d1
+    csel x0, x1, x0, gt
+    fcmp d0, d1
+    csel x0, x2, x0, ge
+    fcmp d0, d1
+    csel x0, x4, x0, mi
+    fcmp d0, d1
+    csel x0, x5, x0, ne
+    fcmp d0, d1
+    csel x0, x6, x0, eq
+    ret
+test_mixed_patterns:
+    sub sp, sp, #16
+    stp x29, x30, [xzr]
+    orr v8.16b, v0.16b, v0.16b
+    orr v0.16b, v8.16b, v8.16b
+    bl 0xffffff5c
+    orr v9.16b, v0.16b, v0.16b
+    adr x0, 0xedc
+    ldr s0, [x0]
+    fadd s0, s0, s8
+    bl 0xffffff5c
+    movz x2, #100
+    movz x0, #200
+    movz x1, #0
+    fcmp s9, s0
+    csel x0, x0, x1, eq
+    fcmp s9, s0
+    csel x0, x0, x1, ge
+    fcmp s9, s0
+    csel x1, x0, x1, gt
+    fcmp s9, s0
+    csel x0, x2, x1, ne
+    fcmp s9, s0
+    csel x0, x0, x1, ls
+    fcmp s9, s0
+    csel x0, x0, x1, mi
+    ldp x29, x30, [xzr]
+    add sp, sp, #16
+    ret
+main:
+    sub sp, sp, #64
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    str x24, [xzr, #40]
+    stp x29, x30, [xzr, #48]
+    adr x0, 0xe70
+    ldr s9, [x0]
+    adr x0, 0xe74
+    ldr s8, [x0]
+    orr v0.16b, v9.16b, v9.16b
+    orr v1.16b, v8.16b, v8.16b
+    bl 0xfffffef0
+    mov x24, x0
+    orr v1.16b, v8.16b, v8.16b
+    orr v0.16b, v8.16b, v8.16b
+    bl 0xfffffef0
+    mov x23, x0
+    adr x0, 0xe78
+    ldr s0, [x0]
+    orr v1.16b, v9.16b, v9.16b
+    bl 0xfffffef0
+    mov x22, x0
+    adr x0, 0xe7c
+    ldr d9, [x0]
+    adr x0, 0xe84
+    ldr d8, [x0]
+    orr v0.16b, v9.16b, v9.16b
+    orr v1.16b, v8.16b, v8.16b
+    bl 0xffffff40
+    mov x21, x0
+    orr v1.16b, v8.16b, v8.16b
+    orr v0.16b, v8.16b, v8.16b
+    bl 0xffffff40
+    mov x20, x0
+    adr x0, 0xe8c
+    ldr d0, [x0]
+    orr v1.16b, v9.16b, v9.16b
+    bl 0xffffff40
+    mov x19, x0
+    adr x0, 0xe94
+    ldr s0, [x0]
+    bl 0xffffff90
+    add x2, x24, x23
+    add x2, x2, x22
+    add x2, x2, x21
+    add x2, x2, x20
+    add x1, x2, x19
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldr x24, [xzr, #40]
+    ldp x29, x30, [xzr, #48]
+    add sp, sp, #64
+    ret
+=========== OPT LEVEL: all ===========
+opaque32:
+    ret
+test_f32:
+    movz x6, #1
+    movz x5, #2
+    movz x4, #3
+    movz x3, #6
+    movz x2, #4
+    movz x1, #5
+    movz x0, #0
+    fcmp s0, s1
+    csel x0, x3, x0, ls
+    fcmp s0, s1
+    csel x0, x1, x0, gt
+    fcmp s0, s1
+    csel x0, x2, x0, ge
+    fcmp s0, s1
+    csel x0, x4, x0, mi
+    fcmp s0, s1
+    csel x0, x5, x0, ne
+    fcmp s0, s1
+    csel x0, x6, x0, eq
+    ret
+test_f64:
+    movz x6, #10
+    movz x5, #20
+    movz x4, #30
+    movz x3, #60
+    movz x2, #40
+    movz x1, #50
+    movz x0, #0
+    fcmp d0, d1
+    csel x0, x3, x0, ls
+    fcmp d0, d1
+    csel x0, x1, x0, gt
+    fcmp d0, d1
+    csel x0, x2, x0, ge
+    fcmp d0, d1
+    csel x0, x4, x0, mi
+    fcmp d0, d1
+    csel x0, x5, x0, ne
+    fcmp d0, d1
+    csel x0, x6, x0, eq
+    ret
+test_mixed_patterns:
+    sub sp, sp, #16
+    stp x29, x30, [xzr]
+    orr v8.16b, v0.16b, v0.16b
+    orr v0.16b, v8.16b, v8.16b
+    bl 0xffffff5c
+    orr v9.16b, v0.16b, v0.16b
+    adr x0, 0xedc
+    ldr s0, [x0]
+    fadd s0, s0, s8
+    bl 0xffffff5c
+    movz x2, #100
+    movz x0, #200
+    movz x1, #0
+    fcmp s9, s0
+    csel x0, x0, x1, eq
+    fcmp s9, s0
+    csel x0, x0, x1, ge
+    fcmp s9, s0
+    csel x1, x0, x1, gt
+    fcmp s9, s0
+    csel x0, x2, x1, ne
+    fcmp s9, s0
+    csel x0, x0, x1, ls
+    fcmp s9, s0
+    csel x0, x0, x1, mi
+    ldp x29, x30, [xzr]
+    add sp, sp, #16
+    ret
+main:
+    sub sp, sp, #64
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    str x24, [xzr, #40]
+    stp x29, x30, [xzr, #48]
+    adr x0, 0xe70
+    ldr s9, [x0]
+    adr x0, 0xe74
+    ldr s8, [x0]
+    orr v0.16b, v9.16b, v9.16b
+    orr v1.16b, v8.16b, v8.16b
+    bl 0xfffffef0
+    mov x24, x0
+    orr v1.16b, v8.16b, v8.16b
+    orr v0.16b, v8.16b, v8.16b
+    bl 0xfffffef0
+    mov x23, x0
+    adr x0, 0xe78
+    ldr s0, [x0]
+    orr v1.16b, v9.16b, v9.16b
+    bl 0xfffffef0
+    mov x22, x0
+    adr x0, 0xe7c
+    ldr d9, [x0]
+    adr x0, 0xe84
+    ldr d8, [x0]
+    orr v0.16b, v9.16b, v9.16b
+    orr v1.16b, v8.16b, v8.16b
+    bl 0xffffff40
+    mov x21, x0
+    orr v1.16b, v8.16b, v8.16b
+    orr v0.16b, v8.16b, v8.16b
+    bl 0xffffff40
+    mov x20, x0
+    adr x0, 0xe8c
+    ldr d0, [x0]
+    orr v1.16b, v9.16b, v9.16b
+    bl 0xffffff40
+    mov x19, x0
+    adr x0, 0xe94
+    ldr s0, [x0]
+    bl 0xffffff90
+    add x2, x24, x23
+    add x2, x2, x22
+    add x2, x2, x21
+    add x2, x2, x20
+    add x1, x2, x19
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldr x24, [xzr, #40]
+    ldp x29, x30, [xzr, #48]
+    add sp, sp, #64
+    ret
+=========== OPT LEVEL: aggresive ===========
+test_f32:
+    movz x6, #1
+    movz x5, #2
+    movz x4, #3
+    movz x3, #6
+    movz x2, #4
+    movz x1, #5
+    movz x0, #0
+    fcmp s0, s1
+    csel x0, x3, x0, ls
+    fcmp s0, s1
+    csel x0, x1, x0, gt
+    fcmp s0, s1
+    csel x0, x2, x0, ge
+    fcmp s0, s1
+    csel x0, x4, x0, mi
+    fcmp s0, s1
+    csel x0, x5, x0, ne
+    fcmp s0, s1
+    csel x0, x6, x0, eq
+    ret
+test_f64:
+    movz x6, #10
+    movz x5, #20
+    movz x4, #30
+    movz x3, #60
+    movz x2, #40
+    movz x1, #50
+    movz x0, #0
+    fcmp d0, d1
+    csel x0, x3, x0, ls
+    fcmp d0, d1
+    csel x0, x1, x0, gt
+    fcmp d0, d1
+    csel x0, x2, x0, ge
+    fcmp d0, d1
+    csel x0, x4, x0, mi
+    fcmp d0, d1
+    csel x0, x5, x0, ne
+    fcmp d0, d1
+    csel x0, x6, x0, eq
+    ret
+main:
+    sub sp, sp, #64
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    stp x29, x30, [xzr, #40]
+    adr x0, 0xee0
+    ldr s9, [x0]
+    adr x0, 0xee4
+    ldr s8, [x0]
+    orr v0.16b, v9.16b, v9.16b
+    orr v1.16b, v8.16b, v8.16b
+    bl 0xffffff60
+    mov x20, x0
+    orr v1.16b, v8.16b, v8.16b
+    orr v0.16b, v8.16b, v8.16b
+    bl 0xffffff60
+    mov x19, x0
+    adr x0, 0xee8
+    ldr s0, [x0]
+    orr v1.16b, v9.16b, v9.16b
+    bl 0xffffff60
+    mov x23, x0
+    adr x0, 0xef0
+    ldr d9, [x0]
+    adr x0, 0xef8
+    ldr d8, [x0]
+    orr v0.16b, v9.16b, v9.16b
+    orr v1.16b, v8.16b, v8.16b
+    bl 0xffffffb0
+    mov x22, x0
+    orr v1.16b, v8.16b, v8.16b
+    orr v0.16b, v8.16b, v8.16b
+    bl 0xffffffb0
+    mov x21, x0
+    adr x0, 0xf00
+    ldr d0, [x0]
+    orr v1.16b, v9.16b, v9.16b
+    bl 0xffffffb0
+    add x2, x20, x19
+    add x2, x2, x23
+    add x2, x2, x22
+    add x1, x2, x21
+    add x1, x1, x0
+    movz x0, #100
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldp x29, x30, [xzr, #40]
+    add sp, sp, #64
+    ret

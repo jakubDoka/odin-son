@@ -50,6 +50,24 @@ name_str: string
 DO_DIFFING :: #config(DIFF, true)
 NO_RUN :: #config(NO_RUN, false)
 
+@(rodata)
+TEST_CONFIGS := [][2]string {
+	{"TEST_CONFIG_INTEGER", "1"},
+	{"TEST_CONFIG_TEXT", "\"text\""},
+	{"TEST_CONFIG_UNTERMINATED", "\"unterminated"},
+	{"TEST_CONFIG_BYTE_OVERFLOW", "0x100"},
+	{"TEST_CONFIG_NEGATIVE", "-1"},
+	{"TEST_CONFIG_UNSIGNED_MAX", "0xffff_ffff_ffff_ffff"},
+	{"TEST_CONFIG_FRACTION", "1.5"},
+	{"TEST_CONFIG_TRAILING_TOKENS", "1 2"},
+	{"TEST_CONFIG_STATEMENT", "1; #panic(\"not an expression\")"},
+	{"TEST_CONFIG_INVALID_ESCAPE", "\"\\q\""},
+	{"TEST_CONFIG_INVALID_INTEGER", "0x"},
+	{"TEST_CONFIG_EMPTY", ""},
+	{"TEST_CONFIG_NEGATIVE_OVERFLOW", "-0xffff_ffff_ffff_ffff"},
+	{"TEST_NATIVE_GLOBAL_REFERENCE", "false"},
+}
+
 ensure_types :: proc() -> ^typecheck.Types {
 	@(thread_local)
 	types: typecheck.Types
@@ -237,6 +255,7 @@ run_test :: proc(
 	exit_code: int,
 	diff := DO_DIFFING,
 	no_run := NO_RUN,
+	configs: map[string]string = nil,
 ) {
 	@(static) test_rc := 0
 	intrinsics.atomic_add(&test_rc, 1)
@@ -256,6 +275,10 @@ run_test :: proc(
 	for &dsb in dsbs do dsb.buf.allocator = context.temp_allocator
 
 	global_ctx: typecheck.Global_Ctx
+	global_ctx.configs = make(map[string]string, context.temp_allocator)
+	for config in TEST_CONFIGS do global_ctx.configs[config[0]] = config[1]
+	for key, value in configs do global_ctx.configs[key] = value
+
 	stats: bac.Stats
 
 	ctx: odinc.Gen_Ctx
@@ -271,11 +294,21 @@ run_test :: proc(
 	typecheck.typecheck_program(&ctx)
 
 	levels := odinc.OPT_LEVELS
+	if strings.has_prefix(name, "fail_") {
+		testing.expectf(t, ctx.error_cnt > 0, "expected typechecking to fail")
+	} else if !strings.has_prefix(name, "fuzz_") {
+		testing.expectf(
+			t,
+			ctx.error_cnt == 0,
+			"typechecking failed:\n%s",
+			string(dsbs[.Check].buf[:]),
+		)
+	}
 
 	Test_Vm :: enum {
 		Native,
 		Wasm,
-		Arm,
+		Arm64,
 		Check,
 	}
 
@@ -299,14 +332,20 @@ run_test :: proc(
 		append(&confs, Test_Conf{level = level, vm = .Wasm})
 	}
 	for level in levels[:] {
-		append(&confs, Test_Conf{level = level, vm = .Arm})
+		append(&confs, Test_Conf{level = level, vm = .Arm64})
 	}
 
-	if name == "foreign_block" do resize(&confs, check)
+	// foreign symbols only resolve natively, the arm emulator and the wasm
+	// interpreter have nothing to link them against
+	uses_libcalls := false
+	for id in ctx.libcalls do uses_libcalls ||= id != 0
+	if name == "foreign_block" || uses_libcalls do resize(&confs, check)
 	if ctx.error_cnt > 0 do clear(&confs)
 
 	lib, did_load := dynlib.load_library("")
 	assert(did_load, dynlib.last_error())
+	// the 128-bit integer helpers are not exported by the test binary
+	libgcc, _ := dynlib.load_library("libgcc_s.so.1")
 
 	prev_glob_count := len(ctx.globals)
 
@@ -378,20 +417,26 @@ run_test :: proc(
 		}
 
 		switch level.vm {
-		case .Native, .Arm:
-			imported_offsets: [dynamic]uintptr
-			imported_offsets.allocator = context.temp_allocator
-			append(&imported_offsets, 0)
-			for p in ctx.procs[1:] {
+		case .Native, .Arm64:
+			// the got relocations name the imported procedure by its id
+			imported_offsets := make(
+				[]uintptr,
+				len(ctx.procs),
+				context.temp_allocator,
+			)
+			for p, i in ctx.procs[1:] {
 				if p.lit.body == nil {
 					// fuzzed sources name symbols that exist nowhere, and nothing
 					// is ever called under NO_RUN, so a null slot is harmless
 					addr := dynlib.symbol_address(lib, p.name)
+					if addr == nil && libgcc != nil {
+						addr = dynlib.symbol_address(libgcc, p.name)
+					}
 					if !no_run {
 						fmt.assertf(addr != nil, "missing symbol: %v", p.name)
 					}
 					slot := bac.emit_aligned(&ctx.mems.code, addr)
-					append(&imported_offsets, uintptr(slot))
+					imported_offsets[i + 1] = uintptr(slot)
 				}
 			}
 
@@ -410,10 +455,40 @@ run_test :: proc(
 
 			global_addrs := make([]uintptr, len(ctx.globals), context.temp_allocator)
 			for glob, i in ctx.globals {
+				if glob.align == 0 do continue
+
 				align := uint(max(glob.align, 1))
 				slot := arna.alloc(&ctx.mems.code, len(glob.bytes), align)
 				copy(slot, glob.bytes)
 				global_addrs[i] = uintptr(raw_data(slot))
+			}
+
+			for glob, i in ctx.globals {
+				for rel in glob.relocs {
+					value: uintptr
+					if rel.to_offset == max(u32) {
+						prc := ctx.procs[rel.to]
+						value = uintptr(raw_data(prc.out.code))
+						if prc.lit.body == nil {
+							value = uintptr(dynlib.symbol_address(lib, prc.name))
+						}
+					} else {
+						value = global_addrs[rel.to] + uintptr(rel.to_offset)
+					}
+
+					if level.vm == .Arm64 {
+						value =
+							value -
+							uintptr(ctx.mems.code.ptr) +
+							uintptr(unicorn.CODE_ADDRESS)
+					}
+
+					mem.copy(
+						rawptr(global_addrs[i] + uintptr(rel.in_offset)),
+						&value,
+						size_of(value),
+					)
+				}
 			}
 
 			for p in ctx.procs {
@@ -447,7 +522,7 @@ run_test :: proc(
 					jump := i32(target_off - source)
 
 					jump = jump / (1 << rel.scale_pow)
-					if level.vm == .Arm {
+					if level.vm == .Arm64 {
 						rel.offset += 4
 					}
 
@@ -474,7 +549,7 @@ run_test :: proc(
 				if level.vm == .Native {
 					disasm(dsb, ctx, AMD64_DS)
 				} else {
-					disasm(dsb, ctx, ARM_DS)
+					disasm(dsb, ctx, ARM64_DS)
 				}
 			}
 
@@ -575,7 +650,7 @@ run_test :: proc(
 	vm_names := [Test_Vm]string {
 		.Check  = "check",
 		.Native = "amd64",
-		.Arm    = "arm",
+		.Arm64  = "arm64",
 		.Wasm   = "wasm",
 	}
 
@@ -667,7 +742,7 @@ lcs_lines :: proc(a, b: string) -> []Line #no_bounds_check {
 		curr := dp[i]
 
 		for j + len(inc) * 2 <= len_b {
-			hay := intrinsics.unaligned_load((^VEC)(lines_b.hash[j:]))
+			hay := intrinsics.unaligned_load((^VEC)(raw_data(lines_b.hash[j:])))
 			cmp := simd.lanes_ne(hay, search)
 			mask := transmute(u16)simd.extract_lsbs(cmp)
 
@@ -817,7 +892,7 @@ AMD64_DS :: Disasm_Scope(
 	x86.Mode,
 ){x86.decode, x86.sbprint}
 
-ARM_DS :: Disasm_Scope(
+ARM64_DS :: Disasm_Scope(
 	arm64.Instruction,
 	arm64.Instruction_Info,
 	arm64.Relocation,

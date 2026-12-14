@@ -13,15 +13,12 @@ choose:
     mov.q [rsp], 1
     mov rax, rbx
     and rax, 1
-    cmp rax, 0
-    setne bpl
-    movzx ebp, bpl
-    test bpl, bpl
+    mov rbp, rax
+    cmp rbp, 0
     jne 2
     mov rsi, 2
     lea rdi, [rsp]
     call step
-    jmp 2
 2:
     mov rax, rbx
     and rax, 2
@@ -41,7 +38,7 @@ choose:
     and rax, 8
     cmp rax, 0
     jne 6
-    test bpl, bpl
+    cmp rbp, 0
     jne 5
     mov rsi, 7
     lea rdi, [rsp]
@@ -74,7 +71,7 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    mov.q rax, [rip + 0xe0c]
+    mov.q rax, [rip + 0xe15]
     sub rax, 1
     mov rcx, rax
     xor edx, edx
@@ -115,15 +112,12 @@ choose:
     mov.q [rsp], 1
     mov rax, rbx
     and rax, 1
-    cmp rax, 0
-    setne bpl
-    movzx ebp, bpl
-    test bpl, bpl
+    mov rbp, rax
+    cmp rbp, 0
     jne 2
     mov rsi, 2
     lea rdi, [rsp]
     call step
-    jmp 2
 2:
     mov rax, rbx
     and rax, 2
@@ -142,7 +136,7 @@ choose:
     and rbx, 8
     cmp rbx, 0
     jne 6
-    test bpl, bpl
+    cmp rbp, 0
     jne 5
     mov rsi, 7
     lea rdi, [rsp]
@@ -175,7 +169,7 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    mov.q rax, [rip + 0xe2c]
+    mov.q rax, [rip + 0xe35]
     sub rax, 1
     xor ebx, ebx
 10:
@@ -213,15 +207,12 @@ choose:
     mov.q [rsp], 1
     mov rax, rbx
     and rax, 1
-    cmp rax, 0
-    setne bpl
-    movzx ebp, bpl
-    test bpl, bpl
+    mov rbp, rax
+    cmp rbp, 0
     jne 2
     mov rsi, 2
     lea rdi, [rsp]
     call step
-    jmp 2
 2:
     mov rax, rbx
     and rax, 2
@@ -241,7 +232,7 @@ choose:
     and rax, 8
     cmp rax, 0
     jne 6
-    test bpl, bpl
+    cmp rbp, 0
     jne 5
     mov rsi, 7
     lea rdi, [rsp]
@@ -274,7 +265,7 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    mov.q rax, [rip + 0xe0c]
+    mov.q rax, [rip + 0xe15]
     sub rax, 1
     mov rcx, rax
     xor edx, edx
@@ -315,15 +306,12 @@ choose:
     mov.q [rsp], 1
     mov rax, rbx
     and rax, 1
-    cmp rax, 0
-    setne bpl
-    movzx ebp, bpl
-    test bpl, bpl
+    mov rbp, rax
+    cmp rbp, 0
     jne 2
     mov rsi, 2
     lea rdi, [rsp]
     call step
-    jmp 2
 2:
     mov rax, rbx
     and rax, 2
@@ -342,7 +330,7 @@ choose:
     and rbx, 8
     cmp rbx, 0
     jne 6
-    test bpl, bpl
+    cmp rbp, 0
     jne 5
     mov rsi, 7
     lea rdi, [rsp]
@@ -375,7 +363,7 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    mov.q rax, [rip + 0xe2c]
+    mov.q rax, [rip + 0xe35]
     sub rax, 1
     xor ebx, ebx
 10:
@@ -413,15 +401,12 @@ choose:
     mov.q [rsp], 1
     mov rax, rbx
     and rax, 1
-    cmp rax, 0
-    setne bpl
-    movzx ebp, bpl
-    test bpl, bpl
+    mov rbp, rax
+    cmp rbp, 0
     jne 2
     mov rsi, 2
     lea rdi, [rsp]
     call step
-    jmp 2
 2:
     mov rax, rbx
     and rax, 2
@@ -440,7 +425,7 @@ choose:
     and rbx, 8
     cmp rbx, 0
     jne 6
-    test bpl, bpl
+    cmp rbp, 0
     jne 5
     mov rsi, 7
     lea rdi, [rsp]
@@ -473,7 +458,7 @@ main:
     push rbx
     push rbp
     push r12
-    mov.q rdx, [rip + 0xe2e]
+    mov.q rdx, [rip + 0xe37]
     sub rdx, 1
     mov rax, rdx
     add rax, 1
@@ -514,18 +499,15 @@ main:
     mov rcx, rdx
     add rcx, 1
     cmp rcx, 0x10
-    jge 6
+    jge 5
     mov r10, 1
     mov rcx, rdx
 1:
     mov r9, rcx
     add r9, 1
-    mov rdx, r9
-    and rdx, 1
-    cmp rdx, 0
-    setne r8b
-    movzx r8d, r8b
-    test r8b, r8b
+    mov r8, r9
+    and r8, 1
+    cmp r8, 0
     mov rdx, 0x12
     cmovne rdx, r10
     imul rdi, rdx, 0x10
@@ -534,30 +516,29 @@ main:
     and rsi, 2
     cmp rsi, 0
     cmovne rdx, rdi
-    imul rsi, rdx, 0x10
-    mov rdx, r9
-    and rdx, 4
-    cmp rdx, 0
-    jne 4
-    mov rdx, r9
-    and rdx, 8
-    cmp rdx, 0
+    imul rdx, rdx, 0x10
+    mov rsi, r9
+    and rsi, 4
+    cmp rsi, 0
     jne 3
-    test r8b, r8b
+    mov rsi, r9
+    and rsi, 8
+    cmp rsi, 0
     jne 2
-    add rsi, 7
-    jmp 5
-2:
+    mov rsi, rdx
     add rsi, 6
-    jmp 5
+    add rdx, 7
+    cmp r8, 0
+    cmovne rdx, rsi
+    jmp 4
+2:
+    add rdx, 5
+    jmp 4
 3:
-    add rsi, 5
-    jmp 5
+    add rdx, 4
 4:
-    add rsi, 4
-5:
     imul rax, rax, 0x101
-    imul rdx, rsi, 0x10
+    imul rdx, rdx, 0x10
     add rdx, 8
     add rax, rdx
     and rax, 0x7fffffff
@@ -565,6 +546,5 @@ main:
     cmp rcx, 0x10
     mov rcx, r9
     jl 1
-    jmp 6
-6:
+5:
     ret

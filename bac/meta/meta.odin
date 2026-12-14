@@ -1,11 +1,16 @@
 package bac_meta
 
 import ".."
+import "base:runtime"
 import "core:fmt"
+import "core:odin/ast"
+import "core:odin/parser"
+import "core:odin/tokenizer"
 import "core:os"
 import "core:reflect"
 import "core:slice"
 import "core:strings"
+import "core:unicode"
 
 Mask_Intern_Key :: u8
 
@@ -22,20 +27,14 @@ Common_Reg_Spec :: struct {
 }
 
 Spec_Gen_Input :: struct {
-	package_name:                 string,
-	gen_command:                  string,
-	header_import:                string,
-	qual:                         string,
-	local_extra_types:            []typeid,
-	classes:                      []Class_Array,
-	datatype_to_reg_kind:         [bac.Node_Datatype]bac.Reg_Kind,
-	spill_boundary:               []int,
-	cc_table:                     []bac.Call_Conv,
-	no_spec_tables:               bool,
-	does_regalloc:                bool,
-	has_regalloc_preprocess_hook: bool,
-	has_sccp:                     bool,
-	common_reg_specs:             []Common_Reg_Spec,
+	gen_command:          string,
+	header_import:        []string,
+	classes:              []Class_Array,
+	datatype_to_reg_kind: [bac.Node_Datatype]bac.Reg_Kind,
+	spill_boundary:       []int,
+	cc_table:             []bac.Call_Conv,
+	no_spec_tables:       bool,
+	common_reg_specs:     []Common_Reg_Spec,
 }
 
 class_array :: proc(
@@ -45,10 +44,10 @@ class_array :: proc(
 	return {E, slice.clone(slice.enumerated_array(arr)), gen_ctors}
 }
 
-qualify_type :: proc(qual: string, locals: []typeid, id: typeid) -> string {
+qualify_type :: proc(qual: string, pack: string, id: typeid) -> string {
 	if qual == "" do return fmt.tprintf("%v", id)
-	for l in locals {
-		if l == id do return fmt.tprintf("%v", id)
+	if pack == type_info_of(id).variant.(^runtime.Type_Info_Named).pkg {
+		return fmt.tprintf("%v", id)
 	}
 	return fmt.tprintf("%v%v", qual, id)
 }
@@ -58,12 +57,28 @@ qualify_enm :: proc(qual: string, enm: typeid) -> string {
 	return fmt.tprintf("%v", enm)
 }
 
-generate_spec :: proc(spec_in: Spec_Gen_Input, out_path: string) {
+generate_spec :: proc(
+	spec: Spec_Gen_Input,
+	package_path: string,
+	loc := #caller_location,
+) {
+	@(static) m: map[typeid]fmt.User_Formatter
+	@(static) once := false
+	if !once {
+		fmt.set_user_formatters(&m)
+		once = true
+	}
+
 	context.allocator = context.temp_allocator
 
-	spec := spec_in
-	q := spec.qual
-	locals := spec.local_extra_types
+	pack, ok := parser.collect_package(package_path)
+	assert(ok)
+	ok = parser.parse_package(pack)
+	assert(ok)
+
+	spec := spec
+	qual := pack.name == "bac" ? "" : "bac."
+	packname := pack.name
 
 	for classes in spec.classes {
 		for &class in classes.ids {
@@ -71,17 +86,24 @@ generate_spec :: proc(spec_in: Spec_Gen_Input, out_path: string) {
 		}
 	}
 
+	pckg, _ := os.join_path({package_path, "node_specs.odin"}, context.allocator)
+
 	file, err := os.open(
-		out_path,
+		pckg,
 		{.Create, .Trunc, .Write},
 		os.Permissions_Default - os.Permissions_Execute_All,
 	)
 	fmt.assertf(err == nil, "%v", err)
 	defer os.close(file)
 
-	fmt.fprintf(file, "package %s\n", spec.package_name)
-	os.write_string(file, spec.header_import)
-	fmt.fprintf(file, "// NOTE: this file is generated: %s", spec.gen_command)
+	fmt.fprintf(file, "package %s\n", pack.name)
+	for h in spec.header_import {
+		fmt.fprintfln(file, h)
+	}
+	if !spec.no_spec_tables {
+		os.write_string(file, `import "base:intrinsics"`)
+	}
+	fmt.fprintf(file, "// NOTE: this file is generated, see: %v", loc)
 	os.write_string(file, "\n\n")
 
 	Group_Member :: struct {
@@ -92,6 +114,33 @@ generate_spec :: proc(spec_in: Spec_Gen_Input, out_path: string) {
 	groups: map[string]map[Group_Member]struct{}
 
 	inheritable: map[typeid]int
+
+	Opt_Fn :: enum i64 {
+		collect_meta,
+		sccp_compute,
+		pre_regalloc_hook,
+	}
+
+	OPT_FN_TRIGGERS := [len(Opt_Fn)]string {
+		"meta_of",
+		"sccp_compute",
+		"pre_regalloc_hook",
+	}
+
+	active_opt_fns: bit_set[Opt_Fn;i64]
+
+	for fn, i in reflect.enum_fields_zipped(Opt_Fn) {
+		for name, ofile in pack.files {
+			for decl in ofile.decls {
+				dcl := decl.derived.(^ast.Value_Decl) or_continue
+				for name in dcl.names {
+					if name.derived.(^ast.Ident).name == OPT_FN_TRIGGERS[i] {
+						(^i64)(&active_opt_fns)^ |= 1 << uint(i)
+					}
+				}
+			}
+		}
+	}
 
 	for classes, j in spec.classes {
 		for class, i in classes.ids {
@@ -126,13 +175,12 @@ generate_spec :: proc(spec_in: Spec_Gen_Input, out_path: string) {
 	)
 
 	if !spec.no_spec_tables {
-
 		fmt.fprintf(
 			file,
 			"@(tag = \"api\", rodata, export, link_name = \"%v_SPEC\")",
-			spec_in.package_name,
+			pack.name,
 		)
-		fmt.fprintf(file, "SPEC := %vNode_Spec{{\n", q)
+		fmt.fprintf(file, "SPEC := %vNode_Spec{{\n", qual)
 
 		os.write_string(file, "\tcall_clobbers = {\n")
 		for cc in spec.cc_table {
@@ -156,112 +204,144 @@ generate_spec :: proc(spec_in: Spec_Gen_Input, out_path: string) {
 
 		fmt.fprintf(file, "\tspill_boundary = %w,\n", spec.spill_boundary)
 
-		if spec.has_sccp {
-			fmt.fprintf(file, "\tsccp_compute = sccp_compute,\n")
+		for fn in active_opt_fns {
+			vl := reflect.enum_name_from_value(fn) or_else panic("")
+			fmt.fprintfln(file, "\t%v = %v,", vl, vl)
 		}
-		if spec.does_regalloc {
-			fmt.fprintf(file, "\tcollect_meta = collect_meta,\n")
-		}
-		if spec.has_regalloc_preprocess_hook {
-			fmt.fprintf(file, "\tpre_regalloc_hook = pre_regalloc_hook,\n")
-		}
-		fmt.fprintf(file, "\temit_function = emit_function,\n")
-		fmt.fprintf(file, "\tpeep = peep_inst,\n")
-		fmt.fprintf(file, "\tpost_schedule_peep = post_schedule_peep_inst,\n")
 
-		os.write_string(file, "\tinheritance_table = {\n")
-		for classes in spec.classes {
-			for class, i in classes.ids {
-				inherit_set: bac.Inherit_Table_Elem
+		fmt.fprintf(file, "\temit_proc = emit_proc,\n")
+		fmt.fprintf(file, "\tpeep = peep,\n")
+		fmt.fprintf(file, "\tpost_schedule_peep = post_schedule_peep,\n")
+	}
 
-				mark_inherits(&inherit_set, class.id, inheritable)
+	start := int(!spec.no_spec_tables)
 
-				mark_inherits :: proc(
-					slot: ^bac.Inherit_Table_Elem,
-					t: typeid,
-					inheritable: map[typeid]int,
-				) {
-					idx := inheritable[t]
-					slot^ |= 1 << uint(idx)
-
-					field := reflect.struct_field_by_name(t, "_")
-					if field.is_using {
-						assert(field.offset == 0)
-						mark_inherits(slot, field.type.id, inheritable)
-					}
-				}
-
-				fmt.fprintf(
-					file,
-					"\t\t0b%b, // %v\n",
-					inherit_set,
-					reflect.enum_field_names(classes.enm)[i],
-				)
-			}
-		}
-		os.write_string(file, "\t},\n")
-
-		os.write_string(file, "\tnode_extra_sizes = {\n")
-		idx := 0
-		last_idx := 0
-		for classes in spec.classes {
-			for class, i in classes.ids {
-				if reflect.size_of_typeid(class.id) != 0 {
-					fmt.fprintf(
-						file,
-						"\t\t%v = %v, // %v -> %v\n",
-						idx,
-						reflect.size_of_typeid(class.id) / 4,
-						reflect.enum_field_names(classes.enm)[i],
-						class.id,
-					)
-					last_idx = idx
-				}
-				idx += 1
-			}
-		}
-		if last_idx != idx - 1 {
-			fmt.fprintf(file, "\t\t%v = 0,\n", idx - 1)
-		}
-		os.write_string(file, "\t},\n")
-
-		os.write_string(file, "\tnode_flags = {\n")
-		for classes in spec.classes {
-			for class, i in classes.ids {
-				fmt.fprintf(
-					file,
-					"\t\t%w, // %v\n",
-					class.flags,
-					reflect.enum_field_names(classes.enm)[i],
-				)
-			}
-		}
-		os.write_string(file, "\t},\n")
-
+	if spec.no_spec_tables {
+		os.write_string(file, "INHERITANCE_TABLE :: []u16{")
+	} else {
 		os.write_string(
 			file,
-			"\tnode_extra_types = ({}) when #config(NO_FMT, false) else ([]typeid{\n",
+			"\tinheritance_table =" +
+			" intrinsics.concatenate(bac.INHERITANCE_TABLE, []u16{\n",
 		)
-		idx = 0
-		for classes in spec.classes {
-			for class in classes.ids {
-				if class.id != bac.No_Extra {
-					fmt.fprintf(
-						file,
-						"\t\t%v = %v,\n",
-						idx,
-						qualify_type(q, locals, class.id),
-					)
-					last_idx = idx
-				}
-				idx += 1
-			}
-		}
-		if last_idx != idx - 1 {
-			fmt.fprintf(file, "\t\t%v = {{}},\n", idx - 1)
-		}
-		os.write_string(file, "\t}),\n")
+	}
 
+	for classes in spec.classes[start:] {
+		for class, i in classes.ids {
+			inherit_set: bac.Inherit_Table_Elem
+
+			mark_inherits(&inherit_set, class.id, inheritable)
+
+			mark_inherits :: proc(
+				slot: ^bac.Inherit_Table_Elem,
+				t: typeid,
+				inheritable: map[typeid]int,
+			) {
+				idx := inheritable[t]
+				slot^ |= 1 << uint(idx)
+
+				field := reflect.struct_field_by_name(t, "_")
+				if field.is_using {
+					assert(field.offset == 0)
+					mark_inherits(slot, field.type.id, inheritable)
+				}
+			}
+
+			fmt.fprintf(
+				file,
+				"\t\t0b%b, // %v\n",
+				inherit_set,
+				reflect.enum_field_names(classes.enm)[i],
+			)
+		}
+	}
+
+	if spec.no_spec_tables {
+		os.write_string(file, "}\n")
+	} else {
+		os.write_string(file, "\t}),\n")
+	}
+
+	if spec.no_spec_tables {
+		os.write_string(file, "NODE_EXTRA_SIZES :: []u8{")
+	} else {
+		os.write_string(
+			file,
+			"\tnode_extra_sizes =" +
+			" intrinsics.concatenate(bac.NODE_EXTRA_SIZES, []u8{\n",
+		)
+	}
+
+	idx := 0
+	last_idx := 0
+	for classes in spec.classes[start:] {
+		for class, i in classes.ids {
+			fmt.fprintf(
+				file,
+				"\t\t%v, // %v -> %v\n",
+				reflect.size_of_typeid(class.id) / 4,
+				reflect.enum_field_names(classes.enm)[i],
+				class.id,
+			)
+		}
+	}
+
+	if spec.no_spec_tables {
+		os.write_string(file, "}\n")
+	} else {
+		os.write_string(file, "\t}),\n")
+	}
+
+	if spec.no_spec_tables {
+		os.write_string(file, "\tNODE_FLAGS :: []Class_Flags{\n")
+	} else {
+		os.write_string(
+			file,
+			"\tnode_flags =" +
+			" intrinsics.concatenate(bac.NODE_FLAGS, []bac.Class_Flags{\n",
+		)
+	}
+
+	for classes in spec.classes[start:] {
+		for class, i in classes.ids {
+			fmt.fprintf(
+				file,
+				"\t\t%w, // %v\n",
+				class.flags,
+				reflect.enum_field_names(classes.enm)[i],
+			)
+		}
+	}
+
+	if spec.no_spec_tables {
+		os.write_string(file, "}\n")
+	} else {
+		os.write_string(file, "\t}),\n")
+	}
+
+	if spec.no_spec_tables {
+		os.write_string(file, "\tNODE_EXTRA_TYPES :: []typeid{\n")
+	} else {
+		os.write_string(
+			file,
+			"\tnode_extra_types = ({}) when #config(NO_FMT, false) else (" +
+			"intrinsics.concatenate(bac.NODE_EXTRA_TYPES, []typeid{\n",
+		)
+	}
+
+	for classes in spec.classes[start:] {
+		for class in classes.ids {
+			fmt.fprintf(file, "\t\t%v,\n", qualify_type(qual, packname, class.id))
+		}
+	}
+
+	if spec.no_spec_tables {
+		os.write_string(file, "}\n")
+	} else {
+		os.write_string(file, "\t})),\n")
+	}
+
+	if !spec.no_spec_tables {
 		os.write_string(
 			file,
 			"\tnode_kind = nil when #config(NO_FMT, false) else Node_Type,\n",
@@ -302,7 +382,7 @@ generate_spec :: proc(spec_in: Spec_Gen_Input, out_path: string) {
 					file,
 					"\t%v = u16(%v.%v),",
 					class.name,
-					qualify_enm(q, classes.enm),
+					qualify_enm(qual, classes.enm),
 					class.name,
 				)
 			}
@@ -316,55 +396,21 @@ generate_spec :: proc(spec_in: Spec_Gen_Input, out_path: string) {
 			fmt.fprintfln(file, "\t%v,", field.name)
 		}
 	}
-	os.write_string(file, "}\n")
+	os.write_string(file, "}\n\n")
 
-	if !spec.no_spec_tables {
+	if .collect_meta in active_opt_fns {
 		fmt.fprintfln(
 			file,
-			`
-peep_inst :: proc(ctx: %vPeep_Ctx, node: %vExpanded_Node) -> Maybe(%vNode_ID) {{
-	res := peep(ctx, node, struct{{}}{{}})
-	#assert(type_of(res) == Maybe(%vNode_ID))
-	return res
-}}
-post_schedule_peep_inst :: proc(
-	ctx: %vPS_Peep_Ctx, node: %vExpanded_Node) -> %vNode_ID {{
-	return post_schedule_peep(ctx, node, struct{{}}{{}})
-}}
-`,
-			q,
-			q,
-			q,
-			q,
-			q,
-			q,
-			q,
-		)
-	}
-
-	if spec.does_regalloc {
-		fmt.fprintfln(
-			file,
-			`
-collect_meta :: proc(ctx: ^%vProc,
+			`collect_meta :: proc(ctx: ^%vProc,
 	ra: ^%vRegalloc, sched: ^%vSchedule) -> ([]%vRegalloc_Node_Meta, int) {{
-
-	meta_of_ :: proc(ctx: ^%vProc, ra: ^%vRegalloc,
-		node: %vExpanded_Node) -> %vRegalloc_Node_Meta {{
-		return meta_of(ctx, ra, node, struct{{}}{{}})
-	}}
-	return %vregalloc_collect_meta(ctx, ra, sched, meta_of_)
+	return %vregalloc_collect_meta(ctx, ra, sched, meta_of)
 }}
 `,
-			q,
-			q,
-			q,
-			q,
-			q,
-			q,
-			q,
-			q,
-			q,
+			qual,
+			qual,
+			qual,
+			qual,
+			qual,
 		)
 	}
 
@@ -393,7 +439,7 @@ collect_meta :: proc(ctx: ^%vProc,
 				file,
 				"add_%v :: #force_inline proc(prc: ^%vProc, name: string",
 				strings.to_snake_case(fname),
-				q,
+				qual,
 			)
 
 			if k != "" {
@@ -401,15 +447,15 @@ collect_meta :: proc(ctx: ^%vProc,
 			}
 
 			if class.default_type == nil {
-				fmt.fprintf(file, ", dt: %vNode_Datatype", q)
+				fmt.fprintf(file, ", dt: %vNode_Datatype", qual)
 			}
 
 			for arg in class.args {
-				fmt.fprintf(file, ", %v: %vNode_ID", arg, q)
+				fmt.fprintf(file, ", %v: %vNode_ID", arg, qual)
 			}
 
 			if class.varargs {
-				fmt.fprintf(file, ", inputs: []%vNode_ID", q)
+				fmt.fprintf(file, ", inputs: []%vNode_ID", qual)
 			}
 
 			for earg in class.extra_args {
@@ -423,45 +469,29 @@ collect_meta :: proc(ctx: ^%vProc,
 			}
 
 			if pass_lane {
-				fmt.fprintf(file, ", lane: %vLane_Type = {{}}", q)
+				fmt.fprintf(file, ", lane: %vLane_Type = {{}}", qual)
 			}
 
-			fmt.fprintf(file, ") -> (_id: %vNode_ID) {{\n", q)
-
-			extra_type := qualify_type(q, locals, class.id)
-			has_extra :=
-				len(class.extra_args) != 0 || reflect.size_of_typeid(class.id) > 0
-			if has_extra {
-				fmt.fprintf(
-					file,
-					"\t(^%v)(%vget_next_extra_slot(prc," + " u16(%v.%v), 0))^ = ",
-					extra_type,
-					q,
-					qualify_enm(q, classes.enm),
-					name,
-				)
-			}
+			fmt.fprintf(file, ") -> (_id: %vNode_ID) {{\n", qual)
 
 			if len(class.extra_args) == 1 && class.extra_args[0] == "*" {
-				os.write_string(file, "extra\n")
-			} else if has_extra {
-				os.write_string(file, "{\n")
-				for earg in class.extra_args {
-					fmt.fprintf(file, "\t\t%v = %v,\n", earg, earg)
-				}
-				os.write_string(file, "\t}\n")
+				os.write_string(file, "\textra := extra\n")
 			}
+
+			extra_type := qualify_type(qual, packname, class.id)
+			has_extra :=
+				len(class.extra_args) != 0 || reflect.size_of_typeid(class.id) > 0
 
 			if k == "" {
 				fmt.fprintf(
 					file,
 					"\treturn %vadd_raw(prc, name, u16(%v.%v), ",
-					q,
-					qualify_enm(q, classes.enm),
+					qual,
+					qualify_enm(qual, classes.enm),
 					name,
 				)
 			} else {
-				fmt.fprintf(file, "\treturn %vadd_raw(prc, name, u16(type), ", q)
+				fmt.fprintf(file, "\treturn %vadd_raw(prc, name, u16(type), ", qual)
 			}
 
 			if ty, ok := class.default_type.?; ok {
@@ -489,8 +519,18 @@ collect_meta :: proc(ctx: ^%vProc,
 
 			pass_meta := class.extra_capacity != 0 || pass_lane
 
+			if len(class.extra_args) == 1 && class.extra_args[0] == "*" {
+				os.write_string(file, ", extra = &extra")
+			} else if has_extra {
+				fmt.fprintfln(file, ", extra = &%v{{", class.id)
+				for earg in class.extra_args {
+					fmt.fprintf(file, "\t\t%v = %v,\n", earg, earg)
+				}
+				os.write_string(file, "\t}")
+			}
+
 			if pass_meta {
-				os.write_string(file, ", {")
+				os.write_string(file, ", meta = {")
 
 				if class.extra_capacity != 0 {
 					fmt.fprintf(file, "extra_capacity = %v,", class.extra_capacity)
@@ -533,7 +573,7 @@ collect_meta :: proc(ctx: ^%vProc,
 		fmt.fprintf(
 			file,
 			"\telse when T == %v {{return %v}}\n",
-			qualify_type(q, locals, inh.type),
+			qualify_type(qual, packname, inh.type),
 			inh.idx,
 		)
 	}
@@ -548,15 +588,15 @@ collect_meta :: proc(ctx: ^%vProc,
 		fmt.fprintfln(
 			file,
 			"#assert(size_of(%v) %% %vPRECISION == 0)",
-			qualify_type(q, locals, inh.type),
-			q,
+			qualify_type(qual, packname, inh.type),
+			qual,
 		)
 	}
 
 	MASK_BUFFER_SIZE :: 6
 
 	intern_idxs: [16]int
-	for crs in spec_in.common_reg_specs {
+	for crs in spec.common_reg_specs {
 		fmt.fprintf(file, "\n@(rodata) %v_MASK := [?]i64{{", crs.name)
 		for m, i in crs.masks {
 			if i != 0 do fmt.fprintf(file, ", ")
@@ -582,10 +622,10 @@ collect_meta :: proc(ctx: ^%vProc,
 		)
 	}
 
-	if spec_in.common_reg_specs != nil {
+	if spec.common_reg_specs != nil {
 		fmt.fprintfln(file, "\nseed_rm_interner :: proc(ra: ^bac.Regalloc) {{")
 		fmt.fprintfln(file, "\tra.mask_len = MASK_SIZE")
-		for crs in spec_in.common_reg_specs {
+		for crs in spec.common_reg_specs {
 			fmt.fprintfln(
 				file,
 				"\tbac.rm_intern_slice(ra, %v, %v_MASK[:])",
@@ -596,8 +636,8 @@ collect_meta :: proc(ctx: ^%vProc,
 		fmt.fprintfln(file, "}}")
 	}
 
-	if spec_in.package_name != "bac" {
-		splits := strings.split(spec_in.package_name, "_")
+	if pack.name != "bac" {
+		splits := strings.split(pack.name, "_")
 		prefix := splits[len(splits) - 1][:1]
 
 		fmt.fprintf(
@@ -622,12 +662,209 @@ collect_meta :: proc(ctx: ^%vProc,
 			prefix,
 		)
 	}
+
+	rewrites_path, _ := os.join_path(
+		{package_path, "rewrites.rs"},
+		context.allocator,
+	)
+
+	if file, err := os.read_entire_file(rewrites_path, context.allocator);
+	   err == nil {
+
+		Parser :: struct {
+			using tok: tokenizer.Tokenizer,
+		}
+
+		Stmt :: struct {
+			pat:   Node,
+			value: Node,
+		}
+
+		Set_Range :: struct {
+			start, end: string,
+		}
+
+		Node :: struct {
+			name:      string,
+			children:  []Node,
+			code:      string,
+			enum_name: string,
+			set:       []Set_Range,
+			comments:  []string,
+			at:        bool,
+			not:       bool,
+			eof:       bool,
+		}
+
+		fmt.register_user_formatter(Set_Range, proc(fi: ^fmt.Info, arg: any, verb: rune) -> bool {
+				value := arg.(Set_Range)
+				fmt.wprint(fi.writer, value.start)
+				if value.start != value.end do fmt.wprint(fi.writer, " to", value.end)
+				return true
+			})
+
+		fmt.register_user_formatter(Node, proc(fi: ^fmt.Info, arg: any, verb: rune) -> bool {
+			fmt.wprint(fi.writer, "{")
+			written := false
+			for field in reflect.struct_fields_zipped(Node) {
+				value := reflect.struct_field_value(arg, field)
+				if !reflect.is_nil(value) {
+					if written do fmt.wprint(fi.writer, ", ")
+					written = true
+					fmt.wprintf(fi.writer, "%v = %v", field.name, value)
+				}
+			}
+			fmt.wprint(fi.writer, "}")
+			return true
+		})
+
+		parser := Parser{}
+		tokenizer.init(&parser, string(file), rewrites_path, error_handler)
+
+		stmts: [dynamic]Stmt
+
+		for {
+			pat := expr(&parser)
+			if pat.eof do break
+			expect(&parser, .Colon)
+			expect(&parser, .Colon)
+			value := expr(&parser)
+
+			//fmt.eprintln(pat, "::", value)
+
+			append(&stmts, Stmt{pat, value})
+		}
+
+		expr :: proc(parser: ^Parser) -> (res: Node) {
+			comments: [dynamic]string
+
+			for peek(parser^).kind == .Comment {
+				append(&comments, tokenizer.scan(parser).text)
+			}
+
+			at, not: bool
+			for {
+				prev := parser.offset
+				at |= scan_if(parser, .At)
+				not |= scan_if(parser, .Not)
+				if prev == parser.offset do break
+			}
+
+			tok := tokenizer.scan(parser)
+
+			#partial switch tok.kind {
+			case .Ident:
+				if unicode.is_upper(rune(tok.text[0])) {
+					res.enum_name = tok.text
+				} else {
+					if scan_if(parser, .Colon) {
+						res = expr(parser)
+					}
+					res.name = tok.text
+				}
+			case .Open_Paren:
+				children: [dynamic]Node
+				for {
+					append(&children, expr(parser))
+
+					if scan_if(parser, .Close_Paren) do break
+					if scan_if(parser, .EOF) do break
+				}
+				res.children = children[:]
+			case .Open_Brace:
+				depth := 1
+				last_tok: tokenizer.Token
+				for depth > 0 {
+					last_tok = tokenizer.scan(parser)
+					if last_tok.kind == .Open_Brace do depth += 1
+					if last_tok.kind == .Close_Brace do depth -= 1
+					if last_tok.kind == .EOF do break
+				}
+				res.code = parser.src[tok.pos.offset + 1:last_tok.pos.offset]
+			case .Open_Bracket:
+				set: [dynamic]Set_Range
+				for {
+					start := expect(parser, .Ident)
+					end := start
+					if scan_if(parser, .Range_Full) do end = expect(parser, .Ident)
+
+					append(&set, Set_Range{start.text, end.text})
+
+					if scan_if(parser, .Close_Bracket) do break
+					if scan_if(parser, .EOF) do break
+					expect(parser, .Comma)
+				}
+				res.set = set[:]
+			case .EOF:
+				res.eof = true
+			}
+
+			res.comments = comments[:]
+			res.at |= at
+			res.not |= not
+
+			return
+		}
+
+		expect :: proc(
+			parser: ^Parser,
+			kind: tokenizer.Token_Kind,
+		) -> tokenizer.Token {
+			tok := tokenizer.scan(parser)
+			if tok.kind != kind {
+				error_handler(tok.pos, "expected %v, but got %v", kind, tok.kind)
+				parser.error_count += 1
+			}
+			return tok
+		}
+
+		peek :: proc(parser: Parser) -> tokenizer.Token {
+			cpy := parser
+			return tokenizer.scan(&cpy)
+		}
+
+		scan_if :: proc(parser: ^Parser, kind: tokenizer.Token_Kind) -> bool {
+			tok := peek(parser^)
+			if tok.kind != kind {
+				return false
+			}
+
+			tokenizer.scan(parser)
+			return true
+		}
+
+		error_handler :: proc(pos: tokenizer.Pos, msg: string, args: ..any) {
+			fmt.eprintf("%s(%d:%d) ", pos.file, pos.line, pos.column)
+			fmt.eprintf(msg, ..args)
+			fmt.eprintf("\n")
+		}
+	}
 }
 
 SIMPLE_BINOP_CLASS :: Class_Spec {
 	args  = {"lhs", "rhs"},
 	group = "Bin_Op",
 	flags = {.Comutes, .Interned},
+	api   = true,
+}
+
+COMUTING_COMPARISON_CLASS :: Class_Spec {
+	args  = {"lhs", "rhs"},
+	group = "Bin_Op",
+	flags = {.Comutes, .Interned, .Clonable},
+	api   = true,
+}
+
+COMPARISON_CLASS :: Class_Spec {
+	args  = {"lhs", "rhs"},
+	group = "Bin_Op",
+	flags = {.Interned, .Clonable},
+}
+
+SIMPLE_WIDENING_BINOP_CLASS :: Class_Spec {
+	args  = {"lhs", "rhs"},
+	group = "Bin_Op",
+	flags = {.Comutes, .Interned, .Widening},
 	api   = true,
 }
 
@@ -651,28 +888,36 @@ IDEAL_CLASSES := [bac.Node_Type]Class_Spec {
 		flags = {.Interned, .Clonable},
 		api = true,
 	},
-	.Add = SIMPLE_BINOP_CLASS,
-	.Sub = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
-	.Mul = SIMPLE_BINOP_CLASS,
-	.Eq = SIMPLE_BINOP_CLASS,
-	.Ne = SIMPLE_BINOP_CLASS,
-	.Le = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
-	.Lt = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
-	.Gt = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
-	.Ge = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
+	.Add = SIMPLE_WIDENING_BINOP_CLASS,
+	.Sub = {
+		args = {"lhs", "rhs"},
+		group = "Bin_Op",
+		flags = {.Interned, .Widening},
+	},
+	.Mul = SIMPLE_WIDENING_BINOP_CLASS,
+	.Eq = COMUTING_COMPARISON_CLASS,
+	.Ne = COMUTING_COMPARISON_CLASS,
+	.Le = COMPARISON_CLASS,
+	.Lt = COMPARISON_CLASS,
+	.Gt = COMPARISON_CLASS,
+	.Ge = COMPARISON_CLASS,
 	.Div = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
 	.Rem = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
-	.And = SIMPLE_BINOP_CLASS,
-	.Or = SIMPLE_BINOP_CLASS,
-	.Xor = SIMPLE_BINOP_CLASS,
-	.And_Not = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
+	.And = SIMPLE_WIDENING_BINOP_CLASS,
+	.Or = SIMPLE_WIDENING_BINOP_CLASS,
+	.Xor = SIMPLE_WIDENING_BINOP_CLASS,
 	.Neg = {args = {"oprnd"}, group = "Un_Op", flags = {.Interned}, api = true},
-	.Not = {args = {"oprnd"}, group = "Un_Op", flags = {.Interned}},
+	.Not = {args = {"oprnd"}, group = "Un_Op", flags = {.Interned, .Widening}},
 	.Cast = {args = {"oprnd"}, group = "Un_Op", flags = {.Interned}},
-	.Conv = {args = {"oprnd"}, group = "Un_Op", flags = {.Interned}},
-	.U_Conv = {args = {"oprnd"}, group = "Un_Op", flags = {.Interned}},
+	.Conv = {args = {"oprnd"}, group = "Un_Op", flags = {.Interned, .Widening}},
+	.U_Conv = {
+		args = {"oprnd"},
+		group = "Un_Op",
+		flags = {.Interned, .Widening},
+	},
 	.Splat = {args = {"oprnd"}, group = "Un_Op", flags = {.Interned}},
 	.Ctz = {args = {"oprnd"}, group = "Un_Op", flags = {.Interned}},
+	.Popcnt = {args = {"oprnd"}, group = "Un_Op", flags = {.Interned}},
 	.Simd_Extract_Lsbs = {
 		args = {"oprnd"},
 		group = "Un_Op",
@@ -690,12 +935,13 @@ IDEAL_CLASSES := [bac.Node_Type]Class_Spec {
 	},
 	.Shl = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
 	.Shr = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
-	.U_Lt = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
-	.U_Gt = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
-	.U_Le = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
-	.U_Ge = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
+	.U_Lt = COMPARISON_CLASS,
+	.U_Gt = COMPARISON_CLASS,
+	.U_Le = COMPARISON_CLASS,
+	.U_Ge = COMPARISON_CLASS,
 	.U_Div = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
 	.U_Rem = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
+	.U_Mul_Hi = SIMPLE_BINOP_CLASS,
 	.U_Shr = {args = {"lhs", "rhs"}, group = "Bin_Op", flags = {.Interned}},
 	.Sym = {args = {"entry"}, default_type = .Void},
 	.Mem = {args = {"ctrl"}, default_type = .Mem, flags = {.Store}, api = true},
@@ -803,11 +1049,10 @@ IDEAL_CLASSES := [bac.Node_Type]Class_Spec {
 main :: proc() {
 	generate_spec(
 		Spec_Gen_Input {
-			package_name = "bac",
 			classes = {class_array(&IDEAL_CLASSES)},
 			no_spec_tables = true,
 		},
-		"bac/node_specs.odin",
+		"bac",
 	)
 }
 

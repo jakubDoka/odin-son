@@ -83,7 +83,7 @@ fold_bin_op_lattice :: proc(
 		l, r := sext(a.min, op_ty), b.min
 		if op != .Shl && op != .Shr && op != .U_Shr do r = sext(r, op_ty)
 		#partial switch op {
-		case .U_Div, .U_Rem, .U_Shr, .U_Lt, .U_Le, .U_Gt, .U_Ge:
+		case .U_Div, .U_Rem, .U_Shr, .U_Mul_Hi, .U_Lt, .U_Le, .U_Gt, .U_Ge:
 			l = i64(u64(l) & mask)
 			if op != .U_Shr do r = i64(u64(r) & mask)
 		}
@@ -101,7 +101,7 @@ fold_bin_op_lattice :: proc(
 	amin, amax := a.min, a.max
 	bmin, bmax := b.min, b.max
 	switch op {
-	case .U_Div, .U_Rem, .U_Lt, .U_Le, .U_Gt, .U_Ge, .U_Shr:
+	case .U_Div, .U_Rem, .U_Lt, .U_Le, .U_Gt, .U_Ge, .U_Shr, .U_Mul_Hi:
 		amin, amax := unsigned_bounds(a, mask)
 		bmin, bmax := unsigned_bounds(b, mask)
 		lo, hi: u64
@@ -128,6 +128,9 @@ fold_bin_op_lattice :: proc(
 			smin, smax := u64(b.min), min(u64(b.max), bits - 1)
 			lo, hi = amin >> smax, amax >> smin
 			if b.max >= i64(bits) do lo = 0
+		case .U_Mul_Hi:
+			lo = u64(fold_bin_op(i64(amin), op, i64(bmin), op_ty))
+			hi = u64(fold_bin_op(i64(amax), op, i64(bmax), op_ty))
 		}
 		if comparison do return {type = .Int, min = i64(lo), max = i64(hi)}
 		sign := u64(1) << (bits - 1)
@@ -199,7 +202,7 @@ fold_bin_op_lattice :: proc(
 			for v in values[1:] do lo, hi = min(lo, v), max(hi, v)
 		}
 		if op != .Shr && b.max >= i64(bits) do lo, hi = min(lo, 0), max(hi, 0)
-	case .And, .Or, .Xor, .And_Not:
+	case .And, .Or, .Xor:
 		aone, apossible := known_bits(a, mask)
 		bone, bpossible := known_bits(b, mask)
 		one, possible: u64
@@ -211,8 +214,6 @@ fold_bin_op_lattice :: proc(
 		case .Xor:
 			one = (aone &~ bpossible) | (bone &~ apossible)
 			possible = (apossible &~ bone) | (bpossible &~ aone)
-		case .And_Not:
-			one, possible = aone &~ bpossible, apossible &~ bone
 		}
 		sign := u64(1) << (bits - 1)
 		if possible & sign != 0 && one & sign == 0 {
@@ -287,7 +288,7 @@ sccp_compute :: proc(
 				max  = sext(cint.value, node.dt),
 			}
 		}
-	case .Add ..= .And_Not:
+	case .Add ..= .U_Mul_Hi:
 		lhs := get_lattice(ctx, node.inps[0])
 		rhs := get_lattice(ctx, node.inps[1])
 

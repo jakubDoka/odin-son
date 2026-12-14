@@ -6,6 +6,7 @@ import "../utils/fmt"
 import "base:intrinsics"
 import "base:runtime"
 import "core:container/queue"
+import "core:io"
 import "core:math"
 import "core:mem"
 import "core:simd"
@@ -172,7 +173,7 @@ when SPEC_NOT_PRESENT {
 		U_Div,
 		Rem,
 		U_Rem,
-		And_Not,
+		U_Mul_Hi,
 		// Split
 		Split,
 		// memory ops
@@ -191,6 +192,7 @@ when SPEC_NOT_PRESENT {
 		U_Conv,
 		Splat,
 		Ctz,
+		Popcnt,
 		Simd_Extract_Lsbs,
 		Simd_Extract_Msbs,
 		Simd_Reduce_Add_Bisect,
@@ -248,6 +250,7 @@ Class_Flag :: enum {
 	Store,
 	Load,
 	Clonable,
+	Widening,
 }
 
 Cfg :: struct {
@@ -494,6 +497,7 @@ Pass :: enum int {
 	Sccp,
 	Mem,
 	Loop,
+	Widen,
 }
 
 Opt_Flags :: bit_set[Opt_Flag]
@@ -503,12 +507,13 @@ Opt_Flag :: enum int {
 	Local_Peeps,
 	Mem_Opt,
 	Loop_Opt,
+	Widen,
 	Inline,
 }
 
 Peep_Ctx :: struct {
 	using prc:       ^Proc,
-	using opt_hints: Opt_Hints,
+	using opt_hints: Opt_Config,
 }
 
 ensure_spec_pass_match :: #force_inline proc(ctx: ^Proc) {
@@ -742,7 +747,7 @@ compute_weight :: proc(prc: ^Proc, all: []Node_ID) {
 		.CInt   = 1,
 		.Select = 1,
 		.Neg ..= .U_Conv        = 1,
-		.Add ..= .And_Not        = 1,
+		.Add ..= .U_Mul_Hi        = 1,
 	}
 
 	prc.weight = 1
@@ -1018,10 +1023,7 @@ verify :: proc(prc: ^Proc) {
 	}
 
 	if !prc.dont_intern && CHECK_INTERN_INTEGRITY {
-		for it := bit_arr.iter(
-			seen_intern_slots,
-			inverted = true,
-		); idx in bit_arr.iter_next(&it) {
+		for it := bit_arr.iter(seen_intern_slots, inverted = true); idx in bit_arr.iter_next(&it) {
 			if idx < seen_intern_slots.bit_length {
 				arr := interner_zip(prc)
 				grub := get_node(prc, arr[idx].id)
@@ -1031,7 +1033,6 @@ verify :: proc(prc: ^Proc) {
 					bit_arr.set(seen_intern_slots, idx)
 				} else {
 					when !ODIN_DISABLE_ASSERT {
-						fmt.eprintln(idx, u32(arr[idx].id), grub, prc.interner.len)
 					}
 				}
 			}
@@ -1357,6 +1358,82 @@ collect_nodes :: proc(prc: ^Proc, worklist: ^Worklist, renumber := true) {
 	return
 }
 
+widen :: proc(prc: ^Proc) -> (opted: bool) {
+	if .Widen not_in prc.opt_flags do return
+	pass_quard(prc, .Widen, &opted) or_return
+
+	context.allocator, _ = arna.scrath(prc.temps)
+
+	worklist: Worklist
+	worklist_init(&worklist, int(prc.gvn))
+
+	collect_nodes(prc, &worklist)
+
+	Widen_Meta :: struct {
+		used_type: Node_Datatype,
+	}
+
+	widens := make([]Widen_Meta, worklist.len)
+
+	CONVS :: bit_set[Node_Type]{.Conv, .U_Conv}
+
+	for n in worklist_next(prc, &worklist) {
+		node := expand_node(prc, n)
+
+		if node.dt not_in INT_DTS || !has_flag(prc, node, .Widening) do continue
+
+		prev := widens[node.gvn].used_type
+
+		if node.itype in CONVS && node.dt < get_node(prc, node.inps[0]).dt {
+			widens[node.gvn].used_type = node.dt
+		} else {
+			msk := Node_Datatype.Void
+			for out in node.outs {
+				onode := expand_node(prc, out.id)
+				owd := widens[onode.gvn].used_type
+				if owd == .Void do owd = node.dt
+				msk = max(msk, owd)
+			}
+			widens[node.gvn].used_type = msk
+		}
+
+		if prev != widens[node.gvn].used_type {
+			for inp in node.inps {
+				worklist_add(prc, &worklist, inp)
+			}
+		}
+	}
+
+	collect_nodes(prc, &worklist, renumber = false)
+
+	for widen, i in widens {
+		if get_node(prc, worklist.data[i]).rtype == DEAD_NODE_KIND do continue
+		node := expand_node(prc, worklist.data[i])
+		if node.itype in CONVS && widen.used_type < node.dt {
+			inp := expand_node(prc, node.inps[0])
+			if inp.itype in CONVS {
+				inp_inp := expand_node(prc, inp.inps[0])
+				if widens[inp_inp.gvn].used_type == widen.used_type &&
+				   inp_inp.dt == node.dt {
+					subsume(prc, inp.inps[0], worklist.data[i])
+				}
+			}
+		}
+	}
+
+	when false {
+		context.user_ptr = raw_data(widens)
+
+		prefix :: proc(w: io.Writer, n: ^Node, b: Basic_Block) {
+			fmt.wprintf(w, "%v ", ([^]Widen_Meta)(context.user_ptr)[n.gvn].used_type)
+		}
+
+		display_graph(os.to_writer(os.stderr), prc, prefix = prefix)
+	}
+
+	return
+}
+
 @(disabled = ODIN_DISABLE_ASSERT)
 assert_live_pins :: proc(prc: ^Proc) {
 	when !fmt.NO_FMT {
@@ -1581,11 +1658,11 @@ offset_iter_next :: proc(
 	}
 }
 
-interner_zip :: proc(prc: ^Proc) -> (r: #soa[]SS_Entry(Node_ID)) {
-	r.hash = prc.mem.ptr[prc.interner.hash_idx * PRECISION:]
-	r.id = ([^]Node_ID)(prc.mem.ptr)[prc.interner.node_idx:]
-	runtime.raw_soa_footer(&r).len = prc.interner.cap
-	return
+interner_zip :: proc(prc: ^Proc) -> #soa[]SS_Entry(Node_ID) {
+	return soa_zip(
+		hash = prc.mem.ptr[prc.interner.hash_idx * PRECISION:][:prc.interner.cap],
+		id = ([^]Node_ID)(prc.mem.ptr)[prc.interner.node_idx:][:prc.interner.cap],
+	)
 }
 
 Intern_Vec :: #simd[16]u8
@@ -1729,13 +1806,15 @@ grow_search_space :: proc(
 	hashes, _ := mem.alloc_bytes(new_cap, align_of(Intern_Vec))
 	nodes, _ := mem.alloc_bytes(new_cap * size_of(V), align_of(V))
 
-	mem.copy_non_overlapping(raw_data(hashes), ss.hash, len(ss))
+	mem.copy_non_overlapping(raw_data(hashes), raw_data(ss.hash), len(ss))
 	mem.zero_slice(hashes[len(ss):new_cap])
-	mem.copy_non_overlapping(raw_data(nodes), ss.id, len(ss) * size_of(V))
+	mem.copy_non_overlapping(
+		raw_data(nodes),
+		raw_data(ss.id),
+		len(ss) * size_of(V),
+	)
 
-	ss.hash = raw_data(hashes)
-	ss.id = ([^]V)(raw_data(nodes))
-	runtime.raw_soa_footer(ss).len = new_cap
+	ss^ = soa_zip(hash = hashes, id = ([^]V)(raw_data(nodes))[:new_cap])
 }
 
 interner_grow :: proc(prc: ^Proc, new_cap: int) {
@@ -1745,9 +1824,9 @@ interner_grow :: proc(prc: ^Proc, new_cap: int) {
 	grow_search_space(&iview, new_cap, arna.allocator(prc.mem))
 
 	prc.interner.hash_idx =
-		(uintptr(iview.hash) - uintptr(prc.mem.ptr)) / PRECISION
+		(uintptr(raw_data(iview.hash)) - uintptr(prc.mem.ptr)) / PRECISION
 	prc.interner.node_idx =
-		(uintptr(iview.id) - uintptr(prc.mem.ptr)) / PRECISION
+		(uintptr(raw_data(iview.id)) - uintptr(prc.mem.ptr)) / PRECISION
 	prc.interner.cap = new_cap
 }
 
@@ -1931,14 +2010,27 @@ set_input :: proc(
 	return id
 }
 
+// NOTE: this does not intern
 clone :: proc(prc: ^Proc, id: Node_ID) -> Node_ID {
 	node := expand_node(prc, id)
 	fmt.assertf(!has_flag(prc, node, .Interned) || prc.dont_intern, "%v", node)
 	assert(node.itype != .Call)
-	idx := get_next_extra_slot(prc, node.rtype, node.extra_dwords)
-	extra := get_extra_dwords(prc, node, consider_dbg = true)
-	copy(idx[:len(extra)], extra)
-	new := add_raw(prc, node.name, node.rtype, node.dt, node.inps)
+
+	new_node, new := shallow_clone(prc, node)
+
+	new_node.input_idx = u32(prc.mem.pos / PRECISION)
+	_ = arna.clone(prc.mem, node.inps)
+	new_node.input_cap = new_node.input_count
+
+	new_node.output_count = 0
+	new_node.output_cap = 0
+
+	init_counts(prc, new_node)
+
+	for inp, i in node.inps {
+		add_output(prc, inp, new, i)
+	}
+
 	return new
 }
 
@@ -2042,14 +2134,6 @@ delete_node_node :: proc(prc: ^Proc, node: ^Node) {
 		rtype = DEAD_NODE_KIND,
 	}
 
-	//lines, err := trace.resolve(
-	//	trace.capture(skip = 1),
-	//	context.temp_allocator,
-	//	context.temp_allocator,
-	//)
-	//runtime.print_string("[back trace]\n")
-	//trace.print(lines)
-
 	add_efficiency_stat(prc, .deleted_nodes, 1)
 
 }
@@ -2118,18 +2202,6 @@ compute_node_size :: proc(prc: ^Proc, type: u16, extra_dwords: int) -> int {
 	return size_of(Node) + total + int(prc.has_dbg) * size_of(Sloc)
 }
 
-get_next_extra_slot :: proc(
-	prc: ^Proc,
-	type: u16,
-	extra_dwords: int,
-) -> [^]u32 {
-	size := compute_node_size(prc, type, extra_dwords)
-	slot := arna.alloc(prc.mem, uint(size), PRECISION)
-	prc.mem.pos -= uint(len(slot))
-
-	return ([^]u32)(raw_data(slot)[size_of(Node):])
-}
-
 get_tag :: proc(prc: ^Proc, node: Node_ID) -> ^Tag {
 	when NODE_NAMES {
 		return &get_node(prc, node).tag
@@ -2147,21 +2219,46 @@ get_sloc_node :: proc(prc: ^Proc, node: ^Node) -> ^Sloc {
 }
 
 Add_Raw_Meta :: bit_field u64 {
-	lane:           Lane_Type | 3,
-	extra_capacity: int       | 2,
-	extra_dwords:   int       | 4,
+	type:           u16           | 16,
+	dt:             Node_Datatype | 4,
+	input_count:    int           | 16,
+	lane:           Lane_Type     | 3,
+	extra_capacity: int           | 2,
+	extra_dwords:   int           | 4,
 }
 
-add_raw :: proc(
+add_raw :: #force_inline proc(
 	prc: ^Proc,
 	name: Tag_Name,
 	type: u16,
 	dt: Node_Datatype,
 	inps: []Node_ID = {},
+	extra: rawptr = nil,
 	meta: Add_Raw_Meta = {},
 ) -> (
 	id: Node_ID,
 ) {
+	meta := meta
+	meta.dt = dt
+	meta.type = type
+	meta.input_count = len(inps)
+	return add_raw_2(prc, name, raw_data(inps), extra, meta)
+}
+
+// NOTE: we take less parameters which means they all get passed in tegisters,
+// the Meta can also often get folded
+add_raw_2 :: #force_no_inline proc(
+	prc: ^Proc,
+	name: Tag_Name,
+	inps: [^]Node_ID = {},
+	extra: rawptr,
+	meta: Add_Raw_Meta = {},
+) -> (
+	id: Node_ID,
+) {
+	type, dt, inps := meta.type, meta.dt, inps[:meta.input_count]
+
+	assert(mem.is_aligned(extra, PRECISION))
 	assert(prc.node_spec != nil, "call bac_ssa.start_proc first")
 
 	id = Node_ID(prc.mem.pos / PRECISION)
@@ -2182,6 +2279,22 @@ add_raw :: proc(
 		input_count  = u16(len(inps)),
 		input_cap    = u16(len(inps) + meta.extra_capacity),
 	}
+
+	@(static, rodata)
+	ZEROED := [16]u32{}
+
+	assert(
+		prc.node_spec.node_extra_sizes[type] + u8(meta.extra_dwords) < len(ZEROED),
+	)
+
+	extra := extra
+	if extra == nil do extra = raw_data(&ZEROED)
+
+	mem.copy_non_overlapping(
+		raw_data(&node.extra),
+		extra,
+		(int(prc.node_extra_sizes[type]) + meta.extra_dwords) * size_of(u32),
+	)
 
 	new_inps := arna.alloc(
 		prc.mem,
@@ -2383,13 +2496,4 @@ truncate_inputs :: proc(prc: ^Proc, scope: Node_ID, #any_int to_len: int) {
 	}
 
 	snode.input_count = u16(to_len)
-}
-
-ensure_init :: proc() {
-	when ODIN_BUILD_MODE != .Executable {
-		@(static) inited: bool
-		if !intrinsics.atomic_exchange(&inited, true) {
-			runtime._startup_runtime()
-		}
-	}
 }

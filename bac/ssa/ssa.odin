@@ -4,7 +4,7 @@ import bac ".."
 import "../../utils/arna"
 import "../../utils/fmt"
 import "../amd64"
-import "../arm"
+import "../arm64"
 import "../regalloc"
 import "../wasm"
 import "core:mem"
@@ -33,6 +33,8 @@ opt :: proc(ctx: bac.Peep_Ctx) {
 		dirty = false
 		dirty_peep := bac.apply_peeps(ctx)
 		when DEBUG_OPT do fmt.println("peeps:", dirty_lat)
+		dirty_widen := bac.widen(ctx)
+		when DEBUG_OPT do fmt.println("widen:", dirty_widen)
 		dirty_mem := memopt(ctx)
 		when DEBUG_OPT do fmt.println("mem:", dirty_lat)
 
@@ -52,6 +54,8 @@ opt :: proc(ctx: bac.Peep_Ctx) {
 		when DEBUG_OPT do fmt.println("lat:", dirty_lat)
 		dirty_peep := bac.apply_peeps(ctx)
 		when DEBUG_OPT do fmt.println("peeps:", dirty_peep)
+		dirty_widen := bac.widen(ctx)
+		when DEBUG_OPT do fmt.println("widen:", dirty_widen)
 		dirty_mem := memopt(ctx)
 		when DEBUG_OPT do fmt.println("mem:", dirty_mem)
 		dirty = dirty_lat | dirty_peep | dirty_mem | dirty_loop
@@ -76,7 +80,7 @@ compile :: proc(ctx: bac.Codegen_Emit_Ctx) -> (res: bac.Codegen_Output) {
 			when ODIN_ARCH == .amd64 {
 				ctx.prc.node_spec = &amd64.SPEC
 			} else when ODIN_ARCH == .arm64 {
-				ctx.prc.node_spec = &arm.SPEC
+				ctx.prc.node_spec = &arm64.SPEC
 			} else when ODIN_ARCH == .wasm32 {
 				ctx.prc.node_spec = &wasm.SPEC
 			}
@@ -121,7 +125,7 @@ compile :: proc(ctx: bac.Codegen_Emit_Ctx) -> (res: bac.Codegen_Output) {
 	}
 
 	check := bac.buf_checkpoint(&ctx.buf)
-	res.emit = ctx.prc.emit_function(ctx)
+	res.emit = ctx.prc.emit_proc(ctx)
 	res.bufs = bac.buf_output(ctx.buf, check)
 
 	return
@@ -1263,8 +1267,6 @@ start_proc :: proc(
 ) -> (
 	rmem: Node_ID,
 ) {
-	bac.ensure_init()
-
 	assert(temps != nil)
 
 	prc^ = {

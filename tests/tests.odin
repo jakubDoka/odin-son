@@ -371,12 +371,7 @@ main :: proc(a: f32, b: f32, c: f32) -> f32 {
 
 main_ :: proc(a: f32, b: f32) -> f32 {
 	result := a
-	// COMPILER BUG: the frontend does not lower three-clause for statements yet.
-	// for i: f32 = 0; i < 4; i += 1 {
-	i: f32 = 0
-	for {
-		if i >= 4 do break
-		i += 1
+	for i: f32 = 0; i < 4; i += 1 {
 		result += b
 	}
 	return result
@@ -391,12 +386,7 @@ package main
 
 main :: proc(a: f32, b: f32) -> f32 {
 	result := a
-	// COMPILER BUG: the frontend does not lower three-clause for statements yet.
-	// for i: f32 = 0; i < 4; i += 1 {
-	i: f32 = 0
-	for {
-		if i >= 4 do break
-		i += 1
+	for i: f32 = 0; i < 4; i += 1 {
 		result += b
 	}
 	return result
@@ -409,12 +399,7 @@ main :: proc(a: f32, b: f32) -> f32 {
 
 main_ :: proc(a: f32, b: f32) -> f32 {
 	result := a
-	// COMPILER BUG: the frontend does not lower three-clause for statements yet.
-	// for i: f32 = 0; i < 4; i += 1 {
-	i: f32 = 0
-	for {
-		if i >= 4 do break
-		i += 1
+	for i: f32 = 0; i < 4; i += 1 {
 		result += b
 		if result > 1 {
 			break
@@ -432,12 +417,7 @@ package main
 
 main :: proc(a: f32, b: f32) -> f32 {
 	result := a
-	// COMPILER BUG: the frontend does not lower three-clause for statements yet.
-	// for i: f32 = 0; i < 4; i += 1 {
-	i: f32 = 0
-	for {
-		if i >= 4 do break
-		i += 1
+	for i: f32 = 0; i < 4; i += 1 {
 		result += b
 		if result > 1 {
 			break
@@ -453,13 +433,8 @@ main :: proc(a: f32, b: f32) -> f32 {
 
 main_ :: proc(a: f32, b: f32) -> f32 {
 	result := a
-	// COMPILER BUG: the frontend does not lower three-clause for statements yet.
-	// for i: f32 = 0; i < 4; i += 1 {
-	i: f32 = 0
-	for {
-		if i >= 4 do break
+	for i: f32 = 0; i < 4; i += 1 {
 		iteration := i
-		i += 1
 		if iteration < b {
 			continue
 		}
@@ -477,13 +452,8 @@ package main
 
 main :: proc(a: f32, b: f32) -> f32 {
 	result := a
-	// COMPILER BUG: the frontend does not lower three-clause for statements yet.
-	// for i: f32 = 0; i < 4; i += 1 {
-	i: f32 = 0
-	for {
-		if i >= 4 do break
+	for i: f32 = 0; i < 4; i += 1 {
 		iteration := i
-		i += 1
 		if iteration < b {
 			continue
 		}
@@ -499,14 +469,10 @@ main :: proc(a: f32, b: f32) -> f32 {
 
 main_ :: proc(a: f32, b: f32) -> f32 {
 	result := a
-	// COMPILER BUG: the frontend does not lower three-clause for statements yet.
-	// for i: f32 = 0; i < 3; i += 1 {
 	i: f32 = 0
 	for {
 		if i >= 3 do break
 		i += 1
-		// COMPILER BUG: the frontend does not lower three-clause for statements yet.
-		// for j: f32 = 0; j < 3; j += 1 {
 		j: f32 = 0
 		for {
 			if j >= 3 do break
@@ -530,14 +496,10 @@ package main
 
 main :: proc(a: f32, b: f32) -> f32 {
 	result := a
-	// COMPILER BUG: the frontend does not lower three-clause for statements yet.
-	// for i: f32 = 0; i < 3; i += 1 {
 	i: f32 = 0
 	for {
 		if i >= 3 do break
 		i += 1
-		// COMPILER BUG: the frontend does not lower three-clause for statements yet.
-		// for j: f32 = 0; j < 3; j += 1 {
 		j: f32 = 0
 		for {
 			if j >= 3 do break
@@ -967,13 +929,557 @@ main :: proc() -> int {
 }
 `, main_())
 }
+@(test) comptime_integer_operations :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	A :: -0x25
+	B :: 0x7
+	#assert(A / B == -5)
+	#assert(A % B == -2)
+	#assert(0xffff_ffff_ffff_ffff / u64(3) == 0x5555_5555_5555_5555)
+	#assert(0xffff_ffff_ffff_ffff % u64(3) == 0)
+	#assert((0xa5 & 0x3c) == 0x24)
+	#assert((0xa5 | 0x3c) == 0xbd)
+	#assert((0xa5 ~ 0x3c) == 0x99)
+	#assert((0xa5 &~ 0x3c) == 0x81)
+	#assert((1 << 12) == 0x1000)
+	#assert((-0x20 >> 3) == -4)
+	#assert((u64(0x8000_0000_0000_0000) >> 63) == 1)
+	#assert(~u8(0xf0) == 0x0f)
+	#assert(+B == 7)
+	#assert(A < B && A <= -0x25 && B > A && B >= 7)
+	#assert(A != B && B == 7 && !false && true)
+	#assert(u64(0xffff_ffff_ffff_ffff) > u64(1))
+	N :: ((0x30 >> 2) + B) & 0xf
+	a: [N]int
+	return len(a) + int(A / B) + int(A % B)
+}
+
+run_test(t, `comptime_integer_operations`, `
+package main
+
+main :: proc() -> int {
+	A :: -0x25
+	B :: 0x7
+	#assert(A / B == -5)
+	#assert(A % B == -2)
+	#assert(0xffff_ffff_ffff_ffff / u64(3) == 0x5555_5555_5555_5555)
+	#assert(0xffff_ffff_ffff_ffff % u64(3) == 0)
+	#assert((0xa5 & 0x3c) == 0x24)
+	#assert((0xa5 | 0x3c) == 0xbd)
+	#assert((0xa5 ~ 0x3c) == 0x99)
+	#assert((0xa5 &~ 0x3c) == 0x81)
+	#assert((1 << 12) == 0x1000)
+	#assert((-0x20 >> 3) == -4)
+	#assert((u64(0x8000_0000_0000_0000) >> 63) == 1)
+	#assert(~u8(0xf0) == 0x0f)
+	#assert(+B == 7)
+	#assert(A < B && A <= -0x25 && B > A && B >= 7)
+	#assert(A != B && B == 7 && !false && true)
+	#assert(u64(0xffff_ffff_ffff_ffff) > u64(1))
+	N :: ((0x30 >> 2) + B) & 0xf
+	a: [N]int
+	return len(a) + int(A / B) + int(A % B)
+}
+`, main_())
+}
+@(test) comptime_scalar_conversions :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	A :: i16(-123)
+	B :: f64(A)
+	C :: int(-7.0)
+	D :: cast(i32)0x7f
+	#assert(B == -123.0)
+	#assert(C == -7)
+	#assert(D == 0x7f)
+	#assert(int == int && i32 != u32)
+	#assert(f64(u64(0xffff_ffff_ffff_ffff)) > 0.0)
+	#assert(f32(1.5) * f32(2.0) == f32(3.0))
+	#assert(-7.5 / 2.5 == -3.0)
+	#assert(1.25 < 2.5 && 2.5 >= 2.5 && 1.25 != 2.5)
+	#assert(bool(true) && int(true) == 1 && int(false) == 0)
+	return int(B) + C
+}
+
+run_test(t, `comptime_scalar_conversions`, `
+package main
+
+main :: proc() -> int {
+	A :: i16(-123)
+	B :: f64(A)
+	C :: int(-7.0)
+	D :: cast(i32)0x7f
+	#assert(B == -123.0)
+	#assert(C == -7)
+	#assert(D == 0x7f)
+	#assert(int == int && i32 != u32)
+	#assert(f64(u64(0xffff_ffff_ffff_ffff)) > 0.0)
+	#assert(f32(1.5) * f32(2.0) == f32(3.0))
+	#assert(-7.5 / 2.5 == -3.0)
+	#assert(1.25 < 2.5 && 2.5 >= 2.5 && 1.25 != 2.5)
+	#assert(bool(true) && int(true) == 1 && int(false) == 0)
+	return int(B) + C
+}
+`, main_())
+}
+@(test) comptime_initializers :: proc(t: ^testing.T) {
+
+
+
+BASE :: 0x10
+Flags :: enum {
+	A = BASE << 1,
+	B = BASE | 3,
+}
+
+@(static) global: int = (BASE + 7) / 3
+@(static) fraction: f32 = 1.5 + 0.75
+@(static) enabled: bool = BASE > 0
+
+main_ :: proc() -> int {
+	@(static) local := (BASE ~ 3) + 1
+	#assert(Flags.A == Flags.A)
+	#assert(int(Flags.B) == 0x13)
+	return global + local + int(fraction) + int(enabled)
+}
+
+run_test(t, `comptime_initializers`, `
+package main
+
+BASE :: 0x10
+Flags :: enum {
+	A = BASE << 1,
+	B = BASE | 3,
+}
+
+@(static) global: int = (BASE + 7) / 3
+@(static) fraction: f32 = 1.5 + 0.75
+@(static) enabled: bool = BASE > 0
+
+main :: proc() -> int {
+	@(static) local := (BASE ~ 3) + 1
+	#assert(Flags.A == Flags.A)
+	#assert(int(Flags.B) == 0x13)
+	return global + local + int(fraction) + int(enabled)
+}
+`, main_())
+}
+@(test) comptime_when_declarations :: proc(t: ^testing.T) {
+
+
+
+when SELECTED {
+	VALUE :: LATER + 2
+	when VALUE == 0x22 {
+		selected :: proc() -> int { return VALUE }
+	} else {
+		selected :: proc() -> int { return missing }
+	}
+} else {
+	VALUE :: missing
+}
+
+SELECTED :: (1 << 4) == 0x10
+LATER :: 0x20
+
+#assert(VALUE == 0x22)
+
+main_ :: proc() -> int {
+	when N == 0 {
+		#panic("inactive")
+	} else when N > 2 {
+		OFFSET :: N + 3
+	} else {
+		OFFSET :: missing
+	}
+	N :: 4
+	AFTER :: OFFSET + 1
+	when false {
+		return missing
+	}
+	when true {
+		return selected() + AFTER
+	}
+}
+
+run_test(t, `comptime_when_declarations`, `
+package main
+
+when SELECTED {
+	VALUE :: LATER + 2
+	when VALUE == 0x22 {
+		selected :: proc() -> int { return VALUE }
+	} else {
+		selected :: proc() -> int { return missing }
+	}
+} else {
+	VALUE :: missing
+}
+
+SELECTED :: (1 << 4) == 0x10
+LATER :: 0x20
+
+#assert(VALUE == 0x22)
+
+main :: proc() -> int {
+	when N == 0 {
+		#panic("inactive")
+	} else when N > 2 {
+		OFFSET :: N + 3
+	} else {
+		OFFSET :: missing
+	}
+	N :: 4
+	AFTER :: OFFSET + 1
+	when false {
+		return missing
+	}
+	when true {
+		return selected() + AFTER
+	}
+}
+`, main_())
+}
+@(test) comptime_top_level_when :: proc(t: ^testing.T) {
+
+
+
+when false {
+	#panic("inactive first branch")
+	main_ :: proc() -> int { return missing }
+} else when !ENABLED {
+	#assert(false)
+	main_ :: proc() -> int { return missing }
+} else {
+	main_ :: proc() -> int {
+		value := Value{VALUE}
+		return value.number + seed
+	}
+}
+
+when ENABLED {
+	Value :: struct { number: int }
+	@(static) seed: int = 7
+	when true {
+		VALUE :: 0x20
+	}
+	#assert(VALUE == 0x20)
+} else {
+	when missing {
+		#panic("inactive nested branch")
+	}
+}
+
+when true {}
+ENABLED :: true
+#assert(size_of(Value) == 8)
+
+run_test(t, `comptime_top_level_when`, `
+package main
+
+when false {
+	#panic("inactive first branch")
+	main :: proc() -> int { return missing }
+} else when !ENABLED {
+	#assert(false)
+	main :: proc() -> int { return missing }
+} else {
+	main :: proc() -> int {
+		value := Value{VALUE}
+		return value.number + seed
+	}
+}
+
+when ENABLED {
+	Value :: struct { number: int }
+	@(static) seed: int = 7
+	when true {
+		VALUE :: 0x20
+	}
+	#assert(VALUE == 0x20)
+} else {
+	when missing {
+		#panic("inactive nested branch")
+	}
+}
+
+when true {}
+ENABLED :: true
+#assert(size_of(Value) == 8)
+`, main_())
+}
+@(test) comptime_polymorphic_when :: proc(t: ^testing.T) {
+
+
+
+choose :: proc(x: $T, $ENABLED: bool) -> int {
+	when !ENABLED {
+		return 0
+	} else when T == i32 {
+		return int(x) + 1
+	} else when T == u64 {
+		return int(x) + 2
+	} else {
+		return missing
+	}
+}
+
+main_ :: proc() -> int {
+	return choose(i32(3), true) + choose(u64(4), true) + choose(1.0, false)
+}
+
+run_test(t, `comptime_polymorphic_when`, `
+package main
+
+choose :: proc(x: $T, $ENABLED: bool) -> int {
+	when !ENABLED {
+		return 0
+	} else when T == i32 {
+		return int(x) + 1
+	} else when T == u64 {
+		return int(x) + 2
+	} else {
+		return missing
+	}
+}
+
+main :: proc() -> int {
+	return choose(i32(3), true) + choose(u64(4), true) + choose(1.0, false)
+}
+`, main_())
+}
+@(test) comptime_conditional_expressions :: proc(t: ^testing.T) {
+
+
+
+N :: #config(COMPTIME_TEST_N, 0x20)
+VALUE :: 0x12 when N == 0x20 else missing
+TEXT :: "li\x6eux"
+#assert(TEXT == "linux")
+#assert("a" < "b" && "b" >= "b" && "x" != "y")
+#assert(len(TEXT) == 5)
+
+main_ :: proc() -> int {
+	A := 7 if N > 0 else 9
+	B := true ? 3 : 4
+	return VALUE + A + B
+}
+
+run_test(t, `comptime_conditional_expressions`, `
+package main
+
+N :: #config(COMPTIME_TEST_N, 0x20)
+VALUE :: 0x12 when N == 0x20 else missing
+TEXT :: "li\x6eux"
+#assert(TEXT == "linux")
+#assert("a" < "b" && "b" >= "b" && "x" != "y")
+#assert(len(TEXT) == 5)
+
+main :: proc() -> int {
+	A := 7 if N > 0 else 9
+	B := true ? 3 : 4
+	return VALUE + A + B
+}
+`, main_())
+}
+@(test) comptime_integer_literal_boundaries :: proc(t: ^testing.T) {
+
+
+
+MINIMUM :: -0x8000_0000_0000_0000
+MAXIMUM: int : 0x7fff_ffff_ffff_ffff
+UNSIGNED: u64 : 0xffff_ffff_ffff_ffff
+SIGNED_BYTE: i8 : -(0x80)
+UNSIGNED_BYTE: u8 : 0xff
+
+#assert(MINIMUM == -0x8000_0000_0000_0000)
+#assert(MAXIMUM == 0x7fff_ffff_ffff_ffff)
+#assert(UNSIGNED >> 63 == 1)
+#assert(SIGNED_BYTE == -0x80)
+#assert(UNSIGNED_BYTE == 0xff)
+
+main_ :: proc() -> int {
+	return int(UNSIGNED >> 63) + int(SIGNED_BYTE) + int(UNSIGNED_BYTE)
+}
+
+run_test(t, `comptime_integer_literal_boundaries`, `
+package main
+
+MINIMUM :: -0x8000_0000_0000_0000
+MAXIMUM: int : 0x7fff_ffff_ffff_ffff
+UNSIGNED: u64 : 0xffff_ffff_ffff_ffff
+SIGNED_BYTE: i8 : -(0x80)
+UNSIGNED_BYTE: u8 : 0xff
+
+#assert(MINIMUM == -0x8000_0000_0000_0000)
+#assert(MAXIMUM == 0x7fff_ffff_ffff_ffff)
+#assert(UNSIGNED >> 63 == 1)
+#assert(SIGNED_BYTE == -0x80)
+#assert(UNSIGNED_BYTE == 0xff)
+
+main :: proc() -> int {
+	return int(UNSIGNED >> 63) + int(SIGNED_BYTE) + int(UNSIGNED_BYTE)
+}
+`, main_())
+}
+@(test) fail_comptime_integer_literal_ranges :: proc(t: ^testing.T) {
+run_test(t, `fail_comptime_integer_literal_ranges`, `
+package main
+
+SIGNED_OVERFLOW: int : 0xffff_ffff_ffff_ffff
+NEGATIVE_UNSIGNED: u64 : -1
+NEGATIVE_OVERFLOW: int : -0xffff_ffff_ffff_ffff
+BYTE_OVERFLOW: u8 : 0x100
+NEGATIVE_BYTE: u8 : -1
+MINIMUM :: -0x8000_0000_0000_0000
+NEGATED_MINIMUM :: -MINIMUM
+
+main :: proc() -> int { return 0 }
+`, 0)
+}
+@(test) fail_comptime_division_by_zero :: proc(t: ^testing.T) {
+run_test(t, `fail_comptime_division_by_zero`, `
+package main
+
+main :: proc() -> int {
+	QUOTIENT :: 1 / 0
+	REMAINDER :: 1 % 0
+	FLOAT :: 1.0 / 0.0
+	return 0
+}
+`, 0)
+}
+@(test) fail_comptime_negative_shift :: proc(t: ^testing.T) {
+run_test(t, `fail_comptime_negative_shift`, `
+package main
+
+main :: proc() -> int {
+	VALUE :: 1 << -1
+	return 0
+}
+`, 0)
+}
+@(test) fail_comptime_when_conditions :: proc(t: ^testing.T) {
+run_test(t, `fail_comptime_when_conditions`, `
+package main
+
+when 1 { VALUE :: 1 }
+
+main :: proc(x: int) -> int {
+	when x > 0 { return 1 }
+	return 0
+}
+`, 0)
+}
+@(test) fail_comptime_assertions :: proc(t: ^testing.T) {
+run_test(t, `fail_comptime_assertions`, `
+package main
+
+#assert(false)
+#assert(false, "custom assertion failure")
+when true { #assert(false, "active top-level assertion") }
+
+main :: proc(x: int) -> int {
+	#assert(false)
+	#assert(x > 0)
+	return 0
+}
+`, 0)
+}
+@(test) fail_comptime_panics :: proc(t: ^testing.T) {
+run_test(t, `fail_comptime_panics`, `
+package main
+
+#panic("comptime failure")
+when false {} else when true { #panic("active top-level panic") }
+
+main :: proc() -> int { return 0 }
+`, 0)
+}
+@(test) fail_comptime_config_defaults :: proc(t: ^testing.T) {
+run_test(t, `fail_comptime_config_defaults`, `
+package main
+
+TYPE :: #config(TEST_CONFIG_INTEGER, int)
+
+main :: proc(x: int) -> int {
+	NAME :: #config("bad", 1)
+	VALUE :: #config(TEST_CONFIG_INTEGER, x)
+	return 0
+}
+`, 0)
+}
+@(test) fail_comptime_conversions :: proc(t: ^testing.T) {
+run_test(t, `fail_comptime_conversions`, `
+package main
+
+main :: proc(x: int) -> int {
+	VALUE :: int(x)
+	NARROW :: u8(0x100)
+	return 0
+}
+`, 0)
+}
+@(test) fail_comptime_operand_types :: proc(t: ^testing.T) {
+run_test(t, `fail_comptime_operand_types`, `
+package main
+
+main :: proc() -> int {
+	VALUE :: "text" == 1
+	return 0
+}
+`, 0)
+}
+@(test) fail_comptime_config_types :: proc(t: ^testing.T) {
+run_test(t, `fail_comptime_config_types`, `
+package main
+
+BOOLEAN :: #config(TEST_CONFIG_INTEGER, false)
+INTEGER :: #config(TEST_CONFIG_TEXT, 0)
+
+main :: proc() -> int { return 0 }
+`, 0)
+}
+@(test) fail_comptime_config_ranges :: proc(t: ^testing.T) {
+run_test(t, `fail_comptime_config_ranges`, `
+package main
+
+BYTE_OVERFLOW :: #config(TEST_CONFIG_BYTE_OVERFLOW, u8(0))
+NEGATIVE_BYTE :: #config(TEST_CONFIG_NEGATIVE, u8(0))
+SIGNED_OVERFLOW :: #config(TEST_CONFIG_UNSIGNED_MAX, 0)
+FRACTION :: #config(TEST_CONFIG_FRACTION, 0)
+NEGATIVE_UNSIGNED :: #config(TEST_CONFIG_NEGATIVE, u64(0))
+NEGATIVE_OVERFLOW :: #config(TEST_CONFIG_NEGATIVE_OVERFLOW, 0)
+
+main :: proc() -> int { return 0 }
+`, 0)
+}
+@(test) fail_comptime_config_syntax :: proc(t: ^testing.T) {
+run_test(t, `fail_comptime_config_syntax`, `
+package main
+
+UNTERMINATED :: #config(TEST_CONFIG_UNTERMINATED, "fallback")
+TRAILING_TOKENS :: #config(TEST_CONFIG_TRAILING_TOKENS, 0)
+STATEMENT :: #config(TEST_CONFIG_STATEMENT, 0)
+INVALID_ESCAPE :: #config(TEST_CONFIG_INVALID_ESCAPE, "fallback")
+INVALID_INTEGER :: #config(TEST_CONFIG_INVALID_INTEGER, 0)
+EMPTY :: #config(TEST_CONFIG_EMPTY, 0)
+
+main :: proc() -> int { return 0 }
+`, 0)
+}
 @(test) all_integer_operators :: proc(t: ^testing.T) {
 
 
 
 opt_level :: "none"
 
-batch :: proc(a: $T, b: T, n: T) -> int {
+batch :: proc(a, b, n: $T) -> int {
 	r := 0
 
 	r += int(a * b)
@@ -1019,7 +1525,7 @@ package main
 
 opt_level :: "none"
 
-batch :: proc(a: $T, b: T, n: T) -> int {
+batch :: proc(a, b, n: $T) -> int {
 	r := 0
 
 	r += int(a * b)
@@ -1082,12 +1588,8 @@ check :: proc(a: $T, b: T, max_value: T) -> int {
 }
 
 main_ :: proc() -> int {
-	// COMPILER BUG: inlining literal narrow arguments loses overflow during constant folding.
-	// return check(u8(250), 10, 255) + check(u16(65530), 10, 65535)
-	@(static) seed := 0
-	s := seed
-	return check(u8(s + 250), u8(s + 10), u8(s + 255)) +
-	       check(u16(s + 65530), u16(s + 10), u16(s + 65535))
+	return check(u8(250), u8(10), u8(255)) +
+	       check(u16(65530), u16(10), u16(65535))
 }
 
 run_test(t, `narrow_unsigned_integer_widening`, `
@@ -1110,12 +1612,8 @@ check :: proc(a: $T, b: T, max_value: T) -> int {
 }
 
 main :: proc() -> int {
-	// COMPILER BUG: inlining literal narrow arguments loses overflow during constant folding.
-	// return check(u8(250), 10, 255) + check(u16(65530), 10, 65535)
-	@(static) seed := 0
-	s := seed
-	return check(u8(s + 250), u8(s + 10), u8(s + 255)) +
-	       check(u16(s + 65530), u16(s + 10), u16(s + 65535))
+	return check(u8(250), u8(10), u8(255)) +
+	       check(u16(65530), u16(10), u16(65535))
 }
 `, main_())
 }
@@ -1138,12 +1636,8 @@ check :: proc(a: $T, b: T, expected: int) -> int {
 }
 
 main_ :: proc() -> int {
-	// COMPILER BUG: inlining literal narrow arguments loses overflow during constant folding.
-	// return check(i8(120), 10, -126) + check(i16(32760), 10, -32766)
-	@(static) seed := 0
-	s := seed
-	return check(i8(s + 120), i8(s + 10), s - 126) +
-	       check(i16(s + 32760), i16(s + 10), s - 32766)
+	return check(i8(120), i8(10), -126) +
+	       check(i16(32760), i16(10), -32766)
 }
 
 run_test(t, `narrow_signed_integer_widening`, `
@@ -1164,12 +1658,8 @@ check :: proc(a: $T, b: T, expected: int) -> int {
 }
 
 main :: proc() -> int {
-	// COMPILER BUG: inlining literal narrow arguments loses overflow during constant folding.
-	// return check(i8(120), 10, -126) + check(i16(32760), 10, -32766)
-	@(static) seed := 0
-	s := seed
-	return check(i8(s + 120), i8(s + 10), s - 126) +
-	       check(i16(s + 32760), i16(s + 10), s - 32766)
+	return check(i8(120), i8(10), -126) +
+	       check(i16(32760), i16(10), -32766)
 }
 `, main_())
 }
@@ -1874,6 +2364,126 @@ main :: proc() -> int {
 	return a
 }
 `, main_())
+}
+@(test) if_with_initializer :: proc(t: ^testing.T) {
+
+
+
+next :: proc(v: ^int) -> int {
+	v^ += 0x10
+	return v^
+}
+
+classify :: proc(n: int) -> int {
+	if x := n * 3; x > 0x30 {
+		return x - 0x30
+	} else if y := x + n; y > 0x10 {
+		return y + x
+	} else if z := y - 1; z < 0 {
+		return z * x
+	} else {
+		return x + y + z
+	}
+}
+
+main_ :: proc() -> int {
+	@(static) seed := 0
+	r := 0
+	for i in seed - 2 ..< seed + 0x14 {
+		r += classify(i)
+	}
+
+	x := 0x100
+	if x := seed + 5; x != 0 {
+		r += x
+	}
+	r += x
+
+	counter := seed
+	if counter = next(&counter); counter == 0x10 {
+		r += 0x1000
+	}
+	if next(&counter); counter == 0x20 {
+		r += 0x2000
+	}
+	r += counter
+
+	if a := seed + 1; a > 0 {
+		if b := a * 2; b == 2 {
+			if a := b + 0x40; a == 0x42 {
+				r += a
+			}
+			r += a + b
+		}
+	}
+	return r
+}
+
+run_test(t, `if_with_initializer`, `
+package main
+
+next :: proc(v: ^int) -> int {
+	v^ += 0x10
+	return v^
+}
+
+classify :: proc(n: int) -> int {
+	if x := n * 3; x > 0x30 {
+		return x - 0x30
+	} else if y := x + n; y > 0x10 {
+		return y + x
+	} else if z := y - 1; z < 0 {
+		return z * x
+	} else {
+		return x + y + z
+	}
+}
+
+main :: proc() -> int {
+	@(static) seed := 0
+	r := 0
+	for i in seed - 2 ..< seed + 0x14 {
+		r += classify(i)
+	}
+
+	x := 0x100
+	if x := seed + 5; x != 0 {
+		r += x
+	}
+	r += x
+
+	counter := seed
+	if counter = next(&counter); counter == 0x10 {
+		r += 0x1000
+	}
+	if next(&counter); counter == 0x20 {
+		r += 0x2000
+	}
+	r += counter
+
+	if a := seed + 1; a > 0 {
+		if b := a * 2; b == 2 {
+			if a := b + 0x40; a == 0x42 {
+				r += a
+			}
+			r += a + b
+		}
+	}
+	return r
+}
+`, main_())
+}
+@(test) fail_if_initializer_scope :: proc(t: ^testing.T) {
+run_test(t, `fail_if_initializer_scope`, `
+package main
+
+main :: proc() -> int {
+	if x := 1; x > 0 {
+	} else if y := x; y > 0 {
+	}
+	return x + y
+}
+`, 0)
 }
 @(test) wasm_if_nested_diamonds :: proc(t: ^testing.T) {
 
@@ -4136,6 +4746,649 @@ main :: proc() -> int {
 	return a
 }
 `, main_())
+}
+@(test) c_style_for_loops :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	sum := 0
+	for i := 0; i < 6; i += 1 {
+		sum += i
+	}
+	for i := 3; i > 0; i -= 1 {
+		sum += i * 10
+	}
+	for i := 4; i < 4; i += 1 {
+		sum += 0x1000
+	}
+	return sum
+}
+
+run_test(t, `c_style_for_loops`, `
+package main
+
+main :: proc() -> int {
+	sum := 0
+	for i := 0; i < 6; i += 1 {
+		sum += i
+	}
+	for i := 3; i > 0; i -= 1 {
+		sum += i * 10
+	}
+	for i := 4; i < 4; i += 1 {
+		sum += 0x1000
+	}
+	return sum
+}
+`, main_())
+}
+@(test) c_style_for_omitted_clauses :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	i := 0
+	sum := 0
+	for i < 4 {
+		i += 1
+		if i == 2 do continue
+		sum += i
+	}
+	for ; i < 6; {
+		i += 1
+		sum += i
+	}
+	for ; ; i += 1 {
+		if i == 8 do break
+		sum += i
+	}
+	for j := 0; ; j += 1 {
+		if j == 3 do break
+		sum += j
+	}
+	for false {
+		sum += 0x1000
+	}
+	return sum + i
+}
+
+run_test(t, `c_style_for_omitted_clauses`, `
+package main
+
+main :: proc() -> int {
+	i := 0
+	sum := 0
+	for i < 4 {
+		i += 1
+		if i == 2 do continue
+		sum += i
+	}
+	for ; i < 6; {
+		i += 1
+		sum += i
+	}
+	for ; ; i += 1 {
+		if i == 8 do break
+		sum += i
+	}
+	for j := 0; ; j += 1 {
+		if j == 3 do break
+		sum += j
+	}
+	for false {
+		sum += 0x1000
+	}
+	return sum + i
+}
+`, main_())
+}
+@(test) c_style_for_continue_and_break :: proc(t: ^testing.T) {
+
+
+
+step :: proc(i: int, calls: ^int) -> int {
+	calls^ += 1
+	return i + 1
+}
+
+main_ :: proc() -> int {
+	calls := 0
+	i := 0
+	sum := 0
+	for ; i < 8; i = step(i, &calls) {
+		if i == 1 do continue
+		if i == 5 do break
+		sum += i
+	}
+	return sum + calls * 10 + i * 100
+}
+
+run_test(t, `c_style_for_continue_and_break`, `
+package main
+
+step :: proc(i: int, calls: ^int) -> int {
+	calls^ += 1
+	return i + 1
+}
+
+main :: proc() -> int {
+	calls := 0
+	i := 0
+	sum := 0
+	for ; i < 8; i = step(i, &calls) {
+		if i == 1 do continue
+		if i == 5 do break
+		sum += i
+	}
+	return sum + calls * 10 + i * 100
+}
+`, main_())
+}
+@(test) c_style_for_initializer_scope :: proc(t: ^testing.T) {
+
+
+
+less :: proc(i: ^int) -> bool { return i^ < 4 }
+step :: proc(i: ^int) -> int { return i^ + 1 }
+
+main_ :: proc() -> int {
+	i := 0x20
+	sum := 0
+	for i := 0; less(&i); i = step(&i) {
+		j := i + 1
+		sum += j
+	}
+	for i := 0; i < 2; i += 1 {
+		i := 7
+		sum += i
+	}
+	return sum + i
+}
+
+run_test(t, `c_style_for_initializer_scope`, `
+package main
+
+less :: proc(i: ^int) -> bool { return i^ < 4 }
+step :: proc(i: ^int) -> int { return i^ + 1 }
+
+main :: proc() -> int {
+	i := 0x20
+	sum := 0
+	for i := 0; less(&i); i = step(&i) {
+		j := i + 1
+		sum += j
+	}
+	for i := 0; i < 2; i += 1 {
+		i := 7
+		sum += i
+	}
+	return sum + i
+}
+`, main_())
+}
+@(test) c_style_for_labelled_control :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	sum := 0
+	outer: for i := 0; i < 4; i += 1 {
+		x := i + 10
+		for j := 0; j < 3; j += 1 {
+			y := x + j
+			switch j {
+			case 1:
+				if i == 2 do break outer
+				continue outer
+			case:
+				sum += y
+			}
+		}
+	}
+	return sum
+}
+
+run_test(t, `c_style_for_labelled_control`, `
+package main
+
+main :: proc() -> int {
+	sum := 0
+	outer: for i := 0; i < 4; i += 1 {
+		x := i + 10
+		for j := 0; j < 3; j += 1 {
+			y := x + j
+			switch j {
+			case 1:
+				if i == 2 do break outer
+				continue outer
+			case:
+				sum += y
+			}
+		}
+	}
+	return sum
+}
+`, main_())
+}
+@(test) c_style_for_returning_body :: proc(t: ^testing.T) {
+
+
+
+choose :: proc(n: int) -> int {
+	for i := 0; i < n; i += 1 {
+		return i + 7
+	}
+	return 3
+}
+
+main_ :: proc() -> int {
+	return choose(0) + choose(4)
+}
+
+run_test(t, `c_style_for_returning_body`, `
+package main
+
+choose :: proc(n: int) -> int {
+	for i := 0; i < n; i += 1 {
+		return i + 7
+	}
+	return 3
+}
+
+main :: proc() -> int {
+	return choose(0) + choose(4)
+}
+`, main_())
+}
+@(test) integer_range_iteration :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	sum := 0
+	for v, i in -3 ..< 4 {
+		sum += v * 10 + i
+	}
+	for v in 2 ..= 5 {
+		sum += v
+	}
+	for _, i in 8 ..< 11 {
+		sum += i * 100
+	}
+	return sum
+}
+
+run_test(t, `integer_range_iteration`, `
+package main
+
+main :: proc() -> int {
+	sum := 0
+	for v, i in -3 ..< 4 {
+		sum += v * 10 + i
+	}
+	for v in 2 ..= 5 {
+		sum += v
+	}
+	for _, i in 8 ..< 11 {
+		sum += i * 100
+	}
+	return sum
+}
+`, main_())
+}
+@(test) integer_range_empty_and_singleton :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	lo := 5
+	hi := 3
+	sum := 0
+	for v in lo ..< lo {
+		sum += v + 0x1000
+	}
+	for v in lo ..< hi {
+		sum += v + 0x1000
+	}
+	for v in lo ..= hi {
+		sum += v + 0x1000
+	}
+	for v, i in lo ..= lo {
+		sum += v + i
+	}
+	return sum
+}
+
+run_test(t, `integer_range_empty_and_singleton`, `
+package main
+
+main :: proc() -> int {
+	lo := 5
+	hi := 3
+	sum := 0
+	for v in lo ..< lo {
+		sum += v + 0x1000
+	}
+	for v in lo ..< hi {
+		sum += v + 0x1000
+	}
+	for v in lo ..= hi {
+		sum += v + 0x1000
+	}
+	for v, i in lo ..= lo {
+		sum += v + i
+	}
+	return sum
+}
+`, main_())
+}
+@(test) integer_range_typed_bounds :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	lo: u64 = 0x8000_0000_0000_0000
+	hi := lo + 3
+	sum := 0
+	for v, i in lo ..< hi {
+		x: u64 = v - lo
+		y: int = i
+		sum += int(x) + y * 10
+	}
+	end: u8 = 4
+	for v in 1 ..< end {
+		x: u8 = v
+		sum += int(x)
+	}
+	for v in i8(-3) ..= 1 {
+		x: i8 = v
+		sum += int(x)
+	}
+	return sum
+}
+
+run_test(t, `integer_range_typed_bounds`, `
+package main
+
+main :: proc() -> int {
+	lo: u64 = 0x8000_0000_0000_0000
+	hi := lo + 3
+	sum := 0
+	for v, i in lo ..< hi {
+		x: u64 = v - lo
+		y: int = i
+		sum += int(x) + y * 10
+	}
+	end: u8 = 4
+	for v in 1 ..< end {
+		x: u8 = v
+		sum += int(x)
+	}
+	for v in i8(-3) ..= 1 {
+		x: i8 = v
+		sum += int(x)
+	}
+	return sum
+}
+`, main_())
+}
+@(test) integer_range_bound_evaluation :: proc(t: ^testing.T) {
+
+
+
+bound :: proc(calls: ^int, value: int) -> int {
+	calls^ += 1
+	return value
+}
+
+main_ :: proc() -> int {
+	starts := 0
+	ends := 0
+	sum := 0
+	for v in bound(&starts, 2) ..< bound(&ends, 5) {
+		sum += v
+	}
+	hi := 3
+	for v in 0 ..= hi {
+		if v == 1 do hi = 4
+		sum += v
+	}
+	return sum + starts * 100 + ends * 10
+}
+
+run_test(t, `integer_range_bound_evaluation`, `
+package main
+
+bound :: proc(calls: ^int, value: int) -> int {
+	calls^ += 1
+	return value
+}
+
+main :: proc() -> int {
+	starts := 0
+	ends := 0
+	sum := 0
+	for v in bound(&starts, 2) ..< bound(&ends, 5) {
+		sum += v
+	}
+	hi := 3
+	for v in 0 ..= hi {
+		if v == 1 do hi = 4
+		sum += v
+	}
+	return sum + starts * 100 + ends * 10
+}
+`, main_())
+}
+@(test) integer_range_continue_and_labelled_control :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	sum := 0
+	outer: for v, i in 2 ..< 6 {
+		for j in 0 ..= 3 {
+			x := v + j
+			if j == 1 do continue outer
+			sum += x + i * 10
+		}
+	}
+	for v, i in 0 ..= 5 {
+		if v == 1 do continue
+		if v == 4 do break
+		sum += v + i
+	}
+	return sum
+}
+
+run_test(t, `integer_range_continue_and_labelled_control`, `
+package main
+
+main :: proc() -> int {
+	sum := 0
+	outer: for v, i in 2 ..< 6 {
+		for j in 0 ..= 3 {
+			x := v + j
+			if j == 1 do continue outer
+			sum += x + i * 10
+		}
+	}
+	for v, i in 0 ..= 5 {
+		if v == 1 do continue
+		if v == 4 do break
+		sum += v + i
+	}
+	return sum
+}
+`, main_())
+}
+@(test) integer_range_inclusive_limits :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	sum := 0
+	count := 0
+	for v in u8(0xfe) ..= u8(0xff) {
+		sum += int(v)
+		count += 1
+		if count > 3 do break
+		continue
+	}
+	for v in i8(0x7e) ..= i8(0x7f) {
+		sum += int(v)
+		count += 1
+		if count > 6 do break
+	}
+	for v, i in u64(0xffff_ffff_ffff_fffe) ..= u64(0xffff_ffff_ffff_ffff) {
+		sum += int(v & 0xff) + i
+		count += 1
+		if count > 9 do break
+	}
+	for v in i64(0x7fff_ffff_ffff_fffe) ..= i64(0x7fff_ffff_ffff_ffff) {
+		sum += int(v & 0xff)
+		count += 1
+		if count > 12 do break
+	}
+	return sum + count * 1000
+}
+
+run_test(t, `integer_range_inclusive_limits`, `
+package main
+
+main :: proc() -> int {
+	sum := 0
+	count := 0
+	for v in u8(0xfe) ..= u8(0xff) {
+		sum += int(v)
+		count += 1
+		if count > 3 do break
+		continue
+	}
+	for v in i8(0x7e) ..= i8(0x7f) {
+		sum += int(v)
+		count += 1
+		if count > 6 do break
+	}
+	for v, i in u64(0xffff_ffff_ffff_fffe) ..= u64(0xffff_ffff_ffff_ffff) {
+		sum += int(v & 0xff) + i
+		count += 1
+		if count > 9 do break
+	}
+	for v in i64(0x7fff_ffff_ffff_fffe) ..= i64(0x7fff_ffff_ffff_ffff) {
+		sum += int(v & 0xff)
+		count += 1
+		if count > 12 do break
+	}
+	return sum + count * 1000
+}
+`, main_())
+}
+@(test) integer_range_initializer_scope :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	n := 0x20
+	sum := 0
+	for n := 4; v, i in 1 ..= n {
+		sum += v + i
+	}
+	return sum + n
+}
+
+run_test(t, `integer_range_initializer_scope`, `
+package main
+
+main :: proc() -> int {
+	n := 0x20
+	sum := 0
+	for n := 4; v, i in 1 ..= n {
+		sum += v + i
+	}
+	return sum + n
+}
+`, main_())
+}
+@(test) fail_c_style_for_condition :: proc(t: ^testing.T) {
+run_test(t, `fail_c_style_for_condition`, `
+package main
+
+main :: proc() -> int {
+	for i := 0; i; i += 1 {}
+	return 0
+}
+`, 0)
+}
+@(test) fail_c_style_for_initializer_scope :: proc(t: ^testing.T) {
+run_test(t, `fail_c_style_for_initializer_scope`, `
+package main
+
+main :: proc() -> int {
+	for i := 0; i < 1; i += 1 {}
+	return i
+}
+`, 0)
+}
+@(test) fail_c_style_for_post_scope :: proc(t: ^testing.T) {
+run_test(t, `fail_c_style_for_post_scope`, `
+package main
+
+main :: proc() -> int {
+	for i := 0; i < 1; i += step {
+		step := 1
+	}
+	return 0
+}
+`, 0)
+}
+@(test) fail_integer_range_bounds :: proc(t: ^testing.T) {
+run_test(t, `fail_integer_range_bounds`, `
+package main
+
+main :: proc() -> int {
+	for v in 1.0 ..< 3.0 {}
+	for v in false ..= true {}
+	for v in i32(0) ..< u32(3) {}
+	return 0
+}
+`, 0)
+}
+@(test) fail_integer_range_bindings :: proc(t: ^testing.T) {
+run_test(t, `fail_integer_range_bindings`, `
+package main
+
+main :: proc() -> int {
+	for v, i in 0 ..< 3 {
+		v = 1
+		i = 2
+	}
+	for v, i, extra in 0 ..< 3 {}
+	for &v in 0 ..< 3 {}
+	return 0
+}
+`, 0)
+}
+@(test) fail_integer_range_scope :: proc(t: ^testing.T) {
+run_test(t, `fail_integer_range_scope`, `
+package main
+
+main :: proc() -> int {
+	for n := 3; v, i in 0 ..< n {}
+	return n + v + i
+}
+`, 0)
+}
+@(test) fail_integer_range_reverse :: proc(t: ^testing.T) {
+run_test(t, `fail_integer_range_reverse`, `
+package main
+
+main :: proc() -> int {
+	#reverse for v in 0 ..< 3 {}
+	return 0
+}
+`, 0)
 }
 @(test) nested_loops :: proc(t: ^testing.T) {
 
@@ -14805,16 +16058,12 @@ main_ :: proc() -> int {
 		r = r * 3 + shifts(i8(-85), n)
 		r = r * 3 + shifts(u16(42405), n)
 		r = r * 3 + shifts(i16(-21845), n)
-		// COMPILER BUG: wasm emits an out-of-range positive i32.const for u32(2779096485).
-		// r = r * 3 + shifts(u32(2779096485), n)
-		r = r * 3 + shifts(u32(1431655765), n)
+		r = r * 3 + shifts(u32(2779096485), n)
 		r = r * 3 + shifts(i32(-1431655765), n)
 		r = r * 3 + shifts(u64(11936128518282651045), n)
 		r = r * 3 + shifts(i64(-6148914691236517205), n)
 	}
-	// COMPILER BUG: ARM skips zero halfwords when materializing negative folded constants.
-	// return r
-	return r % 251
+	return r
 }
 
 run_test(t, `scalar_shift_boundaries`, `
@@ -14838,16 +16087,12 @@ main :: proc() -> int {
 		r = r * 3 + shifts(i8(-85), n)
 		r = r * 3 + shifts(u16(42405), n)
 		r = r * 3 + shifts(i16(-21845), n)
-		// COMPILER BUG: wasm emits an out-of-range positive i32.const for u32(2779096485).
-		// r = r * 3 + shifts(u32(2779096485), n)
-		r = r * 3 + shifts(u32(1431655765), n)
+		r = r * 3 + shifts(u32(2779096485), n)
 		r = r * 3 + shifts(i32(-1431655765), n)
 		r = r * 3 + shifts(u64(11936128518282651045), n)
 		r = r * 3 + shifts(i64(-6148914691236517205), n)
 	}
-	// COMPILER BUG: ARM skips zero halfwords when materializing negative folded constants.
-	// return r
-	return r % 251
+	return r
 }
 `, main_())
 }
@@ -14858,8 +16103,6 @@ main :: proc() -> int {
 opt_level :: "none"
 
 shifts :: proc(x: $T, n: $C) -> int {
-	// COMPILER BUG: shift counts other than uint are rejected by the frontend.
-	// return int(x << n) ~ int(x >> n)
 	return int(x << uint(n)) ~ int(x >> uint(n))
 }
 
@@ -14870,16 +16113,11 @@ main_ :: proc() -> int {
 	       shifts(i32(-21845), u16(65535)) +
 	       shifts(u64(2779096485), u32(63)) +
 	       shifts(i64(-1431655765), u32(64)) +
-	       // COMPILER BUG: u64((1 << 32) + 1) is rejected during constant folding.
-	       // COMPILER BUG: Odin truncates large counts to u32 for sub-64-bit shifts.
-	       // shifts(u32(165), u64((1 << 32) + 1)) + shifts(i32(-85), u64((1 << 32) + 1))
-	       shifts(u64(165), u64(4294967297)) +
-	       shifts(i64(-85), u64(4294967297)) +
+	       shifts(u64(165), u64((1 << 32) + 1)) +
+	       shifts(i64(-85), u64((1 << 32) + 1)) +
 	       shifts(u64(165), u64(4294967296)) +
 	       shifts(i64(-85), u64(18446744073709551615))
-	// COMPILER BUG: ARM skips zero halfwords when materializing negative folded constants.
-	// return r
-	return r % 251
+	return r
 }
 
 run_test(t, `mixed_width_shift_counts`, `
@@ -14888,8 +16126,6 @@ package main
 opt_level :: "none"
 
 shifts :: proc(x: $T, n: $C) -> int {
-	// COMPILER BUG: shift counts other than uint are rejected by the frontend.
-	// return int(x << n) ~ int(x >> n)
 	return int(x << uint(n)) ~ int(x >> uint(n))
 }
 
@@ -14900,16 +16136,11 @@ main :: proc() -> int {
 	       shifts(i32(-21845), u16(65535)) +
 	       shifts(u64(2779096485), u32(63)) +
 	       shifts(i64(-1431655765), u32(64)) +
-	       // COMPILER BUG: u64((1 << 32) + 1) is rejected during constant folding.
-	       // COMPILER BUG: Odin truncates large counts to u32 for sub-64-bit shifts.
-	       // shifts(u32(165), u64((1 << 32) + 1)) + shifts(i32(-85), u64((1 << 32) + 1))
-	       shifts(u64(165), u64(4294967297)) +
-	       shifts(i64(-85), u64(4294967297)) +
+	       shifts(u64(165), u64((1 << 32) + 1)) +
+	       shifts(i64(-85), u64((1 << 32) + 1)) +
 	       shifts(u64(165), u64(4294967296)) +
 	       shifts(i64(-85), u64(18446744073709551615))
-	// COMPILER BUG: ARM skips zero halfwords when materializing negative folded constants.
-	// return r
-	return r % 251
+	return r
 }
 `, main_())
 }
@@ -16137,6 +17368,37 @@ main :: proc() -> int {
 }
 `, 0)
 }
+@(test) fail_recursive_types_by_value :: proc(t: ^testing.T) {
+run_test(t, `fail_recursive_types_by_value`, `
+package main
+
+Direct :: struct {
+	d: Direct,
+}
+
+Through_Union :: struct {
+	x: int,
+	u: Variant,
+}
+
+Variant :: union {
+	Through_Union,
+}
+
+Linked :: struct {
+	next: ^Linked,
+	v:    int,
+}
+
+main :: proc() -> int {
+	Local :: struct {
+		l: [2]Local,
+	}
+	l: Linked
+	return size_of(Linked) + l.v
+}
+`, 0)
+}
 @(test) fail_bad_generics :: proc(t: ^testing.T) {
 run_test(t, `fail_bad_generics`, `
 package main
@@ -16244,8 +17506,6 @@ main :: proc() -> int {
 	z := s[s]
 	w := cast(int)1
 	v := +s
-	if q := 1; q > 0 {
-	}
 	switch r := 1; 2 {
 	case:
 	}
@@ -16726,6 +17986,140 @@ main :: proc() -> int {
 }
 `, main_())
 }
+@(test) count_ones_of_every_integer_width :: proc(t: ^testing.T) {
+
+
+
+pc8 :: proc(a, b: u8) -> u8 {
+	return intrinsics.count_ones(a + b)
+}
+
+pc16 :: proc(a, b: u16) -> u16 {
+	return intrinsics.count_ones(a + b)
+}
+
+pc32 :: proc(x: u32) -> u32 {
+	return intrinsics.count_ones(x)
+}
+
+pc64 :: proc(x: u64) -> u64 {
+	return intrinsics.count_ones(x)
+}
+
+pci8 :: proc(x: i8) -> i8 {
+	return intrinsics.count_ones(x)
+}
+
+pci16 :: proc(x: i16) -> i16 {
+	return intrinsics.count_ones(x)
+}
+
+pci32 :: proc(x: i32) -> i32 {
+	return intrinsics.count_ones(x)
+}
+
+pci64 :: proc(x: i64) -> i64 {
+	return intrinsics.count_ones(x)
+}
+
+main_ :: proc() -> int {
+	r := 0
+	r = r * 65 + int(pc8(0xf0, 0x20))
+	r = r * 65 + int(pc8(0xff, 0x00))
+	r = r * 65 + int(pc8(0x00, 0x00))
+	r = r * 65 + int(pc16(0xff00, 0x0200))
+	r = r * 65 + int(pc16(0xffff, 0x0000))
+	r = r * 65 + int(pc32(0x00000000))
+	r = r * 65 + int(pc32(0xffffffff))
+	r = r * 65 + int(pc32(0x80000001))
+	r = r * 65 + int(pc64(0x0000000000000000))
+	r = r * 65 + int(pc64(0xffffffffffffffff))
+	r = r * 65 + int(pc64(0x8000000100000001))
+	r = r * 65 + int(pci8(-0x01))
+	r = r * 65 + int(pci8(-0x80))
+	r = r * 65 + int(pci16(-0x01))
+	r = r * 65 + int(pci16(-0x8000))
+	r = r * 65 + int(pci32(-0x01))
+	r = r * 65 + int(pci32(0x0f0f0f0f))
+	r = r * 65 + int(pci64(-0x01))
+	r = r * 65 + int(pci64(-0x7fffffffffffffff - 1))
+
+	c8: u8 = 0xa5
+	c64: u64 = 0xdeadbeefcafebabe
+	ci16: i16 = -0x0100
+	r = r * 65 + int(intrinsics.count_ones(c8))
+	r = r * 65 + int(intrinsics.count_ones(c64))
+	r = r * 65 + int(intrinsics.count_ones(ci16))
+	return r
+}
+
+run_test(t, `count_ones_of_every_integer_width`, `
+package main
+
+pc8 :: proc(a, b: u8) -> u8 {
+	return intrinsics.count_ones(a + b)
+}
+
+pc16 :: proc(a, b: u16) -> u16 {
+	return intrinsics.count_ones(a + b)
+}
+
+pc32 :: proc(x: u32) -> u32 {
+	return intrinsics.count_ones(x)
+}
+
+pc64 :: proc(x: u64) -> u64 {
+	return intrinsics.count_ones(x)
+}
+
+pci8 :: proc(x: i8) -> i8 {
+	return intrinsics.count_ones(x)
+}
+
+pci16 :: proc(x: i16) -> i16 {
+	return intrinsics.count_ones(x)
+}
+
+pci32 :: proc(x: i32) -> i32 {
+	return intrinsics.count_ones(x)
+}
+
+pci64 :: proc(x: i64) -> i64 {
+	return intrinsics.count_ones(x)
+}
+
+main :: proc() -> int {
+	r := 0
+	r = r * 65 + int(pc8(0xf0, 0x20))
+	r = r * 65 + int(pc8(0xff, 0x00))
+	r = r * 65 + int(pc8(0x00, 0x00))
+	r = r * 65 + int(pc16(0xff00, 0x0200))
+	r = r * 65 + int(pc16(0xffff, 0x0000))
+	r = r * 65 + int(pc32(0x00000000))
+	r = r * 65 + int(pc32(0xffffffff))
+	r = r * 65 + int(pc32(0x80000001))
+	r = r * 65 + int(pc64(0x0000000000000000))
+	r = r * 65 + int(pc64(0xffffffffffffffff))
+	r = r * 65 + int(pc64(0x8000000100000001))
+	r = r * 65 + int(pci8(-0x01))
+	r = r * 65 + int(pci8(-0x80))
+	r = r * 65 + int(pci16(-0x01))
+	r = r * 65 + int(pci16(-0x8000))
+	r = r * 65 + int(pci32(-0x01))
+	r = r * 65 + int(pci32(0x0f0f0f0f))
+	r = r * 65 + int(pci64(-0x01))
+	r = r * 65 + int(pci64(-0x7fffffffffffffff - 1))
+
+	c8: u8 = 0xa5
+	c64: u64 = 0xdeadbeefcafebabe
+	ci16: i16 = -0x0100
+	r = r * 65 + int(intrinsics.count_ones(c8))
+	r = r * 65 + int(intrinsics.count_ones(c64))
+	r = r * 65 + int(intrinsics.count_ones(ci16))
+	return r
+}
+`, main_())
+}
 @(test) simd_byte_mask_extracts_least_significant_bits :: proc(t: ^testing.T) {
 
 
@@ -16785,6 +18179,6008 @@ fill_sum :: proc(p: [^]u8, n: int) -> int {
 main :: proc() -> int {
 	a: [4]u8
 	return fill_sum(([^]u8)(&a[0]), 4)
+}
+`, main_())
+}
+@(test) global_compound_literals :: proc(t: ^testing.T) {
+
+
+
+Stru :: struct {
+	x: int,
+	y: int,
+}
+
+Uni :: union {
+	u8,
+	int,
+}
+
+@(static) stru := Stru{1, 2}
+@(static) arr := [3]int{4, 2, 5}
+@(static) stru_arr := [2]Stru{{8, 7}, {9, 3}}
+@(static) uni: Uni = int(1)
+
+main_ :: proc() -> int {
+	return stru.x + stru.y + arr[1] + arr[2] + stru_arr[0].x + stru_arr[1].y + uni.(int)
+}
+
+run_test(t, `global_compound_literals`, `
+package main
+
+Stru :: struct {
+	x: int,
+	y: int,
+}
+
+Uni :: union {
+	u8,
+	int,
+}
+
+@(static) stru := Stru{1, 2}
+@(static) arr := [3]int{4, 2, 5}
+@(static) stru_arr := [2]Stru{{8, 7}, {9, 3}}
+@(static) uni: Uni = int(1)
+
+main :: proc() -> int {
+	return stru.x + stru.y + arr[1] + arr[2] + stru_arr[0].x + stru_arr[1].y + uni.(int)
+}
+`, main_())
+}
+@(test) global_absolute_pointers_and_zero_initialization :: proc(t: ^testing.T) {
+
+
+
+Pointers :: struct {
+	single: ^int,
+	multi:  [^]u8,
+	raw:    rawptr,
+}
+
+@(static) pointers := Pointers{cast(^int)uintptr(0x1230), cast([^]u8)uintptr(0x4560), rawptr(uintptr(0x7890))}
+@(static) zero: Pointers
+@(static) single: ^int
+@(static) multi: [^]u8
+@(static) raw: rawptr
+
+main_ :: proc() -> int {
+	address := uintptr(pointers.single)
+	converted := cast([^]u8)pointers.raw
+	matches := pointers.single == cast(^int)uintptr(0x1230) &&
+		pointers.multi != nil && uintptr(pointers.raw) == 0x7890
+	return int(address) + int(uintptr(converted)) + int(matches) +
+		int(single == nil) + int(nil == multi) + int(raw == nil) +
+		int(zero.single == nil) + int(zero.multi == nil) + int(zero.raw == nil)
+}
+
+run_test(t, `global_absolute_pointers_and_zero_initialization`, `
+package main
+
+Pointers :: struct {
+	single: ^int,
+	multi:  [^]u8,
+	raw:    rawptr,
+}
+
+@(static) pointers := Pointers{cast(^int)uintptr(0x1230), cast([^]u8)uintptr(0x4560), rawptr(uintptr(0x7890))}
+@(static) zero: Pointers
+@(static) single: ^int
+@(static) multi: [^]u8
+@(static) raw: rawptr
+
+main :: proc() -> int {
+	address := uintptr(pointers.single)
+	converted := cast([^]u8)pointers.raw
+	matches := pointers.single == cast(^int)uintptr(0x1230) &&
+		pointers.multi != nil && uintptr(pointers.raw) == 0x7890
+	return int(address) + int(uintptr(converted)) + int(matches) +
+		int(single == nil) + int(nil == multi) + int(raw == nil) +
+		int(zero.single == nil) + int(zero.multi == nil) + int(zero.raw == nil)
+}
+`, main_())
+}
+@(test) global_nested_slice_literals :: proc(t: ^testing.T) {
+
+
+
+Views :: struct {
+	before: int,
+	items:  [2][]int,
+	empty:  []int,
+}
+
+@(static) views := Views{0x11, {[]int{0x20, 0x30}, []int{0x40, 0x50, 0x60}}, nil}
+
+main_ :: proc() -> int {
+	copy := views
+	copy.items[0][1] += 3
+	views.items[1][2] += 5
+	return views.before + views.items[0][1] + copy.items[1][2] +
+		len(copy.items[0]) + len(copy.items[1]) + len(views.empty) +
+		int(raw_data(views.empty) == nil)
+}
+
+run_test(t, `global_nested_slice_literals`, `
+package main
+
+Views :: struct {
+	before: int,
+	items:  [2][]int,
+	empty:  []int,
+}
+
+@(static) views := Views{0x11, {[]int{0x20, 0x30}, []int{0x40, 0x50, 0x60}}, nil}
+
+main :: proc() -> int {
+	copy := views
+	copy.items[0][1] += 3
+	views.items[1][2] += 5
+	return views.before + views.items[0][1] + copy.items[1][2] +
+		len(copy.items[0]) + len(copy.items[1]) + len(views.empty) +
+		int(raw_data(views.empty) == nil)
+}
+`, main_())
+}
+@(test) global_string_aggregates :: proc(t: ^testing.T) {
+
+
+
+Record :: struct {
+	before: int,
+	text:   string,
+	after:  int,
+}
+
+@(static) texts := [3]string{"a\x62\x00cdef", "second", ""}
+@(static) record := Record{0x11, "_first_"[1:6], 0x22}
+@(static) substrings := [3]string{"a\x62\x00cdef"[1:5], ("abcdef"[1:5])[2:], "xyz"[3:]}
+@(static) matches := "a\x62\x00cdef"[1:5] == "b\x00cd"
+
+main_ :: proc() -> int {
+	copy := record
+	record.text = texts[1]
+	data := raw_data(texts[0])
+	return copy.before + copy.after + int(copy.text[0]) + int(record.text[1]) +
+		int(data[3]) + int(texts[0][2]) + len(texts[0]) + len(texts[2]) +
+		len(copy.text) + len(record.text) + int(substrings[0][3]) +
+		int(substrings[1][0]) + len(substrings[2]) + int(matches)
+}
+
+run_test(t, `global_string_aggregates`, `
+package main
+
+Record :: struct {
+	before: int,
+	text:   string,
+	after:  int,
+}
+
+@(static) texts := [3]string{"a\x62\x00cdef", "second", ""}
+@(static) record := Record{0x11, "_first_"[1:6], 0x22}
+@(static) substrings := [3]string{"a\x62\x00cdef"[1:5], ("abcdef"[1:5])[2:], "xyz"[3:]}
+@(static) matches := "a\x62\x00cdef"[1:5] == "b\x00cd"
+
+main :: proc() -> int {
+	copy := record
+	record.text = texts[1]
+	data := raw_data(texts[0])
+	return copy.before + copy.after + int(copy.text[0]) + int(record.text[1]) +
+		int(data[3]) + int(texts[0][2]) + len(texts[0]) + len(texts[2]) +
+		len(copy.text) + len(record.text) + int(substrings[0][3]) +
+		int(substrings[1][0]) + len(substrings[2]) + int(matches)
+}
+`, main_())
+}
+@(test) global_procedure_pointer_tables :: proc(t: ^testing.T) {
+
+
+
+Table :: struct {
+	before:    int,
+	callbacks: [3]proc(x: int) -> int,
+	after:     int,
+}
+
+@(static) table := Table{0x11, {
+	proc(x: int) -> int { return x + 3 },
+	proc(x: int) -> int { return x * 2 },
+	nil,
+}, 0x22}
+@(static) absent: proc(x: int) -> int
+
+main_ :: proc() -> int {
+	copy := table
+	result := table.callbacks[0](4) + copy.callbacks[1](5)
+	table.callbacks[0] = copy.callbacks[1]
+	return result + table.callbacks[0](6) + copy.callbacks[0](7) +
+		copy.before + copy.after + int(absent == nil) +
+		int(nil == copy.callbacks[2]) + int(table.callbacks[0] != nil)
+}
+
+run_test(t, `global_procedure_pointer_tables`, `
+package main
+
+Table :: struct {
+	before:    int,
+	callbacks: [3]proc(x: int) -> int,
+	after:     int,
+}
+
+@(static) table := Table{0x11, {
+	proc(x: int) -> int { return x + 3 },
+	proc(x: int) -> int { return x * 2 },
+	nil,
+}, 0x22}
+@(static) absent: proc(x: int) -> int
+
+main :: proc() -> int {
+	copy := table
+	result := table.callbacks[0](4) + copy.callbacks[1](5)
+	table.callbacks[0] = copy.callbacks[1]
+	return result + table.callbacks[0](6) + copy.callbacks[0](7) +
+		copy.before + copy.after + int(absent == nil) +
+		int(nil == copy.callbacks[2]) + int(table.callbacks[0] != nil)
+}
+`, main_())
+}
+@(test) local_static_pointer_aggregates :: proc(t: ^testing.T) {
+
+
+
+State :: struct {
+	value: ^int,
+	items: []int,
+	text:  string,
+}
+
+step :: proc() -> int {
+	@(static) state := State{nil, []int{2, 3}, "_abc_"[1:4]}
+	state.items[0] += 1
+	return state.items[0] + state.items[1] + int(state.text[1]) +
+		int(state.value == nil)
+}
+
+main_ :: proc() -> int {
+	first := step()
+	return first + step()
+}
+
+run_test(t, `local_static_pointer_aggregates`, `
+package main
+
+State :: struct {
+	value: ^int,
+	items: []int,
+	text:  string,
+}
+
+step :: proc() -> int {
+	@(static) state := State{nil, []int{2, 3}, "_abc_"[1:4]}
+	state.items[0] += 1
+	return state.items[0] + state.items[1] + int(state.text[1]) +
+		int(state.value == nil)
+}
+
+main :: proc() -> int {
+	first := step()
+	return first + step()
+}
+`, main_())
+}
+@(test) fail_global_dangling_pointer_read :: proc(t: ^testing.T) {
+run_test(t, `fail_global_dangling_pointer_read`, `
+package main
+
+pointer: ^int = cast(^int)uintptr(0x1230)
+value := pointer^
+
+main :: proc() -> int {
+	return value
+}
+`, 0)
+}
+@(test) fail_global_constant_index_out_of_bounds :: proc(t: ^testing.T) {
+run_test(t, `fail_global_constant_index_out_of_bounds`, `
+package main
+
+values := [2]int{1, 2}
+value := values[2]
+
+main :: proc() -> int {
+	return value
+}
+`, 0)
+}
+@(test) fail_global_constant_slice_out_of_bounds :: proc(t: ^testing.T) {
+run_test(t, `fail_global_constant_slice_out_of_bounds`, `
+package main
+
+values := [2]int{1, 2}
+view := values[1:3]
+
+main :: proc() -> int {
+	return len(view)
+}
+`, 0)
+}
+@(test) fail_global_relocatable_pointer_to_integer :: proc(t: ^testing.T) {
+run_test(t, `fail_global_relocatable_pointer_to_integer`, `
+package main
+
+value: int = 1
+address := uintptr(&value)
+
+main :: proc() -> int {
+	return int(address)
+}
+`, 0)
+}
+@(test) global_self_referential_pointer_initializer :: proc(t: ^testing.T) {
+
+
+
+// Odin rejects self-referential initializers, so its reference initializes at runtime.
+// pointer: rawptr = rawptr(&pointer)
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) pointer: rawptr
+} else {
+	pointer: rawptr = rawptr(&pointer)
+}
+
+main_ :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		pointer = rawptr(&pointer)
+	}
+
+	if pointer != rawptr(&pointer) do return -1
+	alias := cast(^rawptr)pointer
+	if alias^ != pointer do return -2
+	alias^ = nil
+	return int(pointer == nil) + int(alias == &pointer)
+}
+
+run_test(t, `global_self_referential_pointer_initializer`, `
+package main
+
+// Odin rejects self-referential initializers, so its reference initializes at runtime.
+// pointer: rawptr = rawptr(&pointer)
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) pointer: rawptr
+} else {
+	pointer: rawptr = rawptr(&pointer)
+}
+
+main :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		pointer = rawptr(&pointer)
+	}
+
+	if pointer != rawptr(&pointer) do return -1
+	alias := cast(^rawptr)pointer
+	if alias^ != pointer do return -2
+	alias^ = nil
+	return int(pointer == nil) + int(alias == &pointer)
+}
+`, main_())
+}
+@(test) global_self_referential_aggregate_initializer :: proc(t: ^testing.T) {
+
+
+
+Node :: struct {
+	next:  ^Node,
+	value: int,
+	field: ^int,
+	items: [3]int,
+	view:  []int,
+}
+
+// Odin rejects self-referential initializers, so its reference initializes at runtime.
+// root: Node = {&root, 0x12, &root.value, {0x20, 0x30, 0x40}, root.items[1:]}
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) root: Node
+	@(static) initial: int
+} else {
+	root: Node = {&root, 0x12, &root.value, {0x20, 0x30, 0x40}, root.items[1:]}
+	initial := root.next.value
+}
+
+main_ :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		root = Node{&root, 0x12, &root.value, {0x20, 0x30, 0x40}, root.items[1:]}
+		initial = root.next.value
+	}
+
+	if root.next != &root || root.field != &root.value do return -1
+	if len(root.view) != 2 || &root.view[0] != &root.items[1] do return -2
+	if initial != 0x12 do return -3
+	root.next.value += 3
+	root.field^ += 5
+	root.view[1] += 7
+	return initial + root.value + root.next.next.value + root.field^ +
+		root.items[2] + root.view[1] + len(root.view)
+}
+
+run_test(t, `global_self_referential_aggregate_initializer`, `
+package main
+
+Node :: struct {
+	next:  ^Node,
+	value: int,
+	field: ^int,
+	items: [3]int,
+	view:  []int,
+}
+
+// Odin rejects self-referential initializers, so its reference initializes at runtime.
+// root: Node = {&root, 0x12, &root.value, {0x20, 0x30, 0x40}, root.items[1:]}
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) root: Node
+	@(static) initial: int
+} else {
+	root: Node = {&root, 0x12, &root.value, {0x20, 0x30, 0x40}, root.items[1:]}
+	initial := root.next.value
+}
+
+main :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		root = Node{&root, 0x12, &root.value, {0x20, 0x30, 0x40}, root.items[1:]}
+		initial = root.next.value
+	}
+
+	if root.next != &root || root.field != &root.value do return -1
+	if len(root.view) != 2 || &root.view[0] != &root.items[1] do return -2
+	if initial != 0x12 do return -3
+	root.next.value += 3
+	root.field^ += 5
+	root.view[1] += 7
+	return initial + root.value + root.next.next.value + root.field^ +
+		root.items[2] + root.view[1] + len(root.view)
+}
+`, main_())
+}
+@(test) global_mutually_referential_initializers :: proc(t: ^testing.T) {
+
+
+
+Node :: struct {
+	value: int,
+	next:  ^Node,
+}
+
+// Odin rejects cyclic initializers, so its reference initializes at runtime.
+// left: Node = {0x12, &right}; right := Node{0x23, &left}
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) left: Node
+	@(static) right: Node
+	@(static) links: [2]^Node
+	@(static) initial: int
+} else {
+	left: Node = {0x12, &right}
+	right := Node{0x23, &left}
+	links := [2]^Node{&left, &right}
+	initial := left.next.next.value + right.next.next.value
+}
+
+main_ :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		left = Node{0x12, &right}
+		right = Node{0x23, &left}
+		links = {&left, &right}
+		initial = left.next.next.value + right.next.next.value
+	}
+
+	if left.next != &right || right.next != &left do return -1
+	if left.next.next != &left || right.next.next != &right do return -2
+	if links[0] != &left || links[1] != &right do return -3
+	if initial != 0x35 do return -4
+	links[0].next.value += 3
+	links[1].next.value += 5
+	return initial + left.value + right.value +
+		links[0].next.value + links[1].next.value
+}
+
+run_test(t, `global_mutually_referential_initializers`, `
+package main
+
+Node :: struct {
+	value: int,
+	next:  ^Node,
+}
+
+// Odin rejects cyclic initializers, so its reference initializes at runtime.
+// left: Node = {0x12, &right}; right := Node{0x23, &left}
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) left: Node
+	@(static) right: Node
+	@(static) links: [2]^Node
+	@(static) initial: int
+} else {
+	left: Node = {0x12, &right}
+	right := Node{0x23, &left}
+	links := [2]^Node{&left, &right}
+	initial := left.next.next.value + right.next.next.value
+}
+
+main :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		left = Node{0x12, &right}
+		right = Node{0x23, &left}
+		links = {&left, &right}
+		initial = left.next.next.value + right.next.next.value
+	}
+
+	if left.next != &right || right.next != &left do return -1
+	if left.next.next != &left || right.next.next != &right do return -2
+	if links[0] != &left || links[1] != &right do return -3
+	if initial != 0x35 do return -4
+	links[0].next.value += 3
+	links[1].next.value += 5
+	return initial + left.value + right.value +
+		links[0].next.value + links[1].next.value
+}
+`, main_())
+}
+@(test) named_self_referential_struct :: proc(t: ^testing.T) {
+
+
+
+Node :: struct {
+	next:  ^Node,
+	value: int,
+}
+
+main_ :: proc() -> int {
+	c := Node{nil, 0x3}
+	b := Node{&c, 0x20}
+	a := Node{&b, 0x100}
+	sum := 0
+	for p := &a; p != nil; p = p.next {
+		sum += p.value
+	}
+	return sum + size_of(Node)
+}
+
+run_test(t, `named_self_referential_struct`, `
+package main
+
+Node :: struct {
+	next:  ^Node,
+	value: int,
+}
+
+main :: proc() -> int {
+	c := Node{nil, 0x3}
+	b := Node{&c, 0x20}
+	a := Node{&b, 0x100}
+	sum := 0
+	for p := &a; p != nil; p = p.next {
+		sum += p.value
+	}
+	return sum + size_of(Node)
+}
+`, main_())
+}
+@(test) named_mutually_recursive_structs :: proc(t: ^testing.T) {
+
+
+
+Outer :: struct {
+	inner: ^Inner,
+	x:     int,
+}
+
+Inner :: struct {
+	outer: Outer,
+	y:     int,
+}
+
+Left :: struct {
+	right: ^Right,
+	v:     int,
+}
+
+Right :: struct {
+	left: ^Left,
+	v:    int,
+}
+
+main_ :: proc() -> int {
+	i: Inner
+	i.outer = Outer{&i, 0x5}
+	i.y = 0x7
+	l := Left{nil, 0x10}
+	r := Right{&l, 0x20}
+	l.right = &r
+	return i.outer.inner.outer.x + i.y + l.right.left.v + r.left.right.v +
+		size_of(Inner) + size_of(Left)
+}
+
+run_test(t, `named_mutually_recursive_structs`, `
+package main
+
+Outer :: struct {
+	inner: ^Inner,
+	x:     int,
+}
+
+Inner :: struct {
+	outer: Outer,
+	y:     int,
+}
+
+Left :: struct {
+	right: ^Right,
+	v:     int,
+}
+
+Right :: struct {
+	left: ^Left,
+	v:    int,
+}
+
+main :: proc() -> int {
+	i: Inner
+	i.outer = Outer{&i, 0x5}
+	i.y = 0x7
+	l := Left{nil, 0x10}
+	r := Right{&l, 0x20}
+	l.right = &r
+	return i.outer.inner.outer.x + i.y + l.right.left.v + r.left.right.v +
+		size_of(Inner) + size_of(Left)
+}
+`, main_())
+}
+@(test) named_struct_union_through_pointer :: proc(t: ^testing.T) {
+
+
+
+Tree :: struct {
+	child: ^Branch,
+	value: int,
+}
+
+Branch :: union {
+	Tree,
+	int,
+}
+
+walk :: proc(b: ^Branch) -> int {
+	switch v in b^ {
+	case Tree:
+		if v.child == nil do return v.value
+		return v.value + walk(v.child)
+	case int:
+		return v
+	}
+	return 0
+}
+
+main_ :: proc() -> int {
+	leaf: Branch = 0x30
+	mid: Branch = Tree{&leaf, 0x4}
+	root: Branch = Tree{&mid, 0x200}
+	return walk(&root) + size_of(Branch)
+}
+
+run_test(t, `named_struct_union_through_pointer`, `
+package main
+
+Tree :: struct {
+	child: ^Branch,
+	value: int,
+}
+
+Branch :: union {
+	Tree,
+	int,
+}
+
+walk :: proc(b: ^Branch) -> int {
+	switch v in b^ {
+	case Tree:
+		if v.child == nil do return v.value
+		return v.value + walk(v.child)
+	case int:
+		return v
+	}
+	return 0
+}
+
+main :: proc() -> int {
+	leaf: Branch = 0x30
+	mid: Branch = Tree{&leaf, 0x4}
+	root: Branch = Tree{&mid, 0x200}
+	return walk(&root) + size_of(Branch)
+}
+`, main_())
+}
+@(test) fail_anonymous_structs_are_distinct :: proc(t: ^testing.T) {
+run_test(t, `fail_anonymous_structs_are_distinct`, `
+package main
+
+main :: proc() -> int {
+	a: struct {
+		x: int,
+	}
+	b: struct {
+		x: int,
+	}
+	a = b
+	c: enum {
+		A,
+	}
+	d: enum {
+		A,
+	}
+	c = d
+	return a.x
+}
+`, 0)
+}
+@(test) named_local_types_per_proc :: proc(t: ^testing.T) {
+
+
+
+Foo :: struct {
+	a: u8,
+}
+
+first :: proc() -> int {
+	Foo :: struct {
+		x: int,
+	}
+	f := Foo{0x10}
+	return f.x + size_of(Foo)
+}
+
+second :: proc() -> int {
+	Foo :: struct {
+		x, y: int,
+		z:    u8,
+	}
+	f := Foo{1, 2, 3}
+	return f.x + f.y + int(f.z) + size_of(Foo)
+}
+
+main_ :: proc() -> int {
+	f := Foo{0x4}
+	return first() + second() + int(f.a) + size_of(Foo)
+}
+
+run_test(t, `named_local_types_per_proc`, `
+package main
+
+Foo :: struct {
+	a: u8,
+}
+
+first :: proc() -> int {
+	Foo :: struct {
+		x: int,
+	}
+	f := Foo{0x10}
+	return f.x + size_of(Foo)
+}
+
+second :: proc() -> int {
+	Foo :: struct {
+		x, y: int,
+		z:    u8,
+	}
+	f := Foo{1, 2, 3}
+	return f.x + f.y + int(f.z) + size_of(Foo)
+}
+
+main :: proc() -> int {
+	f := Foo{0x4}
+	return first() + second() + int(f.a) + size_of(Foo)
+}
+`, main_())
+}
+@(test) named_local_types_in_generic_procs :: proc(t: ^testing.T) {
+
+
+
+boxed :: proc(v: $T) -> int {
+	Box :: struct {
+		value: T,
+		tag:   u8,
+	}
+	b := Box{v, 0x2}
+	return int(b.value) + int(b.tag) + size_of(Box)
+}
+
+main_ :: proc() -> int {
+	return boxed(int(0x10)) + boxed(u8(0x20)) + boxed(int(0x40))
+}
+
+run_test(t, `named_local_types_in_generic_procs`, `
+package main
+
+boxed :: proc(v: $T) -> int {
+	Box :: struct {
+		value: T,
+		tag:   u8,
+	}
+	b := Box{v, 0x2}
+	return int(b.value) + int(b.tag) + size_of(Box)
+}
+
+main :: proc() -> int {
+	return boxed(int(0x10)) + boxed(u8(0x20)) + boxed(int(0x40))
+}
+`, main_())
+}
+@(test) named_types_in_nested_procs :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	Foo :: struct {
+		x: int,
+	}
+	helper :: proc() -> int {
+		Foo :: struct {
+			x, y: int,
+		}
+		inner :: proc() -> int {
+			Foo :: struct {
+				z: u8,
+			}
+			f := Foo{0x7}
+			return int(f.z) + size_of(Foo)
+		}
+		f := Foo{1, 2}
+		return f.x + f.y + inner() + size_of(Foo)
+	}
+	f := Foo{0x30}
+	return f.x + helper() + size_of(Foo)
+}
+
+run_test(t, `named_types_in_nested_procs`, `
+package main
+
+main :: proc() -> int {
+	Foo :: struct {
+		x: int,
+	}
+	helper :: proc() -> int {
+		Foo :: struct {
+			x, y: int,
+		}
+		inner :: proc() -> int {
+			Foo :: struct {
+				z: u8,
+			}
+			f := Foo{0x7}
+			return int(f.z) + size_of(Foo)
+		}
+		f := Foo{1, 2}
+		return f.x + f.y + inner() + size_of(Foo)
+	}
+	f := Foo{0x30}
+	return f.x + helper() + size_of(Foo)
+}
+`, main_())
+}
+@(test) fail_named_type_display :: proc(t: ^testing.T) {
+run_test(t, `fail_named_type_display`, `
+package main
+
+Vec :: struct($T: typeid) {
+	data: [4]T,
+	len:  int,
+}
+
+Foo :: struct {
+	x: int,
+}
+
+Node :: struct {
+	next: ^Node,
+}
+
+Shape :: union {
+	Foo,
+	Node,
+}
+
+Kind :: enum u8 {
+	A,
+	B,
+}
+
+boxed :: proc(v: $T) -> int {
+	Box :: struct {
+		value: T,
+	}
+	b: Box
+	s: string = b
+	return 0
+}
+
+local :: proc() -> int {
+	Foo :: struct {
+		x: int,
+	}
+	f: Foo
+	g: Outer_Foo = f
+	return 0
+}
+
+Outer_Foo :: Foo
+
+main :: proc() -> int {
+	helper :: proc() -> int {
+		Inner :: struct {
+			a: int,
+		}
+		i: Inner
+		s: string = i
+		return 0
+	}
+	v: Vec(int)
+	w: Vec(Foo)
+	w = v
+	s: string = v
+	n: Node
+	t: string = n.next
+	sh: Shape
+	u: string = sh
+	k: string = Kind.A
+	x: Vec(int) = w
+	literal := proc() -> int {
+		Lit :: struct {
+			a: int,
+		}
+		l: Lit
+		s: string = l
+		return 0
+	}
+	return boxed(int(1)) + boxed(f32(1)) + local() + helper() + literal()
+}
+`, 0)
+}
+@(test) named_poly_struct_identity :: proc(t: ^testing.T) {
+
+
+
+Vec :: struct($T: typeid) {
+	data: [4]T,
+	len:  int,
+}
+
+push :: proc(v: ^Vec($T), x: T) {
+	v.data[v.len] = x
+	v.len += 1
+}
+
+sum :: proc(v: Vec(int)) -> int {
+	return v.data[0] + v.data[1] + v.data[2] + v.data[3] + v.len
+}
+
+// the polymorphic T of the caller must not leak into the fields of Vec(u8)
+fill :: proc(x: $T) -> int {
+	v: Vec(u8)
+	push(&v, u8(x))
+	Pair :: struct($U: typeid) {
+		a: T,
+		b: U,
+	}
+	p := Pair(u8){x, 0x1}
+	return size_of(Vec(u8)) * 0x100 + size_of(Pair(u8)) + int(p.b) + int(v.data[0])
+}
+
+main_ :: proc() -> int {
+	a: Vec(int)
+	push(&a, 0x10)
+	push(&a, 0x20)
+	b: Vec(int) = a
+	push(&b, 0x3)
+	c: Vec(u8)
+	push(&c, 0x4)
+	return sum(a) + sum(b) + int(c.data[0]) + size_of(Vec(int)) +
+		size_of(Vec(u8)) + align_of(Vec(u8)) + fill(int(0x2)) + fill(u8(0x3))
+}
+
+run_test(t, `named_poly_struct_identity`, `
+package main
+
+Vec :: struct($T: typeid) {
+	data: [4]T,
+	len:  int,
+}
+
+push :: proc(v: ^Vec($T), x: T) {
+	v.data[v.len] = x
+	v.len += 1
+}
+
+sum :: proc(v: Vec(int)) -> int {
+	return v.data[0] + v.data[1] + v.data[2] + v.data[3] + v.len
+}
+
+// the polymorphic T of the caller must not leak into the fields of Vec(u8)
+fill :: proc(x: $T) -> int {
+	v: Vec(u8)
+	push(&v, u8(x))
+	Pair :: struct($U: typeid) {
+		a: T,
+		b: U,
+	}
+	p := Pair(u8){x, 0x1}
+	return size_of(Vec(u8)) * 0x100 + size_of(Pair(u8)) + int(p.b) + int(v.data[0])
+}
+
+main :: proc() -> int {
+	a: Vec(int)
+	push(&a, 0x10)
+	push(&a, 0x20)
+	b: Vec(int) = a
+	push(&b, 0x3)
+	c: Vec(u8)
+	push(&c, 0x4)
+	return sum(a) + sum(b) + int(c.data[0]) + size_of(Vec(int)) +
+		size_of(Vec(u8)) + align_of(Vec(u8)) + fill(int(0x2)) + fill(u8(0x3))
+}
+`, main_())
+}
+@(test) named_enums :: proc(t: ^testing.T) {
+
+
+
+Color :: enum u8 {
+	Red,
+	Green = 0x4,
+	Blue,
+}
+
+Pixel :: struct {
+	color: Color,
+	alpha: u8,
+}
+
+Value :: union {
+	Color,
+	int,
+}
+
+pick :: proc(c: Color) -> int {
+	switch c {
+	case .Red:
+		return 0x1
+	case .Green:
+		return 0x10
+	case .Blue:
+		return 0x100
+	}
+	return 0
+}
+
+main_ :: proc() -> int {
+	c: Color = .Green
+	p := Pixel{.Blue, 0x7}
+	total := pick(c) + pick(p.color) + pick(.Red)
+	if c == .Green do total += 0x1000
+	if p.color != c do total += 0x2000
+	if Color.Red < Color.Blue do total += 0x4000
+	total += int(Color.Blue) + int(p.alpha)
+	back := Color(0)
+	if back == .Red do total += 0x8000
+	v: Value = Color.Green
+	switch x in v {
+	case Color:
+		total += int(x) * 0x10000
+	case int:
+		total += x
+	}
+	return total + size_of(Pixel)
+}
+
+run_test(t, `named_enums`, `
+package main
+
+Color :: enum u8 {
+	Red,
+	Green = 0x4,
+	Blue,
+}
+
+Pixel :: struct {
+	color: Color,
+	alpha: u8,
+}
+
+Value :: union {
+	Color,
+	int,
+}
+
+pick :: proc(c: Color) -> int {
+	switch c {
+	case .Red:
+		return 0x1
+	case .Green:
+		return 0x10
+	case .Blue:
+		return 0x100
+	}
+	return 0
+}
+
+main :: proc() -> int {
+	c: Color = .Green
+	p := Pixel{.Blue, 0x7}
+	total := pick(c) + pick(p.color) + pick(.Red)
+	if c == .Green do total += 0x1000
+	if p.color != c do total += 0x2000
+	if Color.Red < Color.Blue do total += 0x4000
+	total += int(Color.Blue) + int(p.alpha)
+	back := Color(0)
+	if back == .Red do total += 0x8000
+	v: Value = Color.Green
+	switch x in v {
+	case Color:
+		total += int(x) * 0x10000
+	case int:
+		total += x
+	}
+	return total + size_of(Pixel)
+}
+`, main_())
+}
+@(test) named_unions_and_type_switch :: proc(t: ^testing.T) {
+
+
+
+Circle :: struct {
+	r: int,
+}
+
+Rect :: struct {
+	w, h: int,
+}
+
+Shape :: union {
+	Circle,
+	Rect,
+}
+
+area :: proc(s: Shape) -> int {
+	switch v in s {
+	case Circle:
+		return 3 * v.r * v.r
+	case Rect:
+		return v.w * v.h
+	}
+	return 0
+}
+
+main_ :: proc() -> int {
+	a: Shape = Circle{2}
+	b: Shape = Rect{3, 4}
+	none: Shape
+	total := area(a) + area(b) + area(none)
+	c := a.(Circle)
+	total += c.r * 0x10
+	return total + size_of(Shape)
+}
+
+run_test(t, `named_unions_and_type_switch`, `
+package main
+
+Circle :: struct {
+	r: int,
+}
+
+Rect :: struct {
+	w, h: int,
+}
+
+Shape :: union {
+	Circle,
+	Rect,
+}
+
+area :: proc(s: Shape) -> int {
+	switch v in s {
+	case Circle:
+		return 3 * v.r * v.r
+	case Rect:
+		return v.w * v.h
+	}
+	return 0
+}
+
+main :: proc() -> int {
+	a: Shape = Circle{2}
+	b: Shape = Rect{3, 4}
+	none: Shape
+	total := area(a) + area(b) + area(none)
+	c := a.(Circle)
+	total += c.r * 0x10
+	return total + size_of(Shape)
+}
+`, main_())
+}
+@(test) named_structs_by_value :: proc(t: ^testing.T) {
+
+
+
+Small :: struct {
+	a: i32,
+	b: i32,
+}
+
+Pair :: struct {
+	x: int,
+	y: f64,
+}
+
+Big :: struct {
+	a, b, c: int,
+}
+
+swap :: proc(s: Small) -> Small {
+	return Small{s.b, s.a}
+}
+
+scale :: proc(p: Pair, k: int) -> Pair {
+	return Pair{p.x * k, p.y * f64(k)}
+}
+
+grow :: proc(b: Big) -> Big {
+	return Big{b.a + 1, b.b + 2, b.c + 3}
+}
+
+main_ :: proc() -> int {
+	s := swap(Small{0x3, 0x5})
+	p := scale(Pair{0x2, 1.5}, 4)
+	b := grow(Big{0x10, 0x20, 0x30})
+	return int(s.a) * 0x10 + int(s.b) + p.x + int(p.y) + b.a + b.b + b.c
+}
+
+run_test(t, `named_structs_by_value`, `
+package main
+
+Small :: struct {
+	a: i32,
+	b: i32,
+}
+
+Pair :: struct {
+	x: int,
+	y: f64,
+}
+
+Big :: struct {
+	a, b, c: int,
+}
+
+swap :: proc(s: Small) -> Small {
+	return Small{s.b, s.a}
+}
+
+scale :: proc(p: Pair, k: int) -> Pair {
+	return Pair{p.x * k, p.y * f64(k)}
+}
+
+grow :: proc(b: Big) -> Big {
+	return Big{b.a + 1, b.b + 2, b.c + 3}
+}
+
+main :: proc() -> int {
+	s := swap(Small{0x3, 0x5})
+	p := scale(Pair{0x2, 1.5}, 4)
+	b := grow(Big{0x10, 0x20, 0x30})
+	return int(s.a) * 0x10 + int(s.b) + p.x + int(p.y) + b.a + b.b + b.c
+}
+`, main_())
+}
+@(test) named_type_globals :: proc(t: ^testing.T) {
+
+
+
+Mode :: enum {
+	Off,
+	On = 0x3,
+}
+
+Point :: struct {
+	x, y: int,
+	mode: Mode,
+}
+
+Slot :: union {
+	Point,
+	int,
+}
+
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) origin: Point
+	@(static) mode: Mode
+	@(static) slot: Slot
+	@(static) other: Slot
+} else {
+	origin := Point{0x10, 0x20, .On}
+	mode: Mode = .On
+	slot: Slot = Point{0x1, 0x2, .Off}
+	other: Slot = int(0x40)
+}
+
+main_ :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		origin = Point{0x10, 0x20, .On}
+		mode = .On
+		slot = Point{0x1, 0x2, .Off}
+		other = int(0x40)
+	}
+
+	total := origin.x + origin.y + int(origin.mode) + int(mode)
+	p := slot.(Point)
+	total += p.x + p.y + other.(int)
+	origin.x += 1
+	mode = .Off
+	return total + origin.x + int(mode)
+}
+
+run_test(t, `named_type_globals`, `
+package main
+
+Mode :: enum {
+	Off,
+	On = 0x3,
+}
+
+Point :: struct {
+	x, y: int,
+	mode: Mode,
+}
+
+Slot :: union {
+	Point,
+	int,
+}
+
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) origin: Point
+	@(static) mode: Mode
+	@(static) slot: Slot
+	@(static) other: Slot
+} else {
+	origin := Point{0x10, 0x20, .On}
+	mode: Mode = .On
+	slot: Slot = Point{0x1, 0x2, .Off}
+	other: Slot = int(0x40)
+}
+
+main :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		origin = Point{0x10, 0x20, .On}
+		mode = .On
+		slot = Point{0x1, 0x2, .Off}
+		other = int(0x40)
+	}
+
+	total := origin.x + origin.y + int(origin.mode) + int(mode)
+	p := slot.(Point)
+	total += p.x + p.y + other.(int)
+	origin.x += 1
+	mode = .Off
+	return total + origin.x + int(mode)
+}
+`, main_())
+}
+@(test) distinct_scalar_types :: proc(t: ^testing.T) {
+
+
+
+My_Int :: distinct int
+My_F :: distinct f32
+My_B :: distinct bool
+My_S :: distinct string
+II :: distinct My_Int
+
+N :: 5
+STR :: "abc"
+
+add :: proc(a, b: My_Int) -> My_Int {
+	return a + b
+}
+
+main_ :: proc() -> int {
+	x: My_Int = 3
+	y: My_Int = N
+	z := x + y
+	z += 2
+	z = z * 2 - 1
+	w := -z
+	k := ~x
+	sh := x << 2
+	f: My_F = 1.5
+	f2 := f * 2
+	b: My_B = true
+	nb: My_B = !b
+	c := x < y
+	bb := b && nb
+	mixed := c && b
+	s: My_S = "hello"
+	s2: My_S = STR
+	r := 0
+	if b do r += 1
+	if bb do r += 0x100
+	if c do r += 2
+	if mixed do r += 0x10
+	ii := II(x)
+	back := int(ii)
+	r += len(s) + len(s2) + int(s[1]) + len(s[1:])
+	r += int(add(x, 4))
+	r += int(f2)
+	r += back
+	r += int(w) + int(k) + int(sh)
+	for i: My_Int = 0; i < 3; i += 1 {
+		r += int(i)
+	}
+	return r
+}
+
+run_test(t, `distinct_scalar_types`, `
+package main
+
+My_Int :: distinct int
+My_F :: distinct f32
+My_B :: distinct bool
+My_S :: distinct string
+II :: distinct My_Int
+
+N :: 5
+STR :: "abc"
+
+add :: proc(a, b: My_Int) -> My_Int {
+	return a + b
+}
+
+main :: proc() -> int {
+	x: My_Int = 3
+	y: My_Int = N
+	z := x + y
+	z += 2
+	z = z * 2 - 1
+	w := -z
+	k := ~x
+	sh := x << 2
+	f: My_F = 1.5
+	f2 := f * 2
+	b: My_B = true
+	nb: My_B = !b
+	c := x < y
+	bb := b && nb
+	mixed := c && b
+	s: My_S = "hello"
+	s2: My_S = STR
+	r := 0
+	if b do r += 1
+	if bb do r += 0x100
+	if c do r += 2
+	if mixed do r += 0x10
+	ii := II(x)
+	back := int(ii)
+	r += len(s) + len(s2) + int(s[1]) + len(s[1:])
+	r += int(add(x, 4))
+	r += int(f2)
+	r += back
+	r += int(w) + int(k) + int(sh)
+	for i: My_Int = 0; i < 3; i += 1 {
+		r += int(i)
+	}
+	return r
+}
+`, main_())
+}
+@(test) distinct_composite_types :: proc(t: ^testing.T) {
+
+
+
+Vec :: struct {
+	x, y: int,
+}
+D_Vec :: distinct Vec
+DD_Vec :: distinct D_Vec
+Arr :: distinct [4]int
+Sl :: distinct []int
+Ptr :: distinct ^int
+MP :: distinct [^]int
+Kind :: enum {
+	A,
+	B = 4,
+	C,
+}
+D_Kind :: distinct Kind
+Shape :: union {
+	int,
+	Vec,
+}
+D_Shape :: distinct Shape
+F4 :: #simd[4]i32
+Big :: distinct [5]int
+
+Node :: distinct struct {
+	next:  ^Node,
+	value: int,
+}
+
+My_Int :: distinct int
+Var :: union {
+	int,
+	My_Int,
+}
+
+sum_big :: proc(b: Big) -> Big {
+	r := b
+	for &v in r do v *= 2
+	return r
+}
+
+mk :: proc(x: int) -> DD_Vec {
+	return DD_Vec{x, x + 1}
+}
+
+which :: proc(v: Var) -> int {
+	switch t in v {
+	case int:
+		return t
+	case My_Int:
+		return int(t) * 0x10
+	}
+	return -1
+}
+
+main_ :: proc() -> int {
+	r := 0
+	v := D_Vec{1, 2}
+	r += v.x + v.y
+	dv := mk(3)
+	r += dv.x * dv.y
+	p := Vec(dv)
+	r += p.x
+	q := DD_Vec(p)
+	r += q.y
+	a := Arr{1, 2, 3, 4}
+	for e in a do r += e
+	r += a[2] + len(a)
+	plain := cast([4]int)a
+	r += plain[3]
+	s := Sl(a[:])
+	r += len(s) + s[1]
+	s2 := s[1:]
+	r += s2[0]
+	x := 7
+	ptr := Ptr(&x)
+	ptr^ += 1
+	r += x
+	if ptr != nil do r += 1
+	mp := MP(&x)
+	r += mp[0]
+	k: D_Kind = .B
+	if k == .B do r += 0x20
+	r += int(k)
+	r += int(D_Kind.C)
+	sh: D_Shape = Vec{5, 6}
+	switch t in sh {
+	case int:
+		r += t
+	case Vec:
+		r += t.y
+	}
+	f := transmute(F4)[4]i32{1, 2, 3, 4}
+	g := f + f
+	arr := transmute([4]i32)g
+	r += int(arr[3])
+	big := sum_big(Big{1, 2, 3, 4, 5})
+	r += big[4]
+	n2 := Node{nil, 0x40}
+	n1 := Node{&n2, 0x1}
+	r += n1.next.value
+	r += which(int(3)) + which(My_Int(2))
+	return r
+}
+
+run_test(t, `distinct_composite_types`, `
+package main
+
+Vec :: struct {
+	x, y: int,
+}
+D_Vec :: distinct Vec
+DD_Vec :: distinct D_Vec
+Arr :: distinct [4]int
+Sl :: distinct []int
+Ptr :: distinct ^int
+MP :: distinct [^]int
+Kind :: enum {
+	A,
+	B = 4,
+	C,
+}
+D_Kind :: distinct Kind
+Shape :: union {
+	int,
+	Vec,
+}
+D_Shape :: distinct Shape
+F4 :: #simd[4]i32
+Big :: distinct [5]int
+
+Node :: distinct struct {
+	next:  ^Node,
+	value: int,
+}
+
+My_Int :: distinct int
+Var :: union {
+	int,
+	My_Int,
+}
+
+sum_big :: proc(b: Big) -> Big {
+	r := b
+	for &v in r do v *= 2
+	return r
+}
+
+mk :: proc(x: int) -> DD_Vec {
+	return DD_Vec{x, x + 1}
+}
+
+which :: proc(v: Var) -> int {
+	switch t in v {
+	case int:
+		return t
+	case My_Int:
+		return int(t) * 0x10
+	}
+	return -1
+}
+
+main :: proc() -> int {
+	r := 0
+	v := D_Vec{1, 2}
+	r += v.x + v.y
+	dv := mk(3)
+	r += dv.x * dv.y
+	p := Vec(dv)
+	r += p.x
+	q := DD_Vec(p)
+	r += q.y
+	a := Arr{1, 2, 3, 4}
+	for e in a do r += e
+	r += a[2] + len(a)
+	plain := cast([4]int)a
+	r += plain[3]
+	s := Sl(a[:])
+	r += len(s) + s[1]
+	s2 := s[1:]
+	r += s2[0]
+	x := 7
+	ptr := Ptr(&x)
+	ptr^ += 1
+	r += x
+	if ptr != nil do r += 1
+	mp := MP(&x)
+	r += mp[0]
+	k: D_Kind = .B
+	if k == .B do r += 0x20
+	r += int(k)
+	r += int(D_Kind.C)
+	sh: D_Shape = Vec{5, 6}
+	switch t in sh {
+	case int:
+		r += t
+	case Vec:
+		r += t.y
+	}
+	f := transmute(F4)[4]i32{1, 2, 3, 4}
+	g := f + f
+	arr := transmute([4]i32)g
+	r += int(arr[3])
+	big := sum_big(Big{1, 2, 3, 4, 5})
+	r += big[4]
+	n2 := Node{nil, 0x40}
+	n1 := Node{&n2, 0x1}
+	r += n1.next.value
+	r += which(int(3)) + which(My_Int(2))
+	return r
+}
+`, main_())
+}
+@(test) distinct_constants_globals_and_generics :: proc(t: ^testing.T) {
+
+
+
+My_Int :: distinct int
+My_F :: distinct f64
+Vec :: struct($T: typeid) {
+	x, y: T,
+}
+D_Vec :: distinct Vec(int)
+Left :: distinct struct {
+	right: ^Right,
+	v:     int,
+}
+Right :: distinct struct {
+	left: ^Left,
+	v:    int,
+}
+Pair :: distinct [2]My_Int
+
+LIMIT :: My_Int(0x10)
+DOUBLE :: LIMIT * 2 + 1
+HALF :: My_F(2.5)
+UNTYPED :: 7
+#assert(DOUBLE == 0x21)
+#assert(HALF * 2 == 5.0)
+
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) counter: My_Int
+	@(static) table: Pair
+	@(static) origin: D_Vec
+} else {
+	counter: My_Int = 3
+	table := Pair{4, 5}
+	origin := D_Vec{1, 2}
+}
+
+pick :: proc(a, b: $T) -> T {
+	return a < b ? b : a
+}
+
+swap :: proc(p: Pair) -> Pair {
+	return Pair{p[1], p[0]}
+}
+
+grow :: proc(v: D_Vec, by: My_Int) -> D_Vec {
+	return D_Vec{v.x + int(by), v.y * 2}
+}
+
+main_ :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		counter = 3
+		table = Pair{4, 5}
+		origin = D_Vec{1, 2}
+	}
+
+	r := 0
+	counter += LIMIT
+	r += int(counter)
+	arr: [DOUBLE]u8
+	r += len(arr)
+	u: My_Int = UNTYPED
+	r += int(u + UNTYPED)
+	f: My_F = UNTYPED
+	r += int(f + HALF)
+	r += int(pick(My_Int(3), 9))
+	s := swap(table)
+	r += int(s[0]) * 2 + int(s[1])
+	g := grow(origin, 4)
+	r += g.x + g.y
+	plain := Vec(int)(g)
+	r += plain.y
+	l := Left{nil, 1}
+	rr := Right{&l, 2}
+	l.right = &rr
+	r += l.right.left.right.v
+	return r
+}
+
+run_test(t, `distinct_constants_globals_and_generics`, `
+package main
+
+My_Int :: distinct int
+My_F :: distinct f64
+Vec :: struct($T: typeid) {
+	x, y: T,
+}
+D_Vec :: distinct Vec(int)
+Left :: distinct struct {
+	right: ^Right,
+	v:     int,
+}
+Right :: distinct struct {
+	left: ^Left,
+	v:    int,
+}
+Pair :: distinct [2]My_Int
+
+LIMIT :: My_Int(0x10)
+DOUBLE :: LIMIT * 2 + 1
+HALF :: My_F(2.5)
+UNTYPED :: 7
+#assert(DOUBLE == 0x21)
+#assert(HALF * 2 == 5.0)
+
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) counter: My_Int
+	@(static) table: Pair
+	@(static) origin: D_Vec
+} else {
+	counter: My_Int = 3
+	table := Pair{4, 5}
+	origin := D_Vec{1, 2}
+}
+
+pick :: proc(a, b: $T) -> T {
+	return a < b ? b : a
+}
+
+swap :: proc(p: Pair) -> Pair {
+	return Pair{p[1], p[0]}
+}
+
+grow :: proc(v: D_Vec, by: My_Int) -> D_Vec {
+	return D_Vec{v.x + int(by), v.y * 2}
+}
+
+main :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		counter = 3
+		table = Pair{4, 5}
+		origin = D_Vec{1, 2}
+	}
+
+	r := 0
+	counter += LIMIT
+	r += int(counter)
+	arr: [DOUBLE]u8
+	r += len(arr)
+	u: My_Int = UNTYPED
+	r += int(u + UNTYPED)
+	f: My_F = UNTYPED
+	r += int(f + HALF)
+	r += int(pick(My_Int(3), 9))
+	s := swap(table)
+	r += int(s[0]) * 2 + int(s[1])
+	g := grow(origin, 4)
+	r += g.x + g.y
+	plain := Vec(int)(g)
+	r += plain.y
+	l := Left{nil, 1}
+	rr := Right{&l, 2}
+	l.right = &rr
+	r += l.right.left.right.v
+	return r
+}
+`, main_())
+}
+@(test) distinct_conversions_and_transmutes :: proc(t: ^testing.T) {
+
+
+
+Bits :: distinct u32
+Real :: distinct f32
+Flag :: distinct bool
+Name :: distinct string
+P :: struct {
+	x, y: int,
+}
+Q :: struct {
+	x, y: int,
+}
+D_P :: distinct P
+Mat :: distinct [2][2]int
+Shape :: union {
+	P,
+	D_P,
+}
+
+GREETING :: Name("hey")
+ORIGIN :: D_P{3, 4}
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) greeting: Name
+	@(static) global_flag: Flag
+} else {
+	greeting := GREETING
+	global_flag: Flag = true
+}
+
+classify :: proc(s: Shape) -> int {
+	switch v in s {
+	case P:
+		return v.x
+	case D_P:
+		return v.y * 0x10
+	}
+	return 0
+}
+
+main_ :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		greeting = GREETING
+		global_flag = true
+	}
+
+	r := 0
+	f := Real(1.0)
+	bits := transmute(Bits)f
+	if bits == 0x3f80_0000 do r += 1
+	back := transmute(Real)bits
+	if back == 1.0 do r += 2
+	raw := transmute(u32)back
+	if Bits(raw) == bits do r += 4
+	q := Q(P{5, 6})
+	r += q.x
+	dp := D_P(q)
+	r += dp.y
+	m := Mat{{1, 2}, {3, 4}}
+	plain := cast([2][2]int)m
+	r += plain[1][0] + m[1][1]
+	fl := Flag(r > 3)
+	for i := 0; fl; i += 1 {
+		r += 1
+		fl = Flag(i < 2)
+	}
+	r += 1 if global_flag else 0
+	n: Name = "hey"
+	#assert(GREETING == "hey" && GREETING != Name("nope"))
+	r += len(greeting) * 0x10
+	r += len(n[1:])
+	r += classify(P{2, 0}) + classify(D_P{0, 3})
+	c := ORIGIN
+	r += c.x * c.y
+	x: Bits = 0xf0
+	x |= 0x0f
+	x >>= 4
+	r += int(x)
+	return r
+}
+
+run_test(t, `distinct_conversions_and_transmutes`, `
+package main
+
+Bits :: distinct u32
+Real :: distinct f32
+Flag :: distinct bool
+Name :: distinct string
+P :: struct {
+	x, y: int,
+}
+Q :: struct {
+	x, y: int,
+}
+D_P :: distinct P
+Mat :: distinct [2][2]int
+Shape :: union {
+	P,
+	D_P,
+}
+
+GREETING :: Name("hey")
+ORIGIN :: D_P{3, 4}
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) greeting: Name
+	@(static) global_flag: Flag
+} else {
+	greeting := GREETING
+	global_flag: Flag = true
+}
+
+classify :: proc(s: Shape) -> int {
+	switch v in s {
+	case P:
+		return v.x
+	case D_P:
+		return v.y * 0x10
+	}
+	return 0
+}
+
+main :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		greeting = GREETING
+		global_flag = true
+	}
+
+	r := 0
+	f := Real(1.0)
+	bits := transmute(Bits)f
+	if bits == 0x3f80_0000 do r += 1
+	back := transmute(Real)bits
+	if back == 1.0 do r += 2
+	raw := transmute(u32)back
+	if Bits(raw) == bits do r += 4
+	q := Q(P{5, 6})
+	r += q.x
+	dp := D_P(q)
+	r += dp.y
+	m := Mat{{1, 2}, {3, 4}}
+	plain := cast([2][2]int)m
+	r += plain[1][0] + m[1][1]
+	fl := Flag(r > 3)
+	for i := 0; fl; i += 1 {
+		r += 1
+		fl = Flag(i < 2)
+	}
+	r += 1 if global_flag else 0
+	n: Name = "hey"
+	#assert(GREETING == "hey" && GREETING != Name("nope"))
+	r += len(greeting) * 0x10
+	r += len(n[1:])
+	r += classify(P{2, 0}) + classify(D_P{0, 3})
+	c := ORIGIN
+	r += c.x * c.y
+	x: Bits = 0xf0
+	x |= 0x0f
+	x >>= 4
+	r += int(x)
+	return r
+}
+`, main_())
+}
+@(test) transmute_between_floats_and_integers :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	f := f64(-2.0)
+	bits := transmute(i64)f
+	g := transmute(f64)(bits + 0)
+	u := u32(0x4040_0000)
+	h := transmute(f32)u
+	r := 0
+	if bits == transmute(i64)u64(0xc000_0000_0000_0000) do r += 1
+	if g == -2.0 do r += 2
+	if h == 3.0 do r += 4
+	return r
+}
+
+run_test(t, `transmute_between_floats_and_integers`, `
+package main
+
+main :: proc() -> int {
+	f := f64(-2.0)
+	bits := transmute(i64)f
+	g := transmute(f64)(bits + 0)
+	u := u32(0x4040_0000)
+	h := transmute(f32)u
+	r := 0
+	if bits == transmute(i64)u64(0xc000_0000_0000_0000) do r += 1
+	if g == -2.0 do r += 2
+	if h == 3.0 do r += 4
+	return r
+}
+`, main_())
+}
+@(test) union_params_from_variant_values :: proc(t: ^testing.T) {
+
+
+
+Var :: union {
+	int,
+	u8,
+}
+
+which :: proc(v: Var) -> int {
+	switch t in v {
+	case int:
+		return t
+	case u8:
+		return int(t) * 0x10
+	}
+	return 0x50
+}
+
+main_ :: proc() -> int {
+	x := int(3)
+	y := u8(2)
+	v: Var = x
+	return which(x) + which(y) + which(int(1)) + which(v)
+}
+
+run_test(t, `union_params_from_variant_values`, `
+package main
+
+Var :: union {
+	int,
+	u8,
+}
+
+which :: proc(v: Var) -> int {
+	switch t in v {
+	case int:
+		return t
+	case u8:
+		return int(t) * 0x10
+	}
+	return 0x50
+}
+
+main :: proc() -> int {
+	x := int(3)
+	y := u8(2)
+	v: Var = x
+	return which(x) + which(y) + which(int(1)) + which(v)
+}
+`, main_())
+}
+@(test) generic_param_type_literals_are_shared :: proc(t: ^testing.T) {
+
+
+
+get :: proc(v: $T, x: struct {
+		a: int,
+	}, e: enum {
+		A,
+		B,
+	}) -> int {
+	return int(v) + x.a * (int(e) + 1)
+}
+
+main_ :: proc() -> int {
+	r := get(1, {2}, .A)
+	r += get(4, {5}, .B)
+	r += get(u8(7), {8}, .B)
+	r += get(u8(9), {1}, .A)
+	return r
+}
+
+run_test(t, `generic_param_type_literals_are_shared`, `
+package main
+
+get :: proc(v: $T, x: struct {
+		a: int,
+	}, e: enum {
+		A,
+		B,
+	}) -> int {
+	return int(v) + x.a * (int(e) + 1)
+}
+
+main :: proc() -> int {
+	r := get(1, {2}, .A)
+	r += get(4, {5}, .B)
+	r += get(u8(7), {8}, .B)
+	r += get(u8(9), {1}, .A)
+	return r
+}
+`, main_())
+}
+@(test) fail_generic_param_type_literals_are_shared :: proc(t: ^testing.T) {
+run_test(t, `fail_generic_param_type_literals_are_shared`, `
+package main
+
+get :: proc(v: $T, x: struct {
+		a: int,
+	}) -> int {
+	return x.a
+}
+
+main :: proc() -> int {
+	r := get(1, {2})
+	r += get(3, "same instance")
+	r += get(u8(4), {5})
+	r += get(u8(6), "other instance")
+	return r
+}
+`, 0)
+}
+@(test) fail_distinct_assignability :: proc(t: ^testing.T) {
+run_test(t, `fail_distinct_assignability`, `
+package main
+
+My_Int :: distinct int
+Other :: distinct int
+My_Str :: distinct string
+Flag :: distinct bool
+P :: struct {
+	x, y: int,
+}
+Q :: struct {
+	y, x: int,
+}
+D_P :: distinct P
+TYPED :: int(5)
+TYPED_S : string : "x"
+
+main :: proc() -> int {
+	a: My_Int = 1
+	b: int = 2
+	a = b
+	b = a
+	c := a + b
+	o: Other = 3
+	o = a
+	t: My_Int = TYPED
+	s: My_Str = TYPED_S
+	f: Flag = true
+	plain := false
+	g: bool = f && plain
+	p := P{1, 2}
+	q := Q(p)
+	dp: D_P = p
+	ds := cast([]P)[]D_P{}
+	return int(a) + c
+}
+`, 0)
+}
+@(test) fail_distinct_declarations :: proc(t: ^testing.T) {
+run_test(t, `fail_distinct_declarations`, `
+package main
+
+A :: distinct A
+B :: distinct C
+C :: distinct B
+D :: distinct ^D
+E :: distinct [size_of(E)]int
+F :: distinct struct {
+	f: F,
+}
+P :: distinct proc(x: int)
+V :: struct($T: typeid) {
+	x: T,
+}
+D_V :: distinct V
+SIMD :: distinct #simd[4]i32
+INLINE :: [2]distinct int
+
+main :: proc() -> int {
+	L :: distinct L
+	x: distinct int
+	return 0
+}
+`, 0)
+}
+@(test) raw_union_and_align_layouts :: proc(t: ^testing.T) {
+
+
+
+U :: struct #raw_union {
+	a: u8,
+	b: u64,
+	c: [3]u32,
+}
+Small :: struct #raw_union {
+	a: u8,
+	b: [3]u8,
+}
+A2 :: struct #align(2) {
+	x: u64,
+	y: u8,
+}
+A32 :: struct #align(32) {
+	x: u64,
+	y: u8,
+}
+UA :: struct #raw_union #align(16) {
+	a: u8,
+	b: [3]u8,
+}
+P :: struct #packed {
+	a: u8,
+	b: u64,
+	c: u16,
+}
+PU :: struct #raw_union #packed {
+	a: u8,
+	b: u64,
+}
+E :: struct #align(8) {}
+G :: struct($T: typeid) #align(2 * align_of(T)) {
+	a: T,
+}
+Holder :: struct {
+	tag: u8,
+	u:   U,
+}
+
+#assert(size_of(U) == 16 && align_of(U) == 8)
+#assert(size_of(Small) == 3 && align_of(Small) == 1)
+#assert(size_of(A2) == 10 && align_of(A2) == 2)
+#assert(size_of(A32) == 32 && align_of(A32) == 32)
+#assert(size_of(UA) == 16 && align_of(UA) == 16)
+#assert(size_of(P) == 11 && align_of(P) == 1)
+#assert(size_of(PU) == 8 && align_of(PU) == 1)
+#assert(size_of(E) == 0 && align_of(E) == 8)
+#assert(size_of(G(u32)) == 8 && align_of(G(u32)) == 8)
+#assert(size_of(G(u16)) == 4 && align_of(G(u16)) == 4)
+#assert(size_of(Holder) == 24)
+#assert(size_of([3]U) == 48)
+
+main_ :: proc() -> int {
+	p := P{1, 0x0102_0304_0506_0708, 0x0a0b}
+	p.b += 1
+	r := int(p.a) + int(p.b & 0xff) + int(p.c)
+	g: G(u16)
+	g.a = 7
+	return r + int(g.a) + size_of(A2) + align_of(A32)
+}
+
+run_test(t, `raw_union_and_align_layouts`, `
+package main
+
+U :: struct #raw_union {
+	a: u8,
+	b: u64,
+	c: [3]u32,
+}
+Small :: struct #raw_union {
+	a: u8,
+	b: [3]u8,
+}
+A2 :: struct #align(2) {
+	x: u64,
+	y: u8,
+}
+A32 :: struct #align(32) {
+	x: u64,
+	y: u8,
+}
+UA :: struct #raw_union #align(16) {
+	a: u8,
+	b: [3]u8,
+}
+P :: struct #packed {
+	a: u8,
+	b: u64,
+	c: u16,
+}
+PU :: struct #raw_union #packed {
+	a: u8,
+	b: u64,
+}
+E :: struct #align(8) {}
+G :: struct($T: typeid) #align(2 * align_of(T)) {
+	a: T,
+}
+Holder :: struct {
+	tag: u8,
+	u:   U,
+}
+
+#assert(size_of(U) == 16 && align_of(U) == 8)
+#assert(size_of(Small) == 3 && align_of(Small) == 1)
+#assert(size_of(A2) == 10 && align_of(A2) == 2)
+#assert(size_of(A32) == 32 && align_of(A32) == 32)
+#assert(size_of(UA) == 16 && align_of(UA) == 16)
+#assert(size_of(P) == 11 && align_of(P) == 1)
+#assert(size_of(PU) == 8 && align_of(PU) == 1)
+#assert(size_of(E) == 0 && align_of(E) == 8)
+#assert(size_of(G(u32)) == 8 && align_of(G(u32)) == 8)
+#assert(size_of(G(u16)) == 4 && align_of(G(u16)) == 4)
+#assert(size_of(Holder) == 24)
+#assert(size_of([3]U) == 48)
+
+main :: proc() -> int {
+	p := P{1, 0x0102_0304_0506_0708, 0x0a0b}
+	p.b += 1
+	r := int(p.a) + int(p.b & 0xff) + int(p.c)
+	g: G(u16)
+	g.a = 7
+	return r + int(g.a) + size_of(A2) + align_of(A32)
+}
+`, main_())
+}
+@(test) raw_union_type_punning :: proc(t: ^testing.T) {
+
+
+
+F_Bits :: struct #raw_union {
+	f: f32,
+	u: u32,
+}
+D_Bits :: struct #raw_union {
+	f: f64,
+	u: u64,
+	h: [2]u32,
+}
+
+to_bits :: proc(f: f32) -> u32 {
+	b: F_Bits
+	b.f = f
+	return b.u
+}
+
+from_bits :: proc(u: u32) -> f32 {
+	b := F_Bits{u = u}
+	return b.f
+}
+
+main_ :: proc() -> int {
+	r := 0
+	if to_bits(1.0) == 0x3f80_0000 do r += 1
+	if to_bits(-2.0) == 0xc000_0000 do r += 2
+	if from_bits(0x4040_0000) == 3.0 do r += 4
+	r += size_of(F_Bits)
+
+	d: D_Bits
+	d.f = 1.0
+	if d.u == 0x3ff0_0000_0000_0000 do r += 8
+	if d.h[1] == 0x3ff0_0000 && d.h[0] == 0 do r += 0x10
+	d.h[0] = 1
+	if d.u == 0x3ff0_0000_0000_0001 do r += 0x20
+	d.u = 0xc000_0000_0000_0000
+	if d.f == -2.0 do r += 0x40
+	return r
+}
+
+run_test(t, `raw_union_type_punning`, `
+package main
+
+F_Bits :: struct #raw_union {
+	f: f32,
+	u: u32,
+}
+D_Bits :: struct #raw_union {
+	f: f64,
+	u: u64,
+	h: [2]u32,
+}
+
+to_bits :: proc(f: f32) -> u32 {
+	b: F_Bits
+	b.f = f
+	return b.u
+}
+
+from_bits :: proc(u: u32) -> f32 {
+	b := F_Bits{u = u}
+	return b.f
+}
+
+main :: proc() -> int {
+	r := 0
+	if to_bits(1.0) == 0x3f80_0000 do r += 1
+	if to_bits(-2.0) == 0xc000_0000 do r += 2
+	if from_bits(0x4040_0000) == 3.0 do r += 4
+	r += size_of(F_Bits)
+
+	d: D_Bits
+	d.f = 1.0
+	if d.u == 0x3ff0_0000_0000_0000 do r += 8
+	if d.h[1] == 0x3ff0_0000 && d.h[0] == 0 do r += 0x10
+	d.h[0] = 1
+	if d.u == 0x3ff0_0000_0000_0001 do r += 0x20
+	d.u = 0xc000_0000_0000_0000
+	if d.f == -2.0 do r += 0x40
+	return r
+}
+`, main_())
+}
+@(test) raw_union_nested_in_structs_and_arrays :: proc(t: ^testing.T) {
+
+
+
+U :: struct #raw_union {
+	i: i32,
+	b: [4]u8,
+}
+Holder :: struct {
+	tag: u8,
+	u:   U,
+	us:  [2]U,
+}
+
+main_ :: proc() -> int {
+	h: Holder
+	h.tag = 3
+	h.u.i = 0x0403_0201
+	h.us[0].b[0] = 0xff
+	h.us[1].i = -1
+	r := int(h.tag) + int(h.u.b[0]) + int(h.u.b[3]) + int(h.us[0].i) + int(h.us[1].b[2])
+
+	arr: [3]U
+	for &e, i in arr do e.i = i32(i) * 0x100
+	for e in arr do r += int(e.b[1])
+	return r
+}
+
+run_test(t, `raw_union_nested_in_structs_and_arrays`, `
+package main
+
+U :: struct #raw_union {
+	i: i32,
+	b: [4]u8,
+}
+Holder :: struct {
+	tag: u8,
+	u:   U,
+	us:  [2]U,
+}
+
+main :: proc() -> int {
+	h: Holder
+	h.tag = 3
+	h.u.i = 0x0403_0201
+	h.us[0].b[0] = 0xff
+	h.us[1].i = -1
+	r := int(h.tag) + int(h.u.b[0]) + int(h.u.b[3]) + int(h.us[0].i) + int(h.us[1].b[2])
+
+	arr: [3]U
+	for &e, i in arr do e.i = i32(i) * 0x100
+	for e in arr do r += int(e.b[1])
+	return r
+}
+`, main_())
+}
+@(test) raw_union_and_aligned_structs_by_value :: proc(t: ^testing.T) {
+
+
+
+D :: struct #raw_union {
+	f: f64,
+	i: u64,
+}
+
+swap_d :: proc(d: D) -> D {
+	return D{i = d.i ~ 0x8000_0000_0000_0000}
+}
+
+Halves :: struct #raw_union {
+	wide:   u64,
+	halves: [2]u32,
+}
+// the bigger field is not the last one
+Mix :: struct #raw_union {
+	big:   [3]u32,
+	small: u16,
+}
+Wide :: struct #raw_union {
+	a: [3]u64,
+	b: u8,
+}
+Aligned :: struct #align(32) {
+	x: int,
+	y: f32,
+}
+Padded :: struct #align(16) {
+	x: u32,
+}
+Wrap :: struct {
+	u: Halves,
+	n: int,
+}
+
+flip :: proc(h: Halves) -> Halves {
+	return Halves{halves = {h.halves[1], h.halves[0]}}
+}
+
+mix :: proc(m: Mix) -> Mix {
+	r := m
+	r.big[2] += u32(r.small)
+	return r
+}
+
+wide :: proc(w: Wide) -> Wide {
+	r := w
+	r.a[2] = u64(r.b) + r.a[1]
+	return r
+}
+
+aligned :: proc(a: Aligned, k: int) -> Aligned {
+	return Aligned{a.x * k, a.y + 1}
+}
+
+padded :: proc(p: Padded, q: Padded) -> Padded {
+	return Padded{p.x * 0x10 + q.x}
+}
+
+wrap :: proc(w: Wrap) -> Wrap {
+	return Wrap{Halves{wide = w.u.wide << 4}, w.n + 1}
+}
+
+main_ :: proc() -> int {
+	r := 0
+	h := flip(Halves{wide = 0x0000_0002_0000_0001})
+	if h.wide == 0x0000_0001_0000_0002 do r += 1
+	m := mix(Mix{big = {0x1_0005, 2, 3}})
+	if m.big[2] == 8 && m.small == 5 do r += 2
+	w := wide(Wide{a = {5, 6, 7}})
+	if w.a[2] == 11 do r += 4
+	a := aligned(Aligned{3, 0.5}, 4)
+	if a.x == 12 && a.y == 1.5 do r += 8
+	wr := wrap(Wrap{Halves{wide = 0x10}, 9})
+	if wr.u.halves[0] == 0x100 && wr.n == 10 do r += 0x10
+	p := padded(Padded{3}, Padded{4})
+	if p.x == 0x34 do r += 0x20
+	if swap_d(D{f = 2.0}).f == -2.0 do r += 0x40
+	return r
+}
+
+run_test(t, `raw_union_and_aligned_structs_by_value`, `
+package main
+
+D :: struct #raw_union {
+	f: f64,
+	i: u64,
+}
+
+swap_d :: proc(d: D) -> D {
+	return D{i = d.i ~ 0x8000_0000_0000_0000}
+}
+
+Halves :: struct #raw_union {
+	wide:   u64,
+	halves: [2]u32,
+}
+// the bigger field is not the last one
+Mix :: struct #raw_union {
+	big:   [3]u32,
+	small: u16,
+}
+Wide :: struct #raw_union {
+	a: [3]u64,
+	b: u8,
+}
+Aligned :: struct #align(32) {
+	x: int,
+	y: f32,
+}
+Padded :: struct #align(16) {
+	x: u32,
+}
+Wrap :: struct {
+	u: Halves,
+	n: int,
+}
+
+flip :: proc(h: Halves) -> Halves {
+	return Halves{halves = {h.halves[1], h.halves[0]}}
+}
+
+mix :: proc(m: Mix) -> Mix {
+	r := m
+	r.big[2] += u32(r.small)
+	return r
+}
+
+wide :: proc(w: Wide) -> Wide {
+	r := w
+	r.a[2] = u64(r.b) + r.a[1]
+	return r
+}
+
+aligned :: proc(a: Aligned, k: int) -> Aligned {
+	return Aligned{a.x * k, a.y + 1}
+}
+
+padded :: proc(p: Padded, q: Padded) -> Padded {
+	return Padded{p.x * 0x10 + q.x}
+}
+
+wrap :: proc(w: Wrap) -> Wrap {
+	return Wrap{Halves{wide = w.u.wide << 4}, w.n + 1}
+}
+
+main :: proc() -> int {
+	r := 0
+	h := flip(Halves{wide = 0x0000_0002_0000_0001})
+	if h.wide == 0x0000_0001_0000_0002 do r += 1
+	m := mix(Mix{big = {0x1_0005, 2, 3}})
+	if m.big[2] == 8 && m.small == 5 do r += 2
+	w := wide(Wide{a = {5, 6, 7}})
+	if w.a[2] == 11 do r += 4
+	a := aligned(Aligned{3, 0.5}, 4)
+	if a.x == 12 && a.y == 1.5 do r += 8
+	wr := wrap(Wrap{Halves{wide = 0x10}, 9})
+	if wr.u.halves[0] == 0x100 && wr.n == 10 do r += 0x10
+	p := padded(Padded{3}, Padded{4})
+	if p.x == 0x34 do r += 0x20
+	if swap_d(D{f = 2.0}).f == -2.0 do r += 0x40
+	return r
+}
+`, main_())
+}
+@(test) raw_union_composite_literals :: proc(t: ^testing.T) {
+
+
+
+U :: struct #raw_union {
+	a: u8,
+	b: u32,
+}
+Pair :: struct {
+	x: U,
+	y: U,
+}
+
+make_u :: proc(x: u32) -> U {
+	return {b = x}
+}
+
+main_ :: proc() -> int {
+	z := U{}
+	u := U{a = 0xff}
+	p := Pair{x = {b = 0x10}, y = U{a = 2}}
+	g := make_u(0x0102_0304)
+	return int(z.b) + int(u.b) + int(p.x.a) + int(p.y.b) + int(g.a)
+}
+
+run_test(t, `raw_union_composite_literals`, `
+package main
+
+U :: struct #raw_union {
+	a: u8,
+	b: u32,
+}
+Pair :: struct {
+	x: U,
+	y: U,
+}
+
+make_u :: proc(x: u32) -> U {
+	return {b = x}
+}
+
+main :: proc() -> int {
+	z := U{}
+	u := U{a = 0xff}
+	p := Pair{x = {b = 0x10}, y = U{a = 2}}
+	g := make_u(0x0102_0304)
+	return int(z.b) + int(u.b) + int(p.x.a) + int(p.y.b) + int(g.a)
+}
+`, main_())
+}
+@(test) fail_struct_directives :: proc(t: ^testing.T) {
+run_test(t, `fail_struct_directives`, `
+package main
+
+H :: struct #align(3) {
+	a: u8,
+}
+I :: struct #align(0) {
+	a: u8,
+}
+J :: struct #align(true) {
+	a: u8,
+}
+K :: struct #packed #align(4) {
+	a: u8,
+}
+U :: struct #raw_union {
+	a: u8,
+	b: u64,
+}
+
+main :: proc() -> int {
+	c := U{a = 1, b = 2}
+	d := U{1}
+	_ = c
+	_ = d
+	return 0
+}
+`, 0)
+}
+@(test) float_int_store_forwarding_f32_store_u32_load :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	b: u32
+	(^f32)(&b)^ = 1.0
+	return int(b)
+}
+
+run_test(t, `float_int_store_forwarding_f32_store_u32_load`, `
+package main
+
+main :: proc() -> int {
+	b: u32
+	(^f32)(&b)^ = 1.0
+	return int(b)
+}
+`, main_())
+}
+@(test) float_int_store_forwarding_u32_store_f32_load :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	f: f32
+	(^u32)(&f)^ = 0x4040_0000
+	return f == 3.0 ? 1 : 0
+}
+
+run_test(t, `float_int_store_forwarding_u32_store_f32_load`, `
+package main
+
+main :: proc() -> int {
+	f: f32
+	(^u32)(&f)^ = 0x4040_0000
+	return f == 3.0 ? 1 : 0
+}
+`, main_())
+}
+@(test) float_int_store_forwarding_f64_store_u64_load :: proc(t: ^testing.T) {
+
+
+
+bits :: proc(f: f64) -> u64 {
+	b: u64
+	(^f64)(&b)^ = f
+	return b
+}
+
+main_ :: proc() -> int {
+	return int(bits(2.0) >> 52)
+}
+
+run_test(t, `float_int_store_forwarding_f64_store_u64_load`, `
+package main
+
+bits :: proc(f: f64) -> u64 {
+	b: u64
+	(^f64)(&b)^ = f
+	return b
+}
+
+main :: proc() -> int {
+	return int(bits(2.0) >> 52)
+}
+`, main_())
+}
+@(test) float_int_store_forwarding_u64_store_f64_load :: proc(t: ^testing.T) {
+
+
+
+from_bits :: proc(u: u64) -> f64 {
+	f: f64
+	(^u64)(&f)^ = u
+	return f
+}
+
+main_ :: proc() -> int {
+	return from_bits(0xc000_0000_0000_0000) == -2.0 ? 1 : 0
+}
+
+run_test(t, `float_int_store_forwarding_u64_store_f64_load`, `
+package main
+
+from_bits :: proc(u: u64) -> f64 {
+	f: f64
+	(^u64)(&f)^ = u
+	return f
+}
+
+main :: proc() -> int {
+	return from_bits(0xc000_0000_0000_0000) == -2.0 ? 1 : 0
+}
+`, main_())
+}
+@(test) float_int_store_forwarding_f64_struct_by_value :: proc(t: ^testing.T) {
+
+
+
+D :: struct {
+	f: f64,
+}
+
+twice :: proc(d: D) -> D {
+	return D{d.f * 2}
+}
+
+main_ :: proc() -> int {
+	return twice(D{2.0}).f == 4.0 ? 1 : 0
+}
+
+run_test(t, `float_int_store_forwarding_f64_struct_by_value`, `
+package main
+
+D :: struct {
+	f: f64,
+}
+
+twice :: proc(d: D) -> D {
+	return D{d.f * 2}
+}
+
+main :: proc() -> int {
+	return twice(D{2.0}).f == 4.0 ? 1 : 0
+}
+`, main_())
+}
+@(test) float_int_store_forwarding_f32_pair_struct_by_value :: proc(t: ^testing.T) {
+
+
+
+Pair :: struct {
+	big: [2]f32,
+}
+
+sum :: proc(p: Pair) -> Pair {
+	r := p
+	r.big[1] += r.big[0]
+	return r
+}
+
+main_ :: proc() -> int {
+	return sum(Pair{{1, 2}}).big[1] == 3 ? 1 : 0
+}
+
+run_test(t, `float_int_store_forwarding_f32_pair_struct_by_value`, `
+package main
+
+Pair :: struct {
+	big: [2]f32,
+}
+
+sum :: proc(p: Pair) -> Pair {
+	r := p
+	r.big[1] += r.big[0]
+	return r
+}
+
+main :: proc() -> int {
+	return sum(Pair{{1, 2}}).big[1] == 3 ? 1 : 0
+}
+`, main_())
+}
+@(test) float_int_store_forwarding_raw_union_punning :: proc(t: ^testing.T) {
+
+
+
+Bits :: struct #raw_union {
+	f: f32,
+	u: u32,
+}
+
+main_ :: proc() -> int {
+	b: Bits
+	b.f = -2.0
+	return int(b.u >> 16)
+}
+
+run_test(t, `float_int_store_forwarding_raw_union_punning`, `
+package main
+
+Bits :: struct #raw_union {
+	f: f32,
+	u: u32,
+}
+
+main :: proc() -> int {
+	b: Bits
+	b.f = -2.0
+	return int(b.u >> 16)
+}
+`, main_())
+}
+@(test) mixed_access_sizes_after_zero_init :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	r := 0
+	d: u64
+	(^f64)(&d)^ = 1.0
+	if d == 0x3ff0_0000_0000_0000 do r += 1
+	if (^[2]u32)(&d)[1] == 0x3ff0_0000 && (^[2]u32)(&d)[0] == 0 do r += 2
+	(^[2]u32)(&d)[0] = 1
+	if d == 0x3ff0_0000_0000_0001 do r += 4
+	return r
+}
+
+run_test(t, `mixed_access_sizes_after_zero_init`, `
+package main
+
+main :: proc() -> int {
+	r := 0
+	d: u64
+	(^f64)(&d)^ = 1.0
+	if d == 0x3ff0_0000_0000_0000 do r += 1
+	if (^[2]u32)(&d)[1] == 0x3ff0_0000 && (^[2]u32)(&d)[0] == 0 do r += 2
+	(^[2]u32)(&d)[0] = 1
+	if d == 0x3ff0_0000_0000_0001 do r += 4
+	return r
+}
+`, main_())
+}
+@(test) two_locals_read_through_loops_dead_node :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	h: i32
+	h = 0x0403_0201
+	arr: [3]i32
+	for &e, i in arr do e = i32(i) * 0x100
+	r := int((^[4]u8)(&h)[3])
+	for &e in arr do r += int((^[4]u8)(&e)[1])
+	return r
+}
+
+run_test(t, `two_locals_read_through_loops_dead_node`, `
+package main
+
+main :: proc() -> int {
+	h: i32
+	h = 0x0403_0201
+	arr: [3]i32
+	for &e, i in arr do e = i32(i) * 0x100
+	r := int((^[4]u8)(&h)[3])
+	for &e in arr do r += int((^[4]u8)(&e)[1])
+	return r
+}
+`, main_())
+}
+@(test) address_taken_locals_in_switch_clauses :: proc(t: ^testing.T) {
+
+
+
+V :: union {
+	int,
+	bool,
+}
+
+bump :: proc(p: ^int) {
+	p^ += 0x100
+}
+
+pick :: proc(k: int) -> int {
+	switch k {
+	case 1:
+		x := 0x10
+		p := &x
+		p^ += 0x1
+		return x
+	case 2:
+		y := 0x20
+		bump(&y)
+		return y
+	}
+	return 0
+}
+
+main_ :: proc() -> int {
+	r := pick(1) + pick(2)
+	v: V = 3
+	switch t in v {
+	case int:
+		z := t
+		p := &z
+		p^ += 0x1000
+		bump(&z)
+		r += z
+	case bool:
+		w := 0x5
+		bump(&w)
+		r += w
+	}
+	return r & 0xffff
+}
+
+run_test(t, `address_taken_locals_in_switch_clauses`, `
+package main
+
+V :: union {
+	int,
+	bool,
+}
+
+bump :: proc(p: ^int) {
+	p^ += 0x100
+}
+
+pick :: proc(k: int) -> int {
+	switch k {
+	case 1:
+		x := 0x10
+		p := &x
+		p^ += 0x1
+		return x
+	case 2:
+		y := 0x20
+		bump(&y)
+		return y
+	}
+	return 0
+}
+
+main :: proc() -> int {
+	r := pick(1) + pick(2)
+	v: V = 3
+	switch t in v {
+	case int:
+		z := t
+		p := &z
+		p^ += 0x1000
+		bump(&z)
+		r += z
+	case bool:
+		w := 0x5
+		bump(&w)
+		r += w
+	}
+	return r & 0xffff
+}
+`, main_())
+}
+@(test) bit_set_enum_operators :: proc(t: ^testing.T) {
+
+
+
+Color :: enum {
+	Red,
+	Green = 3,
+	Blue,
+	Black = 7,
+}
+
+Colors :: bit_set[Color]
+
+combine :: proc(a, b: Colors) -> int {
+	r := 0
+	r = r * 0x100 + int(transmute(u8)(a + b))
+	r = r * 0x100 + int(transmute(u8)(a - b))
+	r = r * 0x100 + int(transmute(u8)(a & b))
+	r = r * 0x100 + int(transmute(u8)(a | b))
+	r = r * 0x100 + int(transmute(u8)(a ~ b))
+	r = r * 0x100 + int(transmute(u8)(a &~ b))
+	return r
+}
+
+compare :: proc(a, b: Colors) -> int {
+	r := 0
+	if a == b do r |= 0x01
+	if a != b do r |= 0x02
+	if a <= b do r |= 0x04
+	if a < b do r |= 0x08
+	if a >= b do r |= 0x10
+	if a > b do r |= 0x20
+	return r
+}
+
+membership :: proc(s: Colors, c: Color) -> int {
+	r := 0
+	if c in s do r |= 0x1
+	if c not_in s do r |= 0x2
+	return r
+}
+
+invert :: proc(s: Colors) -> Colors {
+	return ~s
+}
+
+main_ :: proc() -> int {
+	#assert(size_of(Colors) == 1)
+	#assert(Colors{.Red, .Blue} + Colors{.Green} == Colors{.Red, .Green, .Blue})
+	#assert(Colors{.Red, .Blue} - Colors{.Blue, .Black} == Colors{.Red})
+	#assert(Colors{.Red, .Blue} & Colors{.Blue, .Black} == Colors{.Blue})
+	#assert(Colors{.Red, .Blue} | Colors{.Black} == Colors{.Red, .Blue, .Black})
+	#assert(Colors{.Red, .Blue} ~ Colors{.Blue, .Black} == Colors{.Red, .Black})
+	#assert(Colors{.Red, .Blue} &~ Colors{.Red} == Colors{.Blue})
+	#assert(Colors{.Red} != Colors{.Blue})
+	#assert(Colors{.Red} <= Colors{.Red, .Blue} && Colors{.Red} < Colors{.Red, .Blue})
+	#assert(Colors{.Red} <= Colors{.Red} && !(Colors{.Red} < Colors{.Red}))
+	#assert(Colors{.Red, .Blue} >= Colors{.Blue} && Colors{.Red, .Blue} > Colors{.Blue})
+	#assert(!(Colors{.Red} >= Colors{.Blue}))
+	#assert(.Green in Colors{.Green} && .Red not_in Colors{.Green})
+	#assert(~Colors{.Red, .Green} == Colors{.Blue, .Black})
+
+	r := card(Colors{.Red, .Blue, .Black}) * 0x10 + card(Colors{})
+	r = r * 0x1000000 + combine({.Red, .Blue}, {.Blue, .Black})
+	r ~= combine({}, {.Green})
+	r = r * 0x40 + compare({.Red}, {.Red, .Blue})
+	r = r * 0x40 + compare({.Red, .Blue}, {.Red})
+	r = r * 0x40 + compare({.Blue}, {.Blue})
+	r = r * 0x40 + compare({.Green}, {.Blue})
+	r = r * 0x4 + membership({.Green, .Black}, .Black)
+	r = r * 0x4 + membership({.Green, .Black}, .Red)
+	r = r * 0x4 + membership({}, .Green)
+
+	s := Colors{.Red}
+	s += {.Blue}
+	s |= {.Black}
+	s -= {.Red}
+	s ~= {.Green}
+	s &= Colors{.Green, .Blue}
+	s &~= {.Green}
+	r = r * 0x100 + int(transmute(u8)s)
+	r = r * 0x100 + int(transmute(u8)invert(s))
+	r = r * 0x100 + int(transmute(u8)invert({}))
+	r = r * 0x10 + card(s) + card(invert(s)) * 0x4
+	return r
+}
+
+run_test(t, `bit_set_enum_operators`, `
+package main
+
+Color :: enum {
+	Red,
+	Green = 3,
+	Blue,
+	Black = 7,
+}
+
+Colors :: bit_set[Color]
+
+combine :: proc(a, b: Colors) -> int {
+	r := 0
+	r = r * 0x100 + int(transmute(u8)(a + b))
+	r = r * 0x100 + int(transmute(u8)(a - b))
+	r = r * 0x100 + int(transmute(u8)(a & b))
+	r = r * 0x100 + int(transmute(u8)(a | b))
+	r = r * 0x100 + int(transmute(u8)(a ~ b))
+	r = r * 0x100 + int(transmute(u8)(a &~ b))
+	return r
+}
+
+compare :: proc(a, b: Colors) -> int {
+	r := 0
+	if a == b do r |= 0x01
+	if a != b do r |= 0x02
+	if a <= b do r |= 0x04
+	if a < b do r |= 0x08
+	if a >= b do r |= 0x10
+	if a > b do r |= 0x20
+	return r
+}
+
+membership :: proc(s: Colors, c: Color) -> int {
+	r := 0
+	if c in s do r |= 0x1
+	if c not_in s do r |= 0x2
+	return r
+}
+
+invert :: proc(s: Colors) -> Colors {
+	return ~s
+}
+
+main :: proc() -> int {
+	#assert(size_of(Colors) == 1)
+	#assert(Colors{.Red, .Blue} + Colors{.Green} == Colors{.Red, .Green, .Blue})
+	#assert(Colors{.Red, .Blue} - Colors{.Blue, .Black} == Colors{.Red})
+	#assert(Colors{.Red, .Blue} & Colors{.Blue, .Black} == Colors{.Blue})
+	#assert(Colors{.Red, .Blue} | Colors{.Black} == Colors{.Red, .Blue, .Black})
+	#assert(Colors{.Red, .Blue} ~ Colors{.Blue, .Black} == Colors{.Red, .Black})
+	#assert(Colors{.Red, .Blue} &~ Colors{.Red} == Colors{.Blue})
+	#assert(Colors{.Red} != Colors{.Blue})
+	#assert(Colors{.Red} <= Colors{.Red, .Blue} && Colors{.Red} < Colors{.Red, .Blue})
+	#assert(Colors{.Red} <= Colors{.Red} && !(Colors{.Red} < Colors{.Red}))
+	#assert(Colors{.Red, .Blue} >= Colors{.Blue} && Colors{.Red, .Blue} > Colors{.Blue})
+	#assert(!(Colors{.Red} >= Colors{.Blue}))
+	#assert(.Green in Colors{.Green} && .Red not_in Colors{.Green})
+	#assert(~Colors{.Red, .Green} == Colors{.Blue, .Black})
+
+	r := card(Colors{.Red, .Blue, .Black}) * 0x10 + card(Colors{})
+	r = r * 0x1000000 + combine({.Red, .Blue}, {.Blue, .Black})
+	r ~= combine({}, {.Green})
+	r = r * 0x40 + compare({.Red}, {.Red, .Blue})
+	r = r * 0x40 + compare({.Red, .Blue}, {.Red})
+	r = r * 0x40 + compare({.Blue}, {.Blue})
+	r = r * 0x40 + compare({.Green}, {.Blue})
+	r = r * 0x4 + membership({.Green, .Black}, .Black)
+	r = r * 0x4 + membership({.Green, .Black}, .Red)
+	r = r * 0x4 + membership({}, .Green)
+
+	s := Colors{.Red}
+	s += {.Blue}
+	s |= {.Black}
+	s -= {.Red}
+	s ~= {.Green}
+	s &= Colors{.Green, .Blue}
+	s &~= {.Green}
+	r = r * 0x100 + int(transmute(u8)s)
+	r = r * 0x100 + int(transmute(u8)invert(s))
+	r = r * 0x100 + int(transmute(u8)invert({}))
+	r = r * 0x10 + card(s) + card(invert(s)) * 0x4
+	return r
+}
+`, main_())
+}
+@(test) bit_set_integer_ranges :: proc(t: ^testing.T) {
+
+
+
+Digits :: bit_set[3 ..< 10]
+Around :: bit_set[-2 ..= 5]
+Late :: bit_set[60 ..< 70]
+Nine :: bit_set[0 ..= 8]
+Huge :: bit_set[0 ..< 64]
+
+digits :: proc(a, b: int) -> Digits {
+	return Digits{3, a, b}
+}
+
+around :: proc(a: int) -> Around {
+	return {a, -2, a + 1}
+}
+
+late :: proc(a: int) -> Late {
+	return {a, 69}
+}
+
+huge :: proc(a, b: int) -> Huge {
+	return {a, b}
+}
+
+tests :: proc(s: Digits, e: int) -> int {
+	r := 0
+	if e in s do r |= 0x1
+	if e not_in s do r |= 0x2
+	if s <= (Digits{3, 5, 9}) do r |= 0x4
+	if s > (Digits{3}) do r |= 0x8
+	return r
+}
+
+main_ :: proc() -> int {
+	#assert(size_of(Digits) == 1)
+	#assert(size_of(Around) == 1)
+	#assert(size_of(Late) == 2)
+	#assert(size_of(Nine) == 2)
+	#assert(size_of(Huge) == 8)
+	#assert(~Digits{3, 5} == Digits{4, 6, 7, 8, 9})
+	#assert(4 in Digits{4} && 9 not_in Digits{4})
+	#assert(Around{-2, 5} - Around{5} == Around{-2})
+
+	r := card(~Digits{}) * 0x100 + card(~Huge{})
+	r = r * 0x100 + int(transmute(u8)digits(5, 9))
+	r = r * 0x100 + int(transmute(u8)around(0))
+	r = r * 0x100 + int(transmute(u8)around(4))
+	r = r * 0x10000 + int(transmute(u16)late(61))
+	r ~= int(transmute(u64)huge(63, 0) >> 0x30)
+	r ~= int(transmute(u64)huge(0x20, 7))
+	r = r * 0x10 + tests(digits(5, 9), 5)
+	r = r * 0x10 + tests(digits(4, 9), 6)
+	r = r * 0x10 + tests(Digits{3}, 3)
+	r = r * 0x100 + int(transmute(u8)~digits(4, 4))
+	r = r * 0x100 + int(transmute(u16)~Nine{8})
+	r = r * 0x10 + card(digits(6, 7)) + card(huge(1, 1))
+	return r
+}
+
+run_test(t, `bit_set_integer_ranges`, `
+package main
+
+Digits :: bit_set[3 ..< 10]
+Around :: bit_set[-2 ..= 5]
+Late :: bit_set[60 ..< 70]
+Nine :: bit_set[0 ..= 8]
+Huge :: bit_set[0 ..< 64]
+
+digits :: proc(a, b: int) -> Digits {
+	return Digits{3, a, b}
+}
+
+around :: proc(a: int) -> Around {
+	return {a, -2, a + 1}
+}
+
+late :: proc(a: int) -> Late {
+	return {a, 69}
+}
+
+huge :: proc(a, b: int) -> Huge {
+	return {a, b}
+}
+
+tests :: proc(s: Digits, e: int) -> int {
+	r := 0
+	if e in s do r |= 0x1
+	if e not_in s do r |= 0x2
+	if s <= (Digits{3, 5, 9}) do r |= 0x4
+	if s > (Digits{3}) do r |= 0x8
+	return r
+}
+
+main :: proc() -> int {
+	#assert(size_of(Digits) == 1)
+	#assert(size_of(Around) == 1)
+	#assert(size_of(Late) == 2)
+	#assert(size_of(Nine) == 2)
+	#assert(size_of(Huge) == 8)
+	#assert(~Digits{3, 5} == Digits{4, 6, 7, 8, 9})
+	#assert(4 in Digits{4} && 9 not_in Digits{4})
+	#assert(Around{-2, 5} - Around{5} == Around{-2})
+
+	r := card(~Digits{}) * 0x100 + card(~Huge{})
+	r = r * 0x100 + int(transmute(u8)digits(5, 9))
+	r = r * 0x100 + int(transmute(u8)around(0))
+	r = r * 0x100 + int(transmute(u8)around(4))
+	r = r * 0x10000 + int(transmute(u16)late(61))
+	r ~= int(transmute(u64)huge(63, 0) >> 0x30)
+	r ~= int(transmute(u64)huge(0x20, 7))
+	r = r * 0x10 + tests(digits(5, 9), 5)
+	r = r * 0x10 + tests(digits(4, 9), 6)
+	r = r * 0x10 + tests(Digits{3}, 3)
+	r = r * 0x100 + int(transmute(u8)~digits(4, 4))
+	r = r * 0x100 + int(transmute(u16)~Nine{8})
+	r = r * 0x10 + card(digits(6, 7)) + card(huge(1, 1))
+	return r
+}
+`, main_())
+}
+@(test) bit_set_iteration :: proc(t: ^testing.T) {
+
+
+
+Color :: enum u8 {
+	Red = 2,
+	Green,
+	Blue = 6,
+	Black,
+}
+
+Colors :: bit_set[Color]
+Digits :: bit_set[3 ..< 10]
+Around :: bit_set[-2 ..= 5]
+Huge :: bit_set[0 ..< 64]
+
+colors :: proc(s: Colors) -> int {
+	r := 0
+	for c in s {
+		r = r * 0x10 + int(c)
+	}
+	return r
+}
+
+digits :: proc(s: Digits) -> int {
+	r := 0
+	for d in s {
+		if d == 7 do continue
+		if d > 8 do break
+		r = r * 0x10 + d
+	}
+	return r
+}
+
+around :: proc(s: Around) -> int {
+	r := 0
+	for e in s {
+		r = r * 0x10 + e + 2
+	}
+	return r
+}
+
+huge :: proc(s: Huge) -> int {
+	r := 0
+	for e in s {
+		r = r * 0x40 + e
+	}
+	return r
+}
+
+nested :: proc(a: Digits, b: Colors) -> int {
+	r := 0
+	for d in a {
+		for c in b {
+			r += d * int(c)
+		}
+	}
+	return r
+}
+
+main_ :: proc() -> int {
+	r := colors({.Red, .Blue, .Black})
+	r = r * 0x1000 + colors({})
+	r = r * 0x1000 + digits({3, 6, 7, 8, 9})
+	r ~= around({-2, 0, 5}) << 0x10
+	r ~= huge({0, 0x21, 63}) << 0x8
+	r ~= nested({3, 4}, {.Green, .Black})
+	return r
+}
+
+run_test(t, `bit_set_iteration`, `
+package main
+
+Color :: enum u8 {
+	Red = 2,
+	Green,
+	Blue = 6,
+	Black,
+}
+
+Colors :: bit_set[Color]
+Digits :: bit_set[3 ..< 10]
+Around :: bit_set[-2 ..= 5]
+Huge :: bit_set[0 ..< 64]
+
+colors :: proc(s: Colors) -> int {
+	r := 0
+	for c in s {
+		r = r * 0x10 + int(c)
+	}
+	return r
+}
+
+digits :: proc(s: Digits) -> int {
+	r := 0
+	for d in s {
+		if d == 7 do continue
+		if d > 8 do break
+		r = r * 0x10 + d
+	}
+	return r
+}
+
+around :: proc(s: Around) -> int {
+	r := 0
+	for e in s {
+		r = r * 0x10 + e + 2
+	}
+	return r
+}
+
+huge :: proc(s: Huge) -> int {
+	r := 0
+	for e in s {
+		r = r * 0x40 + e
+	}
+	return r
+}
+
+nested :: proc(a: Digits, b: Colors) -> int {
+	r := 0
+	for d in a {
+		for c in b {
+			r += d * int(c)
+		}
+	}
+	return r
+}
+
+main :: proc() -> int {
+	r := colors({.Red, .Blue, .Black})
+	r = r * 0x1000 + colors({})
+	r = r * 0x1000 + digits({3, 6, 7, 8, 9})
+	r ~= around({-2, 0, 5}) << 0x10
+	r ~= huge({0, 0x21, 63}) << 0x8
+	r ~= nested({3, 4}, {.Green, .Black})
+	return r
+}
+`, main_())
+}
+@(test) bit_set_storage_and_conversions :: proc(t: ^testing.T) {
+
+
+
+Color :: enum {
+	Red,
+	Green = 3,
+	Blue,
+	Black = 7,
+}
+
+Colors :: bit_set[Color]
+Wide :: bit_set[Color; u16]
+Narrow :: bit_set[0 ..< 4; u32]
+PRIMARY :: Colors{.Red, .Green, .Blue}
+
+Pixel :: struct {
+	mask:  Colors,
+	wide:  Wide,
+	small: Narrow,
+	tag:   u8,
+}
+
+@(static) g_colors := Colors{.Green, .Black}
+@(static) g_wide: Wide
+
+paint :: proc(p: ^Pixel, c: Color) {
+	p.mask += {c}
+	p.wide |= {c}
+	p.small ~= {3}
+}
+
+pack :: proc(p: Pixel) -> int {
+	r := int(transmute(u8)p.mask)
+	r = r * 0x10000 + int(transmute(u16)p.wide)
+	r = r * 0x100 + int(transmute(u32)p.small)
+	return r * 0x100 + int(p.tag)
+}
+
+main_ :: proc() -> int {
+	#assert(size_of(Wide) == 2 && align_of(Wide) == 2)
+	#assert(size_of(Narrow) == 4)
+	#assert(size_of(Pixel) == 12)
+
+	p := Pixel{mask = {.Red}, small = {1}, tag = 0x5a}
+	paint(&p, .Blue)
+	paint(&p, .Black)
+	r := pack(p)
+
+	g_colors += {.Red}
+	g_colors -= {.Black}
+	g_wide = transmute(Wide)u16(0x88)
+	r = r * 0x100 + int(transmute(u8)g_colors)
+	r ~= int(transmute(u16)g_wide) << 0x10
+
+	c := PRIMARY
+	c &= transmute(Colors)u8(0x19)
+	z: Colors
+	z ~= {.Black}
+	r = r * 0x100 + int(transmute(u8)c)
+	r = r * 0x100 + int(transmute(u8)z)
+	if .Black in g_wide do r += 0x1
+	if PRIMARY <= g_colors do r += 0x2
+	return r
+}
+
+run_test(t, `bit_set_storage_and_conversions`, `
+package main
+
+Color :: enum {
+	Red,
+	Green = 3,
+	Blue,
+	Black = 7,
+}
+
+Colors :: bit_set[Color]
+Wide :: bit_set[Color; u16]
+Narrow :: bit_set[0 ..< 4; u32]
+PRIMARY :: Colors{.Red, .Green, .Blue}
+
+Pixel :: struct {
+	mask:  Colors,
+	wide:  Wide,
+	small: Narrow,
+	tag:   u8,
+}
+
+@(static) g_colors := Colors{.Green, .Black}
+@(static) g_wide: Wide
+
+paint :: proc(p: ^Pixel, c: Color) {
+	p.mask += {c}
+	p.wide |= {c}
+	p.small ~= {3}
+}
+
+pack :: proc(p: Pixel) -> int {
+	r := int(transmute(u8)p.mask)
+	r = r * 0x10000 + int(transmute(u16)p.wide)
+	r = r * 0x100 + int(transmute(u32)p.small)
+	return r * 0x100 + int(p.tag)
+}
+
+main :: proc() -> int {
+	#assert(size_of(Wide) == 2 && align_of(Wide) == 2)
+	#assert(size_of(Narrow) == 4)
+	#assert(size_of(Pixel) == 12)
+
+	p := Pixel{mask = {.Red}, small = {1}, tag = 0x5a}
+	paint(&p, .Blue)
+	paint(&p, .Black)
+	r := pack(p)
+
+	g_colors += {.Red}
+	g_colors -= {.Black}
+	g_wide = transmute(Wide)u16(0x88)
+	r = r * 0x100 + int(transmute(u8)g_colors)
+	r ~= int(transmute(u16)g_wide) << 0x10
+
+	c := PRIMARY
+	c &= transmute(Colors)u8(0x19)
+	z: Colors
+	z ~= {.Black}
+	r = r * 0x100 + int(transmute(u8)c)
+	r = r * 0x100 + int(transmute(u8)z)
+	if .Black in g_wide do r += 0x1
+	if PRIMARY <= g_colors do r += 0x2
+	return r
+}
+`, main_())
+}
+@(test) fail_bit_set_declarations_and_conversions :: proc(t: ^testing.T) {
+run_test(t, `fail_bit_set_declarations_and_conversions`, `
+package main
+
+Color :: enum {
+	Red,
+	Green,
+}
+
+Colors :: bit_set[Color]
+Wide :: bit_set[0 ..< 65]
+Tight :: bit_set[0 ..< 10; u8]
+Floats :: bit_set[f32]
+
+main :: proc() -> int {
+	s := Colors{.Red}
+	x := u8(s)
+	y := Colors{1}
+	z := 3 in s
+	o := bit_set[0 ..< 4]{5}
+	return card(x)
+}
+`, 0)
+}
+@(test) card_and_count_ones_converted_to_other_widths :: proc(t: ^testing.T) {
+
+
+
+Small :: bit_set[0 ..< 8]
+Mid :: bit_set[0 ..< 16]
+Big :: bit_set[0 ..< 32]
+
+card8 :: proc(s: Small) -> int {
+	return card(s)
+}
+
+card16 :: proc(s: Mid) -> int {
+	return card(s)
+}
+
+card32 :: proc(s: Big) -> int {
+	return card(s)
+}
+
+card8_to_u16 :: proc(s: Small) -> u16 {
+	return u16(card(s))
+}
+
+pc8_int :: proc(x: u8) -> int {
+	return int(intrinsics.count_ones(x))
+}
+
+pc8_u32 :: proc(x: u8) -> u32 {
+	return u32(intrinsics.count_ones(x))
+}
+
+pc16_int :: proc(x: u16) -> int {
+	return int(intrinsics.count_ones(x))
+}
+
+pc16_u8 :: proc(x: u16) -> u8 {
+	return u8(intrinsics.count_ones(x))
+}
+
+pc32_int :: proc(x: u32) -> int {
+	return int(intrinsics.count_ones(x))
+}
+
+pc32_u8 :: proc(x: u32) -> u8 {
+	return u8(intrinsics.count_ones(x))
+}
+
+pc32_u16 :: proc(x: u32) -> u16 {
+	return u16(intrinsics.count_ones(x))
+}
+
+pci8_i64 :: proc(x: i8) -> i64 {
+	return i64(intrinsics.count_ones(x))
+}
+
+pc8_store :: proc(x: u8, buf: ^[4]u8, i: int) {
+	buf[i] = intrinsics.count_ones(x)
+}
+
+main_ :: proc() -> int {
+	r := 0
+	r = r * 65 + card8(transmute(Small)u8(0xa5))
+	r = r * 65 + card8(transmute(Small)u8(0xff))
+	r = r * 65 + card16(transmute(Mid)u16(0xf00f))
+	r = r * 65 + card16(transmute(Mid)u16(0xffff))
+	r = r * 65 + card32(transmute(Big)u32(0x80000001))
+	r = r * 65 + card32(transmute(Big)u32(0xffffffff))
+	r = r * 65 + int(card8_to_u16(transmute(Small)u8(0x7e)))
+	r = r * 65 + pc8_int(0xf1)
+	r = r * 65 + int(pc8_u32(0x81))
+	r = r * 65 + pc16_int(0xfffe)
+	r = r * 65 + int(pc16_u8(0x0f0f))
+	r = r * 65 + pc32_int(0xdeadbeef)
+	r = r * 65 + int(pc32_u8(0xffffffff))
+	r = r * 65 + int(pc32_u16(0x00ff00ff))
+	r = r * 65 + int(pci8_i64(-0x01))
+
+	buf := [4]u8{0x11, 0x22, 0x33, 0x44}
+	pc8_store(0xff, &buf, 1)
+	pc8_store(0x03, &buf, 2)
+	r ~= int(transmute(u32)buf) << 0x10
+	return r
+}
+
+run_test(t, `card_and_count_ones_converted_to_other_widths`, `
+package main
+
+Small :: bit_set[0 ..< 8]
+Mid :: bit_set[0 ..< 16]
+Big :: bit_set[0 ..< 32]
+
+card8 :: proc(s: Small) -> int {
+	return card(s)
+}
+
+card16 :: proc(s: Mid) -> int {
+	return card(s)
+}
+
+card32 :: proc(s: Big) -> int {
+	return card(s)
+}
+
+card8_to_u16 :: proc(s: Small) -> u16 {
+	return u16(card(s))
+}
+
+pc8_int :: proc(x: u8) -> int {
+	return int(intrinsics.count_ones(x))
+}
+
+pc8_u32 :: proc(x: u8) -> u32 {
+	return u32(intrinsics.count_ones(x))
+}
+
+pc16_int :: proc(x: u16) -> int {
+	return int(intrinsics.count_ones(x))
+}
+
+pc16_u8 :: proc(x: u16) -> u8 {
+	return u8(intrinsics.count_ones(x))
+}
+
+pc32_int :: proc(x: u32) -> int {
+	return int(intrinsics.count_ones(x))
+}
+
+pc32_u8 :: proc(x: u32) -> u8 {
+	return u8(intrinsics.count_ones(x))
+}
+
+pc32_u16 :: proc(x: u32) -> u16 {
+	return u16(intrinsics.count_ones(x))
+}
+
+pci8_i64 :: proc(x: i8) -> i64 {
+	return i64(intrinsics.count_ones(x))
+}
+
+pc8_store :: proc(x: u8, buf: ^[4]u8, i: int) {
+	buf[i] = intrinsics.count_ones(x)
+}
+
+main :: proc() -> int {
+	r := 0
+	r = r * 65 + card8(transmute(Small)u8(0xa5))
+	r = r * 65 + card8(transmute(Small)u8(0xff))
+	r = r * 65 + card16(transmute(Mid)u16(0xf00f))
+	r = r * 65 + card16(transmute(Mid)u16(0xffff))
+	r = r * 65 + card32(transmute(Big)u32(0x80000001))
+	r = r * 65 + card32(transmute(Big)u32(0xffffffff))
+	r = r * 65 + int(card8_to_u16(transmute(Small)u8(0x7e)))
+	r = r * 65 + pc8_int(0xf1)
+	r = r * 65 + int(pc8_u32(0x81))
+	r = r * 65 + pc16_int(0xfffe)
+	r = r * 65 + int(pc16_u8(0x0f0f))
+	r = r * 65 + pc32_int(0xdeadbeef)
+	r = r * 65 + int(pc32_u8(0xffffffff))
+	r = r * 65 + int(pc32_u16(0x00ff00ff))
+	r = r * 65 + int(pci8_i64(-0x01))
+
+	buf := [4]u8{0x11, 0x22, 0x33, 0x44}
+	pc8_store(0xff, &buf, 1)
+	pc8_store(0x03, &buf, 2)
+	r ~= int(transmute(u32)buf) << 0x10
+	return r
+}
+`, main_())
+}
+@(test) bit_field_reads_of_every_field_kind :: proc(t: ^testing.T) {
+
+
+
+Kind :: enum u8 {
+	Zero,
+	One,
+	Two,
+	Seven = 7,
+}
+
+Signed_Kind :: enum i8 {
+	Neg = -2,
+	Pos = 1,
+}
+
+Flags :: bit_field u32 {
+	low:   u8   | 3,
+	small: i16  | 5,
+	on:    bool | 1,
+	kind:  Kind | 3,
+	high:  u32  | 20,
+}
+
+Mixed :: bit_field u16 {
+	sk:   Signed_Kind | 2,
+	n:    i8          | 4,
+	b:    bool        | 2,
+	rest: u16         | 8,
+}
+
+Full :: bit_field u16 {
+	all: u16 | 16,
+}
+
+Wide :: bit_field u64 {
+	lo:  u32 | 31,
+	mid: i64 | 30,
+	hi:  u8  | 3,
+}
+
+Tiny :: bit_field i8 {
+	a: i8 | 4,
+	b: u8 | 4,
+}
+
+#assert(size_of(Flags) == 4 && align_of(Flags) == 4)
+#assert(size_of(Mixed) == 2 && size_of(Full) == 2)
+#assert(size_of(Wide) == 8 && align_of(Wide) == 8)
+#assert(size_of(Tiny) == 1)
+
+mix :: proc(r: int, v: int) -> int {
+	return r * 0x100 + (v & 0xff)
+}
+
+read_flags :: proc(f: Flags) -> int {
+	r := int(f.low)
+	r = mix(r, int(f.small))
+	r = mix(r, int(f.on))
+	r = mix(r, int(f.kind))
+	return r ~ int(f.high) << 0x20
+}
+
+read_mixed :: proc(m: Mixed) -> int {
+	r := int(m.sk)
+	r = mix(r, int(m.n))
+	r = mix(r, int(m.b))
+	return mix(r, int(m.rest))
+}
+
+main_ :: proc() -> int {
+	r := read_flags(transmute(Flags)u32(0xabcd_efed))
+	r ~= read_flags(transmute(Flags)u32(0x0000_0c7b)) * 0x3
+	r ~= read_mixed(transmute(Mixed)u16(0xa5e2)) << 0x8
+	r ~= read_mixed(transmute(Mixed)u16(0x01b1))
+
+	full := transmute(Full)u16(0xfedc)
+	r ~= int(full.all) << 0x4
+
+	w := transmute(Wide)u64(0xdead_beef_1234_5678)
+	r ~= int(w.lo) ~ int(w.mid) << 0x3 ~ int(w.hi) << 0x30
+	w = transmute(Wide)u64(0x4000_0000_8000_0000)
+	r ~= int(w.mid) << 0x1
+
+	t := transmute(Tiny)i8(-0x37)
+	r ~= int(t.a) << 0x10 ~ int(t.b) << 0x18
+	return r
+}
+
+run_test(t, `bit_field_reads_of_every_field_kind`, `
+package main
+
+Kind :: enum u8 {
+	Zero,
+	One,
+	Two,
+	Seven = 7,
+}
+
+Signed_Kind :: enum i8 {
+	Neg = -2,
+	Pos = 1,
+}
+
+Flags :: bit_field u32 {
+	low:   u8   | 3,
+	small: i16  | 5,
+	on:    bool | 1,
+	kind:  Kind | 3,
+	high:  u32  | 20,
+}
+
+Mixed :: bit_field u16 {
+	sk:   Signed_Kind | 2,
+	n:    i8          | 4,
+	b:    bool        | 2,
+	rest: u16         | 8,
+}
+
+Full :: bit_field u16 {
+	all: u16 | 16,
+}
+
+Wide :: bit_field u64 {
+	lo:  u32 | 31,
+	mid: i64 | 30,
+	hi:  u8  | 3,
+}
+
+Tiny :: bit_field i8 {
+	a: i8 | 4,
+	b: u8 | 4,
+}
+
+#assert(size_of(Flags) == 4 && align_of(Flags) == 4)
+#assert(size_of(Mixed) == 2 && size_of(Full) == 2)
+#assert(size_of(Wide) == 8 && align_of(Wide) == 8)
+#assert(size_of(Tiny) == 1)
+
+mix :: proc(r: int, v: int) -> int {
+	return r * 0x100 + (v & 0xff)
+}
+
+read_flags :: proc(f: Flags) -> int {
+	r := int(f.low)
+	r = mix(r, int(f.small))
+	r = mix(r, int(f.on))
+	r = mix(r, int(f.kind))
+	return r ~ int(f.high) << 0x20
+}
+
+read_mixed :: proc(m: Mixed) -> int {
+	r := int(m.sk)
+	r = mix(r, int(m.n))
+	r = mix(r, int(m.b))
+	return mix(r, int(m.rest))
+}
+
+main :: proc() -> int {
+	r := read_flags(transmute(Flags)u32(0xabcd_efed))
+	r ~= read_flags(transmute(Flags)u32(0x0000_0c7b)) * 0x3
+	r ~= read_mixed(transmute(Mixed)u16(0xa5e2)) << 0x8
+	r ~= read_mixed(transmute(Mixed)u16(0x01b1))
+
+	full := transmute(Full)u16(0xfedc)
+	r ~= int(full.all) << 0x4
+
+	w := transmute(Wide)u64(0xdead_beef_1234_5678)
+	r ~= int(w.lo) ~ int(w.mid) << 0x3 ~ int(w.hi) << 0x30
+	w = transmute(Wide)u64(0x4000_0000_8000_0000)
+	r ~= int(w.mid) << 0x1
+
+	t := transmute(Tiny)i8(-0x37)
+	r ~= int(t.a) << 0x10 ~ int(t.b) << 0x18
+	return r
+}
+`, main_())
+}
+@(test) bit_field_writes_and_truncation :: proc(t: ^testing.T) {
+
+
+
+Kind :: enum u8 {
+	Zero,
+	One,
+	Two,
+	Seven = 7,
+}
+
+Flags :: bit_field u32 {
+	low:   u8   | 3,
+	small: i16  | 5,
+	on:    bool | 1,
+	kind:  Kind | 3,
+	high:  u32  | 20,
+}
+
+Byte :: bit_field u8 {
+	lo: u8 | 4,
+	hi: i8 | 4,
+}
+
+Wide :: bit_field u64 {
+	lo:  u32 | 31,
+	mid: i64 | 30,
+	hi:  u8  | 3,
+}
+
+pair :: proc(a, b: int) -> (u8, i16) {
+	return u8(a), i16(b)
+}
+
+main_ :: proc() -> int {
+	f: Flags
+	f.low = 5
+	f.small = -3
+	f.on = true
+	f.kind = .Seven
+	f.high = 0xabcde
+	r := int(transmute(u32)f)
+
+	wide := u8(0xff)
+	f.low = wide
+	big_small, big_high := i16(0x7ff1), u32(0x1234_5678)
+	f.small = big_small
+	f.high = big_high
+	r = r * 0x3 ~ int(transmute(u32)f)
+
+	f.low += 0x6
+	f.small -= 0x3
+	f.high *= 0x3
+	f.high |= 0x10
+	f.on = !f.on
+	r = r * 0x3 ~ int(transmute(u32)f)
+
+	f.low, f.small = u8(f.small), i16(f.low)
+	r = r * 0x3 ~ int(transmute(u32)f)
+
+	f.low, f.small = pair(0x1f, -0x9)
+	r = r * 0x3 ~ int(transmute(u32)f)
+
+	b: Byte
+	for i in 0 ..< 0x15 {
+		b.lo += 0x3
+		b.hi -= 0x5
+		r = r * 0x5 + int(transmute(u8)b) + int(b.hi)
+	}
+
+	w: Wide
+	w.mid = -1
+	w.hi = 0x5
+	r ~= int(transmute(u64)w) >> 0x4
+	w.lo = 0x7fff_ffff
+	w.mid >>= 0x2
+	r ~= int(transmute(u64)w)
+	return r
+}
+
+run_test(t, `bit_field_writes_and_truncation`, `
+package main
+
+Kind :: enum u8 {
+	Zero,
+	One,
+	Two,
+	Seven = 7,
+}
+
+Flags :: bit_field u32 {
+	low:   u8   | 3,
+	small: i16  | 5,
+	on:    bool | 1,
+	kind:  Kind | 3,
+	high:  u32  | 20,
+}
+
+Byte :: bit_field u8 {
+	lo: u8 | 4,
+	hi: i8 | 4,
+}
+
+Wide :: bit_field u64 {
+	lo:  u32 | 31,
+	mid: i64 | 30,
+	hi:  u8  | 3,
+}
+
+pair :: proc(a, b: int) -> (u8, i16) {
+	return u8(a), i16(b)
+}
+
+main :: proc() -> int {
+	f: Flags
+	f.low = 5
+	f.small = -3
+	f.on = true
+	f.kind = .Seven
+	f.high = 0xabcde
+	r := int(transmute(u32)f)
+
+	wide := u8(0xff)
+	f.low = wide
+	big_small, big_high := i16(0x7ff1), u32(0x1234_5678)
+	f.small = big_small
+	f.high = big_high
+	r = r * 0x3 ~ int(transmute(u32)f)
+
+	f.low += 0x6
+	f.small -= 0x3
+	f.high *= 0x3
+	f.high |= 0x10
+	f.on = !f.on
+	r = r * 0x3 ~ int(transmute(u32)f)
+
+	f.low, f.small = u8(f.small), i16(f.low)
+	r = r * 0x3 ~ int(transmute(u32)f)
+
+	f.low, f.small = pair(0x1f, -0x9)
+	r = r * 0x3 ~ int(transmute(u32)f)
+
+	b: Byte
+	for i in 0 ..< 0x15 {
+		b.lo += 0x3
+		b.hi -= 0x5
+		r = r * 0x5 + int(transmute(u8)b) + int(b.hi)
+	}
+
+	w: Wide
+	w.mid = -1
+	w.hi = 0x5
+	r ~= int(transmute(u64)w) >> 0x4
+	w.lo = 0x7fff_ffff
+	w.mid >>= 0x2
+	r ~= int(transmute(u64)w)
+	return r
+}
+`, main_())
+}
+@(test) bit_field_through_pointers_and_nested_containers :: proc(t: ^testing.T) {
+
+
+
+Reg :: bit_field u16 {
+	mode:  u8   | 3,
+	delta: i8   | 6,
+	en:    bool | 1,
+	id:    u16  | 6,
+}
+
+Device :: struct {
+	tag:  u8,
+	reg:  Reg,
+	regs: [3]Reg,
+	tail: u32,
+}
+
+@(static) g_reg: Reg
+@(static) g_device: Device
+@(static) g_init := Reg{mode = 0x5, id = 0x2a}
+
+poke :: proc(r: ^Reg, mode: u8, delta: i8) {
+	r.mode = mode
+	r^.delta = delta
+	r.id += 0x7
+	r.en = !r.en
+}
+
+poke_device :: proc(d: ^Device, i: int) {
+	d.reg.delta -= 0x11
+	d.regs[i].mode = u8(i) + 0x2
+	d.regs[i].id = u16(i) * 0x9
+	poke(&d.regs[(i + 1) % 3], 0x6, -0x4)
+}
+
+bits :: proc(r: Reg) -> int {
+	return int(transmute(u16)r)
+}
+
+main_ :: proc() -> int {
+	r: Reg
+	poke(&r, 0x3, -0x1f)
+	acc := bits(r)
+
+	p := &r
+	p.delta = 0x15
+	p^.mode |= 0x4
+	acc = acc * 0x3 ~ bits(r)
+
+	d: Device
+	d.tag = 0xaa
+	d.tail = 0xdead_beef
+	for i in 0 ..< 3 do poke_device(&d, i)
+	acc = acc * 0x3 ~ bits(d.reg)
+	for reg in d.regs {
+		acc = acc * 0x3 ~ bits(reg) + int(reg.delta)
+	}
+	acc = acc * 0x3 ~ int(d.tag) ~ int(d.tail)
+
+	arr: [4]Reg
+	for &a, i in arr {
+		a.id = u16(i) + 0x30
+		a.delta = i8(i) - 0x2
+	}
+	arr[2].en = true
+	for a in arr do acc = acc * 0x5 + bits(a)
+
+	g_reg.delta = -0x20
+	g_reg.id = 0x3f
+	poke(&g_reg, 0x1, 0x1f)
+	g_device.regs[1].mode = 0x7
+	g_device.reg.id = g_init.id + 0x1
+	acc = acc * 0x7 ~ bits(g_reg) ~ bits(g_device.regs[1]) << 0x10
+	acc = acc * 0x7 ~ bits(g_device.reg) + int(g_init.mode)
+
+	@(static) counter: Reg
+	for _ in 0 ..< 0x5 {
+		counter.id += 0xd
+		counter.delta -= 0x9
+	}
+	return acc * 0x7 ~ bits(counter)
+}
+
+run_test(t, `bit_field_through_pointers_and_nested_containers`, `
+package main
+
+Reg :: bit_field u16 {
+	mode:  u8   | 3,
+	delta: i8   | 6,
+	en:    bool | 1,
+	id:    u16  | 6,
+}
+
+Device :: struct {
+	tag:  u8,
+	reg:  Reg,
+	regs: [3]Reg,
+	tail: u32,
+}
+
+@(static) g_reg: Reg
+@(static) g_device: Device
+@(static) g_init := Reg{mode = 0x5, id = 0x2a}
+
+poke :: proc(r: ^Reg, mode: u8, delta: i8) {
+	r.mode = mode
+	r^.delta = delta
+	r.id += 0x7
+	r.en = !r.en
+}
+
+poke_device :: proc(d: ^Device, i: int) {
+	d.reg.delta -= 0x11
+	d.regs[i].mode = u8(i) + 0x2
+	d.regs[i].id = u16(i) * 0x9
+	poke(&d.regs[(i + 1) % 3], 0x6, -0x4)
+}
+
+bits :: proc(r: Reg) -> int {
+	return int(transmute(u16)r)
+}
+
+main :: proc() -> int {
+	r: Reg
+	poke(&r, 0x3, -0x1f)
+	acc := bits(r)
+
+	p := &r
+	p.delta = 0x15
+	p^.mode |= 0x4
+	acc = acc * 0x3 ~ bits(r)
+
+	d: Device
+	d.tag = 0xaa
+	d.tail = 0xdead_beef
+	for i in 0 ..< 3 do poke_device(&d, i)
+	acc = acc * 0x3 ~ bits(d.reg)
+	for reg in d.regs {
+		acc = acc * 0x3 ~ bits(reg) + int(reg.delta)
+	}
+	acc = acc * 0x3 ~ int(d.tag) ~ int(d.tail)
+
+	arr: [4]Reg
+	for &a, i in arr {
+		a.id = u16(i) + 0x30
+		a.delta = i8(i) - 0x2
+	}
+	arr[2].en = true
+	for a in arr do acc = acc * 0x5 + bits(a)
+
+	g_reg.delta = -0x20
+	g_reg.id = 0x3f
+	poke(&g_reg, 0x1, 0x1f)
+	g_device.regs[1].mode = 0x7
+	g_device.reg.id = g_init.id + 0x1
+	acc = acc * 0x7 ~ bits(g_reg) ~ bits(g_device.regs[1]) << 0x10
+	acc = acc * 0x7 ~ bits(g_device.reg) + int(g_init.mode)
+
+	@(static) counter: Reg
+	for _ in 0 ..< 0x5 {
+		counter.id += 0xd
+		counter.delta -= 0x9
+	}
+	return acc * 0x7 ~ bits(counter)
+}
+`, main_())
+}
+@(test) bit_field_constants_literals_and_conversions :: proc(t: ^testing.T) {
+
+
+
+Kind :: enum i8 {
+	Neg = -2,
+	Pos = 1,
+}
+
+Packet :: bit_field u32 {
+	ver:   u8   | 4,
+	kind:  Kind | 2,
+	adj:   i16  | 7,
+	flag:  bool | 1,
+	len:   u32  | 18,
+}
+
+Pair :: bit_field u8 {
+	a: u8 | 4,
+	b: u8 | 4,
+}
+
+HEADER :: Packet{ver = 0x9, kind = .Neg, adj = -0x31, flag = true, len = 0x2_abcd}
+EMPTY :: Packet{}
+
+#assert(HEADER.ver == 0x9)
+#assert(HEADER.kind == .Neg)
+#assert(HEADER.adj == -0x31)
+#assert(HEADER.flag)
+#assert(HEADER.len == 0x2_abcd)
+
+make_packet :: proc(ver: u8, adj: i16, len: u32) -> Packet {
+	return Packet{ver = ver, kind = .Pos, adj = adj, len = len}
+}
+
+swap :: proc(p: Pair) -> Pair {
+	return Pair{a = p.b, b = p.a}
+}
+
+main_ :: proc() -> int {
+	h := HEADER
+	r := int(transmute(u32)h)
+	r = r * 0x3 + int(HEADER.adj) + int(HEADER.len)
+
+	p := make_packet(0x1f, -0x99, 0x7_ffff)
+	r = r * 0x3 ~ int(transmute(u32)p)
+	r = r * 0x3 ~ int(p.adj) ~ int(p.kind)
+
+	q := make_packet(0x3, -0x2, 0x10)
+	if p == q do r += 0x1
+	q.ver = 0xf
+	q.adj = 0x3f
+	q.len = 0x3_ffff
+	if p == q do r += 0x10
+	if p != h do r += 0x100
+
+	x := Pair{a = 0x5}
+	x.b = x.a + 0x6
+	y := swap(x)
+	r = r * 0x5 + int(transmute(u8)y) + int(y.a)
+
+	raw := u32(0x8765_4321)
+	t := transmute(Packet)raw
+	r = r * 0x3 ~ int(t.adj) ~ int(t.len) << 0x8
+	t = Packet(raw >> 0x4)
+	r = r * 0x3 ~ int(u32(t)) ~ int(i64(t))
+	wide := 0x1234
+	small := Pair{a = 0x9}
+	r = r * 0x3 ~ int(Pair(wide).b) ~ int(u16(small))
+	e := EMPTY
+	if e == EMPTY do r += 0x1000
+	if (x == Pair{b = 0xb, a = 0x5}) do r += 0x2000
+
+	vals := [3]Packet{HEADER, p, {ver = 0x2, flag = true}}
+	for v in vals {
+		r = r * 0x7 + int(v.ver) + int(v.adj) + int(v.flag)
+	}
+	return r
+}
+
+run_test(t, `bit_field_constants_literals_and_conversions`, `
+package main
+
+Kind :: enum i8 {
+	Neg = -2,
+	Pos = 1,
+}
+
+Packet :: bit_field u32 {
+	ver:   u8   | 4,
+	kind:  Kind | 2,
+	adj:   i16  | 7,
+	flag:  bool | 1,
+	len:   u32  | 18,
+}
+
+Pair :: bit_field u8 {
+	a: u8 | 4,
+	b: u8 | 4,
+}
+
+HEADER :: Packet{ver = 0x9, kind = .Neg, adj = -0x31, flag = true, len = 0x2_abcd}
+EMPTY :: Packet{}
+
+#assert(HEADER.ver == 0x9)
+#assert(HEADER.kind == .Neg)
+#assert(HEADER.adj == -0x31)
+#assert(HEADER.flag)
+#assert(HEADER.len == 0x2_abcd)
+
+make_packet :: proc(ver: u8, adj: i16, len: u32) -> Packet {
+	return Packet{ver = ver, kind = .Pos, adj = adj, len = len}
+}
+
+swap :: proc(p: Pair) -> Pair {
+	return Pair{a = p.b, b = p.a}
+}
+
+main :: proc() -> int {
+	h := HEADER
+	r := int(transmute(u32)h)
+	r = r * 0x3 + int(HEADER.adj) + int(HEADER.len)
+
+	p := make_packet(0x1f, -0x99, 0x7_ffff)
+	r = r * 0x3 ~ int(transmute(u32)p)
+	r = r * 0x3 ~ int(p.adj) ~ int(p.kind)
+
+	q := make_packet(0x3, -0x2, 0x10)
+	if p == q do r += 0x1
+	q.ver = 0xf
+	q.adj = 0x3f
+	q.len = 0x3_ffff
+	if p == q do r += 0x10
+	if p != h do r += 0x100
+
+	x := Pair{a = 0x5}
+	x.b = x.a + 0x6
+	y := swap(x)
+	r = r * 0x5 + int(transmute(u8)y) + int(y.a)
+
+	raw := u32(0x8765_4321)
+	t := transmute(Packet)raw
+	r = r * 0x3 ~ int(t.adj) ~ int(t.len) << 0x8
+	t = Packet(raw >> 0x4)
+	r = r * 0x3 ~ int(u32(t)) ~ int(i64(t))
+	wide := 0x1234
+	small := Pair{a = 0x9}
+	r = r * 0x3 ~ int(Pair(wide).b) ~ int(u16(small))
+	e := EMPTY
+	if e == EMPTY do r += 0x1000
+	if (x == Pair{b = 0xb, a = 0x5}) do r += 0x2000
+
+	vals := [3]Packet{HEADER, p, {ver = 0x2, flag = true}}
+	for v in vals {
+		r = r * 0x7 + int(v.ver) + int(v.adj) + int(v.flag)
+	}
+	return r
+}
+`, main_())
+}
+@(test) fail_bit_field_declarations_and_accesses :: proc(t: ^testing.T) {
+run_test(t, `fail_bit_field_declarations_and_accesses`, `
+package main
+
+Kind :: enum u8 {
+	A,
+	B,
+}
+
+Good :: bit_field u16 {
+	a: u8   | 3,
+	k: Kind | 2,
+}
+
+Too_Wide_Field :: bit_field u32 {
+	a: u8 | 9,
+}
+
+Too_Wide_Total :: bit_field u8 {
+	a: u8 | 5,
+	b: u8 | 4,
+}
+
+Float_Field :: bit_field u32 {
+	a: f32 | 9,
+}
+
+Array_Backing :: bit_field [4]u8 {
+	a: u8 | 3,
+}
+
+Zero_Size :: bit_field u32 {
+	a: u8 | 0,
+}
+
+Bool_Backing :: bit_field bool {
+	a: bool | 1,
+}
+
+main :: proc() -> int {
+	g: Good
+	p := &g.a
+	g.a = 0x8
+	o := Good{0x1, .B}
+	q := Good{c = 0x1}
+	w := Good{a = 0x9}
+	if g < g do return 1
+	return int(g.c)
+}
+`, 0)
+}
+@(test) field_tags :: proc(t: ^testing.T) {
+
+
+
+Tagged :: struct {
+	a:    int "json:\"a\"",
+	b, c: u8 "x\ty",
+	d:    u16,
+}
+
+Plain :: struct {
+	a:    int,
+	b, c: u8,
+	d:    u16,
+}
+
+Tagged_Union :: struct #raw_union {
+	whole: u32 "whole",
+	half:  u16 "half",
+}
+
+Tagged_Bits :: bit_field u16 {
+	lo:  u8   | 4 "lo",
+	mid: u8   | 7 "mid\x41",
+	on:  bool | 1,
+}
+
+Pair :: struct($T: typeid) {
+	first:  T "first",
+	second: T "second",
+}
+
+main_ :: proc() -> int {
+	t := Tagged{0x10, 0x2, 0x3, 0x400}
+	p := Plain{0x10, 0x2, 0x3, 0x400}
+	#assert(size_of(Tagged) == size_of(Plain))
+
+	u: Tagged_Union
+	u.whole = 0x1234_5678
+
+	bits := Tagged_Bits{lo = 0x5, mid = 0x41, on = true}
+	bits.mid += 1
+
+	pair := Pair(u16){0x7, 0x8}
+	return(
+		t.a + int(t.b) + int(t.c) + int(t.d) - p.a - int(p.d) +
+		int(u.half) +
+		int(bits.lo) + int(bits.mid) + int(bits.on) +
+		int(pair.first) * 0x10 + int(pair.second) \
+	)
+}
+
+run_test(t, `field_tags`, `
+package main
+
+Tagged :: struct {
+	a:    int "json:\"a\"",
+	b, c: u8 "x\ty",
+	d:    u16,
+}
+
+Plain :: struct {
+	a:    int,
+	b, c: u8,
+	d:    u16,
+}
+
+Tagged_Union :: struct #raw_union {
+	whole: u32 "whole",
+	half:  u16 "half",
+}
+
+Tagged_Bits :: bit_field u16 {
+	lo:  u8   | 4 "lo",
+	mid: u8   | 7 "mid\x41",
+	on:  bool | 1,
+}
+
+Pair :: struct($T: typeid) {
+	first:  T "first",
+	second: T "second",
+}
+
+main :: proc() -> int {
+	t := Tagged{0x10, 0x2, 0x3, 0x400}
+	p := Plain{0x10, 0x2, 0x3, 0x400}
+	#assert(size_of(Tagged) == size_of(Plain))
+
+	u: Tagged_Union
+	u.whole = 0x1234_5678
+
+	bits := Tagged_Bits{lo = 0x5, mid = 0x41, on = true}
+	bits.mid += 1
+
+	pair := Pair(u16){0x7, 0x8}
+	return(
+		t.a + int(t.b) + int(t.c) + int(t.d) - p.a - int(p.d) +
+		int(u.half) +
+		int(bits.lo) + int(bits.mid) + int(bits.on) +
+		int(pair.first) * 0x10 + int(pair.second) \
+	)
+}
+`, main_())
+}
+@(test) field_tags_in_struct_conversions :: proc(t: ^testing.T) {
+
+
+
+Raw :: struct {
+	a: int "t",
+	b: u8 "a\\n",
+}
+
+Quoted :: struct {
+	a: int "\x74",
+	b: u8 "a\x5cn",
+}
+
+Raw_Union :: struct #raw_union {
+	whole: u32 "w",
+	half:  u16,
+}
+
+Quoted_Union :: struct #raw_union {
+	whole: u32 "\u0077",
+	half:  u16,
+}
+
+Pair :: struct($T: typeid) {
+	first:  T "first",
+	second: T "second",
+}
+
+Int_Pair :: struct {
+	first:  int "first",
+	second: int "second",
+}
+
+main_ :: proc() -> int {
+	q := Quoted(Raw{0x10, 0x2})
+	u := Quoted_Union(Raw_Union{whole = 0x30})
+	ip := Int_Pair(Pair(int){0x400, 0x500})
+	return q.a + int(q.b) + int(u.whole) + ip.first + ip.second
+}
+
+run_test(t, `field_tags_in_struct_conversions`, `
+package main
+
+Raw :: struct {
+	a: int "t",
+	b: u8 "a\\n",
+}
+
+Quoted :: struct {
+	a: int "\x74",
+	b: u8 "a\x5cn",
+}
+
+Raw_Union :: struct #raw_union {
+	whole: u32 "w",
+	half:  u16,
+}
+
+Quoted_Union :: struct #raw_union {
+	whole: u32 "\u0077",
+	half:  u16,
+}
+
+Pair :: struct($T: typeid) {
+	first:  T "first",
+	second: T "second",
+}
+
+Int_Pair :: struct {
+	first:  int "first",
+	second: int "second",
+}
+
+main :: proc() -> int {
+	q := Quoted(Raw{0x10, 0x2})
+	u := Quoted_Union(Raw_Union{whole = 0x30})
+	ip := Int_Pair(Pair(int){0x400, 0x500})
+	return q.a + int(q.b) + int(u.whole) + ip.first + ip.second
+}
+`, main_())
+}
+@(test) fail_field_tags_in_struct_conversions :: proc(t: ^testing.T) {
+run_test(t, `fail_field_tags_in_struct_conversions`, `
+package main
+
+Raw :: struct {
+	a: int "a\\n",
+}
+
+Quoted :: struct {
+	a: int "a\n",
+}
+
+Untagged :: struct {
+	a: int,
+}
+
+Pair :: struct($T: typeid) {
+	first: T "first",
+}
+
+Other_Pair :: struct {
+	first: int "second",
+}
+
+Raw_Union :: struct #raw_union {
+	whole: u32 "w",
+}
+
+Other_Union :: struct #raw_union {
+	whole: u32 "v",
+}
+
+Bad_Escape :: struct {
+	a: int "\q",
+}
+
+Bad_Bits :: bit_field u8 {
+	a: u8 | 3 "\q",
+}
+
+main :: proc() -> int {
+	q := Quoted(Raw{1})
+	n := Untagged(Raw{1})
+	o := Other_Pair(Pair(int){1})
+	u := Other_Union(Raw_Union{whole = 1})
+	e: Bad_Escape
+	b: Bad_Bits
+	return q.a + n.a + o.first + int(u.whole) + e.a + int(b.a)
+}
+`, 0)
+}
+@(test) unsigned_fixed_point_multiply_of_every_integer_width :: proc(t: ^testing.T) {
+
+
+
+mh8 :: proc(a, b: u8) -> u8 {
+	return intrinsics.fixed_point_mul(a + 1, b, 8)
+}
+
+mh16 :: proc(a, b: u16) -> u16 {
+	return intrinsics.fixed_point_mul(a, b + 1, 16)
+}
+
+mh32 :: proc(a, b: u32) -> u32 {
+	return intrinsics.fixed_point_mul(a, b, 32)
+}
+
+mh64 :: proc(a, b: u64) -> u64 {
+	return intrinsics.fixed_point_mul(a, b, 64)
+}
+
+mh8_wide :: proc(a, b: u8) -> u64 {
+	return u64(intrinsics.fixed_point_mul(a, b, 8))
+}
+
+mh16_wide :: proc(a, b: u16) -> u64 {
+	return u64(intrinsics.fixed_point_mul(a, b, 16))
+}
+
+fix32 :: proc(a, b: u32) -> u32 {
+	return intrinsics.fixed_point_mul(a, b, 13)
+}
+
+fix64 :: proc(a, b: u64) -> u64 {
+	return intrinsics.fixed_point_mul(a, b, 37)
+}
+
+trivia :: proc(a: u64) -> u64 {
+	z, o: u64 = 0, 1
+	return intrinsics.fixed_point_mul(a, z, 64) + intrinsics.fixed_point_mul(o, a, 64)
+}
+
+main_ :: proc() -> int {
+	vals := [10]u64 {
+		0x0000000000000000,
+		0x0000000000000001,
+		0x00000000000000ff,
+		0x0000000000008000,
+		0x000000000000ffff,
+		0x00000000deadbeef,
+		0x00000000ffffffff,
+		0x8000000000000000,
+		0xffffffffffffffff,
+		0x123456789abcdef0,
+	}
+
+	r := 0
+	for a in vals {
+		for b in vals {
+			r = r * 31 + int(mh8(u8(a), u8(b)))
+			r = r * 31 + int(mh16(u16(a), u16(b)))
+			r = r * 31 + int(mh32(u32(a), u32(b)))
+			r = r * 31 + int(mh64(a, b))
+			r = r * 31 + int(mh8_wide(u8(a), u8(b)))
+			r = r * 31 + int(mh16_wide(u16(a), u16(b)))
+			r = r * 31 + int(fix32(u32(a), u32(b)))
+			r = r * 31 + int(fix64(a, b))
+		}
+		r = r * 31 + int(trivia(a))
+	}
+
+	c8: u8 = 0xc8
+	c16: u16 = 0xfffe
+	c32: u32 = 0xfffffffe
+	c64: u64 = 0xdeadbeefcafebabe
+	r = r * 31 + int(intrinsics.fixed_point_mul(c8, 0xfa, 8))
+	r = r * 31 + int(intrinsics.fixed_point_mul(c16, 0xfffd, 16))
+	r = r * 31 + int(intrinsics.fixed_point_mul(c32, 0xffffffff, 32))
+	r = r * 31 + int(intrinsics.fixed_point_mul(c64, 0x123456789abcdef0, 64))
+	r = r * 31 + int(intrinsics.fixed_point_mul(c64, 0xffffffffffffffff, 64))
+	r = r * 31 + int(intrinsics.fixed_point_mul(c64, 0x123456789abcdef0, 21))
+	return r
+}
+
+run_test(t, `unsigned_fixed_point_multiply_of_every_integer_width`, `
+package main
+
+mh8 :: proc(a, b: u8) -> u8 {
+	return intrinsics.fixed_point_mul(a + 1, b, 8)
+}
+
+mh16 :: proc(a, b: u16) -> u16 {
+	return intrinsics.fixed_point_mul(a, b + 1, 16)
+}
+
+mh32 :: proc(a, b: u32) -> u32 {
+	return intrinsics.fixed_point_mul(a, b, 32)
+}
+
+mh64 :: proc(a, b: u64) -> u64 {
+	return intrinsics.fixed_point_mul(a, b, 64)
+}
+
+mh8_wide :: proc(a, b: u8) -> u64 {
+	return u64(intrinsics.fixed_point_mul(a, b, 8))
+}
+
+mh16_wide :: proc(a, b: u16) -> u64 {
+	return u64(intrinsics.fixed_point_mul(a, b, 16))
+}
+
+fix32 :: proc(a, b: u32) -> u32 {
+	return intrinsics.fixed_point_mul(a, b, 13)
+}
+
+fix64 :: proc(a, b: u64) -> u64 {
+	return intrinsics.fixed_point_mul(a, b, 37)
+}
+
+trivia :: proc(a: u64) -> u64 {
+	z, o: u64 = 0, 1
+	return intrinsics.fixed_point_mul(a, z, 64) + intrinsics.fixed_point_mul(o, a, 64)
+}
+
+main :: proc() -> int {
+	vals := [10]u64 {
+		0x0000000000000000,
+		0x0000000000000001,
+		0x00000000000000ff,
+		0x0000000000008000,
+		0x000000000000ffff,
+		0x00000000deadbeef,
+		0x00000000ffffffff,
+		0x8000000000000000,
+		0xffffffffffffffff,
+		0x123456789abcdef0,
+	}
+
+	r := 0
+	for a in vals {
+		for b in vals {
+			r = r * 31 + int(mh8(u8(a), u8(b)))
+			r = r * 31 + int(mh16(u16(a), u16(b)))
+			r = r * 31 + int(mh32(u32(a), u32(b)))
+			r = r * 31 + int(mh64(a, b))
+			r = r * 31 + int(mh8_wide(u8(a), u8(b)))
+			r = r * 31 + int(mh16_wide(u16(a), u16(b)))
+			r = r * 31 + int(fix32(u32(a), u32(b)))
+			r = r * 31 + int(fix64(a, b))
+		}
+		r = r * 31 + int(trivia(a))
+	}
+
+	c8: u8 = 0xc8
+	c16: u16 = 0xfffe
+	c32: u32 = 0xfffffffe
+	c64: u64 = 0xdeadbeefcafebabe
+	r = r * 31 + int(intrinsics.fixed_point_mul(c8, 0xfa, 8))
+	r = r * 31 + int(intrinsics.fixed_point_mul(c16, 0xfffd, 16))
+	r = r * 31 + int(intrinsics.fixed_point_mul(c32, 0xffffffff, 32))
+	r = r * 31 + int(intrinsics.fixed_point_mul(c64, 0x123456789abcdef0, 64))
+	r = r * 31 + int(intrinsics.fixed_point_mul(c64, 0xffffffffffffffff, 64))
+	r = r * 31 + int(intrinsics.fixed_point_mul(c64, 0x123456789abcdef0, 21))
+	return r
+}
+`, main_())
+}
+@(test) int128_add_and_sub_carry_across_the_halves :: proc(t: ^testing.T) {
+
+
+
+add :: proc(a, b: u128) -> u128 {
+	return a + b
+}
+
+sub :: proc(a, b: i128) -> i128 {
+	return a - b
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+main_ :: proc() -> int {
+	vals := [6]u128 {
+		0x0,
+		0x1,
+		0xffff_ffff_ffff_ffff,
+		0x1_0000_0000_0000_0000,
+		0x8000_0000_0000_0000_0000_0000_0000_0000,
+		0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff,
+	}
+
+	r := 0
+	for a in vals {
+		for b in vals {
+			r = r * 31 + fold(add(a, b))
+			r = r * 31 + fold(u128(sub(i128(a), i128(b))))
+		}
+	}
+
+	x: u128 = 0xffff_ffff_ffff_ffff
+	x += 1
+	y: i128 = 0
+	y -= 1
+	z := -i128(x)
+	w := ~x
+	r = r * 31 + fold(x) + fold(u128(y)) + fold(u128(z)) + fold(w)
+	return r
+}
+
+run_test(t, `int128_add_and_sub_carry_across_the_halves`, `
+package main
+
+add :: proc(a, b: u128) -> u128 {
+	return a + b
+}
+
+sub :: proc(a, b: i128) -> i128 {
+	return a - b
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+main :: proc() -> int {
+	vals := [6]u128 {
+		0x0,
+		0x1,
+		0xffff_ffff_ffff_ffff,
+		0x1_0000_0000_0000_0000,
+		0x8000_0000_0000_0000_0000_0000_0000_0000,
+		0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff,
+	}
+
+	r := 0
+	for a in vals {
+		for b in vals {
+			r = r * 31 + fold(add(a, b))
+			r = r * 31 + fold(u128(sub(i128(a), i128(b))))
+		}
+	}
+
+	x: u128 = 0xffff_ffff_ffff_ffff
+	x += 1
+	y: i128 = 0
+	y -= 1
+	z := -i128(x)
+	w := ~x
+	r = r * 31 + fold(x) + fold(u128(y)) + fold(u128(z)) + fold(w)
+	return r
+}
+`, main_())
+}
+@(test) int128_comparisons_around_the_sign_bit_and_equal_high_halves :: proc(t: ^testing.T) {
+
+
+
+cmp_s :: proc(a, b: i128) -> int {
+	return int(a < b) | int(a <= b) << 1 | int(a > b) << 2 | int(a >= b) << 3 | int(a == b) << 4 | int(a != b) << 5
+}
+
+cmp_u :: proc(a, b: u128) -> int {
+	return int(a < b) | int(a <= b) << 1 | int(a > b) << 2 | int(a >= b) << 3 | int(a == b) << 4 | int(a != b) << 5
+}
+
+main_ :: proc() -> int {
+	vals := [8]u128 {
+		0x0,
+		0x1,
+		0x8000_0000_0000_0000,
+		0xffff_ffff_ffff_ffff,
+		0x5_0000_0000_0000_0001,
+		0x5_ffff_ffff_ffff_ffff,
+		0x8000_0000_0000_0000_0000_0000_0000_0000,
+		0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff,
+	}
+
+	r := 0
+	for a in vals {
+		for b in vals {
+			r = r * 7 + cmp_s(i128(a), i128(b))
+			r = r * 7 + cmp_u(a, b)
+		}
+	}
+
+	big: u128 = 0x7_0000_0000_0000_0000
+	switch big {
+	case 0x7:
+		r += 1
+	case 0x7_0000_0000_0000_0000:
+		r += 2
+	case:
+		r += 3
+	}
+	if big > 0xffff_ffff_ffff_ffff do r += 5
+	return r
+}
+
+run_test(t, `int128_comparisons_around_the_sign_bit_and_equal_high_halves`, `
+package main
+
+cmp_s :: proc(a, b: i128) -> int {
+	return int(a < b) | int(a <= b) << 1 | int(a > b) << 2 | int(a >= b) << 3 | int(a == b) << 4 | int(a != b) << 5
+}
+
+cmp_u :: proc(a, b: u128) -> int {
+	return int(a < b) | int(a <= b) << 1 | int(a > b) << 2 | int(a >= b) << 3 | int(a == b) << 4 | int(a != b) << 5
+}
+
+main :: proc() -> int {
+	vals := [8]u128 {
+		0x0,
+		0x1,
+		0x8000_0000_0000_0000,
+		0xffff_ffff_ffff_ffff,
+		0x5_0000_0000_0000_0001,
+		0x5_ffff_ffff_ffff_ffff,
+		0x8000_0000_0000_0000_0000_0000_0000_0000,
+		0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff,
+	}
+
+	r := 0
+	for a in vals {
+		for b in vals {
+			r = r * 7 + cmp_s(i128(a), i128(b))
+			r = r * 7 + cmp_u(a, b)
+		}
+	}
+
+	big: u128 = 0x7_0000_0000_0000_0000
+	switch big {
+	case 0x7:
+		r += 1
+	case 0x7_0000_0000_0000_0000:
+		r += 2
+	case:
+		r += 3
+	}
+	if big > 0xffff_ffff_ffff_ffff do r += 5
+	return r
+}
+`, main_())
+}
+@(test) int128_shifts_by_constant_and_runtime_counts :: proc(t: ^testing.T) {
+
+
+
+shl :: proc(a: u128, n: uint) -> u128 {
+	return a << n
+}
+
+shr :: proc(a: i128, n: uint) -> i128 {
+	return a >> n
+}
+
+shru :: proc(a: u128, n: uint) -> u128 {
+	return a >> n
+}
+
+shw :: proc(a: u128, n: u128) -> u128 {
+	return a << n ~ a >> n
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+consts :: proc(a: u128) -> int {
+	s := i128(a)
+	r := fold(a << 0) + fold(a << 1) + fold(a << 63) + fold(a << 64) + fold(a << 65) + fold(a << 127) + fold(a << 128)
+	r = r * 31 + fold(a >> 0) + fold(a >> 1) + fold(a >> 63) + fold(a >> 64) + fold(a >> 65) + fold(a >> 127) + fold(a >> 128)
+	r = r * 31 + fold(u128(s >> 0)) + fold(u128(s >> 1)) + fold(u128(s >> 63)) + fold(u128(s >> 64))
+	r = r * 31 + fold(u128(s >> 65)) + fold(u128(s >> 127)) + fold(u128(s >> 128))
+	return r
+}
+
+main_ :: proc() -> int {
+	vals := [3]u128 {
+		0x8000_0000_0000_0001_8000_0000_0000_0001,
+		0x7123_4567_89ab_cdef_fedc_ba98_7654_3210,
+		0x1,
+	}
+	counts := [10]uint{0, 1, 63, 64, 65, 127, 128, 129, 200, 0xffff_ffff_ffff_ffff}
+
+	r := 0
+	for a in vals {
+		for n in counts {
+			r = r * 31 + fold(shl(a, n))
+			r = r * 31 + fold(u128(shr(i128(a), n)))
+			r = r * 31 + fold(shru(a, n))
+		}
+		r = r * 31 + fold(shw(a, 3)) + fold(shw(a, 0x1_0000_0000_0000_0000))
+		r = r * 31 + consts(a)
+	}
+
+	x: i128 = -5
+	x <<= 70
+	x >>= 3
+	y: u128 = 0x1234
+	y <<= 100
+	y >>= 90
+	r = r * 31 + fold(u128(x)) + fold(y)
+	return r
+}
+
+run_test(t, `int128_shifts_by_constant_and_runtime_counts`, `
+package main
+
+shl :: proc(a: u128, n: uint) -> u128 {
+	return a << n
+}
+
+shr :: proc(a: i128, n: uint) -> i128 {
+	return a >> n
+}
+
+shru :: proc(a: u128, n: uint) -> u128 {
+	return a >> n
+}
+
+shw :: proc(a: u128, n: u128) -> u128 {
+	return a << n ~ a >> n
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+consts :: proc(a: u128) -> int {
+	s := i128(a)
+	r := fold(a << 0) + fold(a << 1) + fold(a << 63) + fold(a << 64) + fold(a << 65) + fold(a << 127) + fold(a << 128)
+	r = r * 31 + fold(a >> 0) + fold(a >> 1) + fold(a >> 63) + fold(a >> 64) + fold(a >> 65) + fold(a >> 127) + fold(a >> 128)
+	r = r * 31 + fold(u128(s >> 0)) + fold(u128(s >> 1)) + fold(u128(s >> 63)) + fold(u128(s >> 64))
+	r = r * 31 + fold(u128(s >> 65)) + fold(u128(s >> 127)) + fold(u128(s >> 128))
+	return r
+}
+
+main :: proc() -> int {
+	vals := [3]u128 {
+		0x8000_0000_0000_0001_8000_0000_0000_0001,
+		0x7123_4567_89ab_cdef_fedc_ba98_7654_3210,
+		0x1,
+	}
+	counts := [10]uint{0, 1, 63, 64, 65, 127, 128, 129, 200, 0xffff_ffff_ffff_ffff}
+
+	r := 0
+	for a in vals {
+		for n in counts {
+			r = r * 31 + fold(shl(a, n))
+			r = r * 31 + fold(u128(shr(i128(a), n)))
+			r = r * 31 + fold(shru(a, n))
+		}
+		r = r * 31 + fold(shw(a, 3)) + fold(shw(a, 0x1_0000_0000_0000_0000))
+		r = r * 31 + consts(a)
+	}
+
+	x: i128 = -5
+	x <<= 70
+	x >>= 3
+	y: u128 = 0x1234
+	y <<= 100
+	y >>= 90
+	r = r * 31 + fold(u128(x)) + fold(y)
+	return r
+}
+`, main_())
+}
+@(test) int128_multiply_overflowing_into_the_high_half :: proc(t: ^testing.T) {
+
+
+
+mul :: proc(a, b: i128) -> i128 {
+	return a * b
+}
+
+mulu :: proc(a, b: u128) -> u128 {
+	return a * b
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+main_ :: proc() -> int {
+	vals := [7]i128 {
+		0x0,
+		0x1,
+		-0x1,
+		0xffff_ffff_ffff_ffff,
+		-0x1234_5678_9abc_def0_1234,
+		0x7fff_ffff_ffff_ffff_ffff_ffff_ffff_ffff,
+		0x3_0000_0000_0000_0007,
+	}
+
+	r := 0
+	for a in vals {
+		for b in vals {
+			r = r * 31 + fold(u128(mul(a, b)))
+			r = r * 31 + fold(mulu(u128(a), u128(b)))
+		}
+	}
+
+	x: u128 = 0xdead_beef_cafe_babe
+	x *= x
+	x *= 0x1_0000_0001
+	r = r * 31 + fold(x)
+
+	p, q: u128 = 0x1_0000_0000_0000_0003, 0x5
+	for _ in 0 ..< 6 do p, q = q, p * q + 1
+	r = r * 31 + fold(p) + fold(q) * 3
+	for v in vals do r = r * 31 + fold(u128(v * v))
+	return r
+}
+
+run_test(t, `int128_multiply_overflowing_into_the_high_half`, `
+package main
+
+mul :: proc(a, b: i128) -> i128 {
+	return a * b
+}
+
+mulu :: proc(a, b: u128) -> u128 {
+	return a * b
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+main :: proc() -> int {
+	vals := [7]i128 {
+		0x0,
+		0x1,
+		-0x1,
+		0xffff_ffff_ffff_ffff,
+		-0x1234_5678_9abc_def0_1234,
+		0x7fff_ffff_ffff_ffff_ffff_ffff_ffff_ffff,
+		0x3_0000_0000_0000_0007,
+	}
+
+	r := 0
+	for a in vals {
+		for b in vals {
+			r = r * 31 + fold(u128(mul(a, b)))
+			r = r * 31 + fold(mulu(u128(a), u128(b)))
+		}
+	}
+
+	x: u128 = 0xdead_beef_cafe_babe
+	x *= x
+	x *= 0x1_0000_0001
+	r = r * 31 + fold(x)
+
+	p, q: u128 = 0x1_0000_0000_0000_0003, 0x5
+	for _ in 0 ..< 6 do p, q = q, p * q + 1
+	r = r * 31 + fold(p) + fold(q) * 3
+	for v in vals do r = r * 31 + fold(u128(v * v))
+	return r
+}
+`, main_())
+}
+@(test) int128_transmute_and_memory_layout :: proc(t: ^testing.T) {
+
+
+
+Pair :: struct {
+	tag: u8,
+	v:   i128,
+	w:   u128,
+}
+
+swap_halves :: proc(x: u128) -> u128 {
+	h := transmute([2]u64)x
+	return transmute(u128)[2]u64{h[1], h[0]}
+}
+
+main_ :: proc() -> int {
+	x: i128 = -2
+	h := transmute([2]u64)x
+	b := transmute([16]u8)u128(0x0f0e_0d0c_0b0a_0908_0706_0504_0302_0100)
+	r := int(h[0] & 0xff) + int(h[1] >> 60) + int(b[3]) * 3 + int(b[15]) * 5
+	r = r * 31 + size_of(i128) + align_of(u128) * 2 + size_of(Pair) * 3 + align_of(Pair) * 5
+	r = r * 31 + int(u64(swap_halves(0x1_0000_0000_0000_0002)))
+	p := Pair{3, -7, 0x9_0000_0000_0000_0000}
+	q := p
+	q.v += 1
+	r = r * 31 + int(u64(q.v)) + int(u64(q.w >> 64)) + int(q.tag)
+	return r
+}
+
+run_test(t, `int128_transmute_and_memory_layout`, `
+package main
+
+Pair :: struct {
+	tag: u8,
+	v:   i128,
+	w:   u128,
+}
+
+swap_halves :: proc(x: u128) -> u128 {
+	h := transmute([2]u64)x
+	return transmute(u128)[2]u64{h[1], h[0]}
+}
+
+main :: proc() -> int {
+	x: i128 = -2
+	h := transmute([2]u64)x
+	b := transmute([16]u8)u128(0x0f0e_0d0c_0b0a_0908_0706_0504_0302_0100)
+	r := int(h[0] & 0xff) + int(h[1] >> 60) + int(b[3]) * 3 + int(b[15]) * 5
+	r = r * 31 + size_of(i128) + align_of(u128) * 2 + size_of(Pair) * 3 + align_of(Pair) * 5
+	r = r * 31 + int(u64(swap_halves(0x1_0000_0000_0000_0002)))
+	p := Pair{3, -7, 0x9_0000_0000_0000_0000}
+	q := p
+	q.v += 1
+	r = r * 31 + int(u64(q.v)) + int(u64(q.w >> 64)) + int(q.tag)
+	return r
+}
+`, main_())
+}
+@(test) int128_conversions_to_and_from_every_integer_width :: proc(t: ^testing.T) {
+
+
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+widen :: proc(v: u64) -> int {
+	r := fold(u128(u8(v))) + fold(u128(i8(v))) * 3
+	r = r * 31 + fold(u128(u16(v))) + fold(u128(i16(v))) * 3
+	r = r * 31 + fold(u128(u32(v))) + fold(u128(i32(v))) * 3
+	r = r * 31 + fold(u128(v)) + fold(u128(i64(v))) * 3
+	r = r * 31 + fold(u128(uint(v))) + fold(u128(int(v))) * 3 + fold(u128(uintptr(v))) * 5
+	r = r * 31 + fold(u128(i128(i8(v)))) + fold(u128(i128(i64(v)))) * 3
+	r = r * 31 + fold(u128(i128(u8(v)))) + fold(u128(i128(bool(v != 0)))) * 3
+	return r
+}
+
+narrow :: proc(w: i128) -> int {
+	r := int(u8(w)) + int(i8(w)) * 3 + int(u16(w)) * 5 + int(i16(w)) * 7
+	r = r * 31 + int(u32(w)) + int(i32(w)) * 3 + int(u64(w)) * 5 + int(i64(w)) * 7
+	r = r * 31 + int(uint(w)) + int(uintptr(w)) * 3 + int(bool(w)) * 5 + int(bool(u128(w))) * 7
+	r = r * 31 + int(u8(u128(w))) + int(i32(u128(w))) * 3
+	return r
+}
+
+main_ :: proc() -> int {
+	vals := [6]u64 {
+		0x0,
+		0x7f,
+		0x80,
+		0xffff_8000,
+		0x8000_0000_0000_0000,
+		0xffff_ffff_ffff_ffff,
+	}
+	wides := [5]i128 {
+		0x0,
+		-0x1,
+		0x1_0000_0000_0000_0000,
+		-0x1234_5678_9abc_def0_8765_4321,
+		0x7fff_ffff_ffff_ffff_8000_0000_0000_0080,
+	}
+
+	r := 0
+	for v in vals do r = r * 31 + widen(v)
+	for w in wides do r = r * 31 + narrow(w)
+	return r
+}
+
+run_test(t, `int128_conversions_to_and_from_every_integer_width`, `
+package main
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+widen :: proc(v: u64) -> int {
+	r := fold(u128(u8(v))) + fold(u128(i8(v))) * 3
+	r = r * 31 + fold(u128(u16(v))) + fold(u128(i16(v))) * 3
+	r = r * 31 + fold(u128(u32(v))) + fold(u128(i32(v))) * 3
+	r = r * 31 + fold(u128(v)) + fold(u128(i64(v))) * 3
+	r = r * 31 + fold(u128(uint(v))) + fold(u128(int(v))) * 3 + fold(u128(uintptr(v))) * 5
+	r = r * 31 + fold(u128(i128(i8(v)))) + fold(u128(i128(i64(v)))) * 3
+	r = r * 31 + fold(u128(i128(u8(v)))) + fold(u128(i128(bool(v != 0)))) * 3
+	return r
+}
+
+narrow :: proc(w: i128) -> int {
+	r := int(u8(w)) + int(i8(w)) * 3 + int(u16(w)) * 5 + int(i16(w)) * 7
+	r = r * 31 + int(u32(w)) + int(i32(w)) * 3 + int(u64(w)) * 5 + int(i64(w)) * 7
+	r = r * 31 + int(uint(w)) + int(uintptr(w)) * 3 + int(bool(w)) * 5 + int(bool(u128(w))) * 7
+	r = r * 31 + int(u8(u128(w))) + int(i32(u128(w))) * 3
+	return r
+}
+
+main :: proc() -> int {
+	vals := [6]u64 {
+		0x0,
+		0x7f,
+		0x80,
+		0xffff_8000,
+		0x8000_0000_0000_0000,
+		0xffff_ffff_ffff_ffff,
+	}
+	wides := [5]i128 {
+		0x0,
+		-0x1,
+		0x1_0000_0000_0000_0000,
+		-0x1234_5678_9abc_def0_8765_4321,
+		0x7fff_ffff_ffff_ffff_8000_0000_0000_0080,
+	}
+
+	r := 0
+	for v in vals do r = r * 31 + widen(v)
+	for w in wides do r = r * 31 + narrow(w)
+	return r
+}
+`, main_())
+}
+@(test) int128_globals_constants_fields_arrays_params_and_returns :: proc(t: ^testing.T) {
+
+
+
+BIG :: u128(0xfedc_ba98_7654_3210_0123_4567_89ab_cdef)
+NEG :: i128(-0x1_0000_0000_0000_0001)
+SUM :: BIG + 1 << 100
+
+@(static) counter: u128 = 0xffff_ffff_ffff_ffff
+@(static) table := [3]i128{-1, 0x1_0000_0000_0000_0000, NEG}
+
+Acc :: struct {
+	lo:  u8,
+	sum: u128,
+	all: [2]i128,
+}
+
+Small :: struct {
+	v: i128,
+}
+
+bump :: proc(acc: ^Acc, by: u128) {
+	acc.sum += by
+	acc.all[1] -= i128(by)
+}
+
+pair :: proc(a: u128, b: i128) -> (u128, i128) {
+	return a + 1, b - 1
+}
+
+many :: proc(a, b, c, d: i128, e: u8) -> i128 {
+	return a + b * 2 + c * 3 + d * 4 + i128(e)
+}
+
+wrap :: proc(v: i128) -> Small {
+	return Small{v * 3}
+}
+
+pick :: proc(c: bool, a, b: u128) -> u128 {
+	return c ? a : b
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+main_ :: proc() -> int {
+	counter += 1
+	table[2] += 5
+
+	acc: Acc
+	acc.all = {NEG, 0}
+	bump(&acc, BIG)
+	bump(&acc, counter)
+
+	a, b := pair(BIG, NEG)
+	s := wrap(-0x5_0000_0000_0000_0003)
+	arr: [4]u128
+	for i in 0 ..< 4 do arr[i] = u128(i) << u128(i * 40)
+
+	r := fold(counter) + fold(u128(table[2])) * 3 + fold(SUM) * 5
+	r = r * 31 + fold(acc.sum) + fold(u128(acc.all[0])) + fold(u128(acc.all[1]))
+	r = r * 31 + fold(a) + fold(u128(b)) + fold(u128(s.v))
+	r = r * 31 + fold(u128(many(NEG, 0x7, -0x9_0000_0000_0000_0000, 0x3, 0xff)))
+	r = r * 31 + fold(arr[0] + arr[1] + arr[2] + arr[3])
+	r = r * 31 + fold(pick(true, BIG, 0)) + fold(pick(false, BIG, 9)) * 3
+	return r
+}
+
+run_test(t, `int128_globals_constants_fields_arrays_params_and_returns`, `
+package main
+
+BIG :: u128(0xfedc_ba98_7654_3210_0123_4567_89ab_cdef)
+NEG :: i128(-0x1_0000_0000_0000_0001)
+SUM :: BIG + 1 << 100
+
+@(static) counter: u128 = 0xffff_ffff_ffff_ffff
+@(static) table := [3]i128{-1, 0x1_0000_0000_0000_0000, NEG}
+
+Acc :: struct {
+	lo:  u8,
+	sum: u128,
+	all: [2]i128,
+}
+
+Small :: struct {
+	v: i128,
+}
+
+bump :: proc(acc: ^Acc, by: u128) {
+	acc.sum += by
+	acc.all[1] -= i128(by)
+}
+
+pair :: proc(a: u128, b: i128) -> (u128, i128) {
+	return a + 1, b - 1
+}
+
+many :: proc(a, b, c, d: i128, e: u8) -> i128 {
+	return a + b * 2 + c * 3 + d * 4 + i128(e)
+}
+
+wrap :: proc(v: i128) -> Small {
+	return Small{v * 3}
+}
+
+pick :: proc(c: bool, a, b: u128) -> u128 {
+	return c ? a : b
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+main :: proc() -> int {
+	counter += 1
+	table[2] += 5
+
+	acc: Acc
+	acc.all = {NEG, 0}
+	bump(&acc, BIG)
+	bump(&acc, counter)
+
+	a, b := pair(BIG, NEG)
+	s := wrap(-0x5_0000_0000_0000_0003)
+	arr: [4]u128
+	for i in 0 ..< 4 do arr[i] = u128(i) << u128(i * 40)
+
+	r := fold(counter) + fold(u128(table[2])) * 3 + fold(SUM) * 5
+	r = r * 31 + fold(acc.sum) + fold(u128(acc.all[0])) + fold(u128(acc.all[1]))
+	r = r * 31 + fold(a) + fold(u128(b)) + fold(u128(s.v))
+	r = r * 31 + fold(u128(many(NEG, 0x7, -0x9_0000_0000_0000_0000, 0x3, 0xff)))
+	r = r * 31 + fold(arr[0] + arr[1] + arr[2] + arr[3])
+	r = r * 31 + fold(pick(true, BIG, 0)) + fold(pick(false, BIG, 9)) * 3
+	return r
+}
+`, main_())
+}
+@(test) int128_constant_folding :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	A :: i128(-0x25)
+	B :: i128(0x7)
+	#assert(A / B == -5)
+	#assert(A % B == -2)
+	#assert(A %% B == 5)
+	#assert(u128(0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff) / 3 == 0x5555_5555_5555_5555_5555_5555_5555_5555)
+	#assert(u128(0xffff_ffff_ffff_ffff) + 1 == 0x1_0000_0000_0000_0000)
+	#assert(i128(-1) >> 127 == -1 && i128(-1) >> 200 == -1)
+	#assert(u128(1) << 127 == 0x8000_0000_0000_0000_0000_0000_0000_0000)
+	#assert(i128(-0x8000_0000_0000_0000_0000_0000_0000_0000) < i128(0x7fff_ffff_ffff_ffff_ffff_ffff_ffff_ffff))
+	#assert(u128(0x8000_0000_0000_0000_0000_0000_0000_0000) > u128(0x7fff_ffff_ffff_ffff_ffff_ffff_ffff_ffff))
+	#assert(~u128(0) == 0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff)
+	#assert(i128(i64(-3)) == -3 && u128(u64(0xffff_ffff_ffff_ffff)) == 0xffff_ffff_ffff_ffff)
+	#assert(i128(-1) * i128(-1) == 1)
+	#assert(f64(u128(1) << 100) == 1267650600228229401496703205376.0)
+	#assert(i128(-1208925819614629174706176.0) == -(1 << 80))
+	C :: 1 << 100
+	c: u128 = C
+	d := i128(C >> 36)
+	big := [2]u128{1 << 70, C}
+	e := big[1] >> 99
+	return int(c >> 98) + int(d >> 60) * 3 + int(big[0] >> 68) * 5 + int(e) * 7
+}
+
+run_test(t, `int128_constant_folding`, `
+package main
+
+main :: proc() -> int {
+	A :: i128(-0x25)
+	B :: i128(0x7)
+	#assert(A / B == -5)
+	#assert(A % B == -2)
+	#assert(A %% B == 5)
+	#assert(u128(0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff) / 3 == 0x5555_5555_5555_5555_5555_5555_5555_5555)
+	#assert(u128(0xffff_ffff_ffff_ffff) + 1 == 0x1_0000_0000_0000_0000)
+	#assert(i128(-1) >> 127 == -1 && i128(-1) >> 200 == -1)
+	#assert(u128(1) << 127 == 0x8000_0000_0000_0000_0000_0000_0000_0000)
+	#assert(i128(-0x8000_0000_0000_0000_0000_0000_0000_0000) < i128(0x7fff_ffff_ffff_ffff_ffff_ffff_ffff_ffff))
+	#assert(u128(0x8000_0000_0000_0000_0000_0000_0000_0000) > u128(0x7fff_ffff_ffff_ffff_ffff_ffff_ffff_ffff))
+	#assert(~u128(0) == 0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff)
+	#assert(i128(i64(-3)) == -3 && u128(u64(0xffff_ffff_ffff_ffff)) == 0xffff_ffff_ffff_ffff)
+	#assert(i128(-1) * i128(-1) == 1)
+	#assert(f64(u128(1) << 100) == 1267650600228229401496703205376.0)
+	#assert(i128(-1208925819614629174706176.0) == -(1 << 80))
+	C :: 1 << 100
+	c: u128 = C
+	d := i128(C >> 36)
+	big := [2]u128{1 << 70, C}
+	e := big[1] >> 99
+	return int(c >> 98) + int(d >> 60) * 3 + int(big[0] >> 68) * 5 + int(e) * 7
+}
+`, main_())
+}
+@(test) int128_divide_and_modulo_through_libgcc :: proc(t: ^testing.T) {
+
+
+
+div :: proc(a, b: i128) -> i128 {
+	return a / b
+}
+
+rem :: proc(a, b: i128) -> i128 {
+	return a % b
+}
+
+divu :: proc(a, b: u128) -> u128 {
+	return a / b
+}
+
+remu :: proc(a, b: u128) -> u128 {
+	return a % b
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+main_ :: proc() -> int {
+	vals := [6]i128 {
+		0x1,
+		-0x1,
+		0x7,
+		-0x3_0000_0000_0000_0005,
+		0x1234_5678_9abc_def0_0fed_cba9_8765_4321,
+		-0x8000_0000_0000_0000_0000_0000_0000_0000,
+	}
+
+	r := 0
+	for a in vals {
+		for b in vals {
+			r = r * 31 + fold(u128(div(a, b)))
+			r = r * 31 + fold(u128(rem(a, b)))
+			r = r * 31 + fold(divu(u128(a), u128(b)))
+			r = r * 31 + fold(remu(u128(a), u128(b)))
+		}
+	}
+
+	x: u128 = 0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff
+	x /= 0x1_0000_0000
+	x %= 0x1_0000_0000_0000_0007
+	y: i128 = -0x100_0000_0000_0000_0000
+	y /= 3
+	y %= 0x7_0000_0000_0001
+	r = r * 31 + fold(x) + fold(u128(y))
+	return r
+}
+
+run_test(t, `int128_divide_and_modulo_through_libgcc`, `
+package main
+
+div :: proc(a, b: i128) -> i128 {
+	return a / b
+}
+
+rem :: proc(a, b: i128) -> i128 {
+	return a % b
+}
+
+divu :: proc(a, b: u128) -> u128 {
+	return a / b
+}
+
+remu :: proc(a, b: u128) -> u128 {
+	return a % b
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+main :: proc() -> int {
+	vals := [6]i128 {
+		0x1,
+		-0x1,
+		0x7,
+		-0x3_0000_0000_0000_0005,
+		0x1234_5678_9abc_def0_0fed_cba9_8765_4321,
+		-0x8000_0000_0000_0000_0000_0000_0000_0000,
+	}
+
+	r := 0
+	for a in vals {
+		for b in vals {
+			r = r * 31 + fold(u128(div(a, b)))
+			r = r * 31 + fold(u128(rem(a, b)))
+			r = r * 31 + fold(divu(u128(a), u128(b)))
+			r = r * 31 + fold(remu(u128(a), u128(b)))
+		}
+	}
+
+	x: u128 = 0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff
+	x /= 0x1_0000_0000
+	x %= 0x1_0000_0000_0000_0007
+	y: i128 = -0x100_0000_0000_0000_0000
+	y /= 3
+	y %= 0x7_0000_0000_0001
+	r = r * 31 + fold(x) + fold(u128(y))
+	return r
+}
+`, main_())
+}
+@(test) int128_float_conversions_through_libgcc :: proc(t: ^testing.T) {
+
+
+
+to_f64 :: proc(a: i128) -> f64 {
+	return f64(a)
+}
+
+to_f32 :: proc(a: u128) -> f32 {
+	return f32(a)
+}
+
+from_f64 :: proc(a: f64) -> i128 {
+	return i128(a)
+}
+
+from_f32 :: proc(a: f32) -> u128 {
+	return u128(a)
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+main_ :: proc() -> int {
+	ints := [5]i128 {
+		0x0,
+		-0x1,
+		0x1_0000_0000_0000_0001,
+		-0x1234_5678_9abc_def0_0fed_cba9_8765,
+		0x7fff_ffff_ffff_ffff_ffff_ffff_ffff_ffff,
+	}
+	floats := [5]f64{0.0, -1.5, 18446744073709551616.0, -3.25e30, 1.0e38}
+
+	r := 0
+	for a in ints {
+		r = r * 31 + int(to_f64(a) / 1.0e20)
+		r = r * 31 + int(f64(to_f32(u128(a))) / 1.0e20)
+		r = r * 31 + int(u64(transmute(u64)to_f64(a) >> 40))
+	}
+	for f in floats {
+		r = r * 31 + fold(u128(from_f64(f)))
+		if f >= 0 do r = r * 31 + fold(from_f32(f32(f)))
+	}
+
+	w: u128 = 0xffff_ffff_ffff_ffff_ffff
+	g := f64(w)
+	h := u128(g * 4)
+	r = r * 31 + int(g / 1.0e10) + fold(h)
+	return r
+}
+
+run_test(t, `int128_float_conversions_through_libgcc`, `
+package main
+
+to_f64 :: proc(a: i128) -> f64 {
+	return f64(a)
+}
+
+to_f32 :: proc(a: u128) -> f32 {
+	return f32(a)
+}
+
+from_f64 :: proc(a: f64) -> i128 {
+	return i128(a)
+}
+
+from_f32 :: proc(a: f32) -> u128 {
+	return u128(a)
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+main :: proc() -> int {
+	ints := [5]i128 {
+		0x0,
+		-0x1,
+		0x1_0000_0000_0000_0001,
+		-0x1234_5678_9abc_def0_0fed_cba9_8765,
+		0x7fff_ffff_ffff_ffff_ffff_ffff_ffff_ffff,
+	}
+	floats := [5]f64{0.0, -1.5, 18446744073709551616.0, -3.25e30, 1.0e38}
+
+	r := 0
+	for a in ints {
+		r = r * 31 + int(to_f64(a) / 1.0e20)
+		r = r * 31 + int(f64(to_f32(u128(a))) / 1.0e20)
+		r = r * 31 + int(u64(transmute(u64)to_f64(a) >> 40))
+	}
+	for f in floats {
+		r = r * 31 + fold(u128(from_f64(f)))
+		if f >= 0 do r = r * 31 + fold(from_f32(f32(f)))
+	}
+
+	w: u128 = 0xffff_ffff_ffff_ffff_ffff
+	g := f64(w)
+	h := u128(g * 4)
+	r = r * 31 + int(g / 1.0e10) + fold(h)
+	return r
+}
+`, main_())
+}
+@(test) fail_int128_literals_and_unsupported_uses :: proc(t: ^testing.T) {
+run_test(t, `fail_int128_literals_and_unsupported_uses`, `
+package main
+
+Wide_Enum :: enum i128 {
+	A,
+}
+
+Wide_Set :: bit_set[0 ..< 100; u128]
+
+Wide_Bits :: bit_field u128 {
+	a: u8 | 8,
+}
+
+main :: proc() -> int {
+	too_big: i128 = 0x8000_0000_0000_0000_0000_0000_0000_0001
+	too_wide: u128 = 0x1_0000_0000_0000_0000_0000_0000_0000_0000
+	not_int: int = 0x1_0000_0000_0000_0000
+	arr: [4]int
+	idx: i128 = 1
+	v := arr[idx]
+	for i in idx ..< 4 {
+	}
+	c := intrinsics.count_ones(u128(3))
+	return v
+}
+`, 0)
+}
+@(test) widen_elimination :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	@(static) v: u8 = 10
+	return int(v + v * v - v & v ~ v | v)
+}
+
+run_test(t, `widen_elimination`, `
+package main
+
+main :: proc() -> int {
+	@(static) v: u8 = 10
+	return int(v + v * v - v & v ~ v | v)
 }
 `, main_())
 }
@@ -18393,6 +25789,26 @@ main :: proc() {
 NAMES := []string{
 `simplest`,
 `basic_arithmetic`,
+`comptime_integer_operations`,
+`comptime_scalar_conversions`,
+`comptime_initializers`,
+`comptime_when_declarations`,
+`comptime_top_level_when`,
+`comptime_polymorphic_when`,
+`comptime_conditional_expressions`,
+`comptime_integer_literal_boundaries`,
+`fail_comptime_integer_literal_ranges`,
+`fail_comptime_division_by_zero`,
+`fail_comptime_negative_shift`,
+`fail_comptime_when_conditions`,
+`fail_comptime_assertions`,
+`fail_comptime_panics`,
+`fail_comptime_config_defaults`,
+`fail_comptime_conversions`,
+`fail_comptime_operand_types`,
+`fail_comptime_config_types`,
+`fail_comptime_config_ranges`,
+`fail_comptime_config_syntax`,
 `all_integer_operators`,
 `narrow_unsigned_integer_widening`,
 `narrow_signed_integer_widening`,
@@ -18409,6 +25825,8 @@ NAMES := []string{
 `variables_that_create_register_pressure`,
 `variables_that_create_even_more_register_pressure`,
 `simple_if_statement`,
+`if_with_initializer`,
+`fail_if_initializer_scope`,
 `wasm_if_nested_diamonds`,
 `wasm_if_loop_in_then`,
 `wasm_if_loops_in_both_arms`,
@@ -18436,6 +25854,26 @@ NAMES := []string{
 `integer_conversion_narrowing_across_widths`,
 `extend_reduce_integer_chain`,
 `loops`,
+`c_style_for_loops`,
+`c_style_for_omitted_clauses`,
+`c_style_for_continue_and_break`,
+`c_style_for_initializer_scope`,
+`c_style_for_labelled_control`,
+`c_style_for_returning_body`,
+`integer_range_iteration`,
+`integer_range_empty_and_singleton`,
+`integer_range_typed_bounds`,
+`integer_range_bound_evaluation`,
+`integer_range_continue_and_labelled_control`,
+`integer_range_inclusive_limits`,
+`integer_range_initializer_scope`,
+`fail_c_style_for_condition`,
+`fail_c_style_for_initializer_scope`,
+`fail_c_style_for_post_scope`,
+`fail_integer_range_bounds`,
+`fail_integer_range_bindings`,
+`fail_integer_range_scope`,
+`fail_integer_range_reverse`,
 `nested_loops`,
 `rotated_nested_loops`,
 `exemplar_affine_loop`,
@@ -18632,6 +26070,7 @@ NAMES := []string{
 `fail_bad_control_flow`,
 `fail_bad_operands`,
 `fail_bad_enums_and_unions`,
+`fail_recursive_types_by_value`,
 `fail_bad_generics`,
 `size_of_check`,
 `fail_bad_returns_and_builtins`,
@@ -18650,8 +26089,88 @@ NAMES := []string{
 `memcpy_conversion_preserves_overlapping_loop_dependencies`,
 `count_trailing_zeros_examines_all_64_bits`,
 `count_trailing_zeros_of_a_narrow_zero_uses_its_own_width`,
+`count_ones_of_every_integer_width`,
 `simd_byte_mask_extracts_least_significant_bits`,
 `memset_conversion_preserves_reads_inside_the_loop`,
+`global_compound_literals`,
+`global_absolute_pointers_and_zero_initialization`,
+`global_nested_slice_literals`,
+`global_string_aggregates`,
+`global_procedure_pointer_tables`,
+`local_static_pointer_aggregates`,
+`fail_global_dangling_pointer_read`,
+`fail_global_constant_index_out_of_bounds`,
+`fail_global_constant_slice_out_of_bounds`,
+`fail_global_relocatable_pointer_to_integer`,
+`global_self_referential_pointer_initializer`,
+`global_self_referential_aggregate_initializer`,
+`global_mutually_referential_initializers`,
+`named_self_referential_struct`,
+`named_mutually_recursive_structs`,
+`named_struct_union_through_pointer`,
+`fail_anonymous_structs_are_distinct`,
+`named_local_types_per_proc`,
+`named_local_types_in_generic_procs`,
+`named_types_in_nested_procs`,
+`fail_named_type_display`,
+`named_poly_struct_identity`,
+`named_enums`,
+`named_unions_and_type_switch`,
+`named_structs_by_value`,
+`named_type_globals`,
+`distinct_scalar_types`,
+`distinct_composite_types`,
+`distinct_constants_globals_and_generics`,
+`distinct_conversions_and_transmutes`,
+`transmute_between_floats_and_integers`,
+`union_params_from_variant_values`,
+`generic_param_type_literals_are_shared`,
+`fail_generic_param_type_literals_are_shared`,
+`fail_distinct_assignability`,
+`fail_distinct_declarations`,
+`raw_union_and_align_layouts`,
+`raw_union_type_punning`,
+`raw_union_nested_in_structs_and_arrays`,
+`raw_union_and_aligned_structs_by_value`,
+`raw_union_composite_literals`,
+`fail_struct_directives`,
+`float_int_store_forwarding_f32_store_u32_load`,
+`float_int_store_forwarding_u32_store_f32_load`,
+`float_int_store_forwarding_f64_store_u64_load`,
+`float_int_store_forwarding_u64_store_f64_load`,
+`float_int_store_forwarding_f64_struct_by_value`,
+`float_int_store_forwarding_f32_pair_struct_by_value`,
+`float_int_store_forwarding_raw_union_punning`,
+`mixed_access_sizes_after_zero_init`,
+`two_locals_read_through_loops_dead_node`,
+`address_taken_locals_in_switch_clauses`,
+`bit_set_enum_operators`,
+`bit_set_integer_ranges`,
+`bit_set_iteration`,
+`bit_set_storage_and_conversions`,
+`fail_bit_set_declarations_and_conversions`,
+`card_and_count_ones_converted_to_other_widths`,
+`bit_field_reads_of_every_field_kind`,
+`bit_field_writes_and_truncation`,
+`bit_field_through_pointers_and_nested_containers`,
+`bit_field_constants_literals_and_conversions`,
+`fail_bit_field_declarations_and_accesses`,
+`field_tags`,
+`field_tags_in_struct_conversions`,
+`fail_field_tags_in_struct_conversions`,
+`unsigned_fixed_point_multiply_of_every_integer_width`,
+`int128_add_and_sub_carry_across_the_halves`,
+`int128_comparisons_around_the_sign_bit_and_equal_high_halves`,
+`int128_shifts_by_constant_and_runtime_counts`,
+`int128_multiply_overflowing_into_the_high_half`,
+`int128_transmute_and_memory_layout`,
+`int128_conversions_to_and_from_every_integer_width`,
+`int128_globals_constants_fields_arrays_params_and_returns`,
+`int128_constant_folding`,
+`int128_divide_and_modulo_through_libgcc`,
+`int128_float_conversions_through_libgcc`,
+`fail_int128_literals_and_unsupported_uses`,
+`widen_elimination`,
 `fuzz_0092546c2ab7b49f`,
 `fuzz_00f1be4a1ea4c499`,
 `fuzz_0203aad88c140351`,
@@ -19075,9 +26594,322 @@ main :: proc() -> int {
 `
 package main
 
+main :: proc() -> int {
+	A :: -0x25
+	B :: 0x7
+	#assert(A / B == -5)
+	#assert(A % B == -2)
+	#assert(0xffff_ffff_ffff_ffff / u64(3) == 0x5555_5555_5555_5555)
+	#assert(0xffff_ffff_ffff_ffff % u64(3) == 0)
+	#assert((0xa5 & 0x3c) == 0x24)
+	#assert((0xa5 | 0x3c) == 0xbd)
+	#assert((0xa5 ~ 0x3c) == 0x99)
+	#assert((0xa5 &~ 0x3c) == 0x81)
+	#assert((1 << 12) == 0x1000)
+	#assert((-0x20 >> 3) == -4)
+	#assert((u64(0x8000_0000_0000_0000) >> 63) == 1)
+	#assert(~u8(0xf0) == 0x0f)
+	#assert(+B == 7)
+	#assert(A < B && A <= -0x25 && B > A && B >= 7)
+	#assert(A != B && B == 7 && !false && true)
+	#assert(u64(0xffff_ffff_ffff_ffff) > u64(1))
+	N :: ((0x30 >> 2) + B) & 0xf
+	a: [N]int
+	return len(a) + int(A / B) + int(A % B)
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	A :: i16(-123)
+	B :: f64(A)
+	C :: int(-7.0)
+	D :: cast(i32)0x7f
+	#assert(B == -123.0)
+	#assert(C == -7)
+	#assert(D == 0x7f)
+	#assert(int == int && i32 != u32)
+	#assert(f64(u64(0xffff_ffff_ffff_ffff)) > 0.0)
+	#assert(f32(1.5) * f32(2.0) == f32(3.0))
+	#assert(-7.5 / 2.5 == -3.0)
+	#assert(1.25 < 2.5 && 2.5 >= 2.5 && 1.25 != 2.5)
+	#assert(bool(true) && int(true) == 1 && int(false) == 0)
+	return int(B) + C
+}
+`,
+`
+package main
+
+BASE :: 0x10
+Flags :: enum {
+	A = BASE << 1,
+	B = BASE | 3,
+}
+
+@(static) global: int = (BASE + 7) / 3
+@(static) fraction: f32 = 1.5 + 0.75
+@(static) enabled: bool = BASE > 0
+
+main :: proc() -> int {
+	@(static) local := (BASE ~ 3) + 1
+	#assert(Flags.A == Flags.A)
+	#assert(int(Flags.B) == 0x13)
+	return global + local + int(fraction) + int(enabled)
+}
+`,
+`
+package main
+
+when SELECTED {
+	VALUE :: LATER + 2
+	when VALUE == 0x22 {
+		selected :: proc() -> int { return VALUE }
+	} else {
+		selected :: proc() -> int { return missing }
+	}
+} else {
+	VALUE :: missing
+}
+
+SELECTED :: (1 << 4) == 0x10
+LATER :: 0x20
+
+#assert(VALUE == 0x22)
+
+main :: proc() -> int {
+	when N == 0 {
+		#panic("inactive")
+	} else when N > 2 {
+		OFFSET :: N + 3
+	} else {
+		OFFSET :: missing
+	}
+	N :: 4
+	AFTER :: OFFSET + 1
+	when false {
+		return missing
+	}
+	when true {
+		return selected() + AFTER
+	}
+}
+`,
+`
+package main
+
+when false {
+	#panic("inactive first branch")
+	main :: proc() -> int { return missing }
+} else when !ENABLED {
+	#assert(false)
+	main :: proc() -> int { return missing }
+} else {
+	main :: proc() -> int {
+		value := Value{VALUE}
+		return value.number + seed
+	}
+}
+
+when ENABLED {
+	Value :: struct { number: int }
+	@(static) seed: int = 7
+	when true {
+		VALUE :: 0x20
+	}
+	#assert(VALUE == 0x20)
+} else {
+	when missing {
+		#panic("inactive nested branch")
+	}
+}
+
+when true {}
+ENABLED :: true
+#assert(size_of(Value) == 8)
+`,
+`
+package main
+
+choose :: proc(x: $T, $ENABLED: bool) -> int {
+	when !ENABLED {
+		return 0
+	} else when T == i32 {
+		return int(x) + 1
+	} else when T == u64 {
+		return int(x) + 2
+	} else {
+		return missing
+	}
+}
+
+main :: proc() -> int {
+	return choose(i32(3), true) + choose(u64(4), true) + choose(1.0, false)
+}
+`,
+`
+package main
+
+N :: #config(COMPTIME_TEST_N, 0x20)
+VALUE :: 0x12 when N == 0x20 else missing
+TEXT :: "li\x6eux"
+#assert(TEXT == "linux")
+#assert("a" < "b" && "b" >= "b" && "x" != "y")
+#assert(len(TEXT) == 5)
+
+main :: proc() -> int {
+	A := 7 if N > 0 else 9
+	B := true ? 3 : 4
+	return VALUE + A + B
+}
+`,
+`
+package main
+
+MINIMUM :: -0x8000_0000_0000_0000
+MAXIMUM: int : 0x7fff_ffff_ffff_ffff
+UNSIGNED: u64 : 0xffff_ffff_ffff_ffff
+SIGNED_BYTE: i8 : -(0x80)
+UNSIGNED_BYTE: u8 : 0xff
+
+#assert(MINIMUM == -0x8000_0000_0000_0000)
+#assert(MAXIMUM == 0x7fff_ffff_ffff_ffff)
+#assert(UNSIGNED >> 63 == 1)
+#assert(SIGNED_BYTE == -0x80)
+#assert(UNSIGNED_BYTE == 0xff)
+
+main :: proc() -> int {
+	return int(UNSIGNED >> 63) + int(SIGNED_BYTE) + int(UNSIGNED_BYTE)
+}
+`,
+`
+package main
+
+SIGNED_OVERFLOW: int : 0xffff_ffff_ffff_ffff
+NEGATIVE_UNSIGNED: u64 : -1
+NEGATIVE_OVERFLOW: int : -0xffff_ffff_ffff_ffff
+BYTE_OVERFLOW: u8 : 0x100
+NEGATIVE_BYTE: u8 : -1
+MINIMUM :: -0x8000_0000_0000_0000
+NEGATED_MINIMUM :: -MINIMUM
+
+main :: proc() -> int { return 0 }
+`,
+`
+package main
+
+main :: proc() -> int {
+	QUOTIENT :: 1 / 0
+	REMAINDER :: 1 % 0
+	FLOAT :: 1.0 / 0.0
+	return 0
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	VALUE :: 1 << -1
+	return 0
+}
+`,
+`
+package main
+
+when 1 { VALUE :: 1 }
+
+main :: proc(x: int) -> int {
+	when x > 0 { return 1 }
+	return 0
+}
+`,
+`
+package main
+
+#assert(false)
+#assert(false, "custom assertion failure")
+when true { #assert(false, "active top-level assertion") }
+
+main :: proc(x: int) -> int {
+	#assert(false)
+	#assert(x > 0)
+	return 0
+}
+`,
+`
+package main
+
+#panic("comptime failure")
+when false {} else when true { #panic("active top-level panic") }
+
+main :: proc() -> int { return 0 }
+`,
+`
+package main
+
+TYPE :: #config(TEST_CONFIG_INTEGER, int)
+
+main :: proc(x: int) -> int {
+	NAME :: #config("bad", 1)
+	VALUE :: #config(TEST_CONFIG_INTEGER, x)
+	return 0
+}
+`,
+`
+package main
+
+main :: proc(x: int) -> int {
+	VALUE :: int(x)
+	NARROW :: u8(0x100)
+	return 0
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	VALUE :: "text" == 1
+	return 0
+}
+`,
+`
+package main
+
+BOOLEAN :: #config(TEST_CONFIG_INTEGER, false)
+INTEGER :: #config(TEST_CONFIG_TEXT, 0)
+
+main :: proc() -> int { return 0 }
+`,
+`
+package main
+
+BYTE_OVERFLOW :: #config(TEST_CONFIG_BYTE_OVERFLOW, u8(0))
+NEGATIVE_BYTE :: #config(TEST_CONFIG_NEGATIVE, u8(0))
+SIGNED_OVERFLOW :: #config(TEST_CONFIG_UNSIGNED_MAX, 0)
+FRACTION :: #config(TEST_CONFIG_FRACTION, 0)
+NEGATIVE_UNSIGNED :: #config(TEST_CONFIG_NEGATIVE, u64(0))
+NEGATIVE_OVERFLOW :: #config(TEST_CONFIG_NEGATIVE_OVERFLOW, 0)
+
+main :: proc() -> int { return 0 }
+`,
+`
+package main
+
+UNTERMINATED :: #config(TEST_CONFIG_UNTERMINATED, "fallback")
+TRAILING_TOKENS :: #config(TEST_CONFIG_TRAILING_TOKENS, 0)
+STATEMENT :: #config(TEST_CONFIG_STATEMENT, 0)
+INVALID_ESCAPE :: #config(TEST_CONFIG_INVALID_ESCAPE, "fallback")
+INVALID_INTEGER :: #config(TEST_CONFIG_INVALID_INTEGER, 0)
+EMPTY :: #config(TEST_CONFIG_EMPTY, 0)
+
+main :: proc() -> int { return 0 }
+`,
+`
+package main
+
 opt_level :: "none"
 
-batch :: proc(a: $T, b: T, n: T) -> int {
+batch :: proc(a, b, n: $T) -> int {
 	r := 0
 
 	r += int(a * b)
@@ -19138,12 +26970,8 @@ check :: proc(a: $T, b: T, max_value: T) -> int {
 }
 
 main :: proc() -> int {
-	// COMPILER BUG: inlining literal narrow arguments loses overflow during constant folding.
-	// return check(u8(250), 10, 255) + check(u16(65530), 10, 65535)
-	@(static) seed := 0
-	s := seed
-	return check(u8(s + 250), u8(s + 10), u8(s + 255)) +
-	       check(u16(s + 65530), u16(s + 10), u16(s + 65535))
+	return check(u8(250), u8(10), u8(255)) +
+	       check(u16(65530), u16(10), u16(65535))
 }
 `,
 `
@@ -19164,12 +26992,8 @@ check :: proc(a: $T, b: T, expected: int) -> int {
 }
 
 main :: proc() -> int {
-	// COMPILER BUG: inlining literal narrow arguments loses overflow during constant folding.
-	// return check(i8(120), 10, -126) + check(i16(32760), 10, -32766)
-	@(static) seed := 0
-	s := seed
-	return check(i8(s + 120), i8(s + 10), s - 126) +
-	       check(i16(s + 32760), i16(s + 10), s - 32766)
+	return check(i8(120), i8(10), -126) +
+	       check(i16(32760), i16(10), -32766)
 }
 `,
 `
@@ -19508,6 +27332,69 @@ main :: proc() -> int {
 		a = 2
 	}
 	return a
+}
+`,
+`
+package main
+
+next :: proc(v: ^int) -> int {
+	v^ += 0x10
+	return v^
+}
+
+classify :: proc(n: int) -> int {
+	if x := n * 3; x > 0x30 {
+		return x - 0x30
+	} else if y := x + n; y > 0x10 {
+		return y + x
+	} else if z := y - 1; z < 0 {
+		return z * x
+	} else {
+		return x + y + z
+	}
+}
+
+main :: proc() -> int {
+	@(static) seed := 0
+	r := 0
+	for i in seed - 2 ..< seed + 0x14 {
+		r += classify(i)
+	}
+
+	x := 0x100
+	if x := seed + 5; x != 0 {
+		r += x
+	}
+	r += x
+
+	counter := seed
+	if counter = next(&counter); counter == 0x10 {
+		r += 0x1000
+	}
+	if next(&counter); counter == 0x20 {
+		r += 0x2000
+	}
+	r += counter
+
+	if a := seed + 1; a > 0 {
+		if b := a * 2; b == 2 {
+			if a := b + 0x40; a == 0x42 {
+				r += a
+			}
+			r += a + b
+		}
+	}
+	return r
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	if x := 1; x > 0 {
+	} else if y := x; y > 0 {
+	}
+	return x + y
 }
 `,
 `
@@ -20612,6 +28499,340 @@ main :: proc() -> int {
 	}
 
 	return a
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	sum := 0
+	for i := 0; i < 6; i += 1 {
+		sum += i
+	}
+	for i := 3; i > 0; i -= 1 {
+		sum += i * 10
+	}
+	for i := 4; i < 4; i += 1 {
+		sum += 0x1000
+	}
+	return sum
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	i := 0
+	sum := 0
+	for i < 4 {
+		i += 1
+		if i == 2 do continue
+		sum += i
+	}
+	for ; i < 6; {
+		i += 1
+		sum += i
+	}
+	for ; ; i += 1 {
+		if i == 8 do break
+		sum += i
+	}
+	for j := 0; ; j += 1 {
+		if j == 3 do break
+		sum += j
+	}
+	for false {
+		sum += 0x1000
+	}
+	return sum + i
+}
+`,
+`
+package main
+
+step :: proc(i: int, calls: ^int) -> int {
+	calls^ += 1
+	return i + 1
+}
+
+main :: proc() -> int {
+	calls := 0
+	i := 0
+	sum := 0
+	for ; i < 8; i = step(i, &calls) {
+		if i == 1 do continue
+		if i == 5 do break
+		sum += i
+	}
+	return sum + calls * 10 + i * 100
+}
+`,
+`
+package main
+
+less :: proc(i: ^int) -> bool { return i^ < 4 }
+step :: proc(i: ^int) -> int { return i^ + 1 }
+
+main :: proc() -> int {
+	i := 0x20
+	sum := 0
+	for i := 0; less(&i); i = step(&i) {
+		j := i + 1
+		sum += j
+	}
+	for i := 0; i < 2; i += 1 {
+		i := 7
+		sum += i
+	}
+	return sum + i
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	sum := 0
+	outer: for i := 0; i < 4; i += 1 {
+		x := i + 10
+		for j := 0; j < 3; j += 1 {
+			y := x + j
+			switch j {
+			case 1:
+				if i == 2 do break outer
+				continue outer
+			case:
+				sum += y
+			}
+		}
+	}
+	return sum
+}
+`,
+`
+package main
+
+choose :: proc(n: int) -> int {
+	for i := 0; i < n; i += 1 {
+		return i + 7
+	}
+	return 3
+}
+
+main :: proc() -> int {
+	return choose(0) + choose(4)
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	sum := 0
+	for v, i in -3 ..< 4 {
+		sum += v * 10 + i
+	}
+	for v in 2 ..= 5 {
+		sum += v
+	}
+	for _, i in 8 ..< 11 {
+		sum += i * 100
+	}
+	return sum
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	lo := 5
+	hi := 3
+	sum := 0
+	for v in lo ..< lo {
+		sum += v + 0x1000
+	}
+	for v in lo ..< hi {
+		sum += v + 0x1000
+	}
+	for v in lo ..= hi {
+		sum += v + 0x1000
+	}
+	for v, i in lo ..= lo {
+		sum += v + i
+	}
+	return sum
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	lo: u64 = 0x8000_0000_0000_0000
+	hi := lo + 3
+	sum := 0
+	for v, i in lo ..< hi {
+		x: u64 = v - lo
+		y: int = i
+		sum += int(x) + y * 10
+	}
+	end: u8 = 4
+	for v in 1 ..< end {
+		x: u8 = v
+		sum += int(x)
+	}
+	for v in i8(-3) ..= 1 {
+		x: i8 = v
+		sum += int(x)
+	}
+	return sum
+}
+`,
+`
+package main
+
+bound :: proc(calls: ^int, value: int) -> int {
+	calls^ += 1
+	return value
+}
+
+main :: proc() -> int {
+	starts := 0
+	ends := 0
+	sum := 0
+	for v in bound(&starts, 2) ..< bound(&ends, 5) {
+		sum += v
+	}
+	hi := 3
+	for v in 0 ..= hi {
+		if v == 1 do hi = 4
+		sum += v
+	}
+	return sum + starts * 100 + ends * 10
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	sum := 0
+	outer: for v, i in 2 ..< 6 {
+		for j in 0 ..= 3 {
+			x := v + j
+			if j == 1 do continue outer
+			sum += x + i * 10
+		}
+	}
+	for v, i in 0 ..= 5 {
+		if v == 1 do continue
+		if v == 4 do break
+		sum += v + i
+	}
+	return sum
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	sum := 0
+	count := 0
+	for v in u8(0xfe) ..= u8(0xff) {
+		sum += int(v)
+		count += 1
+		if count > 3 do break
+		continue
+	}
+	for v in i8(0x7e) ..= i8(0x7f) {
+		sum += int(v)
+		count += 1
+		if count > 6 do break
+	}
+	for v, i in u64(0xffff_ffff_ffff_fffe) ..= u64(0xffff_ffff_ffff_ffff) {
+		sum += int(v & 0xff) + i
+		count += 1
+		if count > 9 do break
+	}
+	for v in i64(0x7fff_ffff_ffff_fffe) ..= i64(0x7fff_ffff_ffff_ffff) {
+		sum += int(v & 0xff)
+		count += 1
+		if count > 12 do break
+	}
+	return sum + count * 1000
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	n := 0x20
+	sum := 0
+	for n := 4; v, i in 1 ..= n {
+		sum += v + i
+	}
+	return sum + n
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	for i := 0; i; i += 1 {}
+	return 0
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	for i := 0; i < 1; i += 1 {}
+	return i
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	for i := 0; i < 1; i += step {
+		step := 1
+	}
+	return 0
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	for v in 1.0 ..< 3.0 {}
+	for v in false ..= true {}
+	for v in i32(0) ..< u32(3) {}
+	return 0
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	for v, i in 0 ..< 3 {
+		v = 1
+		i = 2
+	}
+	for v, i, extra in 0 ..< 3 {}
+	for &v in 0 ..< 3 {}
+	return 0
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	for n := 3; v, i in 0 ..< n {}
+	return n + v + i
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	#reverse for v in 0 ..< 3 {}
+	return 0
 }
 `,
 `
@@ -25791,16 +34012,12 @@ main :: proc() -> int {
 		r = r * 3 + shifts(i8(-85), n)
 		r = r * 3 + shifts(u16(42405), n)
 		r = r * 3 + shifts(i16(-21845), n)
-		// COMPILER BUG: wasm emits an out-of-range positive i32.const for u32(2779096485).
-		// r = r * 3 + shifts(u32(2779096485), n)
-		r = r * 3 + shifts(u32(1431655765), n)
+		r = r * 3 + shifts(u32(2779096485), n)
 		r = r * 3 + shifts(i32(-1431655765), n)
 		r = r * 3 + shifts(u64(11936128518282651045), n)
 		r = r * 3 + shifts(i64(-6148914691236517205), n)
 	}
-	// COMPILER BUG: ARM skips zero halfwords when materializing negative folded constants.
-	// return r
-	return r % 251
+	return r
 }
 `,
 `
@@ -25809,8 +34026,6 @@ package main
 opt_level :: "none"
 
 shifts :: proc(x: $T, n: $C) -> int {
-	// COMPILER BUG: shift counts other than uint are rejected by the frontend.
-	// return int(x << n) ~ int(x >> n)
 	return int(x << uint(n)) ~ int(x >> uint(n))
 }
 
@@ -25821,16 +34036,11 @@ main :: proc() -> int {
 	       shifts(i32(-21845), u16(65535)) +
 	       shifts(u64(2779096485), u32(63)) +
 	       shifts(i64(-1431655765), u32(64)) +
-	       // COMPILER BUG: u64((1 << 32) + 1) is rejected during constant folding.
-	       // COMPILER BUG: Odin truncates large counts to u32 for sub-64-bit shifts.
-	       // shifts(u32(165), u64((1 << 32) + 1)) + shifts(i32(-85), u64((1 << 32) + 1))
-	       shifts(u64(165), u64(4294967297)) +
-	       shifts(i64(-85), u64(4294967297)) +
+	       shifts(u64(165), u64((1 << 32) + 1)) +
+	       shifts(i64(-85), u64((1 << 32) + 1)) +
 	       shifts(u64(165), u64(4294967296)) +
 	       shifts(i64(-85), u64(18446744073709551615))
-	// COMPILER BUG: ARM skips zero halfwords when materializing negative folded constants.
-	// return r
-	return r % 251
+	return r
 }
 `,
 `
@@ -26474,6 +34684,35 @@ main :: proc() -> int {
 `
 package main
 
+Direct :: struct {
+	d: Direct,
+}
+
+Through_Union :: struct {
+	x: int,
+	u: Variant,
+}
+
+Variant :: union {
+	Through_Union,
+}
+
+Linked :: struct {
+	next: ^Linked,
+	v:    int,
+}
+
+main :: proc() -> int {
+	Local :: struct {
+		l: [2]Local,
+	}
+	l: Linked
+	return size_of(Linked) + l.v
+}
+`,
+`
+package main
+
 Vec :: struct($T: typeid) {
 	x: T,
 }
@@ -26558,8 +34797,6 @@ main :: proc() -> int {
 	z := s[s]
 	w := cast(int)1
 	v := +s
-	if q := 1; q > 0 {
-	}
 	switch r := 1; 2 {
 	case:
 	}
@@ -26798,6 +35035,72 @@ main :: proc() -> int {
 `
 package main
 
+pc8 :: proc(a, b: u8) -> u8 {
+	return intrinsics.count_ones(a + b)
+}
+
+pc16 :: proc(a, b: u16) -> u16 {
+	return intrinsics.count_ones(a + b)
+}
+
+pc32 :: proc(x: u32) -> u32 {
+	return intrinsics.count_ones(x)
+}
+
+pc64 :: proc(x: u64) -> u64 {
+	return intrinsics.count_ones(x)
+}
+
+pci8 :: proc(x: i8) -> i8 {
+	return intrinsics.count_ones(x)
+}
+
+pci16 :: proc(x: i16) -> i16 {
+	return intrinsics.count_ones(x)
+}
+
+pci32 :: proc(x: i32) -> i32 {
+	return intrinsics.count_ones(x)
+}
+
+pci64 :: proc(x: i64) -> i64 {
+	return intrinsics.count_ones(x)
+}
+
+main :: proc() -> int {
+	r := 0
+	r = r * 65 + int(pc8(0xf0, 0x20))
+	r = r * 65 + int(pc8(0xff, 0x00))
+	r = r * 65 + int(pc8(0x00, 0x00))
+	r = r * 65 + int(pc16(0xff00, 0x0200))
+	r = r * 65 + int(pc16(0xffff, 0x0000))
+	r = r * 65 + int(pc32(0x00000000))
+	r = r * 65 + int(pc32(0xffffffff))
+	r = r * 65 + int(pc32(0x80000001))
+	r = r * 65 + int(pc64(0x0000000000000000))
+	r = r * 65 + int(pc64(0xffffffffffffffff))
+	r = r * 65 + int(pc64(0x8000000100000001))
+	r = r * 65 + int(pci8(-0x01))
+	r = r * 65 + int(pci8(-0x80))
+	r = r * 65 + int(pci16(-0x01))
+	r = r * 65 + int(pci16(-0x8000))
+	r = r * 65 + int(pci32(-0x01))
+	r = r * 65 + int(pci32(0x0f0f0f0f))
+	r = r * 65 + int(pci64(-0x01))
+	r = r * 65 + int(pci64(-0x7fffffffffffffff - 1))
+
+	c8: u8 = 0xa5
+	c64: u64 = 0xdeadbeefcafebabe
+	ci16: i16 = -0x0100
+	r = r * 65 + int(intrinsics.count_ones(c8))
+	r = r * 65 + int(intrinsics.count_ones(c64))
+	r = r * 65 + int(intrinsics.count_ones(ci16))
+	return r
+}
+`,
+`
+package main
+
 main :: proc() -> int {
 	a: [16]u8 = {1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 	v := transmute(#simd[16]u8)a
@@ -26822,6 +35125,3123 @@ fill_sum :: proc(p: [^]u8, n: int) -> int {
 main :: proc() -> int {
 	a: [4]u8
 	return fill_sum(([^]u8)(&a[0]), 4)
+}
+`,
+`
+package main
+
+Stru :: struct {
+	x: int,
+	y: int,
+}
+
+Uni :: union {
+	u8,
+	int,
+}
+
+@(static) stru := Stru{1, 2}
+@(static) arr := [3]int{4, 2, 5}
+@(static) stru_arr := [2]Stru{{8, 7}, {9, 3}}
+@(static) uni: Uni = int(1)
+
+main :: proc() -> int {
+	return stru.x + stru.y + arr[1] + arr[2] + stru_arr[0].x + stru_arr[1].y + uni.(int)
+}
+`,
+`
+package main
+
+Pointers :: struct {
+	single: ^int,
+	multi:  [^]u8,
+	raw:    rawptr,
+}
+
+@(static) pointers := Pointers{cast(^int)uintptr(0x1230), cast([^]u8)uintptr(0x4560), rawptr(uintptr(0x7890))}
+@(static) zero: Pointers
+@(static) single: ^int
+@(static) multi: [^]u8
+@(static) raw: rawptr
+
+main :: proc() -> int {
+	address := uintptr(pointers.single)
+	converted := cast([^]u8)pointers.raw
+	matches := pointers.single == cast(^int)uintptr(0x1230) &&
+		pointers.multi != nil && uintptr(pointers.raw) == 0x7890
+	return int(address) + int(uintptr(converted)) + int(matches) +
+		int(single == nil) + int(nil == multi) + int(raw == nil) +
+		int(zero.single == nil) + int(zero.multi == nil) + int(zero.raw == nil)
+}
+`,
+`
+package main
+
+Views :: struct {
+	before: int,
+	items:  [2][]int,
+	empty:  []int,
+}
+
+@(static) views := Views{0x11, {[]int{0x20, 0x30}, []int{0x40, 0x50, 0x60}}, nil}
+
+main :: proc() -> int {
+	copy := views
+	copy.items[0][1] += 3
+	views.items[1][2] += 5
+	return views.before + views.items[0][1] + copy.items[1][2] +
+		len(copy.items[0]) + len(copy.items[1]) + len(views.empty) +
+		int(raw_data(views.empty) == nil)
+}
+`,
+`
+package main
+
+Record :: struct {
+	before: int,
+	text:   string,
+	after:  int,
+}
+
+@(static) texts := [3]string{"a\x62\x00cdef", "second", ""}
+@(static) record := Record{0x11, "_first_"[1:6], 0x22}
+@(static) substrings := [3]string{"a\x62\x00cdef"[1:5], ("abcdef"[1:5])[2:], "xyz"[3:]}
+@(static) matches := "a\x62\x00cdef"[1:5] == "b\x00cd"
+
+main :: proc() -> int {
+	copy := record
+	record.text = texts[1]
+	data := raw_data(texts[0])
+	return copy.before + copy.after + int(copy.text[0]) + int(record.text[1]) +
+		int(data[3]) + int(texts[0][2]) + len(texts[0]) + len(texts[2]) +
+		len(copy.text) + len(record.text) + int(substrings[0][3]) +
+		int(substrings[1][0]) + len(substrings[2]) + int(matches)
+}
+`,
+`
+package main
+
+Table :: struct {
+	before:    int,
+	callbacks: [3]proc(x: int) -> int,
+	after:     int,
+}
+
+@(static) table := Table{0x11, {
+	proc(x: int) -> int { return x + 3 },
+	proc(x: int) -> int { return x * 2 },
+	nil,
+}, 0x22}
+@(static) absent: proc(x: int) -> int
+
+main :: proc() -> int {
+	copy := table
+	result := table.callbacks[0](4) + copy.callbacks[1](5)
+	table.callbacks[0] = copy.callbacks[1]
+	return result + table.callbacks[0](6) + copy.callbacks[0](7) +
+		copy.before + copy.after + int(absent == nil) +
+		int(nil == copy.callbacks[2]) + int(table.callbacks[0] != nil)
+}
+`,
+`
+package main
+
+State :: struct {
+	value: ^int,
+	items: []int,
+	text:  string,
+}
+
+step :: proc() -> int {
+	@(static) state := State{nil, []int{2, 3}, "_abc_"[1:4]}
+	state.items[0] += 1
+	return state.items[0] + state.items[1] + int(state.text[1]) +
+		int(state.value == nil)
+}
+
+main :: proc() -> int {
+	first := step()
+	return first + step()
+}
+`,
+`
+package main
+
+pointer: ^int = cast(^int)uintptr(0x1230)
+value := pointer^
+
+main :: proc() -> int {
+	return value
+}
+`,
+`
+package main
+
+values := [2]int{1, 2}
+value := values[2]
+
+main :: proc() -> int {
+	return value
+}
+`,
+`
+package main
+
+values := [2]int{1, 2}
+view := values[1:3]
+
+main :: proc() -> int {
+	return len(view)
+}
+`,
+`
+package main
+
+value: int = 1
+address := uintptr(&value)
+
+main :: proc() -> int {
+	return int(address)
+}
+`,
+`
+package main
+
+// Odin rejects self-referential initializers, so its reference initializes at runtime.
+// pointer: rawptr = rawptr(&pointer)
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) pointer: rawptr
+} else {
+	pointer: rawptr = rawptr(&pointer)
+}
+
+main :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		pointer = rawptr(&pointer)
+	}
+
+	if pointer != rawptr(&pointer) do return -1
+	alias := cast(^rawptr)pointer
+	if alias^ != pointer do return -2
+	alias^ = nil
+	return int(pointer == nil) + int(alias == &pointer)
+}
+`,
+`
+package main
+
+Node :: struct {
+	next:  ^Node,
+	value: int,
+	field: ^int,
+	items: [3]int,
+	view:  []int,
+}
+
+// Odin rejects self-referential initializers, so its reference initializes at runtime.
+// root: Node = {&root, 0x12, &root.value, {0x20, 0x30, 0x40}, root.items[1:]}
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) root: Node
+	@(static) initial: int
+} else {
+	root: Node = {&root, 0x12, &root.value, {0x20, 0x30, 0x40}, root.items[1:]}
+	initial := root.next.value
+}
+
+main :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		root = Node{&root, 0x12, &root.value, {0x20, 0x30, 0x40}, root.items[1:]}
+		initial = root.next.value
+	}
+
+	if root.next != &root || root.field != &root.value do return -1
+	if len(root.view) != 2 || &root.view[0] != &root.items[1] do return -2
+	if initial != 0x12 do return -3
+	root.next.value += 3
+	root.field^ += 5
+	root.view[1] += 7
+	return initial + root.value + root.next.next.value + root.field^ +
+		root.items[2] + root.view[1] + len(root.view)
+}
+`,
+`
+package main
+
+Node :: struct {
+	value: int,
+	next:  ^Node,
+}
+
+// Odin rejects cyclic initializers, so its reference initializes at runtime.
+// left: Node = {0x12, &right}; right := Node{0x23, &left}
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) left: Node
+	@(static) right: Node
+	@(static) links: [2]^Node
+	@(static) initial: int
+} else {
+	left: Node = {0x12, &right}
+	right := Node{0x23, &left}
+	links := [2]^Node{&left, &right}
+	initial := left.next.next.value + right.next.next.value
+}
+
+main :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		left = Node{0x12, &right}
+		right = Node{0x23, &left}
+		links = {&left, &right}
+		initial = left.next.next.value + right.next.next.value
+	}
+
+	if left.next != &right || right.next != &left do return -1
+	if left.next.next != &left || right.next.next != &right do return -2
+	if links[0] != &left || links[1] != &right do return -3
+	if initial != 0x35 do return -4
+	links[0].next.value += 3
+	links[1].next.value += 5
+	return initial + left.value + right.value +
+		links[0].next.value + links[1].next.value
+}
+`,
+`
+package main
+
+Node :: struct {
+	next:  ^Node,
+	value: int,
+}
+
+main :: proc() -> int {
+	c := Node{nil, 0x3}
+	b := Node{&c, 0x20}
+	a := Node{&b, 0x100}
+	sum := 0
+	for p := &a; p != nil; p = p.next {
+		sum += p.value
+	}
+	return sum + size_of(Node)
+}
+`,
+`
+package main
+
+Outer :: struct {
+	inner: ^Inner,
+	x:     int,
+}
+
+Inner :: struct {
+	outer: Outer,
+	y:     int,
+}
+
+Left :: struct {
+	right: ^Right,
+	v:     int,
+}
+
+Right :: struct {
+	left: ^Left,
+	v:    int,
+}
+
+main :: proc() -> int {
+	i: Inner
+	i.outer = Outer{&i, 0x5}
+	i.y = 0x7
+	l := Left{nil, 0x10}
+	r := Right{&l, 0x20}
+	l.right = &r
+	return i.outer.inner.outer.x + i.y + l.right.left.v + r.left.right.v +
+		size_of(Inner) + size_of(Left)
+}
+`,
+`
+package main
+
+Tree :: struct {
+	child: ^Branch,
+	value: int,
+}
+
+Branch :: union {
+	Tree,
+	int,
+}
+
+walk :: proc(b: ^Branch) -> int {
+	switch v in b^ {
+	case Tree:
+		if v.child == nil do return v.value
+		return v.value + walk(v.child)
+	case int:
+		return v
+	}
+	return 0
+}
+
+main :: proc() -> int {
+	leaf: Branch = 0x30
+	mid: Branch = Tree{&leaf, 0x4}
+	root: Branch = Tree{&mid, 0x200}
+	return walk(&root) + size_of(Branch)
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	a: struct {
+		x: int,
+	}
+	b: struct {
+		x: int,
+	}
+	a = b
+	c: enum {
+		A,
+	}
+	d: enum {
+		A,
+	}
+	c = d
+	return a.x
+}
+`,
+`
+package main
+
+Foo :: struct {
+	a: u8,
+}
+
+first :: proc() -> int {
+	Foo :: struct {
+		x: int,
+	}
+	f := Foo{0x10}
+	return f.x + size_of(Foo)
+}
+
+second :: proc() -> int {
+	Foo :: struct {
+		x, y: int,
+		z:    u8,
+	}
+	f := Foo{1, 2, 3}
+	return f.x + f.y + int(f.z) + size_of(Foo)
+}
+
+main :: proc() -> int {
+	f := Foo{0x4}
+	return first() + second() + int(f.a) + size_of(Foo)
+}
+`,
+`
+package main
+
+boxed :: proc(v: $T) -> int {
+	Box :: struct {
+		value: T,
+		tag:   u8,
+	}
+	b := Box{v, 0x2}
+	return int(b.value) + int(b.tag) + size_of(Box)
+}
+
+main :: proc() -> int {
+	return boxed(int(0x10)) + boxed(u8(0x20)) + boxed(int(0x40))
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	Foo :: struct {
+		x: int,
+	}
+	helper :: proc() -> int {
+		Foo :: struct {
+			x, y: int,
+		}
+		inner :: proc() -> int {
+			Foo :: struct {
+				z: u8,
+			}
+			f := Foo{0x7}
+			return int(f.z) + size_of(Foo)
+		}
+		f := Foo{1, 2}
+		return f.x + f.y + inner() + size_of(Foo)
+	}
+	f := Foo{0x30}
+	return f.x + helper() + size_of(Foo)
+}
+`,
+`
+package main
+
+Vec :: struct($T: typeid) {
+	data: [4]T,
+	len:  int,
+}
+
+Foo :: struct {
+	x: int,
+}
+
+Node :: struct {
+	next: ^Node,
+}
+
+Shape :: union {
+	Foo,
+	Node,
+}
+
+Kind :: enum u8 {
+	A,
+	B,
+}
+
+boxed :: proc(v: $T) -> int {
+	Box :: struct {
+		value: T,
+	}
+	b: Box
+	s: string = b
+	return 0
+}
+
+local :: proc() -> int {
+	Foo :: struct {
+		x: int,
+	}
+	f: Foo
+	g: Outer_Foo = f
+	return 0
+}
+
+Outer_Foo :: Foo
+
+main :: proc() -> int {
+	helper :: proc() -> int {
+		Inner :: struct {
+			a: int,
+		}
+		i: Inner
+		s: string = i
+		return 0
+	}
+	v: Vec(int)
+	w: Vec(Foo)
+	w = v
+	s: string = v
+	n: Node
+	t: string = n.next
+	sh: Shape
+	u: string = sh
+	k: string = Kind.A
+	x: Vec(int) = w
+	literal := proc() -> int {
+		Lit :: struct {
+			a: int,
+		}
+		l: Lit
+		s: string = l
+		return 0
+	}
+	return boxed(int(1)) + boxed(f32(1)) + local() + helper() + literal()
+}
+`,
+`
+package main
+
+Vec :: struct($T: typeid) {
+	data: [4]T,
+	len:  int,
+}
+
+push :: proc(v: ^Vec($T), x: T) {
+	v.data[v.len] = x
+	v.len += 1
+}
+
+sum :: proc(v: Vec(int)) -> int {
+	return v.data[0] + v.data[1] + v.data[2] + v.data[3] + v.len
+}
+
+// the polymorphic T of the caller must not leak into the fields of Vec(u8)
+fill :: proc(x: $T) -> int {
+	v: Vec(u8)
+	push(&v, u8(x))
+	Pair :: struct($U: typeid) {
+		a: T,
+		b: U,
+	}
+	p := Pair(u8){x, 0x1}
+	return size_of(Vec(u8)) * 0x100 + size_of(Pair(u8)) + int(p.b) + int(v.data[0])
+}
+
+main :: proc() -> int {
+	a: Vec(int)
+	push(&a, 0x10)
+	push(&a, 0x20)
+	b: Vec(int) = a
+	push(&b, 0x3)
+	c: Vec(u8)
+	push(&c, 0x4)
+	return sum(a) + sum(b) + int(c.data[0]) + size_of(Vec(int)) +
+		size_of(Vec(u8)) + align_of(Vec(u8)) + fill(int(0x2)) + fill(u8(0x3))
+}
+`,
+`
+package main
+
+Color :: enum u8 {
+	Red,
+	Green = 0x4,
+	Blue,
+}
+
+Pixel :: struct {
+	color: Color,
+	alpha: u8,
+}
+
+Value :: union {
+	Color,
+	int,
+}
+
+pick :: proc(c: Color) -> int {
+	switch c {
+	case .Red:
+		return 0x1
+	case .Green:
+		return 0x10
+	case .Blue:
+		return 0x100
+	}
+	return 0
+}
+
+main :: proc() -> int {
+	c: Color = .Green
+	p := Pixel{.Blue, 0x7}
+	total := pick(c) + pick(p.color) + pick(.Red)
+	if c == .Green do total += 0x1000
+	if p.color != c do total += 0x2000
+	if Color.Red < Color.Blue do total += 0x4000
+	total += int(Color.Blue) + int(p.alpha)
+	back := Color(0)
+	if back == .Red do total += 0x8000
+	v: Value = Color.Green
+	switch x in v {
+	case Color:
+		total += int(x) * 0x10000
+	case int:
+		total += x
+	}
+	return total + size_of(Pixel)
+}
+`,
+`
+package main
+
+Circle :: struct {
+	r: int,
+}
+
+Rect :: struct {
+	w, h: int,
+}
+
+Shape :: union {
+	Circle,
+	Rect,
+}
+
+area :: proc(s: Shape) -> int {
+	switch v in s {
+	case Circle:
+		return 3 * v.r * v.r
+	case Rect:
+		return v.w * v.h
+	}
+	return 0
+}
+
+main :: proc() -> int {
+	a: Shape = Circle{2}
+	b: Shape = Rect{3, 4}
+	none: Shape
+	total := area(a) + area(b) + area(none)
+	c := a.(Circle)
+	total += c.r * 0x10
+	return total + size_of(Shape)
+}
+`,
+`
+package main
+
+Small :: struct {
+	a: i32,
+	b: i32,
+}
+
+Pair :: struct {
+	x: int,
+	y: f64,
+}
+
+Big :: struct {
+	a, b, c: int,
+}
+
+swap :: proc(s: Small) -> Small {
+	return Small{s.b, s.a}
+}
+
+scale :: proc(p: Pair, k: int) -> Pair {
+	return Pair{p.x * k, p.y * f64(k)}
+}
+
+grow :: proc(b: Big) -> Big {
+	return Big{b.a + 1, b.b + 2, b.c + 3}
+}
+
+main :: proc() -> int {
+	s := swap(Small{0x3, 0x5})
+	p := scale(Pair{0x2, 1.5}, 4)
+	b := grow(Big{0x10, 0x20, 0x30})
+	return int(s.a) * 0x10 + int(s.b) + p.x + int(p.y) + b.a + b.b + b.c
+}
+`,
+`
+package main
+
+Mode :: enum {
+	Off,
+	On = 0x3,
+}
+
+Point :: struct {
+	x, y: int,
+	mode: Mode,
+}
+
+Slot :: union {
+	Point,
+	int,
+}
+
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) origin: Point
+	@(static) mode: Mode
+	@(static) slot: Slot
+	@(static) other: Slot
+} else {
+	origin := Point{0x10, 0x20, .On}
+	mode: Mode = .On
+	slot: Slot = Point{0x1, 0x2, .Off}
+	other: Slot = int(0x40)
+}
+
+main :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		origin = Point{0x10, 0x20, .On}
+		mode = .On
+		slot = Point{0x1, 0x2, .Off}
+		other = int(0x40)
+	}
+
+	total := origin.x + origin.y + int(origin.mode) + int(mode)
+	p := slot.(Point)
+	total += p.x + p.y + other.(int)
+	origin.x += 1
+	mode = .Off
+	return total + origin.x + int(mode)
+}
+`,
+`
+package main
+
+My_Int :: distinct int
+My_F :: distinct f32
+My_B :: distinct bool
+My_S :: distinct string
+II :: distinct My_Int
+
+N :: 5
+STR :: "abc"
+
+add :: proc(a, b: My_Int) -> My_Int {
+	return a + b
+}
+
+main :: proc() -> int {
+	x: My_Int = 3
+	y: My_Int = N
+	z := x + y
+	z += 2
+	z = z * 2 - 1
+	w := -z
+	k := ~x
+	sh := x << 2
+	f: My_F = 1.5
+	f2 := f * 2
+	b: My_B = true
+	nb: My_B = !b
+	c := x < y
+	bb := b && nb
+	mixed := c && b
+	s: My_S = "hello"
+	s2: My_S = STR
+	r := 0
+	if b do r += 1
+	if bb do r += 0x100
+	if c do r += 2
+	if mixed do r += 0x10
+	ii := II(x)
+	back := int(ii)
+	r += len(s) + len(s2) + int(s[1]) + len(s[1:])
+	r += int(add(x, 4))
+	r += int(f2)
+	r += back
+	r += int(w) + int(k) + int(sh)
+	for i: My_Int = 0; i < 3; i += 1 {
+		r += int(i)
+	}
+	return r
+}
+`,
+`
+package main
+
+Vec :: struct {
+	x, y: int,
+}
+D_Vec :: distinct Vec
+DD_Vec :: distinct D_Vec
+Arr :: distinct [4]int
+Sl :: distinct []int
+Ptr :: distinct ^int
+MP :: distinct [^]int
+Kind :: enum {
+	A,
+	B = 4,
+	C,
+}
+D_Kind :: distinct Kind
+Shape :: union {
+	int,
+	Vec,
+}
+D_Shape :: distinct Shape
+F4 :: #simd[4]i32
+Big :: distinct [5]int
+
+Node :: distinct struct {
+	next:  ^Node,
+	value: int,
+}
+
+My_Int :: distinct int
+Var :: union {
+	int,
+	My_Int,
+}
+
+sum_big :: proc(b: Big) -> Big {
+	r := b
+	for &v in r do v *= 2
+	return r
+}
+
+mk :: proc(x: int) -> DD_Vec {
+	return DD_Vec{x, x + 1}
+}
+
+which :: proc(v: Var) -> int {
+	switch t in v {
+	case int:
+		return t
+	case My_Int:
+		return int(t) * 0x10
+	}
+	return -1
+}
+
+main :: proc() -> int {
+	r := 0
+	v := D_Vec{1, 2}
+	r += v.x + v.y
+	dv := mk(3)
+	r += dv.x * dv.y
+	p := Vec(dv)
+	r += p.x
+	q := DD_Vec(p)
+	r += q.y
+	a := Arr{1, 2, 3, 4}
+	for e in a do r += e
+	r += a[2] + len(a)
+	plain := cast([4]int)a
+	r += plain[3]
+	s := Sl(a[:])
+	r += len(s) + s[1]
+	s2 := s[1:]
+	r += s2[0]
+	x := 7
+	ptr := Ptr(&x)
+	ptr^ += 1
+	r += x
+	if ptr != nil do r += 1
+	mp := MP(&x)
+	r += mp[0]
+	k: D_Kind = .B
+	if k == .B do r += 0x20
+	r += int(k)
+	r += int(D_Kind.C)
+	sh: D_Shape = Vec{5, 6}
+	switch t in sh {
+	case int:
+		r += t
+	case Vec:
+		r += t.y
+	}
+	f := transmute(F4)[4]i32{1, 2, 3, 4}
+	g := f + f
+	arr := transmute([4]i32)g
+	r += int(arr[3])
+	big := sum_big(Big{1, 2, 3, 4, 5})
+	r += big[4]
+	n2 := Node{nil, 0x40}
+	n1 := Node{&n2, 0x1}
+	r += n1.next.value
+	r += which(int(3)) + which(My_Int(2))
+	return r
+}
+`,
+`
+package main
+
+My_Int :: distinct int
+My_F :: distinct f64
+Vec :: struct($T: typeid) {
+	x, y: T,
+}
+D_Vec :: distinct Vec(int)
+Left :: distinct struct {
+	right: ^Right,
+	v:     int,
+}
+Right :: distinct struct {
+	left: ^Left,
+	v:    int,
+}
+Pair :: distinct [2]My_Int
+
+LIMIT :: My_Int(0x10)
+DOUBLE :: LIMIT * 2 + 1
+HALF :: My_F(2.5)
+UNTYPED :: 7
+#assert(DOUBLE == 0x21)
+#assert(HALF * 2 == 5.0)
+
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) counter: My_Int
+	@(static) table: Pair
+	@(static) origin: D_Vec
+} else {
+	counter: My_Int = 3
+	table := Pair{4, 5}
+	origin := D_Vec{1, 2}
+}
+
+pick :: proc(a, b: $T) -> T {
+	return a < b ? b : a
+}
+
+swap :: proc(p: Pair) -> Pair {
+	return Pair{p[1], p[0]}
+}
+
+grow :: proc(v: D_Vec, by: My_Int) -> D_Vec {
+	return D_Vec{v.x + int(by), v.y * 2}
+}
+
+main :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		counter = 3
+		table = Pair{4, 5}
+		origin = D_Vec{1, 2}
+	}
+
+	r := 0
+	counter += LIMIT
+	r += int(counter)
+	arr: [DOUBLE]u8
+	r += len(arr)
+	u: My_Int = UNTYPED
+	r += int(u + UNTYPED)
+	f: My_F = UNTYPED
+	r += int(f + HALF)
+	r += int(pick(My_Int(3), 9))
+	s := swap(table)
+	r += int(s[0]) * 2 + int(s[1])
+	g := grow(origin, 4)
+	r += g.x + g.y
+	plain := Vec(int)(g)
+	r += plain.y
+	l := Left{nil, 1}
+	rr := Right{&l, 2}
+	l.right = &rr
+	r += l.right.left.right.v
+	return r
+}
+`,
+`
+package main
+
+Bits :: distinct u32
+Real :: distinct f32
+Flag :: distinct bool
+Name :: distinct string
+P :: struct {
+	x, y: int,
+}
+Q :: struct {
+	x, y: int,
+}
+D_P :: distinct P
+Mat :: distinct [2][2]int
+Shape :: union {
+	P,
+	D_P,
+}
+
+GREETING :: Name("hey")
+ORIGIN :: D_P{3, 4}
+when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+	@(static) greeting: Name
+	@(static) global_flag: Flag
+} else {
+	greeting := GREETING
+	global_flag: Flag = true
+}
+
+classify :: proc(s: Shape) -> int {
+	switch v in s {
+	case P:
+		return v.x
+	case D_P:
+		return v.y * 0x10
+	}
+	return 0
+}
+
+main :: proc() -> int {
+	when #config(TEST_NATIVE_GLOBAL_REFERENCE, true) {
+		greeting = GREETING
+		global_flag = true
+	}
+
+	r := 0
+	f := Real(1.0)
+	bits := transmute(Bits)f
+	if bits == 0x3f80_0000 do r += 1
+	back := transmute(Real)bits
+	if back == 1.0 do r += 2
+	raw := transmute(u32)back
+	if Bits(raw) == bits do r += 4
+	q := Q(P{5, 6})
+	r += q.x
+	dp := D_P(q)
+	r += dp.y
+	m := Mat{{1, 2}, {3, 4}}
+	plain := cast([2][2]int)m
+	r += plain[1][0] + m[1][1]
+	fl := Flag(r > 3)
+	for i := 0; fl; i += 1 {
+		r += 1
+		fl = Flag(i < 2)
+	}
+	r += 1 if global_flag else 0
+	n: Name = "hey"
+	#assert(GREETING == "hey" && GREETING != Name("nope"))
+	r += len(greeting) * 0x10
+	r += len(n[1:])
+	r += classify(P{2, 0}) + classify(D_P{0, 3})
+	c := ORIGIN
+	r += c.x * c.y
+	x: Bits = 0xf0
+	x |= 0x0f
+	x >>= 4
+	r += int(x)
+	return r
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	f := f64(-2.0)
+	bits := transmute(i64)f
+	g := transmute(f64)(bits + 0)
+	u := u32(0x4040_0000)
+	h := transmute(f32)u
+	r := 0
+	if bits == transmute(i64)u64(0xc000_0000_0000_0000) do r += 1
+	if g == -2.0 do r += 2
+	if h == 3.0 do r += 4
+	return r
+}
+`,
+`
+package main
+
+Var :: union {
+	int,
+	u8,
+}
+
+which :: proc(v: Var) -> int {
+	switch t in v {
+	case int:
+		return t
+	case u8:
+		return int(t) * 0x10
+	}
+	return 0x50
+}
+
+main :: proc() -> int {
+	x := int(3)
+	y := u8(2)
+	v: Var = x
+	return which(x) + which(y) + which(int(1)) + which(v)
+}
+`,
+`
+package main
+
+get :: proc(v: $T, x: struct {
+		a: int,
+	}, e: enum {
+		A,
+		B,
+	}) -> int {
+	return int(v) + x.a * (int(e) + 1)
+}
+
+main :: proc() -> int {
+	r := get(1, {2}, .A)
+	r += get(4, {5}, .B)
+	r += get(u8(7), {8}, .B)
+	r += get(u8(9), {1}, .A)
+	return r
+}
+`,
+`
+package main
+
+get :: proc(v: $T, x: struct {
+		a: int,
+	}) -> int {
+	return x.a
+}
+
+main :: proc() -> int {
+	r := get(1, {2})
+	r += get(3, "same instance")
+	r += get(u8(4), {5})
+	r += get(u8(6), "other instance")
+	return r
+}
+`,
+`
+package main
+
+My_Int :: distinct int
+Other :: distinct int
+My_Str :: distinct string
+Flag :: distinct bool
+P :: struct {
+	x, y: int,
+}
+Q :: struct {
+	y, x: int,
+}
+D_P :: distinct P
+TYPED :: int(5)
+TYPED_S : string : "x"
+
+main :: proc() -> int {
+	a: My_Int = 1
+	b: int = 2
+	a = b
+	b = a
+	c := a + b
+	o: Other = 3
+	o = a
+	t: My_Int = TYPED
+	s: My_Str = TYPED_S
+	f: Flag = true
+	plain := false
+	g: bool = f && plain
+	p := P{1, 2}
+	q := Q(p)
+	dp: D_P = p
+	ds := cast([]P)[]D_P{}
+	return int(a) + c
+}
+`,
+`
+package main
+
+A :: distinct A
+B :: distinct C
+C :: distinct B
+D :: distinct ^D
+E :: distinct [size_of(E)]int
+F :: distinct struct {
+	f: F,
+}
+P :: distinct proc(x: int)
+V :: struct($T: typeid) {
+	x: T,
+}
+D_V :: distinct V
+SIMD :: distinct #simd[4]i32
+INLINE :: [2]distinct int
+
+main :: proc() -> int {
+	L :: distinct L
+	x: distinct int
+	return 0
+}
+`,
+`
+package main
+
+U :: struct #raw_union {
+	a: u8,
+	b: u64,
+	c: [3]u32,
+}
+Small :: struct #raw_union {
+	a: u8,
+	b: [3]u8,
+}
+A2 :: struct #align(2) {
+	x: u64,
+	y: u8,
+}
+A32 :: struct #align(32) {
+	x: u64,
+	y: u8,
+}
+UA :: struct #raw_union #align(16) {
+	a: u8,
+	b: [3]u8,
+}
+P :: struct #packed {
+	a: u8,
+	b: u64,
+	c: u16,
+}
+PU :: struct #raw_union #packed {
+	a: u8,
+	b: u64,
+}
+E :: struct #align(8) {}
+G :: struct($T: typeid) #align(2 * align_of(T)) {
+	a: T,
+}
+Holder :: struct {
+	tag: u8,
+	u:   U,
+}
+
+#assert(size_of(U) == 16 && align_of(U) == 8)
+#assert(size_of(Small) == 3 && align_of(Small) == 1)
+#assert(size_of(A2) == 10 && align_of(A2) == 2)
+#assert(size_of(A32) == 32 && align_of(A32) == 32)
+#assert(size_of(UA) == 16 && align_of(UA) == 16)
+#assert(size_of(P) == 11 && align_of(P) == 1)
+#assert(size_of(PU) == 8 && align_of(PU) == 1)
+#assert(size_of(E) == 0 && align_of(E) == 8)
+#assert(size_of(G(u32)) == 8 && align_of(G(u32)) == 8)
+#assert(size_of(G(u16)) == 4 && align_of(G(u16)) == 4)
+#assert(size_of(Holder) == 24)
+#assert(size_of([3]U) == 48)
+
+main :: proc() -> int {
+	p := P{1, 0x0102_0304_0506_0708, 0x0a0b}
+	p.b += 1
+	r := int(p.a) + int(p.b & 0xff) + int(p.c)
+	g: G(u16)
+	g.a = 7
+	return r + int(g.a) + size_of(A2) + align_of(A32)
+}
+`,
+`
+package main
+
+F_Bits :: struct #raw_union {
+	f: f32,
+	u: u32,
+}
+D_Bits :: struct #raw_union {
+	f: f64,
+	u: u64,
+	h: [2]u32,
+}
+
+to_bits :: proc(f: f32) -> u32 {
+	b: F_Bits
+	b.f = f
+	return b.u
+}
+
+from_bits :: proc(u: u32) -> f32 {
+	b := F_Bits{u = u}
+	return b.f
+}
+
+main :: proc() -> int {
+	r := 0
+	if to_bits(1.0) == 0x3f80_0000 do r += 1
+	if to_bits(-2.0) == 0xc000_0000 do r += 2
+	if from_bits(0x4040_0000) == 3.0 do r += 4
+	r += size_of(F_Bits)
+
+	d: D_Bits
+	d.f = 1.0
+	if d.u == 0x3ff0_0000_0000_0000 do r += 8
+	if d.h[1] == 0x3ff0_0000 && d.h[0] == 0 do r += 0x10
+	d.h[0] = 1
+	if d.u == 0x3ff0_0000_0000_0001 do r += 0x20
+	d.u = 0xc000_0000_0000_0000
+	if d.f == -2.0 do r += 0x40
+	return r
+}
+`,
+`
+package main
+
+U :: struct #raw_union {
+	i: i32,
+	b: [4]u8,
+}
+Holder :: struct {
+	tag: u8,
+	u:   U,
+	us:  [2]U,
+}
+
+main :: proc() -> int {
+	h: Holder
+	h.tag = 3
+	h.u.i = 0x0403_0201
+	h.us[0].b[0] = 0xff
+	h.us[1].i = -1
+	r := int(h.tag) + int(h.u.b[0]) + int(h.u.b[3]) + int(h.us[0].i) + int(h.us[1].b[2])
+
+	arr: [3]U
+	for &e, i in arr do e.i = i32(i) * 0x100
+	for e in arr do r += int(e.b[1])
+	return r
+}
+`,
+`
+package main
+
+D :: struct #raw_union {
+	f: f64,
+	i: u64,
+}
+
+swap_d :: proc(d: D) -> D {
+	return D{i = d.i ~ 0x8000_0000_0000_0000}
+}
+
+Halves :: struct #raw_union {
+	wide:   u64,
+	halves: [2]u32,
+}
+// the bigger field is not the last one
+Mix :: struct #raw_union {
+	big:   [3]u32,
+	small: u16,
+}
+Wide :: struct #raw_union {
+	a: [3]u64,
+	b: u8,
+}
+Aligned :: struct #align(32) {
+	x: int,
+	y: f32,
+}
+Padded :: struct #align(16) {
+	x: u32,
+}
+Wrap :: struct {
+	u: Halves,
+	n: int,
+}
+
+flip :: proc(h: Halves) -> Halves {
+	return Halves{halves = {h.halves[1], h.halves[0]}}
+}
+
+mix :: proc(m: Mix) -> Mix {
+	r := m
+	r.big[2] += u32(r.small)
+	return r
+}
+
+wide :: proc(w: Wide) -> Wide {
+	r := w
+	r.a[2] = u64(r.b) + r.a[1]
+	return r
+}
+
+aligned :: proc(a: Aligned, k: int) -> Aligned {
+	return Aligned{a.x * k, a.y + 1}
+}
+
+padded :: proc(p: Padded, q: Padded) -> Padded {
+	return Padded{p.x * 0x10 + q.x}
+}
+
+wrap :: proc(w: Wrap) -> Wrap {
+	return Wrap{Halves{wide = w.u.wide << 4}, w.n + 1}
+}
+
+main :: proc() -> int {
+	r := 0
+	h := flip(Halves{wide = 0x0000_0002_0000_0001})
+	if h.wide == 0x0000_0001_0000_0002 do r += 1
+	m := mix(Mix{big = {0x1_0005, 2, 3}})
+	if m.big[2] == 8 && m.small == 5 do r += 2
+	w := wide(Wide{a = {5, 6, 7}})
+	if w.a[2] == 11 do r += 4
+	a := aligned(Aligned{3, 0.5}, 4)
+	if a.x == 12 && a.y == 1.5 do r += 8
+	wr := wrap(Wrap{Halves{wide = 0x10}, 9})
+	if wr.u.halves[0] == 0x100 && wr.n == 10 do r += 0x10
+	p := padded(Padded{3}, Padded{4})
+	if p.x == 0x34 do r += 0x20
+	if swap_d(D{f = 2.0}).f == -2.0 do r += 0x40
+	return r
+}
+`,
+`
+package main
+
+U :: struct #raw_union {
+	a: u8,
+	b: u32,
+}
+Pair :: struct {
+	x: U,
+	y: U,
+}
+
+make_u :: proc(x: u32) -> U {
+	return {b = x}
+}
+
+main :: proc() -> int {
+	z := U{}
+	u := U{a = 0xff}
+	p := Pair{x = {b = 0x10}, y = U{a = 2}}
+	g := make_u(0x0102_0304)
+	return int(z.b) + int(u.b) + int(p.x.a) + int(p.y.b) + int(g.a)
+}
+`,
+`
+package main
+
+H :: struct #align(3) {
+	a: u8,
+}
+I :: struct #align(0) {
+	a: u8,
+}
+J :: struct #align(true) {
+	a: u8,
+}
+K :: struct #packed #align(4) {
+	a: u8,
+}
+U :: struct #raw_union {
+	a: u8,
+	b: u64,
+}
+
+main :: proc() -> int {
+	c := U{a = 1, b = 2}
+	d := U{1}
+	_ = c
+	_ = d
+	return 0
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	b: u32
+	(^f32)(&b)^ = 1.0
+	return int(b)
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	f: f32
+	(^u32)(&f)^ = 0x4040_0000
+	return f == 3.0 ? 1 : 0
+}
+`,
+`
+package main
+
+bits :: proc(f: f64) -> u64 {
+	b: u64
+	(^f64)(&b)^ = f
+	return b
+}
+
+main :: proc() -> int {
+	return int(bits(2.0) >> 52)
+}
+`,
+`
+package main
+
+from_bits :: proc(u: u64) -> f64 {
+	f: f64
+	(^u64)(&f)^ = u
+	return f
+}
+
+main :: proc() -> int {
+	return from_bits(0xc000_0000_0000_0000) == -2.0 ? 1 : 0
+}
+`,
+`
+package main
+
+D :: struct {
+	f: f64,
+}
+
+twice :: proc(d: D) -> D {
+	return D{d.f * 2}
+}
+
+main :: proc() -> int {
+	return twice(D{2.0}).f == 4.0 ? 1 : 0
+}
+`,
+`
+package main
+
+Pair :: struct {
+	big: [2]f32,
+}
+
+sum :: proc(p: Pair) -> Pair {
+	r := p
+	r.big[1] += r.big[0]
+	return r
+}
+
+main :: proc() -> int {
+	return sum(Pair{{1, 2}}).big[1] == 3 ? 1 : 0
+}
+`,
+`
+package main
+
+Bits :: struct #raw_union {
+	f: f32,
+	u: u32,
+}
+
+main :: proc() -> int {
+	b: Bits
+	b.f = -2.0
+	return int(b.u >> 16)
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	r := 0
+	d: u64
+	(^f64)(&d)^ = 1.0
+	if d == 0x3ff0_0000_0000_0000 do r += 1
+	if (^[2]u32)(&d)[1] == 0x3ff0_0000 && (^[2]u32)(&d)[0] == 0 do r += 2
+	(^[2]u32)(&d)[0] = 1
+	if d == 0x3ff0_0000_0000_0001 do r += 4
+	return r
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	h: i32
+	h = 0x0403_0201
+	arr: [3]i32
+	for &e, i in arr do e = i32(i) * 0x100
+	r := int((^[4]u8)(&h)[3])
+	for &e in arr do r += int((^[4]u8)(&e)[1])
+	return r
+}
+`,
+`
+package main
+
+V :: union {
+	int,
+	bool,
+}
+
+bump :: proc(p: ^int) {
+	p^ += 0x100
+}
+
+pick :: proc(k: int) -> int {
+	switch k {
+	case 1:
+		x := 0x10
+		p := &x
+		p^ += 0x1
+		return x
+	case 2:
+		y := 0x20
+		bump(&y)
+		return y
+	}
+	return 0
+}
+
+main :: proc() -> int {
+	r := pick(1) + pick(2)
+	v: V = 3
+	switch t in v {
+	case int:
+		z := t
+		p := &z
+		p^ += 0x1000
+		bump(&z)
+		r += z
+	case bool:
+		w := 0x5
+		bump(&w)
+		r += w
+	}
+	return r & 0xffff
+}
+`,
+`
+package main
+
+Color :: enum {
+	Red,
+	Green = 3,
+	Blue,
+	Black = 7,
+}
+
+Colors :: bit_set[Color]
+
+combine :: proc(a, b: Colors) -> int {
+	r := 0
+	r = r * 0x100 + int(transmute(u8)(a + b))
+	r = r * 0x100 + int(transmute(u8)(a - b))
+	r = r * 0x100 + int(transmute(u8)(a & b))
+	r = r * 0x100 + int(transmute(u8)(a | b))
+	r = r * 0x100 + int(transmute(u8)(a ~ b))
+	r = r * 0x100 + int(transmute(u8)(a &~ b))
+	return r
+}
+
+compare :: proc(a, b: Colors) -> int {
+	r := 0
+	if a == b do r |= 0x01
+	if a != b do r |= 0x02
+	if a <= b do r |= 0x04
+	if a < b do r |= 0x08
+	if a >= b do r |= 0x10
+	if a > b do r |= 0x20
+	return r
+}
+
+membership :: proc(s: Colors, c: Color) -> int {
+	r := 0
+	if c in s do r |= 0x1
+	if c not_in s do r |= 0x2
+	return r
+}
+
+invert :: proc(s: Colors) -> Colors {
+	return ~s
+}
+
+main :: proc() -> int {
+	#assert(size_of(Colors) == 1)
+	#assert(Colors{.Red, .Blue} + Colors{.Green} == Colors{.Red, .Green, .Blue})
+	#assert(Colors{.Red, .Blue} - Colors{.Blue, .Black} == Colors{.Red})
+	#assert(Colors{.Red, .Blue} & Colors{.Blue, .Black} == Colors{.Blue})
+	#assert(Colors{.Red, .Blue} | Colors{.Black} == Colors{.Red, .Blue, .Black})
+	#assert(Colors{.Red, .Blue} ~ Colors{.Blue, .Black} == Colors{.Red, .Black})
+	#assert(Colors{.Red, .Blue} &~ Colors{.Red} == Colors{.Blue})
+	#assert(Colors{.Red} != Colors{.Blue})
+	#assert(Colors{.Red} <= Colors{.Red, .Blue} && Colors{.Red} < Colors{.Red, .Blue})
+	#assert(Colors{.Red} <= Colors{.Red} && !(Colors{.Red} < Colors{.Red}))
+	#assert(Colors{.Red, .Blue} >= Colors{.Blue} && Colors{.Red, .Blue} > Colors{.Blue})
+	#assert(!(Colors{.Red} >= Colors{.Blue}))
+	#assert(.Green in Colors{.Green} && .Red not_in Colors{.Green})
+	#assert(~Colors{.Red, .Green} == Colors{.Blue, .Black})
+
+	r := card(Colors{.Red, .Blue, .Black}) * 0x10 + card(Colors{})
+	r = r * 0x1000000 + combine({.Red, .Blue}, {.Blue, .Black})
+	r ~= combine({}, {.Green})
+	r = r * 0x40 + compare({.Red}, {.Red, .Blue})
+	r = r * 0x40 + compare({.Red, .Blue}, {.Red})
+	r = r * 0x40 + compare({.Blue}, {.Blue})
+	r = r * 0x40 + compare({.Green}, {.Blue})
+	r = r * 0x4 + membership({.Green, .Black}, .Black)
+	r = r * 0x4 + membership({.Green, .Black}, .Red)
+	r = r * 0x4 + membership({}, .Green)
+
+	s := Colors{.Red}
+	s += {.Blue}
+	s |= {.Black}
+	s -= {.Red}
+	s ~= {.Green}
+	s &= Colors{.Green, .Blue}
+	s &~= {.Green}
+	r = r * 0x100 + int(transmute(u8)s)
+	r = r * 0x100 + int(transmute(u8)invert(s))
+	r = r * 0x100 + int(transmute(u8)invert({}))
+	r = r * 0x10 + card(s) + card(invert(s)) * 0x4
+	return r
+}
+`,
+`
+package main
+
+Digits :: bit_set[3 ..< 10]
+Around :: bit_set[-2 ..= 5]
+Late :: bit_set[60 ..< 70]
+Nine :: bit_set[0 ..= 8]
+Huge :: bit_set[0 ..< 64]
+
+digits :: proc(a, b: int) -> Digits {
+	return Digits{3, a, b}
+}
+
+around :: proc(a: int) -> Around {
+	return {a, -2, a + 1}
+}
+
+late :: proc(a: int) -> Late {
+	return {a, 69}
+}
+
+huge :: proc(a, b: int) -> Huge {
+	return {a, b}
+}
+
+tests :: proc(s: Digits, e: int) -> int {
+	r := 0
+	if e in s do r |= 0x1
+	if e not_in s do r |= 0x2
+	if s <= (Digits{3, 5, 9}) do r |= 0x4
+	if s > (Digits{3}) do r |= 0x8
+	return r
+}
+
+main :: proc() -> int {
+	#assert(size_of(Digits) == 1)
+	#assert(size_of(Around) == 1)
+	#assert(size_of(Late) == 2)
+	#assert(size_of(Nine) == 2)
+	#assert(size_of(Huge) == 8)
+	#assert(~Digits{3, 5} == Digits{4, 6, 7, 8, 9})
+	#assert(4 in Digits{4} && 9 not_in Digits{4})
+	#assert(Around{-2, 5} - Around{5} == Around{-2})
+
+	r := card(~Digits{}) * 0x100 + card(~Huge{})
+	r = r * 0x100 + int(transmute(u8)digits(5, 9))
+	r = r * 0x100 + int(transmute(u8)around(0))
+	r = r * 0x100 + int(transmute(u8)around(4))
+	r = r * 0x10000 + int(transmute(u16)late(61))
+	r ~= int(transmute(u64)huge(63, 0) >> 0x30)
+	r ~= int(transmute(u64)huge(0x20, 7))
+	r = r * 0x10 + tests(digits(5, 9), 5)
+	r = r * 0x10 + tests(digits(4, 9), 6)
+	r = r * 0x10 + tests(Digits{3}, 3)
+	r = r * 0x100 + int(transmute(u8)~digits(4, 4))
+	r = r * 0x100 + int(transmute(u16)~Nine{8})
+	r = r * 0x10 + card(digits(6, 7)) + card(huge(1, 1))
+	return r
+}
+`,
+`
+package main
+
+Color :: enum u8 {
+	Red = 2,
+	Green,
+	Blue = 6,
+	Black,
+}
+
+Colors :: bit_set[Color]
+Digits :: bit_set[3 ..< 10]
+Around :: bit_set[-2 ..= 5]
+Huge :: bit_set[0 ..< 64]
+
+colors :: proc(s: Colors) -> int {
+	r := 0
+	for c in s {
+		r = r * 0x10 + int(c)
+	}
+	return r
+}
+
+digits :: proc(s: Digits) -> int {
+	r := 0
+	for d in s {
+		if d == 7 do continue
+		if d > 8 do break
+		r = r * 0x10 + d
+	}
+	return r
+}
+
+around :: proc(s: Around) -> int {
+	r := 0
+	for e in s {
+		r = r * 0x10 + e + 2
+	}
+	return r
+}
+
+huge :: proc(s: Huge) -> int {
+	r := 0
+	for e in s {
+		r = r * 0x40 + e
+	}
+	return r
+}
+
+nested :: proc(a: Digits, b: Colors) -> int {
+	r := 0
+	for d in a {
+		for c in b {
+			r += d * int(c)
+		}
+	}
+	return r
+}
+
+main :: proc() -> int {
+	r := colors({.Red, .Blue, .Black})
+	r = r * 0x1000 + colors({})
+	r = r * 0x1000 + digits({3, 6, 7, 8, 9})
+	r ~= around({-2, 0, 5}) << 0x10
+	r ~= huge({0, 0x21, 63}) << 0x8
+	r ~= nested({3, 4}, {.Green, .Black})
+	return r
+}
+`,
+`
+package main
+
+Color :: enum {
+	Red,
+	Green = 3,
+	Blue,
+	Black = 7,
+}
+
+Colors :: bit_set[Color]
+Wide :: bit_set[Color; u16]
+Narrow :: bit_set[0 ..< 4; u32]
+PRIMARY :: Colors{.Red, .Green, .Blue}
+
+Pixel :: struct {
+	mask:  Colors,
+	wide:  Wide,
+	small: Narrow,
+	tag:   u8,
+}
+
+@(static) g_colors := Colors{.Green, .Black}
+@(static) g_wide: Wide
+
+paint :: proc(p: ^Pixel, c: Color) {
+	p.mask += {c}
+	p.wide |= {c}
+	p.small ~= {3}
+}
+
+pack :: proc(p: Pixel) -> int {
+	r := int(transmute(u8)p.mask)
+	r = r * 0x10000 + int(transmute(u16)p.wide)
+	r = r * 0x100 + int(transmute(u32)p.small)
+	return r * 0x100 + int(p.tag)
+}
+
+main :: proc() -> int {
+	#assert(size_of(Wide) == 2 && align_of(Wide) == 2)
+	#assert(size_of(Narrow) == 4)
+	#assert(size_of(Pixel) == 12)
+
+	p := Pixel{mask = {.Red}, small = {1}, tag = 0x5a}
+	paint(&p, .Blue)
+	paint(&p, .Black)
+	r := pack(p)
+
+	g_colors += {.Red}
+	g_colors -= {.Black}
+	g_wide = transmute(Wide)u16(0x88)
+	r = r * 0x100 + int(transmute(u8)g_colors)
+	r ~= int(transmute(u16)g_wide) << 0x10
+
+	c := PRIMARY
+	c &= transmute(Colors)u8(0x19)
+	z: Colors
+	z ~= {.Black}
+	r = r * 0x100 + int(transmute(u8)c)
+	r = r * 0x100 + int(transmute(u8)z)
+	if .Black in g_wide do r += 0x1
+	if PRIMARY <= g_colors do r += 0x2
+	return r
+}
+`,
+`
+package main
+
+Color :: enum {
+	Red,
+	Green,
+}
+
+Colors :: bit_set[Color]
+Wide :: bit_set[0 ..< 65]
+Tight :: bit_set[0 ..< 10; u8]
+Floats :: bit_set[f32]
+
+main :: proc() -> int {
+	s := Colors{.Red}
+	x := u8(s)
+	y := Colors{1}
+	z := 3 in s
+	o := bit_set[0 ..< 4]{5}
+	return card(x)
+}
+`,
+`
+package main
+
+Small :: bit_set[0 ..< 8]
+Mid :: bit_set[0 ..< 16]
+Big :: bit_set[0 ..< 32]
+
+card8 :: proc(s: Small) -> int {
+	return card(s)
+}
+
+card16 :: proc(s: Mid) -> int {
+	return card(s)
+}
+
+card32 :: proc(s: Big) -> int {
+	return card(s)
+}
+
+card8_to_u16 :: proc(s: Small) -> u16 {
+	return u16(card(s))
+}
+
+pc8_int :: proc(x: u8) -> int {
+	return int(intrinsics.count_ones(x))
+}
+
+pc8_u32 :: proc(x: u8) -> u32 {
+	return u32(intrinsics.count_ones(x))
+}
+
+pc16_int :: proc(x: u16) -> int {
+	return int(intrinsics.count_ones(x))
+}
+
+pc16_u8 :: proc(x: u16) -> u8 {
+	return u8(intrinsics.count_ones(x))
+}
+
+pc32_int :: proc(x: u32) -> int {
+	return int(intrinsics.count_ones(x))
+}
+
+pc32_u8 :: proc(x: u32) -> u8 {
+	return u8(intrinsics.count_ones(x))
+}
+
+pc32_u16 :: proc(x: u32) -> u16 {
+	return u16(intrinsics.count_ones(x))
+}
+
+pci8_i64 :: proc(x: i8) -> i64 {
+	return i64(intrinsics.count_ones(x))
+}
+
+pc8_store :: proc(x: u8, buf: ^[4]u8, i: int) {
+	buf[i] = intrinsics.count_ones(x)
+}
+
+main :: proc() -> int {
+	r := 0
+	r = r * 65 + card8(transmute(Small)u8(0xa5))
+	r = r * 65 + card8(transmute(Small)u8(0xff))
+	r = r * 65 + card16(transmute(Mid)u16(0xf00f))
+	r = r * 65 + card16(transmute(Mid)u16(0xffff))
+	r = r * 65 + card32(transmute(Big)u32(0x80000001))
+	r = r * 65 + card32(transmute(Big)u32(0xffffffff))
+	r = r * 65 + int(card8_to_u16(transmute(Small)u8(0x7e)))
+	r = r * 65 + pc8_int(0xf1)
+	r = r * 65 + int(pc8_u32(0x81))
+	r = r * 65 + pc16_int(0xfffe)
+	r = r * 65 + int(pc16_u8(0x0f0f))
+	r = r * 65 + pc32_int(0xdeadbeef)
+	r = r * 65 + int(pc32_u8(0xffffffff))
+	r = r * 65 + int(pc32_u16(0x00ff00ff))
+	r = r * 65 + int(pci8_i64(-0x01))
+
+	buf := [4]u8{0x11, 0x22, 0x33, 0x44}
+	pc8_store(0xff, &buf, 1)
+	pc8_store(0x03, &buf, 2)
+	r ~= int(transmute(u32)buf) << 0x10
+	return r
+}
+`,
+`
+package main
+
+Kind :: enum u8 {
+	Zero,
+	One,
+	Two,
+	Seven = 7,
+}
+
+Signed_Kind :: enum i8 {
+	Neg = -2,
+	Pos = 1,
+}
+
+Flags :: bit_field u32 {
+	low:   u8   | 3,
+	small: i16  | 5,
+	on:    bool | 1,
+	kind:  Kind | 3,
+	high:  u32  | 20,
+}
+
+Mixed :: bit_field u16 {
+	sk:   Signed_Kind | 2,
+	n:    i8          | 4,
+	b:    bool        | 2,
+	rest: u16         | 8,
+}
+
+Full :: bit_field u16 {
+	all: u16 | 16,
+}
+
+Wide :: bit_field u64 {
+	lo:  u32 | 31,
+	mid: i64 | 30,
+	hi:  u8  | 3,
+}
+
+Tiny :: bit_field i8 {
+	a: i8 | 4,
+	b: u8 | 4,
+}
+
+#assert(size_of(Flags) == 4 && align_of(Flags) == 4)
+#assert(size_of(Mixed) == 2 && size_of(Full) == 2)
+#assert(size_of(Wide) == 8 && align_of(Wide) == 8)
+#assert(size_of(Tiny) == 1)
+
+mix :: proc(r: int, v: int) -> int {
+	return r * 0x100 + (v & 0xff)
+}
+
+read_flags :: proc(f: Flags) -> int {
+	r := int(f.low)
+	r = mix(r, int(f.small))
+	r = mix(r, int(f.on))
+	r = mix(r, int(f.kind))
+	return r ~ int(f.high) << 0x20
+}
+
+read_mixed :: proc(m: Mixed) -> int {
+	r := int(m.sk)
+	r = mix(r, int(m.n))
+	r = mix(r, int(m.b))
+	return mix(r, int(m.rest))
+}
+
+main :: proc() -> int {
+	r := read_flags(transmute(Flags)u32(0xabcd_efed))
+	r ~= read_flags(transmute(Flags)u32(0x0000_0c7b)) * 0x3
+	r ~= read_mixed(transmute(Mixed)u16(0xa5e2)) << 0x8
+	r ~= read_mixed(transmute(Mixed)u16(0x01b1))
+
+	full := transmute(Full)u16(0xfedc)
+	r ~= int(full.all) << 0x4
+
+	w := transmute(Wide)u64(0xdead_beef_1234_5678)
+	r ~= int(w.lo) ~ int(w.mid) << 0x3 ~ int(w.hi) << 0x30
+	w = transmute(Wide)u64(0x4000_0000_8000_0000)
+	r ~= int(w.mid) << 0x1
+
+	t := transmute(Tiny)i8(-0x37)
+	r ~= int(t.a) << 0x10 ~ int(t.b) << 0x18
+	return r
+}
+`,
+`
+package main
+
+Kind :: enum u8 {
+	Zero,
+	One,
+	Two,
+	Seven = 7,
+}
+
+Flags :: bit_field u32 {
+	low:   u8   | 3,
+	small: i16  | 5,
+	on:    bool | 1,
+	kind:  Kind | 3,
+	high:  u32  | 20,
+}
+
+Byte :: bit_field u8 {
+	lo: u8 | 4,
+	hi: i8 | 4,
+}
+
+Wide :: bit_field u64 {
+	lo:  u32 | 31,
+	mid: i64 | 30,
+	hi:  u8  | 3,
+}
+
+pair :: proc(a, b: int) -> (u8, i16) {
+	return u8(a), i16(b)
+}
+
+main :: proc() -> int {
+	f: Flags
+	f.low = 5
+	f.small = -3
+	f.on = true
+	f.kind = .Seven
+	f.high = 0xabcde
+	r := int(transmute(u32)f)
+
+	wide := u8(0xff)
+	f.low = wide
+	big_small, big_high := i16(0x7ff1), u32(0x1234_5678)
+	f.small = big_small
+	f.high = big_high
+	r = r * 0x3 ~ int(transmute(u32)f)
+
+	f.low += 0x6
+	f.small -= 0x3
+	f.high *= 0x3
+	f.high |= 0x10
+	f.on = !f.on
+	r = r * 0x3 ~ int(transmute(u32)f)
+
+	f.low, f.small = u8(f.small), i16(f.low)
+	r = r * 0x3 ~ int(transmute(u32)f)
+
+	f.low, f.small = pair(0x1f, -0x9)
+	r = r * 0x3 ~ int(transmute(u32)f)
+
+	b: Byte
+	for i in 0 ..< 0x15 {
+		b.lo += 0x3
+		b.hi -= 0x5
+		r = r * 0x5 + int(transmute(u8)b) + int(b.hi)
+	}
+
+	w: Wide
+	w.mid = -1
+	w.hi = 0x5
+	r ~= int(transmute(u64)w) >> 0x4
+	w.lo = 0x7fff_ffff
+	w.mid >>= 0x2
+	r ~= int(transmute(u64)w)
+	return r
+}
+`,
+`
+package main
+
+Reg :: bit_field u16 {
+	mode:  u8   | 3,
+	delta: i8   | 6,
+	en:    bool | 1,
+	id:    u16  | 6,
+}
+
+Device :: struct {
+	tag:  u8,
+	reg:  Reg,
+	regs: [3]Reg,
+	tail: u32,
+}
+
+@(static) g_reg: Reg
+@(static) g_device: Device
+@(static) g_init := Reg{mode = 0x5, id = 0x2a}
+
+poke :: proc(r: ^Reg, mode: u8, delta: i8) {
+	r.mode = mode
+	r^.delta = delta
+	r.id += 0x7
+	r.en = !r.en
+}
+
+poke_device :: proc(d: ^Device, i: int) {
+	d.reg.delta -= 0x11
+	d.regs[i].mode = u8(i) + 0x2
+	d.regs[i].id = u16(i) * 0x9
+	poke(&d.regs[(i + 1) % 3], 0x6, -0x4)
+}
+
+bits :: proc(r: Reg) -> int {
+	return int(transmute(u16)r)
+}
+
+main :: proc() -> int {
+	r: Reg
+	poke(&r, 0x3, -0x1f)
+	acc := bits(r)
+
+	p := &r
+	p.delta = 0x15
+	p^.mode |= 0x4
+	acc = acc * 0x3 ~ bits(r)
+
+	d: Device
+	d.tag = 0xaa
+	d.tail = 0xdead_beef
+	for i in 0 ..< 3 do poke_device(&d, i)
+	acc = acc * 0x3 ~ bits(d.reg)
+	for reg in d.regs {
+		acc = acc * 0x3 ~ bits(reg) + int(reg.delta)
+	}
+	acc = acc * 0x3 ~ int(d.tag) ~ int(d.tail)
+
+	arr: [4]Reg
+	for &a, i in arr {
+		a.id = u16(i) + 0x30
+		a.delta = i8(i) - 0x2
+	}
+	arr[2].en = true
+	for a in arr do acc = acc * 0x5 + bits(a)
+
+	g_reg.delta = -0x20
+	g_reg.id = 0x3f
+	poke(&g_reg, 0x1, 0x1f)
+	g_device.regs[1].mode = 0x7
+	g_device.reg.id = g_init.id + 0x1
+	acc = acc * 0x7 ~ bits(g_reg) ~ bits(g_device.regs[1]) << 0x10
+	acc = acc * 0x7 ~ bits(g_device.reg) + int(g_init.mode)
+
+	@(static) counter: Reg
+	for _ in 0 ..< 0x5 {
+		counter.id += 0xd
+		counter.delta -= 0x9
+	}
+	return acc * 0x7 ~ bits(counter)
+}
+`,
+`
+package main
+
+Kind :: enum i8 {
+	Neg = -2,
+	Pos = 1,
+}
+
+Packet :: bit_field u32 {
+	ver:   u8   | 4,
+	kind:  Kind | 2,
+	adj:   i16  | 7,
+	flag:  bool | 1,
+	len:   u32  | 18,
+}
+
+Pair :: bit_field u8 {
+	a: u8 | 4,
+	b: u8 | 4,
+}
+
+HEADER :: Packet{ver = 0x9, kind = .Neg, adj = -0x31, flag = true, len = 0x2_abcd}
+EMPTY :: Packet{}
+
+#assert(HEADER.ver == 0x9)
+#assert(HEADER.kind == .Neg)
+#assert(HEADER.adj == -0x31)
+#assert(HEADER.flag)
+#assert(HEADER.len == 0x2_abcd)
+
+make_packet :: proc(ver: u8, adj: i16, len: u32) -> Packet {
+	return Packet{ver = ver, kind = .Pos, adj = adj, len = len}
+}
+
+swap :: proc(p: Pair) -> Pair {
+	return Pair{a = p.b, b = p.a}
+}
+
+main :: proc() -> int {
+	h := HEADER
+	r := int(transmute(u32)h)
+	r = r * 0x3 + int(HEADER.adj) + int(HEADER.len)
+
+	p := make_packet(0x1f, -0x99, 0x7_ffff)
+	r = r * 0x3 ~ int(transmute(u32)p)
+	r = r * 0x3 ~ int(p.adj) ~ int(p.kind)
+
+	q := make_packet(0x3, -0x2, 0x10)
+	if p == q do r += 0x1
+	q.ver = 0xf
+	q.adj = 0x3f
+	q.len = 0x3_ffff
+	if p == q do r += 0x10
+	if p != h do r += 0x100
+
+	x := Pair{a = 0x5}
+	x.b = x.a + 0x6
+	y := swap(x)
+	r = r * 0x5 + int(transmute(u8)y) + int(y.a)
+
+	raw := u32(0x8765_4321)
+	t := transmute(Packet)raw
+	r = r * 0x3 ~ int(t.adj) ~ int(t.len) << 0x8
+	t = Packet(raw >> 0x4)
+	r = r * 0x3 ~ int(u32(t)) ~ int(i64(t))
+	wide := 0x1234
+	small := Pair{a = 0x9}
+	r = r * 0x3 ~ int(Pair(wide).b) ~ int(u16(small))
+	e := EMPTY
+	if e == EMPTY do r += 0x1000
+	if (x == Pair{b = 0xb, a = 0x5}) do r += 0x2000
+
+	vals := [3]Packet{HEADER, p, {ver = 0x2, flag = true}}
+	for v in vals {
+		r = r * 0x7 + int(v.ver) + int(v.adj) + int(v.flag)
+	}
+	return r
+}
+`,
+`
+package main
+
+Kind :: enum u8 {
+	A,
+	B,
+}
+
+Good :: bit_field u16 {
+	a: u8   | 3,
+	k: Kind | 2,
+}
+
+Too_Wide_Field :: bit_field u32 {
+	a: u8 | 9,
+}
+
+Too_Wide_Total :: bit_field u8 {
+	a: u8 | 5,
+	b: u8 | 4,
+}
+
+Float_Field :: bit_field u32 {
+	a: f32 | 9,
+}
+
+Array_Backing :: bit_field [4]u8 {
+	a: u8 | 3,
+}
+
+Zero_Size :: bit_field u32 {
+	a: u8 | 0,
+}
+
+Bool_Backing :: bit_field bool {
+	a: bool | 1,
+}
+
+main :: proc() -> int {
+	g: Good
+	p := &g.a
+	g.a = 0x8
+	o := Good{0x1, .B}
+	q := Good{c = 0x1}
+	w := Good{a = 0x9}
+	if g < g do return 1
+	return int(g.c)
+}
+`,
+`
+package main
+
+Tagged :: struct {
+	a:    int "json:\"a\"",
+	b, c: u8 "x\ty",
+	d:    u16,
+}
+
+Plain :: struct {
+	a:    int,
+	b, c: u8,
+	d:    u16,
+}
+
+Tagged_Union :: struct #raw_union {
+	whole: u32 "whole",
+	half:  u16 "half",
+}
+
+Tagged_Bits :: bit_field u16 {
+	lo:  u8   | 4 "lo",
+	mid: u8   | 7 "mid\x41",
+	on:  bool | 1,
+}
+
+Pair :: struct($T: typeid) {
+	first:  T "first",
+	second: T "second",
+}
+
+main :: proc() -> int {
+	t := Tagged{0x10, 0x2, 0x3, 0x400}
+	p := Plain{0x10, 0x2, 0x3, 0x400}
+	#assert(size_of(Tagged) == size_of(Plain))
+
+	u: Tagged_Union
+	u.whole = 0x1234_5678
+
+	bits := Tagged_Bits{lo = 0x5, mid = 0x41, on = true}
+	bits.mid += 1
+
+	pair := Pair(u16){0x7, 0x8}
+	return(
+		t.a + int(t.b) + int(t.c) + int(t.d) - p.a - int(p.d) +
+		int(u.half) +
+		int(bits.lo) + int(bits.mid) + int(bits.on) +
+		int(pair.first) * 0x10 + int(pair.second) \
+	)
+}
+`,
+`
+package main
+
+Raw :: struct {
+	a: int "t",
+	b: u8 "a\\n",
+}
+
+Quoted :: struct {
+	a: int "\x74",
+	b: u8 "a\x5cn",
+}
+
+Raw_Union :: struct #raw_union {
+	whole: u32 "w",
+	half:  u16,
+}
+
+Quoted_Union :: struct #raw_union {
+	whole: u32 "\u0077",
+	half:  u16,
+}
+
+Pair :: struct($T: typeid) {
+	first:  T "first",
+	second: T "second",
+}
+
+Int_Pair :: struct {
+	first:  int "first",
+	second: int "second",
+}
+
+main :: proc() -> int {
+	q := Quoted(Raw{0x10, 0x2})
+	u := Quoted_Union(Raw_Union{whole = 0x30})
+	ip := Int_Pair(Pair(int){0x400, 0x500})
+	return q.a + int(q.b) + int(u.whole) + ip.first + ip.second
+}
+`,
+`
+package main
+
+Raw :: struct {
+	a: int "a\\n",
+}
+
+Quoted :: struct {
+	a: int "a\n",
+}
+
+Untagged :: struct {
+	a: int,
+}
+
+Pair :: struct($T: typeid) {
+	first: T "first",
+}
+
+Other_Pair :: struct {
+	first: int "second",
+}
+
+Raw_Union :: struct #raw_union {
+	whole: u32 "w",
+}
+
+Other_Union :: struct #raw_union {
+	whole: u32 "v",
+}
+
+Bad_Escape :: struct {
+	a: int "\q",
+}
+
+Bad_Bits :: bit_field u8 {
+	a: u8 | 3 "\q",
+}
+
+main :: proc() -> int {
+	q := Quoted(Raw{1})
+	n := Untagged(Raw{1})
+	o := Other_Pair(Pair(int){1})
+	u := Other_Union(Raw_Union{whole = 1})
+	e: Bad_Escape
+	b: Bad_Bits
+	return q.a + n.a + o.first + int(u.whole) + e.a + int(b.a)
+}
+`,
+`
+package main
+
+mh8 :: proc(a, b: u8) -> u8 {
+	return intrinsics.fixed_point_mul(a + 1, b, 8)
+}
+
+mh16 :: proc(a, b: u16) -> u16 {
+	return intrinsics.fixed_point_mul(a, b + 1, 16)
+}
+
+mh32 :: proc(a, b: u32) -> u32 {
+	return intrinsics.fixed_point_mul(a, b, 32)
+}
+
+mh64 :: proc(a, b: u64) -> u64 {
+	return intrinsics.fixed_point_mul(a, b, 64)
+}
+
+mh8_wide :: proc(a, b: u8) -> u64 {
+	return u64(intrinsics.fixed_point_mul(a, b, 8))
+}
+
+mh16_wide :: proc(a, b: u16) -> u64 {
+	return u64(intrinsics.fixed_point_mul(a, b, 16))
+}
+
+fix32 :: proc(a, b: u32) -> u32 {
+	return intrinsics.fixed_point_mul(a, b, 13)
+}
+
+fix64 :: proc(a, b: u64) -> u64 {
+	return intrinsics.fixed_point_mul(a, b, 37)
+}
+
+trivia :: proc(a: u64) -> u64 {
+	z, o: u64 = 0, 1
+	return intrinsics.fixed_point_mul(a, z, 64) + intrinsics.fixed_point_mul(o, a, 64)
+}
+
+main :: proc() -> int {
+	vals := [10]u64 {
+		0x0000000000000000,
+		0x0000000000000001,
+		0x00000000000000ff,
+		0x0000000000008000,
+		0x000000000000ffff,
+		0x00000000deadbeef,
+		0x00000000ffffffff,
+		0x8000000000000000,
+		0xffffffffffffffff,
+		0x123456789abcdef0,
+	}
+
+	r := 0
+	for a in vals {
+		for b in vals {
+			r = r * 31 + int(mh8(u8(a), u8(b)))
+			r = r * 31 + int(mh16(u16(a), u16(b)))
+			r = r * 31 + int(mh32(u32(a), u32(b)))
+			r = r * 31 + int(mh64(a, b))
+			r = r * 31 + int(mh8_wide(u8(a), u8(b)))
+			r = r * 31 + int(mh16_wide(u16(a), u16(b)))
+			r = r * 31 + int(fix32(u32(a), u32(b)))
+			r = r * 31 + int(fix64(a, b))
+		}
+		r = r * 31 + int(trivia(a))
+	}
+
+	c8: u8 = 0xc8
+	c16: u16 = 0xfffe
+	c32: u32 = 0xfffffffe
+	c64: u64 = 0xdeadbeefcafebabe
+	r = r * 31 + int(intrinsics.fixed_point_mul(c8, 0xfa, 8))
+	r = r * 31 + int(intrinsics.fixed_point_mul(c16, 0xfffd, 16))
+	r = r * 31 + int(intrinsics.fixed_point_mul(c32, 0xffffffff, 32))
+	r = r * 31 + int(intrinsics.fixed_point_mul(c64, 0x123456789abcdef0, 64))
+	r = r * 31 + int(intrinsics.fixed_point_mul(c64, 0xffffffffffffffff, 64))
+	r = r * 31 + int(intrinsics.fixed_point_mul(c64, 0x123456789abcdef0, 21))
+	return r
+}
+`,
+`
+package main
+
+add :: proc(a, b: u128) -> u128 {
+	return a + b
+}
+
+sub :: proc(a, b: i128) -> i128 {
+	return a - b
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+main :: proc() -> int {
+	vals := [6]u128 {
+		0x0,
+		0x1,
+		0xffff_ffff_ffff_ffff,
+		0x1_0000_0000_0000_0000,
+		0x8000_0000_0000_0000_0000_0000_0000_0000,
+		0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff,
+	}
+
+	r := 0
+	for a in vals {
+		for b in vals {
+			r = r * 31 + fold(add(a, b))
+			r = r * 31 + fold(u128(sub(i128(a), i128(b))))
+		}
+	}
+
+	x: u128 = 0xffff_ffff_ffff_ffff
+	x += 1
+	y: i128 = 0
+	y -= 1
+	z := -i128(x)
+	w := ~x
+	r = r * 31 + fold(x) + fold(u128(y)) + fold(u128(z)) + fold(w)
+	return r
+}
+`,
+`
+package main
+
+cmp_s :: proc(a, b: i128) -> int {
+	return int(a < b) | int(a <= b) << 1 | int(a > b) << 2 | int(a >= b) << 3 | int(a == b) << 4 | int(a != b) << 5
+}
+
+cmp_u :: proc(a, b: u128) -> int {
+	return int(a < b) | int(a <= b) << 1 | int(a > b) << 2 | int(a >= b) << 3 | int(a == b) << 4 | int(a != b) << 5
+}
+
+main :: proc() -> int {
+	vals := [8]u128 {
+		0x0,
+		0x1,
+		0x8000_0000_0000_0000,
+		0xffff_ffff_ffff_ffff,
+		0x5_0000_0000_0000_0001,
+		0x5_ffff_ffff_ffff_ffff,
+		0x8000_0000_0000_0000_0000_0000_0000_0000,
+		0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff,
+	}
+
+	r := 0
+	for a in vals {
+		for b in vals {
+			r = r * 7 + cmp_s(i128(a), i128(b))
+			r = r * 7 + cmp_u(a, b)
+		}
+	}
+
+	big: u128 = 0x7_0000_0000_0000_0000
+	switch big {
+	case 0x7:
+		r += 1
+	case 0x7_0000_0000_0000_0000:
+		r += 2
+	case:
+		r += 3
+	}
+	if big > 0xffff_ffff_ffff_ffff do r += 5
+	return r
+}
+`,
+`
+package main
+
+shl :: proc(a: u128, n: uint) -> u128 {
+	return a << n
+}
+
+shr :: proc(a: i128, n: uint) -> i128 {
+	return a >> n
+}
+
+shru :: proc(a: u128, n: uint) -> u128 {
+	return a >> n
+}
+
+shw :: proc(a: u128, n: u128) -> u128 {
+	return a << n ~ a >> n
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+consts :: proc(a: u128) -> int {
+	s := i128(a)
+	r := fold(a << 0) + fold(a << 1) + fold(a << 63) + fold(a << 64) + fold(a << 65) + fold(a << 127) + fold(a << 128)
+	r = r * 31 + fold(a >> 0) + fold(a >> 1) + fold(a >> 63) + fold(a >> 64) + fold(a >> 65) + fold(a >> 127) + fold(a >> 128)
+	r = r * 31 + fold(u128(s >> 0)) + fold(u128(s >> 1)) + fold(u128(s >> 63)) + fold(u128(s >> 64))
+	r = r * 31 + fold(u128(s >> 65)) + fold(u128(s >> 127)) + fold(u128(s >> 128))
+	return r
+}
+
+main :: proc() -> int {
+	vals := [3]u128 {
+		0x8000_0000_0000_0001_8000_0000_0000_0001,
+		0x7123_4567_89ab_cdef_fedc_ba98_7654_3210,
+		0x1,
+	}
+	counts := [10]uint{0, 1, 63, 64, 65, 127, 128, 129, 200, 0xffff_ffff_ffff_ffff}
+
+	r := 0
+	for a in vals {
+		for n in counts {
+			r = r * 31 + fold(shl(a, n))
+			r = r * 31 + fold(u128(shr(i128(a), n)))
+			r = r * 31 + fold(shru(a, n))
+		}
+		r = r * 31 + fold(shw(a, 3)) + fold(shw(a, 0x1_0000_0000_0000_0000))
+		r = r * 31 + consts(a)
+	}
+
+	x: i128 = -5
+	x <<= 70
+	x >>= 3
+	y: u128 = 0x1234
+	y <<= 100
+	y >>= 90
+	r = r * 31 + fold(u128(x)) + fold(y)
+	return r
+}
+`,
+`
+package main
+
+mul :: proc(a, b: i128) -> i128 {
+	return a * b
+}
+
+mulu :: proc(a, b: u128) -> u128 {
+	return a * b
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+main :: proc() -> int {
+	vals := [7]i128 {
+		0x0,
+		0x1,
+		-0x1,
+		0xffff_ffff_ffff_ffff,
+		-0x1234_5678_9abc_def0_1234,
+		0x7fff_ffff_ffff_ffff_ffff_ffff_ffff_ffff,
+		0x3_0000_0000_0000_0007,
+	}
+
+	r := 0
+	for a in vals {
+		for b in vals {
+			r = r * 31 + fold(u128(mul(a, b)))
+			r = r * 31 + fold(mulu(u128(a), u128(b)))
+		}
+	}
+
+	x: u128 = 0xdead_beef_cafe_babe
+	x *= x
+	x *= 0x1_0000_0001
+	r = r * 31 + fold(x)
+
+	p, q: u128 = 0x1_0000_0000_0000_0003, 0x5
+	for _ in 0 ..< 6 do p, q = q, p * q + 1
+	r = r * 31 + fold(p) + fold(q) * 3
+	for v in vals do r = r * 31 + fold(u128(v * v))
+	return r
+}
+`,
+`
+package main
+
+Pair :: struct {
+	tag: u8,
+	v:   i128,
+	w:   u128,
+}
+
+swap_halves :: proc(x: u128) -> u128 {
+	h := transmute([2]u64)x
+	return transmute(u128)[2]u64{h[1], h[0]}
+}
+
+main :: proc() -> int {
+	x: i128 = -2
+	h := transmute([2]u64)x
+	b := transmute([16]u8)u128(0x0f0e_0d0c_0b0a_0908_0706_0504_0302_0100)
+	r := int(h[0] & 0xff) + int(h[1] >> 60) + int(b[3]) * 3 + int(b[15]) * 5
+	r = r * 31 + size_of(i128) + align_of(u128) * 2 + size_of(Pair) * 3 + align_of(Pair) * 5
+	r = r * 31 + int(u64(swap_halves(0x1_0000_0000_0000_0002)))
+	p := Pair{3, -7, 0x9_0000_0000_0000_0000}
+	q := p
+	q.v += 1
+	r = r * 31 + int(u64(q.v)) + int(u64(q.w >> 64)) + int(q.tag)
+	return r
+}
+`,
+`
+package main
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+widen :: proc(v: u64) -> int {
+	r := fold(u128(u8(v))) + fold(u128(i8(v))) * 3
+	r = r * 31 + fold(u128(u16(v))) + fold(u128(i16(v))) * 3
+	r = r * 31 + fold(u128(u32(v))) + fold(u128(i32(v))) * 3
+	r = r * 31 + fold(u128(v)) + fold(u128(i64(v))) * 3
+	r = r * 31 + fold(u128(uint(v))) + fold(u128(int(v))) * 3 + fold(u128(uintptr(v))) * 5
+	r = r * 31 + fold(u128(i128(i8(v)))) + fold(u128(i128(i64(v)))) * 3
+	r = r * 31 + fold(u128(i128(u8(v)))) + fold(u128(i128(bool(v != 0)))) * 3
+	return r
+}
+
+narrow :: proc(w: i128) -> int {
+	r := int(u8(w)) + int(i8(w)) * 3 + int(u16(w)) * 5 + int(i16(w)) * 7
+	r = r * 31 + int(u32(w)) + int(i32(w)) * 3 + int(u64(w)) * 5 + int(i64(w)) * 7
+	r = r * 31 + int(uint(w)) + int(uintptr(w)) * 3 + int(bool(w)) * 5 + int(bool(u128(w))) * 7
+	r = r * 31 + int(u8(u128(w))) + int(i32(u128(w))) * 3
+	return r
+}
+
+main :: proc() -> int {
+	vals := [6]u64 {
+		0x0,
+		0x7f,
+		0x80,
+		0xffff_8000,
+		0x8000_0000_0000_0000,
+		0xffff_ffff_ffff_ffff,
+	}
+	wides := [5]i128 {
+		0x0,
+		-0x1,
+		0x1_0000_0000_0000_0000,
+		-0x1234_5678_9abc_def0_8765_4321,
+		0x7fff_ffff_ffff_ffff_8000_0000_0000_0080,
+	}
+
+	r := 0
+	for v in vals do r = r * 31 + widen(v)
+	for w in wides do r = r * 31 + narrow(w)
+	return r
+}
+`,
+`
+package main
+
+BIG :: u128(0xfedc_ba98_7654_3210_0123_4567_89ab_cdef)
+NEG :: i128(-0x1_0000_0000_0000_0001)
+SUM :: BIG + 1 << 100
+
+@(static) counter: u128 = 0xffff_ffff_ffff_ffff
+@(static) table := [3]i128{-1, 0x1_0000_0000_0000_0000, NEG}
+
+Acc :: struct {
+	lo:  u8,
+	sum: u128,
+	all: [2]i128,
+}
+
+Small :: struct {
+	v: i128,
+}
+
+bump :: proc(acc: ^Acc, by: u128) {
+	acc.sum += by
+	acc.all[1] -= i128(by)
+}
+
+pair :: proc(a: u128, b: i128) -> (u128, i128) {
+	return a + 1, b - 1
+}
+
+many :: proc(a, b, c, d: i128, e: u8) -> i128 {
+	return a + b * 2 + c * 3 + d * 4 + i128(e)
+}
+
+wrap :: proc(v: i128) -> Small {
+	return Small{v * 3}
+}
+
+pick :: proc(c: bool, a, b: u128) -> u128 {
+	return c ? a : b
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+main :: proc() -> int {
+	counter += 1
+	table[2] += 5
+
+	acc: Acc
+	acc.all = {NEG, 0}
+	bump(&acc, BIG)
+	bump(&acc, counter)
+
+	a, b := pair(BIG, NEG)
+	s := wrap(-0x5_0000_0000_0000_0003)
+	arr: [4]u128
+	for i in 0 ..< 4 do arr[i] = u128(i) << u128(i * 40)
+
+	r := fold(counter) + fold(u128(table[2])) * 3 + fold(SUM) * 5
+	r = r * 31 + fold(acc.sum) + fold(u128(acc.all[0])) + fold(u128(acc.all[1]))
+	r = r * 31 + fold(a) + fold(u128(b)) + fold(u128(s.v))
+	r = r * 31 + fold(u128(many(NEG, 0x7, -0x9_0000_0000_0000_0000, 0x3, 0xff)))
+	r = r * 31 + fold(arr[0] + arr[1] + arr[2] + arr[3])
+	r = r * 31 + fold(pick(true, BIG, 0)) + fold(pick(false, BIG, 9)) * 3
+	return r
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	A :: i128(-0x25)
+	B :: i128(0x7)
+	#assert(A / B == -5)
+	#assert(A % B == -2)
+	#assert(A %% B == 5)
+	#assert(u128(0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff) / 3 == 0x5555_5555_5555_5555_5555_5555_5555_5555)
+	#assert(u128(0xffff_ffff_ffff_ffff) + 1 == 0x1_0000_0000_0000_0000)
+	#assert(i128(-1) >> 127 == -1 && i128(-1) >> 200 == -1)
+	#assert(u128(1) << 127 == 0x8000_0000_0000_0000_0000_0000_0000_0000)
+	#assert(i128(-0x8000_0000_0000_0000_0000_0000_0000_0000) < i128(0x7fff_ffff_ffff_ffff_ffff_ffff_ffff_ffff))
+	#assert(u128(0x8000_0000_0000_0000_0000_0000_0000_0000) > u128(0x7fff_ffff_ffff_ffff_ffff_ffff_ffff_ffff))
+	#assert(~u128(0) == 0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff)
+	#assert(i128(i64(-3)) == -3 && u128(u64(0xffff_ffff_ffff_ffff)) == 0xffff_ffff_ffff_ffff)
+	#assert(i128(-1) * i128(-1) == 1)
+	#assert(f64(u128(1) << 100) == 1267650600228229401496703205376.0)
+	#assert(i128(-1208925819614629174706176.0) == -(1 << 80))
+	C :: 1 << 100
+	c: u128 = C
+	d := i128(C >> 36)
+	big := [2]u128{1 << 70, C}
+	e := big[1] >> 99
+	return int(c >> 98) + int(d >> 60) * 3 + int(big[0] >> 68) * 5 + int(e) * 7
+}
+`,
+`
+package main
+
+div :: proc(a, b: i128) -> i128 {
+	return a / b
+}
+
+rem :: proc(a, b: i128) -> i128 {
+	return a % b
+}
+
+divu :: proc(a, b: u128) -> u128 {
+	return a / b
+}
+
+remu :: proc(a, b: u128) -> u128 {
+	return a % b
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+main :: proc() -> int {
+	vals := [6]i128 {
+		0x1,
+		-0x1,
+		0x7,
+		-0x3_0000_0000_0000_0005,
+		0x1234_5678_9abc_def0_0fed_cba9_8765_4321,
+		-0x8000_0000_0000_0000_0000_0000_0000_0000,
+	}
+
+	r := 0
+	for a in vals {
+		for b in vals {
+			r = r * 31 + fold(u128(div(a, b)))
+			r = r * 31 + fold(u128(rem(a, b)))
+			r = r * 31 + fold(divu(u128(a), u128(b)))
+			r = r * 31 + fold(remu(u128(a), u128(b)))
+		}
+	}
+
+	x: u128 = 0xffff_ffff_ffff_ffff_ffff_ffff_ffff_ffff
+	x /= 0x1_0000_0000
+	x %= 0x1_0000_0000_0000_0007
+	y: i128 = -0x100_0000_0000_0000_0000
+	y /= 3
+	y %= 0x7_0000_0000_0001
+	r = r * 31 + fold(x) + fold(u128(y))
+	return r
+}
+`,
+`
+package main
+
+to_f64 :: proc(a: i128) -> f64 {
+	return f64(a)
+}
+
+to_f32 :: proc(a: u128) -> f32 {
+	return f32(a)
+}
+
+from_f64 :: proc(a: f64) -> i128 {
+	return i128(a)
+}
+
+from_f32 :: proc(a: f32) -> u128 {
+	return u128(a)
+}
+
+fold :: proc(x: u128) -> int {
+	return int(u64(x) ~ u64(x >> 64) * 3)
+}
+
+main :: proc() -> int {
+	ints := [5]i128 {
+		0x0,
+		-0x1,
+		0x1_0000_0000_0000_0001,
+		-0x1234_5678_9abc_def0_0fed_cba9_8765,
+		0x7fff_ffff_ffff_ffff_ffff_ffff_ffff_ffff,
+	}
+	floats := [5]f64{0.0, -1.5, 18446744073709551616.0, -3.25e30, 1.0e38}
+
+	r := 0
+	for a in ints {
+		r = r * 31 + int(to_f64(a) / 1.0e20)
+		r = r * 31 + int(f64(to_f32(u128(a))) / 1.0e20)
+		r = r * 31 + int(u64(transmute(u64)to_f64(a) >> 40))
+	}
+	for f in floats {
+		r = r * 31 + fold(u128(from_f64(f)))
+		if f >= 0 do r = r * 31 + fold(from_f32(f32(f)))
+	}
+
+	w: u128 = 0xffff_ffff_ffff_ffff_ffff
+	g := f64(w)
+	h := u128(g * 4)
+	r = r * 31 + int(g / 1.0e10) + fold(h)
+	return r
+}
+`,
+`
+package main
+
+Wide_Enum :: enum i128 {
+	A,
+}
+
+Wide_Set :: bit_set[0 ..< 100; u128]
+
+Wide_Bits :: bit_field u128 {
+	a: u8 | 8,
+}
+
+main :: proc() -> int {
+	too_big: i128 = 0x8000_0000_0000_0000_0000_0000_0000_0001
+	too_wide: u128 = 0x1_0000_0000_0000_0000_0000_0000_0000_0000
+	not_int: int = 0x1_0000_0000_0000_0000
+	arr: [4]int
+	idx: i128 = 1
+	v := arr[idx]
+	for i in idx ..< 4 {
+	}
+	c := intrinsics.count_ones(u128(3))
+	return v
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	@(static) v: u8 = 10
+	return int(v + v * v - v & v ~ v | v)
 }
 `,
 `#load("../fuzz/crashes/0092546c2ab7b49f.odin")`,
@@ -27226,6 +38646,129 @@ main :: proc() -> int {
 `#load("../fuzz/crashes/regalloc_ioob.odin")`,
 }
 IS_FUZZ := []bool{
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
+false,
 false,
 false,
 false,

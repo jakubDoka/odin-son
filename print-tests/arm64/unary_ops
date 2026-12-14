@@ -1,0 +1,1470 @@
+=========== OPT LEVEL: none-quick ===========
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+test_not_reg:
+    uxtb w0, w0
+    movz x1, #0
+    cmp w0, w1
+    cset w0, eq
+    ret
+test_not_i8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    movz x2, #0
+    cmp w1, w2
+    cset w1, eq
+    strb w1, [x0]
+    mov x0, x1
+    ret
+test_bitnot_reg:
+    mvn x0, x0
+    ret
+test_neg_reg:
+    neg x0, x0
+    ret
+test_bitnot_reg_u8:
+    uxtb w0, w0
+    mvn w0, w0
+    uxtb w0, w0
+    uxtb w0, w0
+    ret
+main:
+    sub sp, sp, #208
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    str x24, [xzr, #40]
+    str x25, [xzr, #48]
+    str x26, [xzr, #56]
+    str x27, [xzr, #64]
+    str x28, [xzr, #72]
+    stp x29, x30, [xzr, #80]
+    movn x0, #4
+    add x1, sp, #168
+    strb w0, [x1]
+    movz x0, #200
+    add x1, sp, #169
+    strb w0, [x1]
+    movn x0, #999
+    add x1, sp, #170
+    strh w0, [x1]
+    movz x0, #40000
+    add x1, sp, #172
+    strh w0, [x1]
+    movn x0, #34463
+    movk x0, #65534, lsl #16
+    add x1, sp, #174
+    str w0, [x1]
+    movz x0, #34464
+    movk x0, #1, lsl #16
+    add x1, sp, #178
+    str w0, [x1]
+    movn x0, #57599
+    movk x0, #64010, lsl #16
+    add x1, sp, #182
+    str x0, [x1]
+    movz x0, #57600
+    movk x0, #1525, lsl #16
+    add x1, sp, #190
+    str x0, [x1]
+    movz x0, #0
+    bl 0xffffffa8
+    mov x19, x0
+    movz x0, #1
+    bl 0xffffffa8
+    mov x20, x0
+    movz x0, #123
+    bl 0xffffffdc
+    mov x21, x0
+    movz x0, #123
+    bl 0xffffffec
+    mov x22, x0
+    add x0, sp, #168
+    bl 0x248
+    mov x23, x0
+    add x0, sp, #169
+    bl 0x264
+    mov x24, x0
+    add x0, sp, #170
+    bl 0x280
+    mov x25, x0
+    add x0, sp, #172
+    bl 0x29c
+    mov x26, x0
+    add x0, sp, #174
+    bl 0x2b8
+    mov x27, x0
+    add x0, sp, #178
+    bl 0x2cc
+    mov x28, x0
+    add x0, sp, #182
+    bl 0x2e0
+    mov x29, x0
+    add x0, sp, #190
+    bl test_bitnot u16
+    str x0, [xzr, #96]
+    movz x0, #7
+    bl 0xffffffe4
+    str x0, [xzr, #104]
+    add x0, sp, #168
+    bl 0x308
+    str x0, [xzr, #112]
+    add x0, sp, #169
+    bl test_bitnot u32
+    str x0, [xzr, #120]
+    add x0, sp, #170
+    bl 0x340
+    str x0, [xzr, #128]
+    add x0, sp, #172
+    bl 0x35c
+    str x0, [xzr, #136]
+    add x0, sp, #174
+    bl 0x378
+    str x0, [xzr, #144]
+    add x0, sp, #178
+    bl 0x38c
+    str x0, [xzr, #152]
+    add x0, sp, #182
+    bl 0x3a0
+    str x0, [xzr, #160]
+    add x0, sp, #190
+    bl test_neg u16
+    uxtb w1, w19
+    uxtb w2, w20
+    add x1, x1, x2
+    add x1, x1, x21
+    add x1, x1, x22
+    add x1, x1, x23
+    add x1, x1, x24
+    add x1, x1, x25
+    add x1, x1, x26
+    add x1, x1, x27
+    add x1, x1, x28
+    add x1, x1, x29
+    ldr x2, [xzr, #96]
+    add x1, x1, x2
+    ldr x2, [xzr, #104]
+    add x1, x1, x2
+    ldr x2, [xzr, #112]
+    add x1, x1, x2
+    ldr x2, [xzr, #120]
+    add x1, x1, x2
+    ldr x2, [xzr, #128]
+    add x1, x1, x2
+    ldr x2, [xzr, #136]
+    add x1, x1, x2
+    ldr x2, [xzr, #144]
+    add x1, x1, x2
+    ldr x2, [xzr, #152]
+    add x1, x1, x2
+    ldr x2, [xzr, #160]
+    add x1, x1, x2
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldr x24, [xzr, #40]
+    ldr x25, [xzr, #48]
+    ldr x26, [xzr, #56]
+    ldr x27, [xzr, #64]
+    ldr x28, [xzr, #72]
+    ldp x29, x30, [xzr, #80]
+    add sp, sp, #208
+    ret
+test_bitnot i8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    mvn w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    invalid
+    ret
+test_bitnot u8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    mvn w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    uxtb w0, w1
+    ret
+test_bitnot i16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    mvn w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    invalid
+    ret
+test_bitnot u16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    mvn w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    uxth w0, w1
+    ret
+test_bitnot i32:
+    ldr w1, [x0]
+    mvn w1, w1
+    str w1, [x0]
+    sxtw x0, w1
+    ret
+test_bitnot u32:
+    ldr w1, [x0]
+    mvn w1, w1
+    str w1, [x0]
+    mov w0, w1
+    ret
+test_bitnot i64:
+    mov x1, x0
+    ldr x0, [x1]
+    mvn x0, x0
+    str x0, [x1]
+    ret
+test_bitnot u64:
+    mov x1, x0
+    ldr x0, [x1]
+    mvn x0, x0
+    str x0, [x1]
+    ret
+test_neg i8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    neg w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    invalid
+    ret
+test_neg u8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    neg w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    uxtb w0, w1
+    ret
+test_neg i16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    neg w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    invalid
+    ret
+test_neg u16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    neg w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    uxth w0, w1
+    ret
+test_neg i32:
+    ldr w1, [x0]
+    neg w1, w1
+    str w1, [x0]
+    sxtw x0, w1
+    ret
+test_neg u32:
+    ldr w1, [x0]
+    neg w1, w1
+    str w1, [x0]
+    mov w0, w1
+    ret
+test_neg i64:
+    mov x1, x0
+    ldr x0, [x1]
+    neg x0, x0
+    str x0, [x1]
+    ret
+test_neg u64:
+    mov x1, x0
+    ldr x0, [x1]
+    neg x0, x0
+    str x0, [x1]
+    ret
+=========== OPT LEVEL: none ===========
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+test_not_reg:
+    uxtb w1, w0
+    movz x0, #0
+    cmp w1, w0
+    cset w0, eq
+    ret
+test_not_i8:
+    ldrb w1, [x0]
+    uxtb w2, w1
+    movz x1, #0
+    cmp w2, w1
+    cset w2, eq
+    strb w2, [x0]
+    mov x0, x2
+    ret
+test_bitnot_reg:
+    mvn x0, x0
+    ret
+test_neg_reg:
+    neg x0, x0
+    ret
+test_bitnot_reg_u8:
+    uxtb w0, w0
+    mvn w0, w0
+    uxtb w0, w0
+    uxtb w0, w0
+    ret
+main:
+    sub sp, sp, #208
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    str x24, [xzr, #40]
+    str x25, [xzr, #48]
+    str x26, [xzr, #56]
+    str x27, [xzr, #64]
+    str x28, [xzr, #72]
+    stp x29, x30, [xzr, #80]
+    movn x1, #4
+    add x0, sp, #168
+    strb w1, [x0]
+    movz x1, #200
+    add x0, sp, #169
+    strb w1, [x0]
+    movn x1, #999
+    add x0, sp, #170
+    strh w1, [x0]
+    movz x1, #40000
+    add x0, sp, #172
+    strh w1, [x0]
+    movn x1, #34463
+    movk x1, #65534, lsl #16
+    add x0, sp, #174
+    str w1, [x0]
+    movz x1, #34464
+    movk x1, #1, lsl #16
+    add x0, sp, #178
+    str w1, [x0]
+    movn x1, #57599
+    movk x1, #64010, lsl #16
+    add x0, sp, #182
+    str x1, [x0]
+    movz x1, #57600
+    movk x1, #1525, lsl #16
+    add x0, sp, #190
+    str x1, [x0]
+    movz x0, #0
+    bl 0xffffffa8
+    str x0, [xzr, #160]
+    movz x0, #1
+    bl 0xffffffa8
+    str x0, [xzr, #152]
+    movz x0, #123
+    bl 0xffffffdc
+    str x0, [xzr, #144]
+    movz x0, #123
+    bl 0xffffffec
+    str x0, [xzr, #136]
+    add x0, sp, #168
+    bl 0x248
+    str x0, [xzr, #128]
+    add x0, sp, #169
+    bl 0x264
+    str x0, [xzr, #120]
+    add x0, sp, #170
+    bl 0x280
+    str x0, [xzr, #112]
+    add x0, sp, #172
+    bl 0x29c
+    str x0, [xzr, #104]
+    add x0, sp, #174
+    bl 0x2b8
+    str x0, [xzr, #96]
+    add x0, sp, #178
+    bl 0x2cc
+    mov x29, x0
+    add x0, sp, #182
+    bl 0x2e0
+    mov x28, x0
+    add x0, sp, #190
+    bl test_bitnot u16
+    mov x27, x0
+    movz x0, #7
+    bl 0xffffffe4
+    mov x26, x0
+    add x0, sp, #168
+    bl 0x308
+    mov x25, x0
+    add x0, sp, #169
+    bl test_bitnot u32
+    mov x24, x0
+    add x0, sp, #170
+    bl 0x340
+    mov x23, x0
+    add x0, sp, #172
+    bl 0x35c
+    mov x22, x0
+    add x0, sp, #174
+    bl 0x378
+    mov x21, x0
+    add x0, sp, #178
+    bl 0x38c
+    mov x20, x0
+    add x0, sp, #182
+    bl 0x3a0
+    mov x19, x0
+    add x0, sp, #190
+    bl test_neg u16
+    ldr x1, [xzr, #160]
+    uxtb w2, w1
+    ldr x1, [xzr, #152]
+    uxtb w1, w1
+    add x2, x2, x1
+    ldr x1, [xzr, #144]
+    add x2, x2, x1
+    ldr x1, [xzr, #136]
+    add x2, x2, x1
+    ldr x1, [xzr, #128]
+    add x2, x2, x1
+    ldr x1, [xzr, #120]
+    add x2, x2, x1
+    ldr x1, [xzr, #112]
+    add x2, x2, x1
+    ldr x1, [xzr, #104]
+    add x2, x2, x1
+    ldr x1, [xzr, #96]
+    add x2, x2, x1
+    add x2, x2, x29
+    add x2, x2, x28
+    add x2, x2, x27
+    add x2, x2, x26
+    add x2, x2, x25
+    add x2, x2, x24
+    add x2, x2, x23
+    add x2, x2, x22
+    add x2, x2, x21
+    add x2, x2, x20
+    add x1, x2, x19
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldr x24, [xzr, #40]
+    ldr x25, [xzr, #48]
+    ldr x26, [xzr, #56]
+    ldr x27, [xzr, #64]
+    ldr x28, [xzr, #72]
+    ldp x29, x30, [xzr, #80]
+    add sp, sp, #208
+    ret
+test_bitnot i8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    mvn w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    invalid
+    ret
+test_bitnot u8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    mvn w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    uxtb w0, w1
+    ret
+test_bitnot i16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    mvn w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    invalid
+    ret
+test_bitnot u16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    mvn w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    uxth w0, w1
+    ret
+test_bitnot i32:
+    ldr w1, [x0]
+    mvn w1, w1
+    str w1, [x0]
+    sxtw x0, w1
+    ret
+test_bitnot u32:
+    ldr w1, [x0]
+    mvn w1, w1
+    str w1, [x0]
+    mov w0, w1
+    ret
+test_bitnot i64:
+    mov x1, x0
+    ldr x0, [x1]
+    mvn x0, x0
+    str x0, [x1]
+    ret
+test_bitnot u64:
+    mov x1, x0
+    ldr x0, [x1]
+    mvn x0, x0
+    str x0, [x1]
+    ret
+test_neg i8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    neg w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    invalid
+    ret
+test_neg u8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    neg w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    uxtb w0, w1
+    ret
+test_neg i16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    neg w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    invalid
+    ret
+test_neg u16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    neg w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    uxth w0, w1
+    ret
+test_neg i32:
+    ldr w1, [x0]
+    neg w1, w1
+    str w1, [x0]
+    sxtw x0, w1
+    ret
+test_neg u32:
+    ldr w1, [x0]
+    neg w1, w1
+    str w1, [x0]
+    mov w0, w1
+    ret
+test_neg i64:
+    mov x1, x0
+    ldr x0, [x1]
+    neg x0, x0
+    str x0, [x1]
+    ret
+test_neg u64:
+    mov x1, x0
+    ldr x0, [x1]
+    neg x0, x0
+    str x0, [x1]
+    ret
+=========== OPT LEVEL: moderate-quick ===========
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+test_not_reg:
+    uxtb w0, w0
+    movz x1, #0
+    cmp w0, w1
+    cset w0, eq
+    ret
+test_not_i8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    movz x2, #0
+    cmp w1, w2
+    cset w1, eq
+    strb w1, [x0]
+    mov x0, x1
+    ret
+test_bitnot_reg:
+    mvn x0, x0
+    ret
+test_neg_reg:
+    neg x0, x0
+    ret
+test_bitnot_reg_u8:
+    uxtb w0, w0
+    mvn w0, w0
+    uxtb w0, w0
+    uxtb w0, w0
+    ret
+main:
+    sub sp, sp, #208
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    str x24, [xzr, #40]
+    str x25, [xzr, #48]
+    str x26, [xzr, #56]
+    str x27, [xzr, #64]
+    str x28, [xzr, #72]
+    stp x29, x30, [xzr, #80]
+    movn x0, #4
+    add x1, sp, #168
+    strb w0, [x1]
+    movz x0, #200
+    add x1, sp, #169
+    strb w0, [x1]
+    movn x0, #999
+    add x1, sp, #170
+    strh w0, [x1]
+    movz x0, #40000
+    add x1, sp, #172
+    strh w0, [x1]
+    movn x0, #34463
+    movk x0, #65534, lsl #16
+    add x1, sp, #174
+    str w0, [x1]
+    movz x0, #34464
+    movk x0, #1, lsl #16
+    add x1, sp, #178
+    str w0, [x1]
+    movn x0, #57599
+    movk x0, #64010, lsl #16
+    add x1, sp, #182
+    str x0, [x1]
+    movz x0, #57600
+    movk x0, #1525, lsl #16
+    add x1, sp, #190
+    str x0, [x1]
+    movz x0, #0
+    bl 0xffffffa8
+    mov x19, x0
+    movz x0, #1
+    bl 0xffffffa8
+    mov x20, x0
+    movz x0, #123
+    bl 0xffffffdc
+    mov x21, x0
+    movz x0, #123
+    bl 0xffffffec
+    mov x22, x0
+    add x0, sp, #168
+    bl 0x248
+    mov x23, x0
+    add x0, sp, #169
+    bl 0x264
+    mov x24, x0
+    add x0, sp, #170
+    bl 0x280
+    mov x25, x0
+    add x0, sp, #172
+    bl 0x29c
+    mov x26, x0
+    add x0, sp, #174
+    bl 0x2b8
+    mov x27, x0
+    add x0, sp, #178
+    bl 0x2cc
+    mov x28, x0
+    add x0, sp, #182
+    bl 0x2e0
+    mov x29, x0
+    add x0, sp, #190
+    bl test_bitnot u16
+    str x0, [xzr, #96]
+    movz x0, #7
+    bl 0xffffffe4
+    str x0, [xzr, #104]
+    add x0, sp, #168
+    bl 0x308
+    str x0, [xzr, #112]
+    add x0, sp, #169
+    bl test_bitnot u32
+    str x0, [xzr, #120]
+    add x0, sp, #170
+    bl 0x340
+    str x0, [xzr, #128]
+    add x0, sp, #172
+    bl 0x35c
+    str x0, [xzr, #136]
+    add x0, sp, #174
+    bl 0x378
+    str x0, [xzr, #144]
+    add x0, sp, #178
+    bl 0x38c
+    str x0, [xzr, #152]
+    add x0, sp, #182
+    bl 0x3a0
+    str x0, [xzr, #160]
+    add x0, sp, #190
+    bl test_neg u16
+    uxtb w1, w19
+    uxtb w2, w20
+    add x1, x1, x2
+    add x1, x1, x21
+    add x1, x1, x22
+    add x1, x1, x23
+    add x1, x1, x24
+    add x1, x1, x25
+    add x1, x1, x26
+    add x1, x1, x27
+    add x1, x1, x28
+    add x1, x1, x29
+    ldr x2, [xzr, #96]
+    add x1, x1, x2
+    ldr x2, [xzr, #104]
+    add x1, x1, x2
+    ldr x2, [xzr, #112]
+    add x1, x1, x2
+    ldr x2, [xzr, #120]
+    add x1, x1, x2
+    ldr x2, [xzr, #128]
+    add x1, x1, x2
+    ldr x2, [xzr, #136]
+    add x1, x1, x2
+    ldr x2, [xzr, #144]
+    add x1, x1, x2
+    ldr x2, [xzr, #152]
+    add x1, x1, x2
+    ldr x2, [xzr, #160]
+    add x1, x1, x2
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldr x24, [xzr, #40]
+    ldr x25, [xzr, #48]
+    ldr x26, [xzr, #56]
+    ldr x27, [xzr, #64]
+    ldr x28, [xzr, #72]
+    ldp x29, x30, [xzr, #80]
+    add sp, sp, #208
+    ret
+test_bitnot i8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    mvn w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    invalid
+    ret
+test_bitnot u8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    mvn w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    uxtb w0, w1
+    ret
+test_bitnot i16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    mvn w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    invalid
+    ret
+test_bitnot u16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    mvn w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    uxth w0, w1
+    ret
+test_bitnot i32:
+    ldr w1, [x0]
+    mvn w1, w1
+    str w1, [x0]
+    sxtw x0, w1
+    ret
+test_bitnot u32:
+    ldr w1, [x0]
+    mvn w1, w1
+    str w1, [x0]
+    mov w0, w1
+    ret
+test_bitnot i64:
+    mov x1, x0
+    ldr x0, [x1]
+    mvn x0, x0
+    str x0, [x1]
+    ret
+test_bitnot u64:
+    mov x1, x0
+    ldr x0, [x1]
+    mvn x0, x0
+    str x0, [x1]
+    ret
+test_neg i8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    neg w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    invalid
+    ret
+test_neg u8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    neg w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    uxtb w0, w1
+    ret
+test_neg i16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    neg w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    invalid
+    ret
+test_neg u16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    neg w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    uxth w0, w1
+    ret
+test_neg i32:
+    ldr w1, [x0]
+    neg w1, w1
+    str w1, [x0]
+    sxtw x0, w1
+    ret
+test_neg u32:
+    ldr w1, [x0]
+    neg w1, w1
+    str w1, [x0]
+    mov w0, w1
+    ret
+test_neg i64:
+    mov x1, x0
+    ldr x0, [x1]
+    neg x0, x0
+    str x0, [x1]
+    ret
+test_neg u64:
+    mov x1, x0
+    ldr x0, [x1]
+    neg x0, x0
+    str x0, [x1]
+    ret
+=========== OPT LEVEL: moderate ===========
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+test_not_reg:
+    uxtb w1, w0
+    movz x0, #0
+    cmp w1, w0
+    cset w0, eq
+    ret
+test_not_i8:
+    ldrb w1, [x0]
+    uxtb w2, w1
+    movz x1, #0
+    cmp w2, w1
+    cset w2, eq
+    strb w2, [x0]
+    mov x0, x2
+    ret
+test_bitnot_reg:
+    mvn x0, x0
+    ret
+test_neg_reg:
+    neg x0, x0
+    ret
+test_bitnot_reg_u8:
+    uxtb w0, w0
+    mvn w0, w0
+    uxtb w0, w0
+    uxtb w0, w0
+    ret
+main:
+    sub sp, sp, #208
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    str x24, [xzr, #40]
+    str x25, [xzr, #48]
+    str x26, [xzr, #56]
+    str x27, [xzr, #64]
+    str x28, [xzr, #72]
+    stp x29, x30, [xzr, #80]
+    movn x1, #4
+    add x0, sp, #168
+    strb w1, [x0]
+    movz x1, #200
+    add x0, sp, #169
+    strb w1, [x0]
+    movn x1, #999
+    add x0, sp, #170
+    strh w1, [x0]
+    movz x1, #40000
+    add x0, sp, #172
+    strh w1, [x0]
+    movn x1, #34463
+    movk x1, #65534, lsl #16
+    add x0, sp, #174
+    str w1, [x0]
+    movz x1, #34464
+    movk x1, #1, lsl #16
+    add x0, sp, #178
+    str w1, [x0]
+    movn x1, #57599
+    movk x1, #64010, lsl #16
+    add x0, sp, #182
+    str x1, [x0]
+    movz x1, #57600
+    movk x1, #1525, lsl #16
+    add x0, sp, #190
+    str x1, [x0]
+    movz x0, #0
+    bl 0xffffffa8
+    str x0, [xzr, #160]
+    movz x0, #1
+    bl 0xffffffa8
+    str x0, [xzr, #152]
+    movz x0, #123
+    bl 0xffffffdc
+    str x0, [xzr, #144]
+    movz x0, #123
+    bl 0xffffffec
+    str x0, [xzr, #136]
+    add x0, sp, #168
+    bl 0x248
+    str x0, [xzr, #128]
+    add x0, sp, #169
+    bl 0x264
+    str x0, [xzr, #120]
+    add x0, sp, #170
+    bl 0x280
+    str x0, [xzr, #112]
+    add x0, sp, #172
+    bl 0x29c
+    str x0, [xzr, #104]
+    add x0, sp, #174
+    bl 0x2b8
+    str x0, [xzr, #96]
+    add x0, sp, #178
+    bl 0x2cc
+    mov x29, x0
+    add x0, sp, #182
+    bl 0x2e0
+    mov x28, x0
+    add x0, sp, #190
+    bl test_bitnot u16
+    mov x27, x0
+    movz x0, #7
+    bl 0xffffffe4
+    mov x26, x0
+    add x0, sp, #168
+    bl 0x308
+    mov x25, x0
+    add x0, sp, #169
+    bl test_bitnot u32
+    mov x24, x0
+    add x0, sp, #170
+    bl 0x340
+    mov x23, x0
+    add x0, sp, #172
+    bl 0x35c
+    mov x22, x0
+    add x0, sp, #174
+    bl 0x378
+    mov x21, x0
+    add x0, sp, #178
+    bl 0x38c
+    mov x20, x0
+    add x0, sp, #182
+    bl 0x3a0
+    mov x19, x0
+    add x0, sp, #190
+    bl test_neg u16
+    ldr x1, [xzr, #160]
+    uxtb w2, w1
+    ldr x1, [xzr, #152]
+    uxtb w1, w1
+    add x2, x2, x1
+    ldr x1, [xzr, #144]
+    add x2, x2, x1
+    ldr x1, [xzr, #136]
+    add x2, x2, x1
+    ldr x1, [xzr, #128]
+    add x2, x2, x1
+    ldr x1, [xzr, #120]
+    add x2, x2, x1
+    ldr x1, [xzr, #112]
+    add x2, x2, x1
+    ldr x1, [xzr, #104]
+    add x2, x2, x1
+    ldr x1, [xzr, #96]
+    add x2, x2, x1
+    add x2, x2, x29
+    add x2, x2, x28
+    add x2, x2, x27
+    add x2, x2, x26
+    add x2, x2, x25
+    add x2, x2, x24
+    add x2, x2, x23
+    add x2, x2, x22
+    add x2, x2, x21
+    add x2, x2, x20
+    add x1, x2, x19
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldr x24, [xzr, #40]
+    ldr x25, [xzr, #48]
+    ldr x26, [xzr, #56]
+    ldr x27, [xzr, #64]
+    ldr x28, [xzr, #72]
+    ldp x29, x30, [xzr, #80]
+    add sp, sp, #208
+    ret
+test_bitnot i8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    mvn w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    invalid
+    ret
+test_bitnot u8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    mvn w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    uxtb w0, w1
+    ret
+test_bitnot i16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    mvn w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    invalid
+    ret
+test_bitnot u16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    mvn w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    uxth w0, w1
+    ret
+test_bitnot i32:
+    ldr w1, [x0]
+    mvn w1, w1
+    str w1, [x0]
+    sxtw x0, w1
+    ret
+test_bitnot u32:
+    ldr w1, [x0]
+    mvn w1, w1
+    str w1, [x0]
+    mov w0, w1
+    ret
+test_bitnot i64:
+    mov x1, x0
+    ldr x0, [x1]
+    mvn x0, x0
+    str x0, [x1]
+    ret
+test_bitnot u64:
+    mov x1, x0
+    ldr x0, [x1]
+    mvn x0, x0
+    str x0, [x1]
+    ret
+test_neg i8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    neg w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    invalid
+    ret
+test_neg u8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    neg w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    uxtb w0, w1
+    ret
+test_neg i16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    neg w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    invalid
+    ret
+test_neg u16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    neg w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    uxth w0, w1
+    ret
+test_neg i32:
+    ldr w1, [x0]
+    neg w1, w1
+    str w1, [x0]
+    sxtw x0, w1
+    ret
+test_neg u32:
+    ldr w1, [x0]
+    neg w1, w1
+    str w1, [x0]
+    mov w0, w1
+    ret
+test_neg i64:
+    mov x1, x0
+    ldr x0, [x1]
+    neg x0, x0
+    str x0, [x1]
+    ret
+test_neg u64:
+    mov x1, x0
+    ldr x0, [x1]
+    neg x0, x0
+    str x0, [x1]
+    ret
+=========== OPT LEVEL: all ===========
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 20, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+test_not_reg:
+    uxtb w1, w0
+    movz x0, #0
+    cmp w1, w0
+    cset w0, eq
+    ret
+test_not_i8:
+    ldrb w1, [x0]
+    uxtb w2, w1
+    movz x1, #0
+    cmp w2, w1
+    cset w2, eq
+    strb w2, [x0]
+    mov x0, x2
+    ret
+test_bitnot_reg:
+    mvn x0, x0
+    ret
+test_neg_reg:
+    neg x0, x0
+    ret
+test_bitnot_reg_u8:
+    uxtb w0, w0
+    mvn w0, w0
+    uxtb w0, w0
+    uxtb w0, w0
+    ret
+main:
+    sub sp, sp, #208
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    str x24, [xzr, #40]
+    str x25, [xzr, #48]
+    str x26, [xzr, #56]
+    str x27, [xzr, #64]
+    str x28, [xzr, #72]
+    stp x29, x30, [xzr, #80]
+    movn x1, #4
+    add x0, sp, #168
+    strb w1, [x0]
+    movz x1, #200
+    add x0, sp, #169
+    strb w1, [x0]
+    movn x1, #999
+    add x0, sp, #170
+    strh w1, [x0]
+    movz x1, #40000
+    add x0, sp, #172
+    strh w1, [x0]
+    movn x1, #34463
+    movk x1, #65534, lsl #16
+    add x0, sp, #174
+    str w1, [x0]
+    movz x1, #34464
+    movk x1, #1, lsl #16
+    add x0, sp, #178
+    str w1, [x0]
+    movn x1, #57599
+    movk x1, #64010, lsl #16
+    add x0, sp, #182
+    str x1, [x0]
+    movz x1, #57600
+    movk x1, #1525, lsl #16
+    add x0, sp, #190
+    str x1, [x0]
+    movz x0, #0
+    bl 0xffffffa8
+    str x0, [xzr, #160]
+    movz x0, #1
+    bl 0xffffffa8
+    str x0, [xzr, #152]
+    movz x0, #123
+    bl 0xffffffdc
+    str x0, [xzr, #144]
+    movz x0, #123
+    bl 0xffffffec
+    str x0, [xzr, #136]
+    add x0, sp, #168
+    bl 0x248
+    str x0, [xzr, #128]
+    add x0, sp, #169
+    bl 0x264
+    str x0, [xzr, #120]
+    add x0, sp, #170
+    bl 0x280
+    str x0, [xzr, #112]
+    add x0, sp, #172
+    bl 0x29c
+    str x0, [xzr, #104]
+    add x0, sp, #174
+    bl 0x2b8
+    str x0, [xzr, #96]
+    add x0, sp, #178
+    bl 0x2cc
+    mov x29, x0
+    add x0, sp, #182
+    bl 0x2e0
+    mov x28, x0
+    add x0, sp, #190
+    bl test_bitnot u16
+    mov x27, x0
+    movz x0, #7
+    bl 0xffffffe4
+    mov x26, x0
+    add x0, sp, #168
+    bl 0x308
+    mov x25, x0
+    add x0, sp, #169
+    bl test_bitnot u32
+    mov x24, x0
+    add x0, sp, #170
+    bl 0x340
+    mov x23, x0
+    add x0, sp, #172
+    bl 0x35c
+    mov x22, x0
+    add x0, sp, #174
+    bl 0x378
+    mov x21, x0
+    add x0, sp, #178
+    bl 0x38c
+    mov x20, x0
+    add x0, sp, #182
+    bl 0x3a0
+    mov x19, x0
+    add x0, sp, #190
+    bl test_neg u16
+    ldr x1, [xzr, #160]
+    uxtb w2, w1
+    ldr x1, [xzr, #152]
+    uxtb w1, w1
+    add x2, x2, x1
+    ldr x1, [xzr, #144]
+    add x2, x2, x1
+    ldr x1, [xzr, #136]
+    add x2, x2, x1
+    ldr x1, [xzr, #128]
+    add x2, x2, x1
+    ldr x1, [xzr, #120]
+    add x2, x2, x1
+    ldr x1, [xzr, #112]
+    add x2, x2, x1
+    ldr x1, [xzr, #104]
+    add x2, x2, x1
+    ldr x1, [xzr, #96]
+    add x2, x2, x1
+    add x2, x2, x29
+    add x2, x2, x28
+    add x2, x2, x27
+    add x2, x2, x26
+    add x2, x2, x25
+    add x2, x2, x24
+    add x2, x2, x23
+    add x2, x2, x22
+    add x2, x2, x21
+    add x2, x2, x20
+    add x1, x2, x19
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldr x24, [xzr, #40]
+    ldr x25, [xzr, #48]
+    ldr x26, [xzr, #56]
+    ldr x27, [xzr, #64]
+    ldr x28, [xzr, #72]
+    ldp x29, x30, [xzr, #80]
+    add sp, sp, #208
+    ret
+test_bitnot i8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    mvn w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    invalid
+    ret
+test_bitnot u8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    mvn w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    uxtb w0, w1
+    ret
+test_bitnot i16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    mvn w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    invalid
+    ret
+test_bitnot u16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    mvn w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    uxth w0, w1
+    ret
+test_bitnot i32:
+    ldr w1, [x0]
+    mvn w1, w1
+    str w1, [x0]
+    sxtw x0, w1
+    ret
+test_bitnot u32:
+    ldr w1, [x0]
+    mvn w1, w1
+    str w1, [x0]
+    mov w0, w1
+    ret
+test_bitnot i64:
+    mov x1, x0
+    ldr x0, [x1]
+    mvn x0, x0
+    str x0, [x1]
+    ret
+test_bitnot u64:
+    mov x1, x0
+    ldr x0, [x1]
+    mvn x0, x0
+    str x0, [x1]
+    ret
+test_neg i8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    neg w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    invalid
+    ret
+test_neg u8:
+    ldrb w1, [x0]
+    uxtb w1, w1
+    neg w1, w1
+    uxtb w1, w1
+    strb w1, [x0]
+    uxtb w0, w1
+    ret
+test_neg i16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    neg w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    invalid
+    ret
+test_neg u16:
+    ldrh w1, [x0]
+    uxth w1, w1
+    neg w1, w1
+    uxth w1, w1
+    strh w1, [x0]
+    uxth w0, w1
+    ret
+test_neg i32:
+    ldr w1, [x0]
+    neg w1, w1
+    str w1, [x0]
+    sxtw x0, w1
+    ret
+test_neg u32:
+    ldr w1, [x0]
+    neg w1, w1
+    str w1, [x0]
+    mov w0, w1
+    ret
+test_neg i64:
+    mov x1, x0
+    ldr x0, [x1]
+    neg x0, x0
+    str x0, [x1]
+    ret
+test_neg u64:
+    mov x1, x0
+    ldr x0, [x1]
+    neg x0, x0
+    str x0, [x1]
+    ret
+=========== OPT LEVEL: aggresive ===========
+test_not_i8:
+    ldrb w1, [x0]
+    uxtb w2, w1
+    movz x1, #0
+    cmp w2, w1
+    cset w2, eq
+    strb w2, [x0]
+    mov x0, x2
+    ret
+main:
+    movz x0, #258
+    movk x0, #1, lsl #16
+    movk x0, #1, lsl #32
+    ret

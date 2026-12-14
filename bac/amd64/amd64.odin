@@ -89,8 +89,10 @@ AMD64_SYSTEMV_CC :: 0
 AMD64_LINUX_SYSCALL_CC :: 1
 
 @(tag = "api", rodata, export, link_name = "bac_amd64_OPT_HINTS")
-OPT_HINTS := bac.Opt_Hints {
-	select_types = {.I8, .I16, .I32, .I64},
+OPT_HINTS := bac.Opt_Config {
+	select_types    = {.I8, .I16, .I32, .I64},
+	min_ctz_type    = .I16,
+	min_popcnt_type = .I16,
 }
 
 @(tag = "api", rodata, export, link_name = "bac_amd64_CC_TABLE")
@@ -221,11 +223,7 @@ BIN_OP_OFFSET :: transmute(u16)(i16(Node_Type.AMD64_Add) -
 UN_OP_OFFSET :: transmute(u16)(i16(Node_Type.AMD64_Neg) -
 	i16(bac.Node_Type.Neg))
 
-peep :: proc(
-	ctx: bac.Peep_Ctx,
-	node: bac.Expanded_Node,
-	_: $T,
-) -> Maybe(Node_ID) {
+peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 	node := node
 
 	addr_add_offset :: proc(
@@ -338,7 +336,7 @@ peep :: proc(
 		constant := bac.get_extra(ctx, count, bac.CInt)
 		bits := i64(bac.DT_SIZE[node.dt] * 8)
 		if constant != nil {
-			if constant.value == 0 do return node.inps[0]
+			assert(constant.value != 0)
 			if u64(constant.value) >= u64(bits) {
 				if node.itype != .Shr do return bac.add_c_int(ctx, "shzero", node.dt, 0)
 				_, shifted := add_node(
@@ -409,7 +407,7 @@ peep :: proc(
 		bac.worklist_add(ctx, ctx.worklist, guard)
 		return guard
 	case .Simd_Extract_Lsbs:
-		return bac.lsbs_to_msbs(ctx, node, struct{}{})
+		return bac.lsbs_to_msbs(ctx, node)
 	case .Conv, .U_Conv:
 		inp := expand_node(ctx, node.inps[0])
 		assert(inp.dt != node.dt)
@@ -491,8 +489,6 @@ peep :: proc(
 		delta = bac.add_un_op(ctx, "ufdb", .Cast, node.dt, delta)
 		_, res := add_node(ctx, "ufrs", .AMD64_Padd, node.dt, {converted, delta})
 		return res
-	case .Ctz:
-		return bac.normalize_ctz(ctx, node, .I16, struct{}{})
 	case .CInt:
 		cnst: ^bac.CInt = bac.get_extra(ctx, node, bac.CInt)
 		if node.dt in bac.FLOAT_DTS && cnst.value != 0 {
@@ -916,9 +912,16 @@ add_node :: proc(
 	^bac.Node,
 	Node_ID,
 ) {
-	slot := (^Mem_Op)(bac.get_next_extra_slot(ctx, u16(type), 0))
-	slot^ = extra
-	id := bac.add_raw(ctx, name, u16(type), dt, inps, meta = {lane = lane})
+	extra := extra
+	id := bac.add_raw(
+		ctx,
+		name,
+		u16(type),
+		dt,
+		inps,
+		extra = &extra,
+		meta = {lane = lane},
+	)
 	return get_node(ctx, id), id
 }
 
@@ -947,8 +950,7 @@ make_node :: proc(
 
 post_schedule_peep :: proc(
 	ctx: bac.PS_Peep_Ctx,
-	node: bac.Expanded_Node,
-	_: $T,
+	node: $N/bac.Expanded_Node,
 ) -> Node_ID {
 	id := bac.get_node_id(ctx, node)
 	#partial matchx: switch atype(node) {
@@ -1025,28 +1027,44 @@ post_schedule_peep :: proc(
 meta_of :: proc(
 	prc: ^bac.Proc,
 	ra: ^bac.Regalloc,
-	node: bac.Expanded_Node,
-	_: $T,
+	node: $N/bac.Expanded_Node,
 ) -> bac.Regalloc_Node_Meta {
-	meta := meta_of_raw(prc, ra, node, 0)
+	meta := meta_of_raw(prc, ra, node)
 	@(static, rodata)
 	CLOBBERS := [RK_COUNT]i64 {
 		RK_GENERAL = 1 << uint(FLAGS),
 	}
-	@(static, rodata)
-	SETS_FLAGS := #partial [Node_Type]bool {
-		.Add ..= .Xor            = true,
-		.Mul ..= .And_Not            = true,
-		.Neg        = true,
-		.Ctz        = true,
-		.AMD64_Add ..= .AMD64_Xor            = true,
-		.AMD64_Shl ..= .AMD64_Div            = true,
-		.AMD64_Neg  = true,
-		.AMD64_Mul8 = true,
+	SETS_FLAGS :: bit_set[Node_Type] {
+		.Add,
+		.Sub,
+		.And,
+		.Or,
+		.Xor,
+		.Mul,
+		.Div,
+		.U_Div,
+		.Rem,
+		.U_Rem,
+		.U_Mul_Hi,
+		.Neg,
+		.Ctz,
+		.Popcnt,
+		.AMD64_Add,
+		.AMD64_Sub,
+		.AMD64_And,
+		.AMD64_Or,
+		.AMD64_Xor,
+		.AMD64_Shl,
+		.AMD64_Shr,
+		.AMD64_U_Shr,
+		.AMD64_Mul,
+		.AMD64_Div,
+		.AMD64_Neg,
+		.AMD64_Mul8,
 	}
 	mem_op := aextra(prc, node, Mem_Op)
 	dt := mem_op != nil && mem_op.dt != .Void ? mem_op.dt : node.dt
-	sets_flags := SETS_FLAGS[atype(node)] && dt in bac.INT_DTS
+	sets_flags := atype(node) in SETS_FLAGS && dt in bac.INT_DTS
 	if .AMD64_Shl <= atype(node) &&
 	   atype(node) <= .AMD64_U_Shr &&
 	   mem_op.mem_mode == .None &&
@@ -1065,8 +1083,7 @@ meta_of :: proc(
 meta_of_raw :: proc(
 	prc: ^bac.Proc,
 	ra: ^bac.Regalloc,
-	node: bac.Expanded_Node,
-	_: $T,
+	node: $N/bac.Expanded_Node,
 ) -> bac.Regalloc_Node_Meta {
 
 	@(static, rodata)
@@ -1174,7 +1191,7 @@ meta_of_raw :: proc(
 			clobbers = CLOBBERS[:],
 			in_place_slot = 1,
 		}
-	case .Rem, .U_Rem:
+	case .Rem, .U_Rem, .U_Mul_Hi:
 		@(static, rodata)
 		CLOBBERS := [?]i64 {
 			RK_GENERAL = 1 << uint(RAX) | 1 << uint(FLAGS),
@@ -1185,8 +1202,6 @@ meta_of_raw :: proc(
 			masks = dup({single(ra, RAX), rslice(ra, RK_GENERAL, GPA_DIV_MASK[:])}),
 			clobbers = CLOBBERS[:],
 		}
-	case .And_Not:
-		return {out = out, masks = nmasks[:2], in_place_slot = 2}
 	case .Split:
 		if nkind == RK_GENERAL {
 			// Flags preserve truth values, not arbitrary integers.
@@ -1229,6 +1244,9 @@ meta_of_raw :: proc(
 	case .Ctz, .Not, .Neg:
 		assert(nkind == RK_GENERAL)
 		return {out = out, masks = nmasks[:1], in_place_slot = 1}
+	case .Popcnt:
+		assert(nkind == RK_GENERAL)
+		return {out = out, masks = nmasks[:1]}
 	case .Conv, .U_Conv, .Cast:
 		inp := get_node(prc, node.inps[0])
 		return {out = out, masks = masks[ra.datatype_to_reg_kind[inp.dt]][:1]}
@@ -1383,7 +1401,7 @@ Rsp_Adjust :: struct {
 	delta: i32,
 }
 
-emit_function :: proc(ectx: bac.Codegen_Emit_Ctx) -> bac.Codegen_Emit_Output {
+emit_proc :: proc(ectx: bac.Codegen_Emit_Ctx) -> bac.Codegen_Emit_Output {
 	context.allocator, _ = arna.scrath(ectx.prc.temps)
 
 	spill_slot_base: [RK_COUNT]i32
@@ -1497,43 +1515,36 @@ emit_function :: proc(ectx: bac.Codegen_Emit_Ctx) -> bac.Codegen_Emit_Output {
 		)
 	}
 
+	bac.eliminate_empty_branches(ctx)
+
 	ctx.local_relocs = make([dynamic]Local_Reloc, 0, len(ctx.bbs))
 
-	// TODO: this somehow breaks on other things
-	//prev_is_if := false
 	for &bb, i in ctx.bbs {
 		bb.offset = u32(ctx.code.pos)
 
 		last := expand_node(ctx, bb.instrs[len(bb.instrs) - 1])
+
+		if !ODIN_DISABLE_ASSERT {
+			has_consecutive := false
+			for out in last.outs {
+				has_consecutive |=
+					i + 1 < len(ctx.bbs) && ctx.bbs[i + 1].head == out.id
+			}
+			fmt.assertf(has_consecutive || len(last.outs) == 1, "%v", last)
+		}
+
 		is_consecutive :=
 			i + 1 < len(ctx.bbs) &&
 			0 < len(last.outs) &&
 			ctx.bbs[i + 1].head == last.outs[0].id
 
-		//if len(bb.instrs) == 1 && last.itype == .Jump && !prev_is_if {
-		//	continue
-		//}
-
 		for instr in bb.instrs {
-			emit_instr(&ctx, instr, is_consecutive, 0)
+			emit_instr(&ctx, instr, is_consecutive)
 		}
-
-		//prev_is_if = last.itype == .If
 	}
 
-	block_base := ctx.gvn - u32(len(ctx.bbs))
 	for &reloc in ctx.local_relocs {
 		size: u32 = 4
-
-		for {
-			bb := &ctx.bbs[reloc.dest]
-
-			if len(bb.instrs) > 1 do break
-			jmp := expand_node(ctx, bb.instrs[0])
-			if jmp.itype != .Jump do break
-
-			reloc.dest = get_node(ctx, jmp.outs[0].id).gvn - block_base
-		}
 
 		dst_offset := ctx.bbs[reloc.dest].offset
 		jump := dst_offset - reloc.offset - size
@@ -1557,7 +1568,7 @@ emit_cfi :: proc(ctx: ^Ctx, kind: bac.Cfi_Kind, reg: u8 = 0, arg: u32 = 0) {
 }
 
 @(disabled = SPEC_NOT_PRESENT)
-emit_instr :: proc(ctx: ^Ctx, instr: Node_ID, is_consecutive: bool, _: $T) {
+emit_instr :: proc(ctx: ^$C/Ctx, instr: Node_ID, is_consecutive: bool) {
 
 	@(static, rodata)
 	OPCODE_TABLE := #partial [Node_Type]Instr_Info {
@@ -1569,7 +1580,6 @@ emit_instr :: proc(ctx: ^Ctx, instr: Node_ID, is_consecutive: bool, _: $T) {
 		.Shl         = {0xD3, 0b100},
 		.U_Shr       = {0xD3, 0b101},
 		.Shr         = {0xD3, 0b111},
-		.And_Not     = {0xF7, 0b010},
 		.U_Div       = {0xF7, 0b110},
 		.U_Rem       = {0xF7, 0b110},
 		.Div         = {0xF7, 0b111},
@@ -1773,6 +1783,20 @@ emit_instr :: proc(ctx: ^Ctx, instr: Node_ID, is_consecutive: bool, _: $T) {
 
 		rx := rex(dst, src, RAX, node.dt == .I64)
 		emit(ctx.code, {rx, 0x0f, 0xbc, mod_rm(.Direct, dst, src)})
+	case .Popcnt:
+		// popcnt $dst, $src
+		dst := reg_of(ctx, instr)
+		src := reg_of(ctx, node.inps[0])
+		sdt := get_node(ctx, node.inps[0]).dt
+
+		emit(ctx.code, {0xf3})
+
+		if sdt == .I16 {
+			emit(ctx.code, {0x66})
+		}
+
+		rx := rex(dst, src, RAX, sdt == .I64)
+		emit(ctx.code, {rx, 0x0f, 0xb8, mod_rm(.Direct, dst, src)})
 	case .Local_Addr, .Global_Addr:
 		dst := reg_of(ctx, instr)
 		addr, dis, id := reg_and_disp_of(ctx, node.inps[0])
@@ -1963,9 +1987,10 @@ emit_instr :: proc(ctx: ^Ctx, instr: Node_ID, is_consecutive: bool, _: $T) {
 		rx := rex(a, b, NO_INDEX, bac.DT_SIZE[node.dt] == 8)
 		emit(ctx.code, {0x66, rx, 0x0f, op, mod_rm(.Direct, a, b)})
 	case .If:
-		cc, unordered := condition_for(ctx, node.inps[1], 0)
+		cc, unordered := condition_for(ctx, node.inps[1])
 		if is_consecutive do cc ~= 1
 		dest := get_node(ctx, node.outs[int(is_consecutive)].id).gvn - block_base
+		v := get_node(ctx, node.outs[int(is_consecutive)].id)
 		if unordered {
 			if cc == 4 {
 				// jp $after_jcc
@@ -2343,24 +2368,10 @@ emit_instr :: proc(ctx: ^Ctx, instr: Node_ID, is_consecutive: bool, _: $T) {
 				}
 			}
 		}
-	case .And_Not:
-		dst := reg_of(ctx, node.inps[1])
-		lhs := reg_of(ctx, node.inps[0])
-		// not $dst
-		rx := rex(RAX, dst, RAX, bac.DT_SIZE[node.dt] == 8)
-		emit_sized_opcode(ctx.code, node.dt, rx, 0xf7)
-		emit(ctx.code, {mod_sm(.Direct, 0b010, dst)})
-
-		next_sloc(ctx)
-
-		// and $dst, $lhs
-		rx = rex(lhs, dst, RAX, bac.DT_SIZE[node.dt] == 8)
-		emit_sized_opcode(ctx.code, node.dt, rx, 0x21)
-		emit(ctx.code, {mod_rm(.Direct, lhs, dst)})
 	case .Select:
 		dst := reg_of(ctx, instr)
 		src := reg_of(ctx, node.inps[0])
-		cc, unordered := condition_for(ctx, node.inps[2], 0)
+		cc, unordered := condition_for(ctx, node.inps[2])
 		if unordered && cc == 4 {
 			// jp $after_cmov
 			emit(ctx.code, {0x7A, 4})
@@ -2515,6 +2526,20 @@ emit_instr :: proc(ctx: ^Ctx, instr: Node_ID, is_consecutive: bool, _: $T) {
 			// movsx edx, ah
 			emit(ctx.code, {0x0F, 0xBE, 0xD4})
 		}
+	case .U_Mul_Hi:
+		assert(node.dt in bac.INT_DTS)
+		rhs := reg_of(ctx, node.inps[1])
+
+		// mul $rhs
+		rx := rex(RAX, rhs, RAX, node.dt == .I64)
+		emit_sized_opcode(ctx.code, node.dt, rx, 0xf7)
+		emit(ctx.code, {mod_sm(.Direct, 0b100, rhs)})
+		if node.dt == .I8 {
+			next_sloc(ctx)
+
+			// movzx edx, ah
+			emit(ctx.code, {0x0F, 0xB6, 0xD4})
+		}
 	case .Split:
 		dst := reg_of(ctx, instr)
 		src := reg_of(ctx, node.inps[0])
@@ -2541,7 +2566,7 @@ emit_instr :: proc(ctx: ^Ctx, instr: Node_ID, is_consecutive: bool, _: $T) {
 			break
 		}
 		if src == FLAGS {
-			cc, unordered := condition_for(ctx, node.inps[0], 0)
+			cc, unordered := condition_for(ctx, node.inps[0])
 			if d_spill {
 				// mov qword [rsp + $dst_off], 0
 				emit(ctx.code, {0x48, 0xC7})
@@ -2707,14 +2732,7 @@ emit_instr :: proc(ctx: ^Ctx, instr: Node_ID, is_consecutive: bool, _: $T) {
 	next_sloc(ctx)
 }
 
-condition_for :: proc(
-	ctx: ^Ctx,
-	id: Node_ID,
-	_: $T,
-) -> (
-	cc: u8,
-	unordered: bool,
-) {
+condition_for :: proc(ctx: ^$C/Ctx, id: Node_ID) -> (cc: u8, unordered: bool) {
 	id := id
 	@(static, rodata)
 	CONDITIONS := #partial [Node_Type][2]u8 {

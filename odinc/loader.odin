@@ -17,8 +17,7 @@ init_single_file_program :: proc(ctx: ^Gen_Ctx, source: string) {
 	}
 	{context.allocator = context.temp_allocator
 		//p.err = parser.default_error_handler
-		ok := parser.parse_file(&p, &f); assert(ok)
-	}
+		ok := parser.parse_file(&p, &f); assert(ok)}
 
 	ctx.files.allocator = ctx.types.allocator
 	ctx.modules.allocator = ctx.types.allocator
@@ -45,7 +44,7 @@ load_program :: proc(ctx: ^Gen_Ctx, entry_file: string) {
 	loaded: map[string]typecheck.Module_ID
 	loaded.allocator = context.temp_allocator
 
-	load_dir(ctx, entry_dir, &loaded)
+	ctx.entry_module = load_dir(ctx, entry_dir, &loaded)
 }
 
 load_dir :: proc(
@@ -73,7 +72,7 @@ load_dir :: proc(
 	fmt.assertf(rerr == nil, "cannot read module directory %q", dir)
 
 	mod.file_start = len(ctx.files)
-	decls: [dynamic]typecheck.Decl
+	decls := make([dynamic]typecheck.Decl, ctx.types.allocator)
 
 	for entry in entries {
 		if entry.type == .Directory do continue

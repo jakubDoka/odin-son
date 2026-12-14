@@ -1,0 +1,619 @@
+=========== OPT LEVEL: none-quick ===========
+check:
+    movz x2, #1
+    uxtb w0, w0
+    movz x3, #4
+    movz x4, #255
+    movz x5, #0
+    movz x6, #128
+    movz x7, #2
+    cmp w1, #0
+    csel w3, w3, w7, ne
+    uxtb w3, w3
+    movz x7, #7
+    and w7, w7, w0
+    uxtb w7, w7
+    cmp w1, #0
+    csel w1, w4, w7, ne
+    uxtb w1, w1
+    movz x4, #3
+    orr w0, w0, w6
+    uxtb w0, w0
+    uxtb w0, w0
+    udiv w7, w0, w3
+    cmp w0, w6
+    csel x5, x2, x5, cs
+    movz x8, #2
+    add x8, x8, x5
+    msub w9, w7, w3, w0
+    uxtb w9, w9
+    uxtb w9, w9
+    uxtb w7, w7
+    uxtb w7, w7
+    cmp w7, w6
+    csel x5, x8, x5, cc
+    movz x7, #4
+    add x7, x7, x5
+    movz x8, #4
+    cmp w9, w8
+    csel x5, x7, x5, cc
+    movz x7, #8
+    add x7, x7, x5
+    lsr w8, w0, w2
+    uxtb w8, w8
+    uxtb w8, w8
+    cmp w8, w6
+    csel x5, x7, x5, cc
+    movz x7, #127
+    and w7, w7, w0
+    uxtb w7, w7
+    uxtb w7, w7
+    movz x8, #16
+    add x8, x8, x5
+    cmp w7, w6
+    csel x5, x8, x5, cc
+    movz x8, #32
+    add x8, x8, x5
+    movz x9, #255
+    eor w9, w9, w0
+    uxtb w9, w9
+    uxtb w9, w9
+    cmp w9, w6
+    csel x5, x8, x5, cc
+    movz x8, #64
+    add x8, x8, x5
+    cmp w7, w6
+    csel x5, x8, x5, cc
+    movz x7, #128
+    add x7, x7, x5
+    cmp w0, w3
+    csel x0, x7, x5, hi
+    movz x3, #256
+    add x3, x3, x0
+    cmp w1, w6
+    csel x0, x3, x0, cc
+    movz x3, #2
+    udiv w3, w1, w3
+    uxtb w3, w3
+    uxtb w3, w3
+    add x0, x0, x3
+    udiv w3, w1, w4
+    msub w3, w3, w4, w1
+    uxtb w3, w3
+    uxtb w3, w3
+    add x0, x0, x3
+    lsr w1, w1, w2
+    uxtb w1, w1
+    uxtb w1, w1
+    add x0, x0, x1
+    ret
+main:
+    sub sp, sp, #48
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    stp x29, x30, [xzr, #24]
+    adr x0, 0xe08
+    ldrb w0, [x0]
+    movz x1, #1
+    bl 0xfffffea4
+    mov x19, x0
+    movz x1, #0
+    movz x0, #0
+    bl 0xfffffea4
+    mov x20, x0
+    movz x0, #127
+    movz x1, #0
+    bl 0xfffffea4
+    mov x21, x0
+    movz x0, #128
+    movz x1, #1
+    bl 0xfffffea4
+    movz x1, #251
+    add x2, x19, x20
+    add x2, x2, x21
+    add x0, x2, x0
+    sdiv x2, x0, x1
+    msub x0, x2, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldp x29, x30, [xzr, #24]
+    add sp, sp, #48
+    ret
+=========== OPT LEVEL: none ===========
+check:
+    mov x8, x1
+    movz x1, #1
+    uxtb w7, w0
+    movz x4, #4
+    movz x2, #255
+    movz x6, #0
+    movz x3, #128
+    movz x0, #2
+    cmp w8, #0
+    csel w0, w4, w0, ne
+    uxtb w5, w0
+    movz x0, #7
+    and w0, w0, w7
+    uxtb w0, w0
+    cmp w8, #0
+    csel w0, w2, w0, ne
+    uxtb w0, w0
+    movz x2, #3
+    orr w4, w7, w3
+    uxtb w4, w4
+    uxtb w4, w4
+    udiv w10, w4, w5
+    cmp w4, w3
+    csel x8, x1, x6, cs
+    movz x6, #2
+    add x7, x6, x8
+    msub w6, w10, w5, w4
+    uxtb w6, w6
+    uxtb w9, w6
+    uxtb w6, w10
+    uxtb w6, w6
+    cmp w6, w3
+    csel x8, x7, x8, cc
+    movz x6, #4
+    add x7, x6, x8
+    movz x6, #4
+    cmp w9, w6
+    csel x8, x7, x8, cc
+    movz x6, #8
+    add x7, x6, x8
+    lsr w6, w4, w1
+    uxtb w6, w6
+    uxtb w6, w6
+    cmp w6, w3
+    csel x7, x7, x8, cc
+    movz x6, #127
+    and w6, w6, w4
+    uxtb w6, w6
+    uxtb w9, w6
+    movz x6, #16
+    add x6, x6, x7
+    cmp w9, w3
+    csel x8, x6, x7, cc
+    movz x6, #32
+    add x7, x6, x8
+    movz x6, #255
+    eor w6, w6, w4
+    uxtb w6, w6
+    uxtb w6, w6
+    cmp w6, w3
+    csel x7, x7, x8, cc
+    movz x6, #64
+    add x6, x6, x7
+    cmp w9, w3
+    csel x7, x6, x7, cc
+    movz x6, #128
+    add x6, x6, x7
+    cmp w4, w5
+    csel x5, x6, x7, hi
+    movz x4, #256
+    add x4, x4, x5
+    cmp w0, w3
+    csel x4, x4, x5, cc
+    movz x3, #2
+    udiv w3, w0, w3
+    uxtb w3, w3
+    uxtb w3, w3
+    add x4, x4, x3
+    udiv w3, w0, w2
+    msub w2, w3, w2, w0
+    uxtb w2, w2
+    uxtb w2, w2
+    add x2, x4, x2
+    lsr w0, w0, w1
+    uxtb w0, w0
+    uxtb w0, w0
+    add x0, x2, x0
+    ret
+main:
+    sub sp, sp, #48
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    stp x29, x30, [xzr, #24]
+    adr x0, 0xe20
+    ldrb w0, [x0]
+    movz x1, #1
+    bl 0xfffffea0
+    mov x21, x0
+    movz x1, #0
+    movz x0, #0
+    bl 0xfffffea0
+    mov x20, x0
+    movz x0, #127
+    movz x1, #0
+    bl 0xfffffea0
+    mov x19, x0
+    movz x0, #128
+    movz x1, #1
+    bl 0xfffffea0
+    movz x2, #251
+    add x1, x21, x20
+    add x1, x1, x19
+    add x1, x1, x0
+    sdiv x0, x1, x2
+    msub x0, x0, x2, x1
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldp x29, x30, [xzr, #24]
+    add sp, sp, #48
+    ret
+=========== OPT LEVEL: moderate-quick ===========
+check:
+    movz x2, #1
+    uxtb w0, w0
+    movz x3, #4
+    movz x4, #255
+    movz x5, #0
+    movz x6, #128
+    movz x7, #2
+    cmp w1, #0
+    csel w3, w3, w7, ne
+    uxtb w3, w3
+    movz x7, #7
+    and w7, w7, w0
+    uxtb w7, w7
+    cmp w1, #0
+    csel w1, w4, w7, ne
+    uxtb w1, w1
+    movz x4, #3
+    orr w0, w0, w6
+    uxtb w0, w0
+    uxtb w0, w0
+    udiv w7, w0, w3
+    cmp w0, w6
+    csel x5, x2, x5, cs
+    movz x8, #2
+    add x8, x8, x5
+    msub w9, w7, w3, w0
+    uxtb w9, w9
+    uxtb w9, w9
+    uxtb w7, w7
+    uxtb w7, w7
+    cmp w7, w6
+    csel x5, x8, x5, cc
+    movz x7, #4
+    add x7, x7, x5
+    movz x8, #4
+    cmp w9, w8
+    csel x5, x7, x5, cc
+    movz x7, #8
+    add x7, x7, x5
+    lsr w8, w0, w2
+    uxtb w8, w8
+    uxtb w8, w8
+    cmp w8, w6
+    csel x5, x7, x5, cc
+    movz x7, #127
+    and w7, w7, w0
+    uxtb w7, w7
+    uxtb w7, w7
+    movz x8, #16
+    add x8, x8, x5
+    cmp w7, w6
+    csel x5, x8, x5, cc
+    movz x8, #32
+    add x8, x8, x5
+    movz x9, #255
+    eor w9, w9, w0
+    uxtb w9, w9
+    uxtb w9, w9
+    cmp w9, w6
+    csel x5, x8, x5, cc
+    movz x8, #64
+    add x8, x8, x5
+    cmp w7, w6
+    csel x5, x8, x5, cc
+    movz x7, #128
+    add x7, x7, x5
+    cmp w0, w3
+    csel x0, x7, x5, hi
+    movz x3, #256
+    add x3, x3, x0
+    cmp w1, w6
+    csel x0, x3, x0, cc
+    movz x3, #2
+    udiv w3, w1, w3
+    uxtb w3, w3
+    uxtb w3, w3
+    add x0, x0, x3
+    udiv w3, w1, w4
+    msub w3, w3, w4, w1
+    uxtb w3, w3
+    uxtb w3, w3
+    add x0, x0, x3
+    lsr w1, w1, w2
+    uxtb w1, w1
+    uxtb w1, w1
+    add x0, x0, x1
+    ret
+main:
+    sub sp, sp, #48
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    stp x29, x30, [xzr, #24]
+    adr x0, 0xe08
+    ldrb w0, [x0]
+    movz x1, #1
+    bl 0xfffffea4
+    mov x19, x0
+    movz x1, #0
+    movz x0, #0
+    bl 0xfffffea4
+    mov x20, x0
+    movz x0, #127
+    movz x1, #0
+    bl 0xfffffea4
+    mov x21, x0
+    movz x0, #128
+    movz x1, #1
+    bl 0xfffffea4
+    movz x1, #251
+    add x2, x19, x20
+    add x2, x2, x21
+    add x0, x2, x0
+    sdiv x2, x0, x1
+    msub x0, x2, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldp x29, x30, [xzr, #24]
+    add sp, sp, #48
+    ret
+=========== OPT LEVEL: moderate ===========
+check:
+    mov x8, x1
+    movz x1, #1
+    uxtb w7, w0
+    movz x4, #4
+    movz x2, #255
+    movz x6, #0
+    movz x3, #128
+    movz x0, #2
+    cmp w8, #0
+    csel w0, w4, w0, ne
+    uxtb w5, w0
+    movz x0, #7
+    and w0, w0, w7
+    uxtb w0, w0
+    cmp w8, #0
+    csel w0, w2, w0, ne
+    uxtb w0, w0
+    movz x2, #3
+    orr w4, w7, w3
+    uxtb w4, w4
+    uxtb w4, w4
+    udiv w10, w4, w5
+    cmp w4, w3
+    csel x8, x1, x6, cs
+    movz x6, #2
+    add x7, x6, x8
+    msub w6, w10, w5, w4
+    uxtb w6, w6
+    uxtb w9, w6
+    uxtb w6, w10
+    uxtb w6, w6
+    cmp w6, w3
+    csel x8, x7, x8, cc
+    movz x6, #4
+    add x7, x6, x8
+    movz x6, #4
+    cmp w9, w6
+    csel x8, x7, x8, cc
+    movz x6, #8
+    add x7, x6, x8
+    lsr w6, w4, w1
+    uxtb w6, w6
+    uxtb w6, w6
+    cmp w6, w3
+    csel x7, x7, x8, cc
+    movz x6, #127
+    and w6, w6, w4
+    uxtb w6, w6
+    uxtb w9, w6
+    movz x6, #16
+    add x6, x6, x7
+    cmp w9, w3
+    csel x8, x6, x7, cc
+    movz x6, #32
+    add x7, x6, x8
+    movz x6, #255
+    eor w6, w6, w4
+    uxtb w6, w6
+    uxtb w6, w6
+    cmp w6, w3
+    csel x7, x7, x8, cc
+    movz x6, #64
+    add x6, x6, x7
+    cmp w9, w3
+    csel x7, x6, x7, cc
+    movz x6, #128
+    add x6, x6, x7
+    cmp w4, w5
+    csel x5, x6, x7, hi
+    movz x4, #256
+    add x4, x4, x5
+    cmp w0, w3
+    csel x4, x4, x5, cc
+    movz x3, #2
+    udiv w3, w0, w3
+    uxtb w3, w3
+    uxtb w3, w3
+    add x4, x4, x3
+    udiv w3, w0, w2
+    msub w2, w3, w2, w0
+    uxtb w2, w2
+    uxtb w2, w2
+    add x2, x4, x2
+    lsr w0, w0, w1
+    uxtb w0, w0
+    uxtb w0, w0
+    add x0, x2, x0
+    ret
+main:
+    sub sp, sp, #48
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    stp x29, x30, [xzr, #24]
+    adr x0, 0xe20
+    ldrb w0, [x0]
+    movz x1, #1
+    bl 0xfffffea0
+    mov x21, x0
+    movz x1, #0
+    movz x0, #0
+    bl 0xfffffea0
+    mov x20, x0
+    movz x0, #127
+    movz x1, #0
+    bl 0xfffffea0
+    mov x19, x0
+    movz x0, #128
+    movz x1, #1
+    bl 0xfffffea0
+    movz x2, #251
+    add x1, x21, x20
+    add x1, x1, x19
+    add x1, x1, x0
+    sdiv x0, x1, x2
+    msub x0, x0, x2, x1
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldp x29, x30, [xzr, #24]
+    add sp, sp, #48
+    ret
+=========== OPT LEVEL: all ===========
+check:
+    mov x8, x1
+    movz x1, #1
+    uxtb w7, w0
+    movz x4, #4
+    movz x2, #255
+    movz x6, #0
+    movz x3, #128
+    movz x0, #2
+    cmp w8, #0
+    csel w0, w4, w0, ne
+    uxtb w5, w0
+    movz x0, #7
+    and w0, w0, w7
+    uxtb w0, w0
+    cmp w8, #0
+    csel w0, w2, w0, ne
+    uxtb w0, w0
+    movz x2, #3
+    orr w4, w7, w3
+    uxtb w4, w4
+    uxtb w4, w4
+    udiv w10, w4, w5
+    cmp w4, w3
+    csel x8, x1, x6, cs
+    movz x6, #2
+    add x7, x6, x8
+    msub w6, w10, w5, w4
+    uxtb w6, w6
+    uxtb w9, w6
+    uxtb w6, w10
+    uxtb w6, w6
+    cmp w6, w3
+    csel x8, x7, x8, cc
+    movz x6, #4
+    add x7, x6, x8
+    movz x6, #4
+    cmp w9, w6
+    csel x8, x7, x8, cc
+    movz x6, #8
+    add x7, x6, x8
+    lsr w6, w4, w1
+    uxtb w6, w6
+    uxtb w6, w6
+    cmp w6, w3
+    csel x7, x7, x8, cc
+    movz x6, #127
+    and w6, w6, w4
+    uxtb w6, w6
+    uxtb w9, w6
+    movz x6, #16
+    add x6, x6, x7
+    cmp w9, w3
+    csel x8, x6, x7, cc
+    movz x6, #32
+    add x7, x6, x8
+    movz x6, #255
+    eor w6, w6, w4
+    uxtb w6, w6
+    uxtb w6, w6
+    cmp w6, w3
+    csel x7, x7, x8, cc
+    movz x6, #64
+    add x6, x6, x7
+    cmp w9, w3
+    csel x7, x6, x7, cc
+    movz x6, #128
+    add x6, x6, x7
+    cmp w4, w5
+    csel x5, x6, x7, hi
+    movz x4, #256
+    add x4, x4, x5
+    cmp w0, w3
+    csel x4, x4, x5, cc
+    movz x3, #2
+    udiv w3, w0, w3
+    uxtb w3, w3
+    uxtb w3, w3
+    add x4, x4, x3
+    udiv w3, w0, w2
+    msub w2, w3, w2, w0
+    uxtb w2, w2
+    uxtb w2, w2
+    add x2, x4, x2
+    lsr w0, w0, w1
+    uxtb w0, w0
+    uxtb w0, w0
+    add x0, x2, x0
+    ret
+main:
+    sub sp, sp, #48
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    stp x29, x30, [xzr, #24]
+    adr x0, 0xe20
+    ldrb w0, [x0]
+    movz x1, #1
+    bl 0xfffffea0
+    mov x21, x0
+    movz x1, #0
+    movz x0, #0
+    bl 0xfffffea0
+    mov x20, x0
+    movz x0, #127
+    movz x1, #0
+    bl 0xfffffea0
+    mov x19, x0
+    movz x0, #128
+    movz x1, #1
+    bl 0xfffffea0
+    movz x2, #251
+    add x1, x21, x20
+    add x1, x1, x19
+    add x1, x1, x0
+    sdiv x0, x1, x2
+    msub x0, x0, x2, x1
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldp x29, x30, [xzr, #24]
+    add sp, sp, #48
+    ret
+=========== OPT LEVEL: aggresive ===========

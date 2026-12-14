@@ -2,8 +2,7 @@ package odin_son
 
 import "../bac"
 import "../bac/amd64"
-import "../bac/anal"
-import "../bac/arm"
+import "../bac/arm64"
 import "../bac/intel_xelp"
 import "../bac/regalloc"
 import "../bac/ssa"
@@ -13,6 +12,7 @@ import "base:runtime"
 import "core:fmt"
 import "core:mem"
 import "core:odin/ast"
+import "core:odin/tokenizer"
 import "core:slice"
 import "core:strconv"
 import "typecheck"
@@ -39,10 +39,10 @@ Opt_Level :: struct {
 OPT_LEVELS :: [?]Opt_Level {
 	{"none-quick", {}, .with_scan},
 	{"none", {}, .with_coloring},
-	{"moderate-quick", {.Local_Peeps}, .with_scan},
-	{"moderate", {.Local_Peeps}, .with_coloring},
-	{"all", {.Local_Peeps, .Mem_Opt, .Loop_Opt}, .with_coloring},
-	{"aggresive", {.Local_Peeps, .Mem_Opt, .Inline, .Loop_Opt}, .with_coloring},
+	{"moderate-quick", {.Widen, .Local_Peeps}, .with_scan},
+	{"moderate", {.Widen, .Local_Peeps}, .with_coloring},
+	{"all", {.Widen, .Local_Peeps, .Mem_Opt, .Loop_Opt}, .with_coloring},
+	{"aggresive", ~{}, .with_coloring},
 }
 
 Target_ID :: enum {
@@ -69,9 +69,9 @@ TARGETS := [Target_ID]typecheck.Target {
 	},
 	.Arm64      = {
 		"arm64",
-		&arm.CC_TABLE[arm.ARM_SYSTEMV_CC],
-		&arm.SPEC,
-		arm.OPT_HINTS,
+		&arm64.CC_TABLE[arm64.ARM64_SYSTEMV_CC],
+		&arm64.SPEC,
+		arm64.OPT_HINTS,
 		emit_elf,
 	},
 	.Intel_Xelp = {
@@ -84,7 +84,12 @@ TARGETS := [Target_ID]typecheck.Target {
 }
 
 emit_shader :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
-	return slice.clone(ctx.procs[1].out.code, allocator)
+	for prc in ctx.procs {
+		if typecheck.is_shader_entry(ctx, prc) {
+			return slice.clone(prc.out.code, allocator)
+		}
+	}
+	panic("missing shader entrypoint")
 }
 
 Abi_Param :: struct {
@@ -170,6 +175,7 @@ x86_reg_class_classify :: proc(
 	return
 
 	classify :: proc(ty: Type, slots: []X86_Reg_Class, offset: int = 0) -> bool {
+		ty := typecheck.strip_named(ty)
 		mem.is_aligned(rawptr(uintptr(offset)), typecheck.type_align(ty)) or_return
 
 		@(static, rodata)
@@ -180,6 +186,8 @@ x86_reg_class_classify :: proc(
 			.String = .Integer,
 			.F32    = .Sse_32,
 			.F64    = .Sse,
+			.I128   = .Integer,
+			.U128   = .Integer,
 		}
 
 		class: X86_Reg_Class
@@ -194,6 +202,9 @@ x86_reg_class_classify :: proc(
 			slots[offset / 8 + 1] = .Integer
 			return true
 		case ^typecheck.Struct:
+			// raw union fields overlap, the padding starts past the furthest
+			// field end
+			covered := 0
 			for f, i in t.fields {
 				classify(f.ty, slots, offset + f.offset) or_return
 
@@ -203,8 +214,8 @@ x86_reg_class_classify :: proc(
 				if i + 1 < len(t.fields) {
 					next_offset = t.fields[i + 1].offset
 				}
-				field_end := f.offset + type_size(f.ty)
-				for j in field_end ..< next_offset {
+				covered = max(covered, f.offset + type_size(f.ty))
+				for j in covered ..< next_offset {
 					classify(.I8, slots, offset + j)
 				}
 			}
@@ -216,6 +227,12 @@ x86_reg_class_classify :: proc(
 			}
 			return true
 		case ^typecheck.Enum:
+			classify(t.backing, slots, offset) or_return
+			return true
+		case ^typecheck.Bit_Set:
+			classify(t.underlying, slots, offset) or_return
+			return true
+		case ^typecheck.Bit_Field:
 			classify(t.backing, slots, offset) or_return
 			return true
 		case ^typecheck.Union:
@@ -232,7 +249,9 @@ x86_reg_class_classify :: proc(
 
 		if slots[offset / 8] == .Sse_32 do slots[offset / 8] = .Sse
 		slots[offset / 8] = max(slots[offset / 8], class)
-		if ty == .String do slots[offset / 8 + 1] = .Integer
+		if ty == .String || typecheck.in_set(ty, typecheck.WIDE_TYPES) {
+			slots[offset / 8 + 1] = .Integer
+		}
 
 		return true
 	}
@@ -366,7 +385,7 @@ emit_lvalue :: proc(ctx: ^Gen_Ctx, expr: ^ast.Node) -> Sym {
 		vl := ctx.poly_types[idmt.index]
 		assert(vl.meta.type == .Int)
 		return Value(
-			bac.add_c_int(ctx, "cnst", type_to_dt(meta.type), vl.meta.int),
+			bac.add_c_int(ctx, "cnst", type_to_dt(meta.type), i64(vl.meta.int)),
 		)
 	case .Local:
 		fmt.assertf(idmt.index < len(ctx.scope), "%#v", id)
@@ -375,31 +394,11 @@ emit_lvalue :: proc(ctx: ^Gen_Ctx, expr: ^ast.Node) -> Sym {
 			return idx
 		case Node_ID:
 			return Value{id = idx, is_lvalue = true}
-		case typecheck.Lit:
+		case typecheck.Lit, ^typecheck.Decl:
 			fmt.panicf("TODO %#v", expr.derived)
 		}
 	case .Decl:
 		gv := idmt.decl
-		if gv.shader_tag == "builtin" {
-			kind: bac.Node_Type = gv.name == "thread_id" ? .Thread_Id : .Lane_Id
-			return Value(bac.add_raw(ctx, gv.name, u16(kind), .I32, {ctx.entry}))
-		}
-		if gv.shader_tag == "uniform" {
-			offset := gv.uniform_offset
-			(^bac.Tup)(
-				bac.get_next_extra_slot(ctx, u16(bac.Node_Type.Uniform_Addr), 0),
-			)^ = {
-				idx = offset % 32,
-			}
-			addr := bac.add_raw(
-				ctx,
-				gv.name,
-				u16(bac.Node_Type.Uniform_Addr),
-				.I64,
-				{ctx.shader_params[offset / 32]},
-			)
-			return Value{id = addr, is_lvalue = true}
-		}
 
 		if gv.is_mutable {
 			g := bac.add_global(ctx, gv.name, gv.global_idx)
@@ -409,7 +408,7 @@ emit_lvalue :: proc(ctx: ^Gen_Ctx, expr: ^ast.Node) -> Sym {
 			panic("no")
 		}
 	case .Const:
-		if meta.type == .String {
+		if typecheck.strip_named(meta.type) == .String {
 			return Value{id = emit_string(ctx, {}, meta.string^), is_lvalue = true}
 		}
 
@@ -822,7 +821,7 @@ emit_proc :: proc(
 	context.allocator, _ = arna.scrath()
 
 	prc := &ctx.procs[i]
-	if prc.sig == nil do return
+	if prc.sig == nil || prc.hidden do return
 
 	ctx.prc_id = auto_cast i
 	ctx.module = prc.module
@@ -861,10 +860,36 @@ emit_proc :: proc(
 		assert(!apa.spilled && !apa.by_ptr)
 	}
 
-	for ast_par, j in prc.lit.type.params.list {
-		fmt.assertf(len(ast_par.names) == 1, "%#v", ast_par)
-		name := ast_par.names[0].derived.(^ast.Ident) or_continue
+	ctx.shader_params = nil
+	shader_entry := typecheck.is_shader_entry(ctx, prc^)
+
+	for ast_par, j in typecheck.preprocess_list(prc.lit.type.params) {
+		if ast_par.is_const do continue
+		name := ast_par.name
 		par := prc.sig.params[j]
+
+		if shader_entry {
+			if kind, builtin := typecheck.shader_builtin(name.name); builtin {
+				value := bac.add_raw(ctx, name.name, u16(kind), .I32, {ctx.entry})
+				idx := push_scope_value(ctx, name, value, par)
+				add_var(ctx, {name.name, idx, par, nil, {}})
+				continue
+			}
+			if uniform, ok := unpack_type(par).(^typecheck.Struct); ok {
+				ctx.shader_params = make([]Node_ID, (uniform.size + 31) / 32)
+				for &param in ctx.shader_params {
+					_, param = ssa.arg_gen_next(
+						ctx,
+						ctx_mem(ctx),
+						&gen,
+						name.name,
+						{dt = {.V256}, scalar = true},
+					)
+				}
+				add_var(ctx, {name.name, 0, par, nil, {.Shader_Uniform}})
+				continue
+			}
+		}
 
 		apar, value := arg_gen_next(ctx, &gen, par, "arg") or_continue
 
@@ -886,22 +911,6 @@ emit_proc :: proc(
 
 	{context.allocator = ctx.types.allocator
 		prc.param_types = ssa.arg_gen_finalize(ctx, &gen)}
-	ctx.shader_params = nil
-	if ctx.shader_uniform_bytes != 0 {
-		assert(
-			len(prc.param_types) == 0,
-			"shader uniforms cannot be mixed with explicit parameters",
-		)
-		count := (ctx.shader_uniform_bytes + 31) / 32
-		ctx.shader_params = make([]Node_ID, count)
-		prc.param_types = make([]bac.Param_Spec, count, ctx.types.allocator)
-		for &param, j in ctx.shader_params {
-			param = bac.add_param(ctx, "uniforms", .V256, ctx.entry, u32(j))
-			prc.param_types[j] = {
-				dt = .V256,
-			}
-		}
-	}
 
 	if prc.lit.body == nil do return
 
@@ -940,7 +949,7 @@ emit_proc_code :: proc(
 
 	ctx.node_spec = ctx.target.spec
 	if ctx.check {
-		ctx.node_spec = &anal.SPEC
+		panic("")
 	}
 
 	peep_ctx: bac.Peep_Ctx
@@ -1039,17 +1048,47 @@ emit_known :: proc(
 	prop: Prop,
 	meta: ^typecheck.Check_Meta,
 ) -> Value {
+	if meta.lvalue {
+		global := bac.add_global(ctx, "const", meta.idx)
+		ptr := bac.add_global_addr(ctx, "const", global)
+		ptr = field_offset(ctx, ptr, int(meta.offset))
+		return {id = ptr, is_lvalue = true}
+	}
+
+	if typecheck.is_wide(meta.type) {
+		lo := bac.add_c_int(ctx, "wclo", .I64, i64(meta.int))
+		hi := bac.add_c_int(ctx, "wchi", .I64, i64(meta.int >> 64))
+		return wide_store(ctx, prop.dest, meta.type, {lo, hi})
+	}
+
 	dt := type_to_dt(meta.type)
-	if meta.type in typecheck.NUMBER_TYPES {
-		return Value(bac.add_c_int(ctx, "cnst", dt, meta.int))
+	if typecheck.in_set(meta.type, typecheck.NUMBER_TYPES) ||
+	   typecheck.is_of(meta.type, ^typecheck.Enum) ||
+	   typecheck.is_of(meta.type, ^typecheck.Bit_Set) ||
+	   typecheck.is_of(meta.type, ^typecheck.Bit_Field) {
+		return Value(bac.add_c_int(ctx, "cnst", dt, i64(meta.int)))
 	}
 
 	#partial switch t in unpack_type(meta.type) {
 	case typecheck.Typeid_Type:
-		return Value(bac.add_c_int(ctx, "cnst", dt, meta.int))
+		return Value(bac.add_c_int(ctx, "cnst", dt, i64(meta.int)))
+	case typecheck.Rawptr_Type, typecheck.Pointer, typecheck.Multi_Pointer:
+		global := ctx.globals[meta.idx]
+		if global.align == 0 {
+			value: i64
+			copy(mem.ptr_to_bytes(&value), global.bytes)
+			value += i64(meta.offset)
+			return Value(bac.add_c_int(ctx, "cnst", dt, value))
+		}
+
+		g := bac.add_global(ctx, "ptr", meta.idx)
+		ptr := bac.add_global_addr(ctx, "ptr", g)
+		return Value(field_offset(ctx, ptr, int(meta.offset)))
 	case typecheck.String_Type:
 		return {id = emit_string(ctx, prop, meta.string^), is_lvalue = true}
 	case ^typecheck.Proc_Type:
+		if meta.procid == 0 do return Value(bac.add_c_int(ctx, "nilproc", dt, 0))
+
 		res := bac.add_proc_addr(ctx, "fptr", u32(meta.procid))
 		return Value(res)
 	case:
@@ -1123,6 +1162,9 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 				if id, iok := lhs.derived.(^ast.Ident); iok && id.name == "_" {
 					continue
 				}
+				if _, _, _, is_bf := typecheck.bit_field_selector(lhs); is_bf {
+					continue
+				}
 				syms[i] = emit_lvalue(ctx, lhs)
 				if v, vok := syms[i].(Value);
 				   vok && typecheck.ret_is_by_pointer(rabi, i) {
@@ -1145,6 +1187,13 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 					continue
 				}
 				vty := prc.rets[i]
+				if _, _, _, is_bf := typecheck.bit_field_selector(d.lhs[i]); is_bf {
+					rv := to_rvalue_ty(ctx, r, vty)
+					bac.pin(ctx, rv)
+					emit_bit_field_store(ctx, d.lhs[i], rv)
+					bac.unpin(ctx, rv)
+					continue
+				}
 				switch sym in syms[i] {
 				case int:
 					rv := to_rvalue_ty(ctx, r, vty)
@@ -1164,10 +1213,17 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 		values := make([dynamic]Value_Slot, 0, len(d.lhs))
 		Mem_Store :: struct {
 			ptr: Node_ID,
-			vl:  Node_ID,
+			vl:  Value,
 			lhs: ^ast.Node,
 		}
 		mem_stores := make([dynamic]Mem_Store, 0, len(d.lhs))
+		// a bit_field field has no address, it is written like the mem
+		// stores, after all of the values are computed
+		Bit_Field_Store :: struct {
+			lhs: ^ast.Expr,
+			vl:  Node_ID,
+		}
+		bit_field_stores := make([dynamic]Bit_Field_Store, 0, len(d.lhs))
 
 		for i in 0 ..< len(d.lhs) {
 			lhs := d.lhs[i]
@@ -1177,24 +1233,39 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 				bac.delete_node(ctx, node.id)
 				continue
 			}
+			if _, _, _, is_bf := typecheck.bit_field_selector(lhs); is_bf {
+				value: Node_ID
+				if d.op.kind == .Eq {
+					value = emit_rvalue(ctx, {}, rhs)
+				} else {
+					old := emit_rvalue(ctx, {}, lhs)
+					bac.pin(ctx, old)
+					value = emit_tok_bin_op(
+						ctx,
+						get_node_type(rhs),
+						d.op.kind,
+						type_to_dt(get_node_type(lhs)),
+						old,
+						emit_rvalue(ctx, {}, rhs),
+					)
+					bac.unpin(ctx, old)
+				}
+				bac.pin(ctx, value)
+				append(&bit_field_stores, Bit_Field_Store{lhs, value})
+				continue
+			}
 			sym := emit_lvalue(ctx, lhs)
 			switch sym in sym {
 			case int:
 				value := emit_rvalue(ctx, {}, rhs)
 				if d.op.kind != .Eq {
-					op, name, lane :=
-						typecheck.tok_to_binop(
-							get_node_type(rhs),
-							d.op.kind,
-						) or_else panic("")
-					value = bac.add_bin_op(
+					value = emit_tok_bin_op(
 						ctx,
-						name,
-						op,
+						get_node_type(rhs),
+						d.op.kind,
 						type_to_dt(get_node_type(lhs)),
 						ssa.get_scope_value(ctx, ctx.node_scope, sym),
 						value,
-						lane,
 					)
 				}
 
@@ -1221,26 +1292,37 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 						value := emit_nodes(ctx, {dest = sym.id}, rhs)
 						store_value(ctx, "asss", sym.id, value, lhs)
 					} else {
-						value := emit_rvalue(ctx, {}, rhs)
-						bac.pin(ctx, value)
+						value := emit_nodes(ctx, {}, rhs)
+						// a memory backed value is copied out, the stores of the
+						// other pairs could overwrite it
+						if type_to_dt(lhs_ty) == .Void {
+							tmp := alloca(ctx, "masst", lhs_ty, zeroed = false)
+							store_value(ctx, "masst", tmp, value, lhs_ty)
+							value = {
+								id        = tmp,
+								is_lvalue = true,
+							}
+						} else {
+							value = Value(to_rvalue(ctx, value, rhs))
+						}
+						bac.pin(ctx, value.id)
 						append(&mem_stores, Mem_Store{sym.id, value, lhs})
 					}
+				} else if typecheck.is_wide(lhs_ty) {
+					bac.pin(ctx, sym.id)
+					rhsv := emit_wide_operand(ctx, d.op.kind, rhs)
+					emit_wide_binary(ctx, sym.id, d.op.kind, lhs_ty, sym, rhsv, rhs)
+					bac.unpin(ctx, sym.id)
 				} else {
-					op, name, lane :=
-						typecheck.tok_to_binop(
-							get_node_type(rhs),
-							d.op.kind,
-						) or_else panic("")
 					vl := to_rvalue(ctx, sym, rhs)
 					bac.pin(ctx, vl)
-					value := bac.add_bin_op(
+					value := emit_tok_bin_op(
 						ctx,
-						name,
-						op,
+						get_node_type(rhs),
+						d.op.kind,
 						type_to_dt(get_node_type(lhs)),
 						vl,
 						emit_rvalue(ctx, {}, rhs),
-						lane,
 					)
 					bac.unpin(ctx, vl)
 					store_value(ctx, "asss", sym.id, Value(value), lhs)
@@ -1254,7 +1336,12 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 		}
 
 		for s in mem_stores {
-			store_value(ctx, "asss", s.ptr, Value(s.vl), s.lhs)
+			store_value(ctx, "asss", s.ptr, s.vl, s.lhs)
+			bac.unpin(ctx, s.vl.id)
+		}
+
+		for s in bit_field_stores {
+			emit_bit_field_store(ctx, s.lhs, s.vl)
 			bac.unpin(ctx, s.vl)
 		}
 	case ^ast.Binary_Expr:
@@ -1283,29 +1370,84 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 
 		if typecheck.is_nil_lit(d.left) || typecheck.is_nil_lit(d.right) {
 			union_expr := typecheck.is_nil_lit(d.left) ? d.right : d.left
-			u := unpack_type(get_node_type(union_expr)).(^typecheck.Union)
-			uv := emit_nodes(ctx, {}, union_expr)
-			assert(uv.is_lvalue)
-			tag_dt := type_to_dt(u.tag_ty)
-			tag := field_load(ctx, "ntag", tag_dt, uv.id, u.tag_offset)
-			zero := bac.add_c_int(ctx, "nzero", tag_dt, 0)
-			op: bac.Bin_Op = d.op.kind == .Cmp_Eq ? .Eq : .Ne
-			res = bac.add_bin_op(ctx, "ncmp", op, dt, tag, zero)
+			if u, ok := unpack_type(get_node_type(union_expr)).(^typecheck.Union);
+			   ok {
+				uv := emit_nodes(ctx, {}, union_expr)
+				assert(uv.is_lvalue)
+				tag_dt := type_to_dt(u.tag_ty)
+				tag := field_load(ctx, "ntag", tag_dt, uv.id, u.tag_offset)
+				zero := bac.add_c_int(ctx, "nzero", tag_dt, 0)
+				op: bac.Bin_Op = d.op.kind == .Cmp_Eq ? .Eq : .Ne
+				res = bac.add_bin_op(ctx, "ncmp", op, dt, tag, zero)
+				break
+			}
+		}
+
+		if d.op.kind == .In || d.op.kind == .Not_In {
+			set_ty := get_node_type(d.right)
+			bs := unpack_type(set_ty).(^typecheck.Bit_Set)
+			set_dt := type_to_dt(set_ty)
+
+			elem := emit_rvalue(ctx, {}, d.left)
+			bac.pin(ctx, elem)
+			set := emit_rvalue(ctx, {}, d.right)
+			idx := set_bit_index(ctx, bs, elem)
+			bac.unpin(ctx, elem)
+
+			shifted := bac.add_bin_op(ctx, "bsin", .U_Shr, set_dt, set, idx)
+			one := bac.add_c_int(ctx, "bs1", set_dt, 1)
+			bit := bac.add_bin_op(ctx, "bsbit", .And, set_dt, shifted, one)
+			zero := bac.add_c_int(ctx, "bs0", set_dt, 0)
+			op: bac.Bin_Op = d.op.kind == .In ? .Ne : .Eq
+			res = bac.add_bin_op(ctx, "bstest", op, dt, bit, zero)
 			break
 		}
 
 		lhsv := emit_nodes(ctx, {}, d.left)
 		bac.pin(ctx, lhsv.id)
+		lhs_ty := get_node_type(d.left)
+		if typecheck.is_wide(lhs_ty) {
+			rhsv := emit_wide_operand(ctx, d.op.kind, d.right)
+			wide := emit_wide_binary(
+				ctx,
+				prop.dest,
+				d.op.kind,
+				lhs_ty,
+				lhsv,
+				rhsv,
+				d.right,
+			)
+			bac.unpin(ctx, lhsv.id)
+			res, lvalue = unpack(wide)
+			break
+		}
 		rhsv := emit_nodes(ctx, {}, d.right)
 		lhs, rhs := to_rvalue(ctx, lhsv, d.left), to_rvalue(ctx, rhsv, d.right)
-		kind, name, lane :=
-			typecheck.tok_to_binop(get_node_type(d.left), d.op.kind) or_else panic(
-				"",
-			)
-		res = bac.add_bin_op(ctx, name, kind, dt, lhs, rhs, lane)
+		if typecheck.is_of(lhs_ty, ^typecheck.Bit_Set) &&
+		   .Lt <= d.op.kind &&
+		   d.op.kind < .B_Comparison_End {
+			set_dt := type_to_dt(lhs_ty)
+			sub, super := lhs, rhs
+			if d.op.kind == .Gt || d.op.kind == .Gt_Eq do sub, super = rhs, lhs
+			diff := emit_tok_bin_op(ctx, lhs_ty, d.op.kind, set_dt, sub, super)
+			zero := bac.add_c_int(ctx, "bs0", set_dt, 0)
+			res = bac.add_bin_op(ctx, "subeq", .Eq, dt, diff, zero)
+			if d.op.kind == .Lt || d.op.kind == .Gt {
+				differ := bac.add_bin_op(ctx, "subne", .Ne, dt, lhs, rhs)
+				res = bac.add_bin_op(ctx, "subst", .And, dt, res, differ)
+			}
+		} else {
+			res = emit_tok_bin_op(ctx, lhs_ty, d.op.kind, dt, lhs, rhs)
+		}
 		bac.unpin(ctx, lhsv.id)
 	case ^ast.Unary_Expr:
 		#partial switch d.op.kind {
+		case .Add:
+			if typecheck.is_wide(ty) {
+				res, lvalue = unpack(emit_nodes(ctx, prop, d.expr))
+				break
+			}
+			res = emit_rvalue(ctx, {}, d.expr)
 		case .And:
 			node := emit_nodes(ctx, {}, d.expr)
 			assert(node.is_lvalue)
@@ -1315,6 +1457,13 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 			zero := bac.add_c_int(ctx, "zero", dt, 0)
 			res = bac.add_bin_op(ctx, "lnot", .Eq, dt, operand, zero)
 		case .Sub, .Xor:
+			if typecheck.is_wide(ty) {
+				operand := emit_nodes(ctx, {}, d.expr)
+				res, lvalue = unpack(
+					emit_wide_unary(ctx, prop.dest, d.op.kind, ty, operand),
+				)
+				break
+			}
 			operand := emit_rvalue(ctx, {}, d.expr)
 
 			if d.op.kind == .Sub && dt in bac.FLOAT_DTS {
@@ -1326,6 +1475,15 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 			op: bac.Un_Op = d.op.kind == .Sub ? .Neg : .Not
 			name := d.op.kind == .Sub ? "neg" : "not"
 			res = bac.add_un_op(ctx, name, op, dt, operand)
+			if bs, is_set := unpack_type(ty).(^typecheck.Bit_Set); is_set {
+				mask := bac.add_c_int(
+					ctx,
+					"bsmask",
+					dt,
+					i64(typecheck.bit_set_mask(bs)),
+				)
+				res = bac.add_bin_op(ctx, "bsnot", .And, dt, res, mask)
+			}
 		case:
 			fmt.panicf("TODO: %#v", node.derived)
 		}
@@ -1346,14 +1504,15 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 			r: ^ast.Node,
 		) {
 			ty := get_node_type(r)
+			regs := x86_reg_class_classify(ty) or_else panic("")
 			vl := emit_nodes(ctx, {}, r)
 			if type_to_dt(ty) == .Void {
 				assert(vl.is_lvalue)
 				size := type_size(ty)
-				values[i^] = emit_arbitrary_load(ctx, vl.id, size)
+				values[i^] = emit_arbitrary_load(ctx, vl.id, size, unit = regs[0])
 				i^ += 1
 				if size > 8 {
-					values[i^] = emit_arbitrary_load(ctx, vl.id, size, 8)
+					values[i^] = emit_arbitrary_load(ctx, vl.id, size, 8, unit = regs[1])
 					i^ += 1
 				}
 			} else {
@@ -1449,17 +1608,13 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 			if typecheck.is_static(d) {
 				size := type_size(vty)
 				bytes := make([]u8, size, ctx.globals.allocator)
-
-				if type_to_dt(vty) != .Void {
-					value, cok := typecheck.const_eval_int(d.values[i])
-					if !cok {
-						fmt.panicf("TODO: non-constant static initializer: %v", name)
-					}
-					val_bytes := transmute([8]u8)value
-					copy(bytes, val_bytes[:size])
-				}
-
 				idx := typecheck.add_global(ctx, bytes, typecheck.type_align(vty))
+				typecheck.global_store(
+					ctx,
+					{idx, 0},
+					typecheck.get_node_meta(d.values[i]),
+				)
+
 				g := bac.add_global(ctx, name, idx)
 				ptr := bac.add_global_addr(ctx, name, g)
 				bac.pin(ctx, ptr)
@@ -1487,6 +1642,76 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 			}
 		}
 	case ^ast.Comp_Lit:
+		if bs, is_set := unpack_type(ty).(^typecheck.Bit_Set); is_set {
+			known: u64
+			for elem in d.elems {
+				emeta := typecheck.get_node_meta(elem)
+				if emeta.known {
+					known |= 1 << u64(i64(emeta.int) - bs.lower)
+					continue
+				}
+
+				if res != 0 do bac.pin(ctx, res)
+				idx := set_bit_index(ctx, bs, emit_rvalue(ctx, {}, elem))
+				one := bac.add_c_int(ctx, "bs1", dt, 1)
+				bit := bac.add_bin_op(ctx, "bsbit", .Shl, dt, one, idx)
+				if res == 0 {
+					res = bit
+				} else {
+					next := bac.add_bin_op(ctx, "bsor", .Or, dt, res, bit)
+					bac.unpin(ctx, res)
+					res = next
+				}
+			}
+
+			if known != 0 {
+				mask := bac.add_c_int(ctx, "bsknown", dt, i64(known))
+				res = bac.add_bin_op(ctx, "bsor", .Or, dt, res, mask)
+			}
+			break
+		}
+
+		if bf, is_bf := unpack_type(ty).(^typecheck.Bit_Field); is_bf {
+			unsigned_ty := typecheck.int_type_for_size(type_size(bf.backing))
+			known: u64
+			for elem in d.elems {
+				fv := elem.derived.(^ast.Field_Value)
+				member := bf.fields[typecheck.get_node_data(fv.field, int)]
+				mask := typecheck.bit_field_mask(member)
+				emeta := typecheck.get_node_meta(fv.value)
+				if emeta.known {
+					known |= (u64(emeta.uint) & mask) << u64(member.offset)
+					continue
+				}
+
+				if res != 0 do bac.pin(ctx, res)
+				value := emit_rvalue(ctx, {}, fv.value)
+				bits := emit_conversion(ctx, unsigned_ty, member.ty, value)
+				off := bac.add_c_int(ctx, "bfoff", dt, i64(member.offset))
+				bits = bac.add_bin_op(ctx, "bfshl", .Shl, dt, bits, off)
+				maskc := bac.add_c_int(
+					ctx,
+					"bfmask",
+					dt,
+					i64(mask << u64(member.offset)),
+				)
+				bits = bac.add_bin_op(ctx, "bfbits", .And, dt, bits, maskc)
+				if res == 0 {
+					res = bits
+				} else {
+					next := bac.add_bin_op(ctx, "bfor", .Or, dt, res, bits)
+					bac.unpin(ctx, res)
+					res = next
+				}
+			}
+
+			if known != 0 {
+				knownc := bac.add_c_int(ctx, "bfknown", dt, i64(known))
+				res = bac.add_bin_op(ctx, "bfor", .Or, dt, res, knownc)
+			}
+			break
+		}
+
 		dest := prop.dest != 0 ? prop.dest : alloca(ctx, "comp", ty)
 
 		#partial switch t in unpack_type(ty) {
@@ -1520,6 +1745,28 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 			fmt.panicf("TODO: %#v", d)
 		}
 	case ^ast.Selector_Expr:
+		if get_node_type(d.expr) == .Module {
+			decl := typecheck.get_node_data(d.field, ^typecheck.Decl)
+			g := bac.add_global(ctx, decl.name, decl.global_idx)
+			res = bac.add_global_addr(ctx, decl.name, g)
+			lvalue = true
+			break
+		}
+
+		if typecheck.is_shader_uniform(ctx, d.expr) {
+			offset := typecheck.get_node_data(d.field, int)
+			res = bac.add_raw(
+				ctx,
+				"uniform",
+				u16(bac.Node_Type.Uniform_Addr),
+				.I64,
+				{ctx.shader_params[offset / 32]},
+				extra = &bac.Tup{u32(offset % 32)},
+			)
+			lvalue = true
+			break
+		}
+
 		if typecheck.is_of(
 			typecheck.get_node_meta(d.expr).typeida,
 			^typecheck.Enum,
@@ -1544,6 +1791,32 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 				offset := typecheck.get_node_data(d.field, int)
 				field_ptr := field_offset(ctx, base.id, offset)
 				res, lvalue = field_ptr, true
+			case ^typecheck.Bit_Field:
+				member := t.fields[typecheck.get_node_data(d.field, int)]
+				packed := to_rvalue(ctx, base, t.backing)
+				size := type_size(t.backing)
+				bdt := type_to_dt(t.backing)
+				signed := typecheck.bit_field_signed(member)
+				if signed {
+					up := i64(size * 8 - member.offset - member.size)
+					upc := bac.add_c_int(ctx, "bfup", bdt, up)
+					res = bac.add_bin_op(ctx, "bfshl", .Shl, bdt, packed, upc)
+					down := bac.add_c_int(
+						ctx,
+						"bfdown",
+						bdt,
+						i64(size * 8 - member.size),
+					)
+					res = bac.add_bin_op(ctx, "bfsar", .Shr, bdt, res, down)
+				} else {
+					off := bac.add_c_int(ctx, "bfoff", bdt, i64(member.offset))
+					res = bac.add_bin_op(ctx, "bfshr", .U_Shr, bdt, packed, off)
+					mask := i64(typecheck.bit_field_mask(member))
+					maskc := bac.add_c_int(ctx, "bfmask", bdt, mask)
+					res = bac.add_bin_op(ctx, "bfand", .And, bdt, res, maskc)
+				}
+				src_ty := typecheck.int_type_for_size(size, signed)
+				res = emit_conversion(ctx, ty, src_ty, res)
 			case:
 				fmt.panicf("TODO: %#v", t)
 			}
@@ -1560,7 +1833,8 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 	case ^ast.Index_Expr:
 		base := emit_nodes(ctx, {}, d.expr)
 
-		if typecheck.is_of(get_node_type(d.expr), typecheck.Multi_Pointer) {
+		if typecheck.is_of(get_node_type(d.expr), typecheck.Multi_Pointer) ||
+		   typecheck.is_of(get_node_type(d.expr), typecheck.Pointer) {
 			base = Value(to_rvalue(ctx, base, d.expr))
 		} else {
 			assert(base.is_lvalue)
@@ -1568,7 +1842,7 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 
 		base_ptr := base.id
 		if typecheck.is_of(get_node_type(d.expr), ^typecheck.Slice) ||
-		   get_node_type(d.expr) == .String {
+		   typecheck.strip_named(get_node_type(d.expr)) == .String {
 			base_ptr = field_load(ctx, "sdti", .I64, base.id)
 		}
 
@@ -1660,15 +1934,87 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 		}
 	case ^ast.Paren_Expr:
 		res, lvalue = unpack(emit_nodes(ctx, prop, d.expr))
-	case ^ast.Type_Cast:
-		dst_ty := get_node_type(node)
-		inner := emit_nodes(ctx, {}, d.expr)
-		if type_to_dt(dst_ty) == .Void {
-			res, lvalue = inner.id, inner.is_lvalue
+	case ^ast.Ternary_When_Expr:
+		cond := typecheck.get_node_meta(d.cond)
+		res, lvalue = unpack(emit_nodes(ctx, prop, cond.int != 0 ? d.x : d.y))
+	case ^ast.Ternary_If_Expr:
+		cond := typecheck.get_node_meta(d.cond)
+		if cond.known {
+			res, lvalue = unpack(emit_nodes(ctx, prop, cond.int != 0 ? d.x : d.y))
+			break
+		}
+
+		condition := emit_rvalue(ctx, {}, d.cond)
+
+		base := get_node(ctx, ctx.node_scope).input_count
+		slot: int
+		dest: Node_ID
+		if dt == .Void {
+			dest = prop.dest != 0 ? prop.dest : alloca(ctx, "ternary", ty)
+			bac.pin(ctx, dest)
 		} else {
-			res = to_rvalue(ctx, inner, dst_ty)
+			zero := bac.add_c_int(ctx, "zero", dt, 0)
+			slot = push_scope_value(ctx, nil, zero, ty)
+		}
+
+		state: ssa.If_State
+		ssa.start_if(ctx, ctx.node_scope, &state, condition)
+		for arm, i in ([2]^ast.Expr{d.x, d.y}) {
+			if i == 1 do ssa.start_else(ctx, &ctx.node_scope, &state)
+			value := emit_nodes(ctx, {dest = dest}, arm)
+			if dt == .Void {
+				store_value(ctx, "ternary", dest, value, ty)
+			} else {
+				ssa.set_scope_value(
+					ctx,
+					ctx.node_scope,
+					slot,
+					to_rvalue(ctx, value, ty),
+				)
+			}
+		}
+		ssa.end_else(ctx, &ctx.node_scope, &state)
+
+		if dt == .Void {
+			res, lvalue = dest, true
+			bac.unpin(ctx, dest, no_delete = true)
+		} else {
+			res = ssa.get_scope_value(ctx, ctx.node_scope, slot)
+			bac.pin(ctx, res)
+			ssa.truncate_scope(ctx, ctx.node_scope, base)
+			bac.unpin(ctx, res, no_delete = true)
+		}
+	case ^ast.Type_Cast:
+		inner := emit_nodes(ctx, {}, d.expr)
+		src_ty := get_node_type(d.expr)
+		if d.tok.kind != .Transmute &&
+		   (typecheck.is_wide(ty) || typecheck.is_wide(src_ty)) {
+			res, lvalue = unpack(
+				emit_wide_conversion(ctx, prop.dest, ty, src_ty, inner),
+			)
+		} else if dt == .Void {
+			res, lvalue = inner.id, true
+			// a #simd vector lives in a register
+			if !inner.is_lvalue {
+				res = alloca(ctx, "tmut", ty, zeroed = false)
+				field_store(ctx, "tmutst", res, 0, inner.id)
+			}
+		} else if d.tok.kind == .Cast {
+			res = emit_conversion(
+				ctx,
+				ty,
+				get_node_type(d.expr),
+				to_rvalue(ctx, inner, d.expr),
+			)
+		} else {
+			res = to_rvalue(ctx, inner, ty)
+			if !inner.is_lvalue && type_to_dt(get_node_type(d.expr)) != dt {
+				res = bac.add_un_op(ctx, "bitc", .Cast, dt, res)
+			}
 		}
 	case ^ast.If_Stmt:
+		sbase := ctx_scope_base(ctx)
+		emit_nodes(ctx, {}, d.init)
 		cond := emit_rvalue(ctx, {}, d.cond)
 
 		if_state: ssa.If_State
@@ -1677,8 +2023,12 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 		ssa.start_else(ctx, &ctx.node_scope, &if_state)
 		emit_stmts(ctx, {d.else_stmt})
 		ssa.end_else(ctx, &ctx.node_scope, &if_state)
+		emit_stmts(ctx, {}, sbase)
 	case ^ast.Switch_Stmt:
-		condv := emit_rvalue(ctx, {}, d.cond)
+		cond_ty := get_node_type(d.cond)
+		wide := typecheck.is_wide(cond_ty)
+		condv := emit_nodes(ctx, {}, d.cond).id
+		if !wide do condv = to_rvalue(ctx, Value(condv), d.cond)
 		bac.pin(ctx, condv)
 
 		body := d.body.derived.(^ast.Block_Stmt)
@@ -1701,8 +2051,18 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 
 			cond: Node_ID
 			for v in clause.list {
-				cv := emit_rvalue(ctx, {}, v)
-				eq := bac.add_bin_op(ctx, "seq", .Eq, .I8, condv, cv)
+				eq: Node_ID
+				if wide {
+					condw := Value {
+						id        = condv,
+						is_lvalue = true,
+					}
+					cv := emit_nodes(ctx, {}, v)
+					eq = emit_wide_binary(ctx, 0, .Cmp_Eq, cond_ty, condw, cv, v).id
+				} else {
+					cv := emit_rvalue(ctx, {}, v)
+					eq = bac.add_bin_op(ctx, "seq", .Eq, .I8, condv, cv)
+				}
 				cond = cond == 0 ? eq : bac.add_bin_op(ctx, "sor", .Or, .I8, cond, eq)
 			}
 
@@ -1787,7 +2147,7 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 		bac.unpin(ctx, ptr)
 	case ^ast.For_Stmt:
 		sbase := ctx_scope_base(ctx)
-		if d.init != nil do emit_nodes(ctx, {}, d.init)
+		emit_nodes(ctx, {}, d.init)
 
 		loop_state: typecheck.Loop_State
 		loop_state.label = typecheck.src_of(ctx.file^, d.label)
@@ -1797,25 +2157,164 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 		ssa.start_loop(ctx, ctx.node_scope, &loop_state.bstate)
 		if d.cond != nil {
 			cond := emit_rvalue(ctx, {}, d.cond)
-			// COMPILER BUG: a start_else(cond) exit is misclassified as infinite by loop scheduling.
-			zero := bac.add_c_int(ctx, "fzero", .I8, 0)
-			exit := bac.add_bin_op(ctx, "fexit", .Eq, .I8, cond, zero)
 			if_state: ssa.If_State
-			ssa.start_if(ctx, ctx.node_scope, &if_state, exit)
+			ssa.start_if(ctx, ctx.node_scope, &if_state, cond)
+
+			emit_stmts(ctx, {d.body})
+
+			ssa.start_else(ctx, &ctx.node_scope, &if_state)
 			ssa.loop_control(.Break, ctx, ctx.node_scope, &loop_state.bstate)
 			ctx.node_scope = 0
-			ssa.end_if(ctx, &ctx.node_scope, &if_state)
+			ssa.end_else(ctx, &ctx.node_scope, &if_state)
+		} else {
+			emit_stmts(ctx, {d.body})
 		}
-		emit_stmts(ctx, {d.body})
 
 		ssa.start_loop_increment(ctx, &ctx.node_scope, &loop_state.bstate)
-		if ctx.node_scope != 0 && d.post != nil do emit_nodes(ctx, {}, d.post)
+		if ctx.node_scope != 0 do emit_nodes(ctx, {}, d.post)
 		ssa.end_loop(ctx, &ctx.node_scope, &loop_state.bstate)
 
 		ctx.loop = ctx.loop.parent
 		emit_stmts(ctx, {}, sbase)
 	case ^ast.Range_Stmt:
+		sbase := ctx_scope_base(ctx)
+		emit_nodes(ctx, {}, d.init)
+
+		interval, is_interval := ast.unparen_expr(d.expr).derived.(^ast.Binary_Expr)
+		if is_interval &&
+		   (interval.op.kind == .Range_Half || interval.op.kind == .Range_Full) {
+			elem_ty := get_node_type(interval.left)
+			dt := type_to_dt(elem_ty)
+			first := emit_rvalue(ctx, {}, interval.left)
+			value_slot := push_scope_value(
+				ctx,
+				slice.get(d.vals, 0) or_else nil,
+				first,
+				elem_ty,
+			)
+
+			idx_slot := -1
+			if len(d.vals) > 1 {
+				zero := bac.add_c_int(ctx, "rz", .I64, 0)
+				idx_slot = push_scope_value(ctx, d.vals[1], zero, .Int)
+			}
+
+			loop_state := typecheck.Loop_State {
+				label  = typecheck.src_of(ctx.file^, d.label),
+				parent = ctx.loop,
+			}
+			ctx.loop = &loop_state
+			ssa.start_loop(ctx, ctx.node_scope, &loop_state.bstate)
+
+			limit := emit_rvalue(ctx, {}, interval.right)
+			value := ssa.get_scope_value(ctx, ctx.node_scope, value_slot)
+			tok: tokenizer.Token_Kind =
+				interval.op.kind == .Range_Half ? .Gt_Eq : .Gt
+			op, name, _, _ := typecheck.tok_to_binop(elem_ty, tok) or_else panic("")
+			stop := bac.add_bin_op(ctx, name, op, .I8, value, limit)
+			break_if(ctx, &loop_state, stop)
+
+			for v, i in d.vals {
+				slot := i == 0 ? value_slot : idx_slot
+				vty := i == 0 ? elem_ty : .Int
+				flags := typecheck.get_node_vflags(v)
+				add_var(ctx, {typecheck.src_of(ctx.file^, v), slot, vty, v, flags})
+			}
+			emit_stmts(ctx, {d.body})
+
+			ssa.start_loop_increment(ctx, &ctx.node_scope, &loop_state.bstate)
+			if ctx.node_scope != 0 {
+				value = ssa.get_scope_value(ctx, ctx.node_scope, value_slot)
+				if interval.op.kind == .Range_Full {
+					// The final inclusive value may not have a representable successor.
+					max := ~u64(0) >> uint(64 - type_size(elem_ty) * 8)
+					if typecheck.in_set(elem_ty, typecheck.SIGNED_TYPES) do max >>= 1
+					last := bac.add_c_int(ctx, "rmax", dt, i64(max))
+					done := bac.add_bin_op(ctx, "rdone", .Eq, .I8, value, last)
+					break_if(ctx, &loop_state, done)
+				}
+				one := bac.add_c_int(ctx, "r1", dt, 1)
+				next := bac.add_bin_op(ctx, "rinc", .Add, dt, value, one)
+				ssa.set_scope_value(ctx, ctx.node_scope, value_slot, next)
+
+				if idx_slot >= 0 {
+					idx := ssa.get_scope_value(ctx, ctx.node_scope, idx_slot)
+					one := bac.add_c_int(ctx, "ri1", .I64, 1)
+					next := bac.add_bin_op(ctx, "riinc", .Add, .I64, idx, one)
+					ssa.set_scope_value(ctx, ctx.node_scope, idx_slot, next)
+				}
+			}
+
+			ssa.end_loop(ctx, &ctx.node_scope, &loop_state.bstate)
+			ctx.loop = ctx.loop.parent
+			emit_stmts(ctx, {}, sbase)
+			break
+		}
+
 		expr_ty := get_node_type(d.expr)
+		if bs, is_set := unpack_type(expr_ty).(^typecheck.Bit_Set); is_set {
+			set_dt := type_to_dt(expr_ty)
+			elem_dt := type_to_dt(bs.elem)
+			rest_slot := push_scope_value(
+				ctx,
+				nil,
+				emit_rvalue(ctx, {}, d.expr),
+				expr_ty,
+			)
+			elem_slot := push_scope_value(
+				ctx,
+				slice.get(d.vals, 0) or_else nil,
+				bac.add_c_int(ctx, "bsez", elem_dt, 0),
+				bs.elem,
+			)
+
+			loop_state := typecheck.Loop_State {
+				label  = typecheck.src_of(ctx.file^, d.label),
+				parent = ctx.loop,
+			}
+			ctx.loop = &loop_state
+			ssa.start_loop(ctx, ctx.node_scope, &loop_state.bstate)
+
+			rest := ssa.get_scope_value(ctx, ctx.node_scope, rest_slot)
+			zero := bac.add_c_int(ctx, "bs0", set_dt, 0)
+			break_if(
+				ctx,
+				&loop_state,
+				bac.add_bin_op(ctx, "bsdone", .Eq, .I8, rest, zero),
+			)
+
+			// the lowest element is dropped before the body, so a continue
+			// needs no increment
+			rest = ssa.get_scope_value(ctx, ctx.node_scope, rest_slot)
+			low := bac.add_un_op(ctx, "bslow", .Ctz, set_dt, rest)
+			elem := emit_conversion(ctx, bs.elem, bs.underlying, low)
+			if bs.lower != 0 {
+				lower := bac.add_c_int(ctx, "bslo", elem_dt, bs.lower)
+				elem = bac.add_bin_op(ctx, "bselem", .Add, elem_dt, elem, lower)
+			}
+			ssa.set_scope_value(ctx, ctx.node_scope, elem_slot, elem)
+
+			one := bac.add_c_int(ctx, "bs1", set_dt, 1)
+			below := bac.add_bin_op(ctx, "bsdec", .Sub, set_dt, rest, one)
+			next := bac.add_bin_op(ctx, "bsnext", .And, set_dt, rest, below)
+			ssa.set_scope_value(ctx, ctx.node_scope, rest_slot, next)
+
+			for v in d.vals {
+				flags := typecheck.get_node_vflags(v)
+				add_var(
+					ctx,
+					{typecheck.src_of(ctx.file^, v), elem_slot, bs.elem, v, flags},
+				)
+			}
+			emit_stmts(ctx, {d.body})
+
+			ssa.start_loop_increment(ctx, &ctx.node_scope, &loop_state.bstate)
+			ssa.end_loop(ctx, &ctx.node_scope, &loop_state.bstate)
+			ctx.loop = ctx.loop.parent
+			emit_stmts(ctx, {}, sbase)
+			break
+		}
+
 		base := emit_nodes(ctx, {}, d.expr)
 
 		data_ptr, length: Node_ID
@@ -1839,8 +2338,6 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 		bac.pin(ctx, length)
 
 		stride := type_size(elem_ty)
-		sbase := ctx_scope_base(ctx)
-
 		iinit := bac.add_c_int(ctx, "rz", .I64, 0)
 		idx_slot := push_scope_value(
 			ctx,
@@ -1859,11 +2356,7 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 		idxv := ssa.get_scope_value(ctx, ctx.node_scope, idx_slot)
 		cond := bac.add_bin_op(ctx, "rge", .Ge, .I8, idxv, length)
 
-		if_state: ssa.If_State
-		ssa.start_if(ctx, ctx.node_scope, &if_state, cond)
-		ssa.loop_control(.Break, ctx, ctx.node_scope, &loop_state.bstate)
-		ctx.node_scope = 0 // NOTE: no dbg scope
-		ssa.end_if(ctx, &ctx.node_scope, &if_state)
+		break_if(ctx, &loop_state, cond)
 
 		elem_addr := index_offset(ctx, data_ptr, idxv, stride)
 
@@ -1897,6 +2390,7 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 		bac.unpin(ctx, data_ptr)
 		bac.unpin(ctx, length)
 	case ^ast.Call_Expr:
+		if _, ok := d.expr.derived.(^ast.Basic_Directive); ok do break
 		switch typecheck.get_builtin_proc(d.expr) {
 		case .nil:
 		case .len:
@@ -1921,6 +2415,18 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 			case:
 				fmt.panicf("TODO: len of %#v", t)
 			}
+			break match
+		case .card:
+			bs := unpack_type(get_node_type(d.args[0])).(^typecheck.Bit_Set)
+			set := emit_rvalue(ctx, {}, d.args[0])
+			count := bac.add_un_op(
+				ctx,
+				"card",
+				.Popcnt,
+				type_to_dt(bs.underlying),
+				set,
+			)
+			res = emit_conversion(ctx, ty, bs.underlying, count)
 			break match
 		case .raw_data:
 			#partial switch t in unpack_type(get_node_type(d.args[0])) {
@@ -2060,15 +2566,48 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 				)
 
 				break match
-			case .count_trailing_zeros:
+			case .count_trailing_zeros, .count_ones:
+				un_op := #partial [typecheck.Intrinsic]bac.Un_Op {
+					.count_trailing_zeros = .Ctz,
+					.count_ones           = .Popcnt,
+				}
+
 				a := emit_rvalue(ctx, {}, d.args[0])
 				res = bac.add_un_op(
 					ctx,
-					"ctz",
-					.Ctz,
+					"bitc",
+					un_op[base_meta.lit.intrinsic],
 					type_to_dt(get_node_type(node)),
 					a,
 				)
+				break match
+			case .fixed_point_mul:
+				dt := type_to_dt(get_node_type(node))
+				a := emit_rvalue(ctx, {}, d.args[0])
+				b := emit_rvalue(ctx, {}, d.args[1])
+				scale := i64(typecheck.get_node_meta(d.args[2]).uint)
+				bits := i64(bac.DT_SIZE[dt] * 8)
+
+				res = bac.add_bin_op(ctx, "fpmh", .U_Mul_Hi, dt, a, b)
+				if scale == bits do break match
+
+				high := bac.add_bin_op(
+					ctx,
+					"fpmh",
+					.Shl,
+					dt,
+					res,
+					bac.add_c_int(ctx, "fpmc", dt, bits - scale),
+				)
+				low := bac.add_bin_op(
+					ctx,
+					"fpml",
+					.U_Shr,
+					dt,
+					bac.add_bin_op(ctx, "fpml", .Mul, dt, a, b),
+					bac.add_c_int(ctx, "fpmc", dt, scale),
+				)
+				res = bac.add_bin_op(ctx, "fpm", .Or, dt, high, low)
 				break match
 			}
 		case base_ty == .Module:
@@ -2076,10 +2615,27 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 		case base_ty == .Typeid:
 			dest_dt := type_to_dt(base_meta.typeida)
 			src_ty := get_node_type(d.args[0])
-			src_dt := type_to_dt(src_ty)
+			if typecheck.is_wide(base_meta.typeida) || typecheck.is_wide(src_ty) {
+				inner := emit_nodes(ctx, {}, d.args[0])
+				res, lvalue = unpack(
+					emit_wide_conversion(
+						ctx,
+						prop.dest,
+						base_meta.typeida,
+						src_ty,
+						inner,
+					),
+				)
+				break match
+			}
+			if dest_dt == .Void {
+				res, lvalue = unpack(emit_nodes(ctx, {}, d.args[0]))
+				break match
+			}
 			arg := emit_rvalue(ctx, {}, d.args[0])
 
-			if s, ok := unpack_type(base_meta.typeida).(^typecheck.Simd); ok {
+			if s, ok := unpack_type(base_meta.typeida).(^typecheck.Simd);
+			   ok && !typecheck.is_of(src_ty, ^typecheck.Simd) {
 				res = bac.add_un_op(
 					ctx,
 					"splat",
@@ -2091,24 +2647,7 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 				break match
 			}
 
-			if dest_dt == src_dt {
-				res = arg
-			} else {
-				// Narrow non-numeric sources were zero-extended before conversion,
-				// while wide ones used the signed integer-to-float path.
-				op: bac.Un_Op = .Conv
-				if src_dt in bac.FLOAT_DTS {
-					if typecheck.in_set(base_meta.typeida, typecheck.UNSIGNED_TYPES) {
-						op = .U_Conv
-					}
-				} else if !typecheck.in_set(src_ty, typecheck.SIGNED_TYPES) &&
-				   (dest_dt not_in bac.FLOAT_DTS ||
-						   bac.DT_SIZE[src_dt] < 8 ||
-						   typecheck.in_set(src_ty, typecheck.UNSIGNED_TYPES)) {
-					op = .U_Conv
-				}
-				res = bac.add_un_op(ctx, "cnv", op, dest_dt, arg)
-			}
+			res = emit_conversion(ctx, base_meta.typeida, src_ty, arg)
 		case:
 			fmt.panicf("TODO: %v %v", base_ty, node)
 		}
@@ -2140,6 +2679,116 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 	res = bac.apply_peep(ctx, res)
 
 	return {id = res, is_lvalue = lvalue}
+
+	break_if :: proc(ctx: ^Gen_Ctx, loop: ^typecheck.Loop_State, cond: Node_ID) {
+		state: ssa.If_State
+		ssa.start_if(ctx, ctx.node_scope, &state, cond)
+		ssa.loop_control(.Break, ctx, ctx.node_scope, &loop.bstate)
+		ctx.node_scope = 0
+		ssa.end_if(ctx, &ctx.node_scope, &state)
+	}
+
+	set_bit_index :: proc(
+		ctx: ^Gen_Ctx,
+		bs: ^typecheck.Bit_Set,
+		elem: Node_ID,
+	) -> Node_ID {
+		elem := elem
+		if bs.lower != 0 {
+			elem_dt := type_to_dt(bs.elem)
+			lower := bac.add_c_int(ctx, "bslo", elem_dt, bs.lower)
+			elem = bac.add_bin_op(ctx, "bsoff", .Sub, elem_dt, elem, lower)
+		}
+		return emit_conversion(ctx, bs.underlying, bs.elem, elem)
+	}
+}
+
+// emit_bit_field_store writes the bits of the field into its container, the
+// value is computed before the container is read so it needs to stay pinned
+emit_bit_field_store :: proc(ctx: ^Gen_Ctx, lhs: ^ast.Expr, value: Node_ID) {
+	sel, bf, idx, _ := typecheck.bit_field_selector(lhs)
+	member := bf.fields[idx]
+	bdt := type_to_dt(bf.backing)
+
+	container: Sym
+	if typecheck.is_of(get_node_type(sel.expr), typecheck.Pointer) {
+		container = Value {
+			id        = emit_rvalue(ctx, {}, sel.expr),
+			is_lvalue = true,
+		}
+	} else {
+		container = emit_lvalue(ctx, sel.expr)
+	}
+
+	old: Node_ID
+	switch c in container {
+	case int:
+		old = ssa.get_scope_value(ctx, ctx.node_scope, c)
+	case Value:
+		assert(c.is_lvalue)
+		old = field_load(ctx, "bfold", bdt, c.id)
+	}
+	bac.pin(ctx, old)
+
+	mask := i64(typecheck.bit_field_mask(member) << u64(member.offset))
+	unsigned_ty := typecheck.int_type_for_size(type_size(bf.backing))
+	bits := emit_conversion(ctx, unsigned_ty, member.ty, value)
+	off := bac.add_c_int(ctx, "bfoff", bdt, i64(member.offset))
+	bits = bac.add_bin_op(ctx, "bfshl", .Shl, bdt, bits, off)
+	maskc := bac.add_c_int(ctx, "bfmask", bdt, mask)
+	bits = bac.add_bin_op(ctx, "bfbits", .And, bdt, bits, maskc)
+	bac.pin(ctx, bits)
+
+	keepc := bac.add_c_int(ctx, "bfkeepc", bdt, ~mask)
+	kept := bac.add_bin_op(ctx, "bfkeep", .And, bdt, old, keepc)
+	bac.unpin(ctx, old)
+	new := bac.add_bin_op(ctx, "bfnew", .Or, bdt, kept, bits)
+	bac.unpin(ctx, bits)
+
+	switch c in container {
+	case int:
+		ssa.set_scope_value(ctx, ctx.node_scope, c, new)
+	case Value:
+		field_store(ctx, "bfst", c.id, 0, new)
+	}
+}
+
+emit_conversion :: proc(
+	ctx: ^Gen_Ctx,
+	dst, src: Type,
+	arg: Node_ID,
+) -> Node_ID {
+	dst, src := dst, src
+	if bf, ok := unpack_type(dst).(^typecheck.Bit_Field); ok do dst = bf.backing
+	if bf, ok := unpack_type(src).(^typecheck.Bit_Field); ok do src = bf.backing
+
+	dest_dt, src_dt := type_to_dt(dst), type_to_dt(src)
+	if typecheck.strip_named(dst) == .Bool {
+		zero := bac.add_c_int(ctx, "zero", src_dt, 0)
+		return bac.add_bin_op(ctx, "tobool", .Ne, dest_dt, arg, zero)
+	}
+	if dest_dt == src_dt do return arg
+	op: bac.Un_Op = .Conv
+	if src_dt in bac.FLOAT_DTS {
+		if typecheck.in_set(
+			typecheck.constant_base_type(dst),
+			typecheck.UNSIGNED_TYPES,
+		) {
+			op = .U_Conv
+		}
+	} else if !typecheck.in_set(
+		   typecheck.constant_base_type(src),
+		   typecheck.SIGNED_TYPES,
+	   ) &&
+	   (dest_dt not_in bac.FLOAT_DTS ||
+			   bac.DT_SIZE[src_dt] < 8 ||
+			   typecheck.in_set(
+				   typecheck.constant_base_type(src),
+				   typecheck.UNSIGNED_TYPES,
+			   )) {
+		op = .U_Conv
+	}
+	return bac.add_un_op(ctx, "cnv", op, dest_dt, arg)
 }
 
 call_proc_of :: proc(
@@ -2227,15 +2876,23 @@ emit_call :: proc(
 	} else {
 		for arg, i in d.args {
 			if prc_id != 0 {
-				par := ctx.procs[prc_id].lit.type.params.list[i]
-				assert(len(par.names) == 1)
-				if _, ok := par.names[0].derived.(^ast.Poly_Type); ok {
+				par := typecheck.preprocess_list(ctx.procs[prc_id].lit.type.params)[i]
+				if par.is_const {
 					continue
 				}
 			}
 
 			ty := get_node_type(arg)
 			vl := emit_nodes(ctx, {}, arg)
+			par_ty := sig.params[i]
+			if u, ok := unpack_type(par_ty).(^typecheck.Union); ok && ty != par_ty {
+				ptr := alloca(ctx, "uarg", par_ty)
+				store_union(ctx, ptr, vl, u, ty)
+				ty, vl = par_ty, {
+						id        = ptr,
+						is_lvalue = true,
+					}
+			}
 			lower_call_arg(ctx, args, &lctx, ty, vl)
 		}
 	}
@@ -2291,9 +2948,11 @@ emit_call :: proc(
 			size := type_size(ty)
 			d := dest != 0 ? dest : alloca(ctx, "sret", ty, zeroed = false)
 
+			class, _ := x86_reg_class_classify(ty)
+
 			for i in 0 ..< (size + 7) / 8 {
 				rid := u32(i)
-				vl := ssa.add_call_ret(ctx, call_end, .I64)
+				vl := ssa.add_call_ret(ctx, call_end, class[i])
 				emit_arbitrary_store(ctx, d, vl, size, i * 8)
 			}
 
@@ -2398,8 +3057,8 @@ emit_arbitrary_store :: proc(
 }
 
 emit_string :: proc(ctx: ^Gen_Ctx, prop: Prop, value: string) -> Node_ID {
-	str, _, ok := strconv.unquote_string(value, ctx.types.allocator)
-	assert(ok)
+	str, _, err := strconv.unquote_string(value, ctx.types.allocator)
+	assert(err == nil)
 
 	idx := typecheck.add_global(ctx, transmute([]u8)str, 1)
 	g := bac.add_global(ctx, "str", idx)
@@ -2413,4 +3072,360 @@ emit_string :: proc(ctx: ^Gen_Ctx, prop: Prop, value: string) -> Node_ID {
 	field_store(ctx, "slenst", slot, 8, len)
 
 	return slot
+}
+
+// a 128-bit integer is memory backed, the halves are only loaded around the
+// operations, low half first
+Wide :: [2]Node_ID
+
+wide_load :: proc(ctx: ^Gen_Ctx, value: Value) -> Wide {
+	assert(value.is_lvalue)
+	return {
+		field_load(ctx, "wlo", .I64, value.id),
+		field_load(ctx, "whi", .I64, value.id, 8),
+	}
+}
+
+wide_store :: proc(ctx: ^Gen_Ctx, dest: Node_ID, ty: Type, w: Wide) -> Value {
+	dest := dest != 0 ? dest : alloca(ctx, "wide", ty, zeroed = false)
+	field_store(ctx, "wlost", dest, 0, w[0])
+	field_store(ctx, "whist", dest, 8, w[1])
+	return {id = dest, is_lvalue = true}
+}
+
+emit_libcall :: proc(
+	ctx: ^Gen_Ctx,
+	call: typecheck.Libcall,
+	args: []Node_ID,
+	rets: []bac.Node_Datatype,
+	results: []Node_ID,
+) {
+	prc_id := ctx.libcalls[call]
+	assert(prc_id != 0)
+
+	inputs := make([]Node_ID, CALL_PREFIX + len(args))
+	copy(inputs[CALL_PREFIX:], args)
+	for arg in args do bac.pin(ctx, arg)
+
+	inputs[0] = ctx_ctrl(ctx)
+	inputs[1] = ctx_mem(ctx)
+	inputs[2] = bac.find_or_create_node(ctx, .Sym)
+	call_end, mem := ssa.make_call(
+		ctx,
+		inputs,
+		{flags = {imported = true}, cid = u32(prc_id)},
+	)
+
+	for arg in args do bac.unpin(ctx, arg)
+
+	bac.set_input(ctx, ctx.node_scope, 0, call_end)
+	ctx_set_mem(ctx, mem)
+
+	for &r, i in results do r = ssa.add_call_ret(ctx, call_end, rets[i])
+}
+
+emit_tok_bin_op :: proc(
+	ctx: ^Gen_Ctx,
+	ty: Type,
+	tok: tokenizer.Token_Kind,
+	dt: bac.Node_Datatype,
+	lhs, rhs: Node_ID,
+) -> Node_ID {
+	op, name, lane, not_rhs := typecheck.tok_to_binop(ty, tok) or_else panic("")
+	rhs := rhs
+	if not_rhs do rhs = bac.add_un_op(ctx, name, .Not, dt, rhs, lane)
+	return bac.add_bin_op(ctx, name, op, dt, lhs, rhs, lane)
+}
+
+emit_wide_binary :: proc(
+	ctx: ^Gen_Ctx,
+	dest: Node_ID,
+	tok: tokenizer.Token_Kind,
+	ty: Type,
+	lhs, rhs: Value,
+	rhs_node: ^ast.Node,
+) -> Value {
+	op, _, _, not_rhs := typecheck.tok_to_binop(ty, tok) or_else panic("")
+	a := wide_load(ctx, lhs)
+
+	if op == .Shl || op == .Shr || op == .U_Shr {
+		return wide_store(
+			ctx,
+			dest,
+			ty,
+			emit_wide_shift(ctx, op, a, rhs, rhs_node),
+		)
+	}
+
+	b := wide_load(ctx, rhs)
+	r: Wide
+	#partial switch op {
+	case .Add:
+		r[0] = bac.add_bin_op(ctx, "wadd", .Add, .I64, a[0], b[0])
+		carry := bac.add_bin_op(ctx, "wcarry", .U_Lt, .I8, r[0], a[0])
+		carry = bac.add_un_op(ctx, "wcarry", .U_Conv, .I64, carry)
+		r[1] = bac.add_bin_op(ctx, "wadd", .Add, .I64, a[1], b[1])
+		r[1] = bac.add_bin_op(ctx, "wadd", .Add, .I64, r[1], carry)
+	case .Sub:
+		r[0] = bac.add_bin_op(ctx, "wsub", .Sub, .I64, a[0], b[0])
+		borrow := bac.add_bin_op(ctx, "wborrow", .U_Lt, .I8, a[0], b[0])
+		borrow = bac.add_un_op(ctx, "wborrow", .U_Conv, .I64, borrow)
+		r[1] = bac.add_bin_op(ctx, "wsub", .Sub, .I64, a[1], b[1])
+		r[1] = bac.add_bin_op(ctx, "wsub", .Sub, .I64, r[1], borrow)
+	case .Mul:
+		r[0] = bac.add_bin_op(ctx, "wmul", .Mul, .I64, a[0], b[0])
+		r[1] = bac.add_bin_op(ctx, "wmulh", .U_Mul_Hi, .I64, a[0], b[0])
+		cross := bac.add_bin_op(ctx, "wmulx", .Mul, .I64, a[0], b[1])
+		r[1] = bac.add_bin_op(ctx, "wmulh", .Add, .I64, r[1], cross)
+		cross = bac.add_bin_op(ctx, "wmulx", .Mul, .I64, a[1], b[0])
+		r[1] = bac.add_bin_op(ctx, "wmulh", .Add, .I64, r[1], cross)
+	case .Div, .U_Div, .Rem, .U_Rem:
+		call := typecheck.division_libcall(ty, tok) or_else panic("")
+		emit_libcall(ctx, call, {a[0], a[1], b[0], b[1]}, {.I64, .I64}, r[:])
+	case .And, .Or, .Xor:
+		if not_rhs {
+			b[0] = bac.add_un_op(ctx, "wnot", .Not, .I64, b[0])
+			b[1] = bac.add_un_op(ctx, "wnot", .Not, .I64, b[1])
+		}
+		r[0] = bac.add_bin_op(ctx, "wbit", op, .I64, a[0], b[0])
+		r[1] = bac.add_bin_op(ctx, "wbit", op, .I64, a[1], b[1])
+	case .Eq:
+		lo := bac.add_bin_op(ctx, "weq", .Eq, .I8, a[0], b[0])
+		hi := bac.add_bin_op(ctx, "weq", .Eq, .I8, a[1], b[1])
+		return Value(bac.add_bin_op(ctx, "weq", .And, .I8, lo, hi))
+	case .Ne:
+		lo := bac.add_bin_op(ctx, "wne", .Ne, .I8, a[0], b[0])
+		hi := bac.add_bin_op(ctx, "wne", .Ne, .I8, a[1], b[1])
+		return Value(bac.add_bin_op(ctx, "wne", .Or, .I8, lo, hi))
+	case .Lt, .Le, .Gt, .Ge, .U_Lt, .U_Le, .U_Gt, .U_Ge:
+		@(static, rodata)
+		STRICT := #partial [bac.Bin_Op]bac.Bin_Op {
+			.Lt   = .Lt,
+			.Le   = .Lt,
+			.Gt   = .Gt,
+			.Ge   = .Gt,
+			.U_Lt = .U_Lt,
+			.U_Le = .U_Lt,
+			.U_Gt = .U_Gt,
+			.U_Ge = .U_Gt,
+		}
+		@(static, rodata)
+		UNSIGNED := #partial [bac.Bin_Op]bac.Bin_Op {
+			.Lt   = .U_Lt,
+			.Le   = .U_Le,
+			.Gt   = .U_Gt,
+			.Ge   = .U_Ge,
+			.U_Lt = .U_Lt,
+			.U_Le = .U_Le,
+			.U_Gt = .U_Gt,
+			.U_Ge = .U_Ge,
+		}
+
+		decided := bac.add_bin_op(ctx, "wcmph", STRICT[op], .I8, a[1], b[1])
+		tied := bac.add_bin_op(ctx, "wcmpt", .Eq, .I8, a[1], b[1])
+		lo := bac.add_bin_op(ctx, "wcmpl", UNSIGNED[op], .I8, a[0], b[0])
+		lo = bac.add_bin_op(ctx, "wcmpl", .And, .I8, tied, lo)
+		return Value(bac.add_bin_op(ctx, "wcmp", .Or, .I8, decided, lo))
+	case:
+		fmt.panicf("TODO: %v", op)
+	}
+
+	return wide_store(ctx, dest, ty, r)
+}
+
+emit_wide_shift :: proc(
+	ctx: ^Gen_Ctx,
+	op: bac.Bin_Op,
+	a: Wide,
+	rhs: Value,
+	rhs_node: ^ast.Node,
+) -> (
+	r: Wide,
+) {
+	rmeta := typecheck.get_node_meta(rhs_node)
+	if rmeta.known {
+		// the native shifts are never given a 0 count, it would be folded
+		// away anyway and some targets do not expect it
+		n := u128(typecheck.constant_int(rmeta))
+		switch {
+		case n == 0:
+			return a
+		case n < 64 && op == .Shl:
+			r[0] = bac.add_bin_op(ctx, "wshl", .Shl, .I64, a[0], c(ctx, n))
+			r[1] = bac.add_bin_op(ctx, "wshl", .Shl, .I64, a[1], c(ctx, n))
+			carry := bac.add_bin_op(ctx, "wshl", .U_Shr, .I64, a[0], c(ctx, 64 - n))
+			r[1] = bac.add_bin_op(ctx, "wshl", .Or, .I64, r[1], carry)
+		case n < 64:
+			r[0] = bac.add_bin_op(ctx, "wshr", .U_Shr, .I64, a[0], c(ctx, n))
+			carry := bac.add_bin_op(ctx, "wshr", .Shl, .I64, a[1], c(ctx, 64 - n))
+			r[0] = bac.add_bin_op(ctx, "wshr", .Or, .I64, r[0], carry)
+			r[1] = bac.add_bin_op(ctx, "wshr", op, .I64, a[1], c(ctx, n))
+		case n == 64 && op == .Shl:
+			r = {c(ctx, 0), a[0]}
+		case n == 64:
+			r = {a[1], sign(ctx, op, a)}
+		case n < 128 && op == .Shl:
+			r = {
+				c(ctx, 0),
+				bac.add_bin_op(ctx, "wshl", .Shl, .I64, a[0], c(ctx, n - 64)),
+			}
+		case n < 128:
+			r = {
+				bac.add_bin_op(ctx, "wshr", op, .I64, a[1], c(ctx, n - 64)),
+				sign(ctx, op, a),
+			}
+		case:
+			r = {sign(ctx, op, a), sign(ctx, op, a)}
+		}
+		return
+	}
+
+	// the native shifts produce 0 (or the sign) for counts past the width,
+	// which lets the halves be combined without checking which side the
+	// count falls on
+	n: Node_ID
+	if rty := get_node_type(rhs_node); typecheck.is_wide(rty) {
+		b := wide_load(ctx, rhs)
+		huge := bac.add_bin_op(ctx, "wshbig", .Ne, .I8, b[1], c(ctx, 0))
+		n = bac.add_select(ctx, "wshn", .I64, c(ctx, ~u128(0)), b[0], huge)
+	} else {
+		n = emit_conversion(ctx, .U64, rty, to_rvalue(ctx, rhs, rty))
+	}
+	bac.pin(ctx, n)
+
+	up := bac.add_bin_op(ctx, "wshup", .Sub, .I64, c(ctx, 64), n)
+	down := bac.add_bin_op(ctx, "wshdown", .Sub, .I64, n, c(ctx, 64))
+	if op == .Shl {
+		r[0] = bac.add_bin_op(ctx, "wshl", .Shl, .I64, a[0], n)
+		r[1] = bac.add_bin_op(ctx, "wshl", .Shl, .I64, a[1], n)
+		carry := bac.add_bin_op(ctx, "wshl", .U_Shr, .I64, a[0], up)
+		r[1] = bac.add_bin_op(ctx, "wshl", .Or, .I64, r[1], carry)
+		carry = bac.add_bin_op(ctx, "wshl", .Shl, .I64, a[0], down)
+		r[1] = bac.add_bin_op(ctx, "wshl", .Or, .I64, r[1], carry)
+	} else {
+		r[0] = bac.add_bin_op(ctx, "wshr", .U_Shr, .I64, a[0], n)
+		carry := bac.add_bin_op(ctx, "wshr", .Shl, .I64, a[1], up)
+		r[0] = bac.add_bin_op(ctx, "wshr", .Or, .I64, r[0], carry)
+		far := bac.add_bin_op(ctx, "wshr", op, .I64, a[1], down)
+		if op == .Shr {
+			// a signed shift fills the low half with the sign when the count is
+			// below 64, so the far part has to be selected instead
+			near := bac.add_bin_op(ctx, "wshnear", .U_Lt, .I8, n, c(ctx, 64))
+			r[0] = bac.add_select(ctx, "wshr", .I64, r[0], far, near)
+		} else {
+			r[0] = bac.add_bin_op(ctx, "wshr", .Or, .I64, r[0], far)
+		}
+		r[1] = bac.add_bin_op(ctx, "wshr", op, .I64, a[1], n)
+	}
+	bac.unpin(ctx, n)
+	return
+
+	c :: proc(ctx: ^Gen_Ctx, value: u128) -> Node_ID {
+		return bac.add_c_int(ctx, "wsh", .I64, i64(value))
+	}
+
+	sign :: proc(ctx: ^Gen_Ctx, op: bac.Bin_Op, a: Wide) -> Node_ID {
+		if op != .Shr do return c(ctx, 0)
+		return bac.add_bin_op(ctx, "wsign", .Shr, .I64, a[1], c(ctx, 63))
+	}
+}
+
+emit_wide_unary :: proc(
+	ctx: ^Gen_Ctx,
+	dest: Node_ID,
+	tok: tokenizer.Token_Kind,
+	ty: Type,
+	operand: Value,
+) -> Value {
+	a := wide_load(ctx, operand)
+	r: Wide
+	if tok == .Xor {
+		r[0] = bac.add_un_op(ctx, "wnot", .Not, .I64, a[0])
+		r[1] = bac.add_un_op(ctx, "wnot", .Not, .I64, a[1])
+	} else {
+		assert(tok == .Sub)
+		r[0] = bac.add_un_op(ctx, "wneg", .Neg, .I64, a[0])
+		zero := bac.add_c_int(ctx, "wneg", .I64, 0)
+		borrow := bac.add_bin_op(ctx, "wborrow", .Ne, .I8, a[0], zero)
+		borrow = bac.add_un_op(ctx, "wborrow", .U_Conv, .I64, borrow)
+		r[1] = bac.add_un_op(ctx, "wneg", .Neg, .I64, a[1])
+		r[1] = bac.add_bin_op(ctx, "wneg", .Sub, .I64, r[1], borrow)
+	}
+	return wide_store(ctx, dest, ty, r)
+}
+
+emit_wide_conversion :: proc(
+	ctx: ^Gen_Ctx,
+	dest: Node_ID,
+	dst, src: Type,
+	value: Value,
+) -> Value {
+	if typecheck.is_wide(dst) && typecheck.is_wide(src) do return value
+
+	if call, ok := typecheck.float_libcall(dst, src); ok {
+		if typecheck.is_wide(src) {
+			a := wide_load(ctx, value)
+			res: [1]Node_ID
+			emit_libcall(ctx, call, a[:], {type_to_dt(dst)}, res[:])
+			return Value(res[0])
+		}
+
+		r: Wide
+		arg := to_rvalue(ctx, value, src)
+		emit_libcall(ctx, call, {arg}, {.I64, .I64}, r[:])
+		return wide_store(ctx, dest, dst, r)
+	}
+
+	if typecheck.is_wide(src) {
+		a := wide_load(ctx, value)
+		signed := typecheck.in_set(
+			typecheck.constant_base_type(src),
+			typecheck.SIGNED_TYPES,
+		)
+		low := a[0]
+		if typecheck.strip_named(dst) == .Bool {
+			low = bac.add_bin_op(ctx, "wbool", .Or, .I64, a[0], a[1])
+		}
+		return Value(emit_conversion(ctx, dst, signed ? .I64 : .U64, low))
+	}
+
+	base := src
+	if bf, ok := unpack_type(src).(^typecheck.Bit_Field); ok do base = bf.backing
+	signed := typecheck.in_set(
+		typecheck.constant_base_type(base),
+		typecheck.SIGNED_TYPES,
+	)
+
+	r: Wide
+	r[0] = emit_conversion(
+		ctx,
+		signed ? .I64 : .U64,
+		src,
+		to_rvalue(ctx, value, src),
+	)
+	if signed {
+		r[1] = bac.add_bin_op(
+			ctx,
+			"wsext",
+			.Shr,
+			.I64,
+			r[0],
+			bac.add_c_int(ctx, "wsext", .I64, 63),
+		)
+	} else {
+		r[1] = bac.add_c_int(ctx, "wzext", .I64, 0)
+	}
+	return wide_store(ctx, dest, dst, r)
+}
+
+// a constant shift count is folded into the lowering, so it is not
+// materialized
+emit_wide_operand :: proc(
+	ctx: ^Gen_Ctx,
+	tok: tokenizer.Token_Kind,
+	node: ^ast.Node,
+) -> Value {
+	is_shift := tok == .Shl || tok == .Shr || tok == .Shl_Eq || tok == .Shr_Eq
+	if is_shift && typecheck.get_node_meta(node).known do return {}
+	return emit_nodes(ctx, {}, node)
 }

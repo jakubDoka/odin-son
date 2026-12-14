@@ -2,7 +2,7 @@ package odin_son
 
 import "../bac"
 import "../bac/amd64"
-import "../bac/arm"
+import "../bac/arm64"
 import "../utils/arna"
 import "core:fmt"
 import "core:mem"
@@ -16,8 +16,8 @@ MEMSET_ID :: LIBCALL_BASE + 1
 emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 	context.allocator, _ = arna.scrath(allocator)
 
-	is_arm := ctx.target.spec == &arm.SPEC
-	assert(is_arm || ctx.target.spec == &amd64.SPEC)
+	is_arm64 := ctx.target.spec == &arm64.SPEC
+	assert(is_arm64 || ctx.target.spec == &amd64.SPEC)
 
 	// --- .text : concatenate procedure code, 16 byte aligned ------------
 	text: [dynamic]u8
@@ -40,6 +40,8 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 	data: [dynamic]u8
 	global_off := make([]int, len(ctx.globals))
 	for glob, i in ctx.globals {
+		if glob.align == 0 do continue
+
 		align := max(glob.align, 1)
 		for len(data) % align != 0 do append(&data, 0)
 		global_off[i] = len(data)
@@ -86,6 +88,8 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 	}
 
 	for glob, i in ctx.globals {
+		if glob.align == 0 do continue
+
 		append(
 			&locals,
 			Elf64_Sym {
@@ -107,13 +111,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 	sec_abbrev_sym := next_local + 2
 	sec_line_sym := next_local + 3
 	sec_loc_sym := next_local + 4
-	for shndx in ([]Section {
-			.Text,
-			.Rodata,
-			.Debug_Abbrev,
-			.Debug_Line,
-			.Debug_Loc,
-		}) {
+	for shndx in ([]Section{.Text, .Rodata, .Debug_Abbrev, .Debug_Line, .Debug_Loc}) {
 		append(
 			&locals,
 			Elf64_Sym{st_info = {bind = .Local, type = .Section}, st_shndx = shndx},
@@ -181,7 +179,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 	for &prc, i in ctx.procs {
 		for rel in prc.out.relocs {
 			slot := proc_off[i] + int(rel.offset)
-			if !is_arm do slot -= int(bac.RELOC_SIZE[rel.size])
+			if !is_arm64 do slot -= int(bac.RELOC_SIZE[rel.size])
 
 			is_libcall :=
 				LIBCALL_BASE <= rel.id && rel.id < bac.RELOC_BIG_CONSTANT_BASE
@@ -207,7 +205,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 				}
 			}
 
-			if is_arm {
+			if is_arm64 {
 				switch rel.kind {
 				case .Text:
 					if rel.size == .r26 {
@@ -250,6 +248,24 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 					r_offset = u64(slot),
 					r_info = {sym = sym, type = type},
 					r_addend = addend,
+				},
+			)
+		}
+	}
+
+	data_rels: [dynamic]Elf64_Rela
+	for glob, i in ctx.globals {
+		for rel in glob.relocs {
+			is_proc := rel.to_offset == max(u32)
+			append(
+				&data_rels,
+				Elf64_Rela {
+					r_offset = u64(global_off[i]) + u64(rel.in_offset),
+					r_info = {
+						sym = is_proc ? proc_sym[rel.to] : data_sym[rel.to],
+						type = is_arm64 ? .AArch64_Abs64 : .X86_64_Abs64,
+					},
+					r_addend = is_proc ? 0 : i64(rel.to_offset),
 				},
 			)
 		}
@@ -374,7 +390,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 				r_offset = u64(len(dbg_line)),
 				r_info = {
 					sym = proc_sym[i],
-					type = is_arm ? .AArch64_Abs64 : .X86_64_Abs64,
+					type = is_arm64 ? .AArch64_Abs64 : .X86_64_Abs64,
 				},
 			},
 		)
@@ -431,7 +447,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 			r_offset = u64(len(dbg_info)),
 			r_info = {
 				sym = sec_abbrev_sym,
-				type = is_arm ? .AArch64_Abs32 : .X86_64_Abs32,
+				type = is_arm64 ? .AArch64_Abs32 : .X86_64_Abs32,
 			},
 		},
 	)
@@ -453,7 +469,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 			r_offset = u64(len(dbg_info)),
 			r_info = {
 				sym = sec_text_sym,
-				type = is_arm ? .AArch64_Abs64 : .X86_64_Abs64,
+				type = is_arm64 ? .AArch64_Abs64 : .X86_64_Abs64,
 			},
 		},
 	)
@@ -466,7 +482,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 			r_offset = u64(len(dbg_info)),
 			r_info = {
 				sym = sec_line_sym,
-				type = is_arm ? .AArch64_Abs32 : .X86_64_Abs32,
+				type = is_arm64 ? .AArch64_Abs32 : .X86_64_Abs32,
 			},
 		},
 	)
@@ -517,7 +533,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 			append(&dbg_info, fmt.aprint(type))
 			append(&dbg_info, 0)
 			encoding := Dw_Ate.Signed
-			if type == .Bool {
+			if typecheck.strip_named(type) == .Bool {
 				encoding = .Boolean
 			} else if typecheck.in_set(type, typecheck.FLOAT_TYPES) {
 				encoding = .Float
@@ -531,6 +547,14 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 				     ^typecheck.Proc_Type:
 					encoding = .Address
 				case ^typecheck.Enum:
+					if typecheck.in_set(inner.backing, typecheck.UNSIGNED_TYPES) {
+						encoding = .Unsigned
+					}
+				case ^typecheck.Bit_Set:
+					if typecheck.in_set(inner.underlying, typecheck.UNSIGNED_TYPES) {
+						encoding = .Unsigned
+					}
+				case ^typecheck.Bit_Field:
 					if typecheck.in_set(inner.backing, typecheck.UNSIGNED_TYPES) {
 						encoding = .Unsigned
 					}
@@ -563,7 +587,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 				r_offset = u64(len(dbg_info)),
 				r_info = {
 					sym = proc_sym[i],
-					type = is_arm ? .AArch64_Abs64 : .X86_64_Abs64,
+					type = is_arm64 ? .AArch64_Abs64 : .X86_64_Abs64,
 				},
 			},
 		)
@@ -620,7 +644,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 					r_offset = u64(len(dbg_loc)),
 					r_info = {
 						sym = proc_sym[i],
-						type = is_arm ? .AArch64_Abs64 : .X86_64_Abs64,
+						type = is_arm64 ? .AArch64_Abs64 : .X86_64_Abs64,
 					},
 				},
 			)
@@ -668,7 +692,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 					r_offset = u64(len(dbg_info)),
 					r_info = {
 						sym = sec_loc_sym,
-						type = is_arm ? .AArch64_Abs32 : .X86_64_Abs32,
+						type = is_arm64 ? .AArch64_Abs32 : .X86_64_Abs32,
 					},
 					r_addend = i64(loc_off),
 				},
@@ -728,7 +752,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 					r_offset = u64(len(eh_frame)),
 					r_info = {
 						sym = proc_sym[i],
-						type = is_arm ? .AArch64_Prel32 : .X86_64_Pc32,
+						type = is_arm64 ? .AArch64_Prel32 : .X86_64_Pc32,
 					},
 				},
 			)
@@ -796,6 +820,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 	name_relatext := strtab_add(&shstr, ".rela.text")
 	name_rodata := strtab_add(&shstr, ".rodata")
 	name_data := strtab_add(&shstr, ".data")
+	name_reladata := strtab_add(&shstr, ".rela.data")
 	name_dbg_abbrev := strtab_add(&shstr, ".debug_abbrev")
 	name_dbg_info := strtab_add(&shstr, ".debug_info")
 	name_rela_dbg_info := strtab_add(&shstr, ".rela.debug_info")
@@ -823,6 +848,10 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 
 	eb_align(&b, 8)
 	data_off := eb_bytes(&b, data[:])
+
+	eb_align(&b, 8)
+	rela_data_off := len(b.buf)
+	for r in data_rels do eb_struct(&b, r)
 
 	eb_align(&b, 8)
 	rela_off := len(b.buf)
@@ -899,6 +928,16 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 			sh_offset = u64(data_off),
 			sh_size = u64(len(data)),
 			sh_addralign = 8,
+		},
+		.Rela_Data = {
+			sh_name = name_reladata,
+			sh_type = .Rela,
+			sh_offset = u64(rela_data_off),
+			sh_size = u64(len(data_rels) * size_of(Elf64_Rela)),
+			sh_link = .Symtab,
+			sh_info_section = .Data,
+			sh_addralign = 8,
+			sh_entsize = size_of(Elf64_Rela),
 		},
 		.Debug_Abbrev = {
 			sh_name = name_dbg_abbrev,
@@ -1012,7 +1051,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 			version = u8(Elf_Version.Current),
 		},
 		e_type = .Rel,
-		e_machine = is_arm ? .AArch64 : .X86_64,
+		e_machine = is_arm64 ? .AArch64 : .X86_64,
 		e_version = .Current,
 		e_shoff = u64(sh_off),
 		e_ehsize = size_of(Elf64_Ehdr),
@@ -1184,6 +1223,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 		Rela_Text,
 		Rodata,
 		Data,
+		Rela_Data,
 		Debug_Abbrev,
 		Debug_Info,
 		Rela_Debug_Info,

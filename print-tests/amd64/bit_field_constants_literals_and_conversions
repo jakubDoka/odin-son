@@ -1,0 +1,716 @@
+=========== OPT LEVEL: none-quick ===========
+make_packet:
+    movzx eax, dil
+    and eax, 0xf
+    shl edx, 0xe
+    movsx rcx, si
+    shl ecx, 6
+    and ecx, 0x1fc0
+    or eax, ecx
+    movabs rcx, 0xffffc000
+    and edx, ecx
+    or eax, edx
+    or eax, 0x10
+    ret
+swap:
+    mov rax, rdi
+    mov rcx, rax
+    shr cl, 4
+    and cl, 0xf
+    and al, 0xf
+    shl al, 4
+    and al, -0x10
+    or cl, al
+    mov rax, rcx
+    ret
+main:
+    push rbx
+    push rbp
+    sub rsp, 0x18
+    mov dil, 0x1f
+    mov rsi, -0x99
+    mov rdx, 0x7ffff
+    call make_packet
+    mov rbx, rax
+    mov dil, 3
+    mov rsi, -2
+    mov rdx, 0x10
+    call make_packet
+    mov rbp, rax
+    mov dil, -0x4b
+    call swap
+    movabs rcx, 0xaaf373e9
+    mov edx, ebx
+    mov.d [rsp], ecx
+    mov.d [rsp + 0x4], ebx
+    mov.d [rsp + 0x8], 0x2002
+    movabs rsi, 0x602971605
+    xor rdx, rsi
+    imul rdx, rdx, 3
+    mov rsi, rbx
+    shl esi, 0x13
+    sar esi, 0x19
+    movsx rsi, si
+    xor rdx, rsi
+    mov rsi, rbp
+    and esi, -0x10
+    or esi, 0xf
+    and esi, -0x1fc1
+    or esi, 0xfc0
+    mov rdi, rbx
+    shl edi, 0x1a
+    sar edi, 0x1e
+    movsx rdi, dil
+    xor rdx, rdi
+    mov rdi, rdx
+    add rdi, 1
+    cmp ebx, ebp
+    cmove rdx, rdi
+    mov rbp, rdx
+    add rbp, 0x10
+    movabs rdi, -0xffffc001
+    and esi, edi
+    movabs rdi, 0xffffc000
+    or esi, edi
+    cmp esi, ebx
+    cmove rdx, rbp
+    mov rbp, rdx
+    add rbp, 0x100
+    cmp ebx, ecx
+    mov rcx, rdx
+    cmovne rcx, rbp
+    imul rcx, rcx, 5
+    movzx edx, al
+    add rcx, rdx
+    and al, 0xf
+    movzx eax, al
+    add rcx, rax
+    imul rax, rcx, 3
+    xor rax, 0x21d950c
+    imul rax, rax, 9
+    xor rax, 0xa
+    xor ecx, ecx
+    add rax, 0x3000
+3:
+    cmp rcx, 3
+    jge 4
+    mov.d edx, [rsp + rcx*4]
+    imul rax, rax, 7
+    mov rbx, rdx
+    and ebx, 0xf
+    movzx ebx, bl
+    add rax, rbx
+    mov rbx, rdx
+    shl ebx, 0x13
+    sar ebx, 0x19
+    movsx rbx, bx
+    add rax, rbx
+    shr edx, 0xd
+    and edx, 1
+    cmp edx, 0
+    setne dl
+    movzx edx, dl
+    movzx edx, dl
+    add rcx, 1
+    add rax, rdx
+    jmp 3
+4:
+    add rsp, 0x18
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: none ===========
+make_packet:
+    movzx eax, dil
+    and eax, 0xf
+    shl edx, 0xe
+    movsx rcx, si
+    shl ecx, 6
+    and ecx, 0x1fc0
+    or eax, ecx
+    movabs rcx, 0xffffc000
+    and edx, ecx
+    or eax, edx
+    or eax, 0x10
+    ret
+swap:
+    mov rax, rdi
+    mov rcx, rax
+    shr cl, 4
+    and cl, 0xf
+    and al, 0xf
+    shl al, 4
+    and al, -0x10
+    or cl, al
+    mov rax, rcx
+    ret
+main:
+    push rbx
+    push rbp
+    sub rsp, 0x18
+    mov dil, 0x1f
+    mov rsi, -0x99
+    mov rdx, 0x7ffff
+    call make_packet
+    mov rbp, rax
+    mov dil, 3
+    mov rsi, -2
+    mov rdx, 0x10
+    call make_packet
+    mov rbx, rax
+    mov dil, -0x4b
+    call swap
+    mov r9, rax
+    movabs rax, 0xaaf373e9
+    mov edx, ebp
+    mov.d [rsp], eax
+    mov.d [rsp + 0x4], ebp
+    mov.d [rsp + 0x8], 0x2002
+    movabs rcx, 0x602971605
+    xor rdx, rcx
+    imul rdx, rdx, 3
+    mov rcx, rbp
+    shl ecx, 0x13
+    sar ecx, 0x19
+    movsx rcx, cx
+    xor rdx, rcx
+    mov r8, rbx
+    and r8d, -0x10
+    or r8d, 0xf
+    and r8d, -0x1fc1
+    or r8d, 0xfc0
+    mov rcx, rbp
+    shl ecx, 0x1a
+    sar ecx, 0x1e
+    movsx rcx, cl
+    mov rdi, rdx
+    xor rdi, rcx
+    mov rsi, rdi
+    add rsi, 1
+    cmp ebp, ebx
+    cmove rdi, rsi
+    mov rsi, rdi
+    add rsi, 0x10
+    movabs rdx, -0xffffc001
+    mov rcx, r8
+    and ecx, edx
+    movabs rdx, 0xffffc000
+    or ecx, edx
+    cmp ecx, ebp
+    mov rcx, rdi
+    cmove rcx, rsi
+    mov rsi, rcx
+    add rsi, 0x100
+    cmp ebp, eax
+    cmovne rcx, rsi
+    imul rcx, rcx, 5
+    movzx eax, r9b
+    add rcx, rax
+    mov rax, r9
+    and al, 0xf
+    movzx eax, al
+    add rcx, rax
+    imul rax, rcx, 3
+    xor rax, 0x21d950c
+    imul rax, rax, 9
+    xor rax, 0xa
+    xor esi, esi
+    add rax, 0x3000
+3:
+    cmp rsi, 3
+    jge 4
+    mov.d ecx, [rsp + rsi*4]
+    imul rax, rax, 7
+    mov rdx, rcx
+    and edx, 0xf
+    movzx edx, dl
+    add rax, rdx
+    mov rdx, rcx
+    shl edx, 0x13
+    sar edx, 0x19
+    movsx rdx, dx
+    add rax, rdx
+    shr ecx, 0xd
+    and ecx, 1
+    cmp ecx, 0
+    setne cl
+    movzx ecx, cl
+    movzx ecx, cl
+    add rsi, 1
+    add rax, rcx
+    jmp 3
+4:
+    add rsp, 0x18
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: moderate-quick ===========
+make_packet:
+    movzx eax, dil
+    and eax, 0xf
+    shl edx, 0xe
+    movsx rcx, si
+    shl ecx, 6
+    and ecx, 0x1fc0
+    or eax, ecx
+    movabs rcx, 0xffffc000
+    and edx, ecx
+    or eax, edx
+    or eax, 0x10
+    ret
+swap:
+    mov rax, rdi
+    mov rcx, rax
+    shr cl, 4
+    and cl, 0xf
+    and al, 0xf
+    shl al, 4
+    and al, -0x10
+    or cl, al
+    mov rax, rcx
+    ret
+main:
+    push rbx
+    push rbp
+    sub rsp, 0x18
+    mov dil, 0x1f
+    mov rsi, -0x99
+    mov rdx, 0x7ffff
+    call make_packet
+    mov rbx, rax
+    mov dil, 3
+    mov rsi, -2
+    mov rdx, 0x10
+    call make_packet
+    mov rbp, rax
+    mov dil, -0x4b
+    call swap
+    movabs rcx, 0xaaf373e9
+    mov edx, ebx
+    mov.d [rsp], ecx
+    mov.d [rsp + 0x4], ebx
+    mov.d [rsp + 0x8], 0x2002
+    movabs rsi, 0x602971605
+    xor rdx, rsi
+    imul rdx, rdx, 3
+    mov rsi, rbx
+    shl esi, 0x13
+    sar esi, 0x19
+    movsx rsi, si
+    xor rdx, rsi
+    mov rsi, rbp
+    and esi, -0x10
+    or esi, 0xf
+    and esi, -0x1fc1
+    or esi, 0xfc0
+    mov rdi, rbx
+    shl edi, 0x1a
+    sar edi, 0x1e
+    movsx rdi, dil
+    xor rdx, rdi
+    mov rdi, rdx
+    add rdi, 1
+    cmp ebx, ebp
+    cmove rdx, rdi
+    mov rbp, rdx
+    add rbp, 0x10
+    movabs rdi, -0xffffc001
+    and esi, edi
+    movabs rdi, 0xffffc000
+    or esi, edi
+    cmp esi, ebx
+    cmove rdx, rbp
+    mov rbp, rdx
+    add rbp, 0x100
+    cmp ebx, ecx
+    mov rcx, rdx
+    cmovne rcx, rbp
+    imul rcx, rcx, 5
+    movzx edx, al
+    add rcx, rdx
+    and al, 0xf
+    movzx eax, al
+    add rcx, rax
+    imul rax, rcx, 3
+    xor rax, 0x21d950c
+    imul rax, rax, 9
+    xor rax, 0xa
+    xor ecx, ecx
+    add rax, 0x3000
+3:
+    cmp rcx, 3
+    jge 4
+    mov.d edx, [rsp + rcx*4]
+    imul rax, rax, 7
+    mov rbx, rdx
+    and ebx, 0xf
+    movzx ebx, bl
+    add rax, rbx
+    mov rbx, rdx
+    shl ebx, 0x13
+    sar ebx, 0x19
+    movsx rbx, bx
+    add rax, rbx
+    shr edx, 0xd
+    and edx, 1
+    cmp edx, 0
+    setne dl
+    movzx edx, dl
+    movzx edx, dl
+    add rcx, 1
+    add rax, rdx
+    jmp 3
+4:
+    add rsp, 0x18
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: moderate ===========
+make_packet:
+    movzx eax, dil
+    and eax, 0xf
+    shl edx, 0xe
+    movsx rcx, si
+    shl ecx, 6
+    and ecx, 0x1fc0
+    or eax, ecx
+    movabs rcx, 0xffffc000
+    and edx, ecx
+    or eax, edx
+    or eax, 0x10
+    ret
+swap:
+    mov rax, rdi
+    mov rcx, rax
+    shr cl, 4
+    and cl, 0xf
+    and al, 0xf
+    shl al, 4
+    and al, -0x10
+    or cl, al
+    mov rax, rcx
+    ret
+main:
+    push rbx
+    push rbp
+    sub rsp, 0x18
+    mov dil, 0x1f
+    mov rsi, -0x99
+    mov rdx, 0x7ffff
+    call make_packet
+    mov rbp, rax
+    mov dil, 3
+    mov rsi, -2
+    mov rdx, 0x10
+    call make_packet
+    mov rbx, rax
+    mov dil, -0x4b
+    call swap
+    mov r9, rax
+    movabs rax, 0xaaf373e9
+    mov edx, ebp
+    mov.d [rsp], eax
+    mov.d [rsp + 0x4], ebp
+    mov.d [rsp + 0x8], 0x2002
+    movabs rcx, 0x602971605
+    xor rdx, rcx
+    imul rdx, rdx, 3
+    mov rcx, rbp
+    shl ecx, 0x13
+    sar ecx, 0x19
+    movsx rcx, cx
+    xor rdx, rcx
+    mov r8, rbx
+    and r8d, -0x10
+    or r8d, 0xf
+    and r8d, -0x1fc1
+    or r8d, 0xfc0
+    mov rcx, rbp
+    shl ecx, 0x1a
+    sar ecx, 0x1e
+    movsx rcx, cl
+    mov rdi, rdx
+    xor rdi, rcx
+    mov rsi, rdi
+    add rsi, 1
+    cmp ebp, ebx
+    cmove rdi, rsi
+    mov rsi, rdi
+    add rsi, 0x10
+    movabs rdx, -0xffffc001
+    mov rcx, r8
+    and ecx, edx
+    movabs rdx, 0xffffc000
+    or ecx, edx
+    cmp ecx, ebp
+    mov rcx, rdi
+    cmove rcx, rsi
+    mov rsi, rcx
+    add rsi, 0x100
+    cmp ebp, eax
+    cmovne rcx, rsi
+    imul rcx, rcx, 5
+    movzx eax, r9b
+    add rcx, rax
+    mov rax, r9
+    and al, 0xf
+    movzx eax, al
+    add rcx, rax
+    imul rax, rcx, 3
+    xor rax, 0x21d950c
+    imul rax, rax, 9
+    xor rax, 0xa
+    xor esi, esi
+    add rax, 0x3000
+3:
+    cmp rsi, 3
+    jge 4
+    mov.d ecx, [rsp + rsi*4]
+    imul rax, rax, 7
+    mov rdx, rcx
+    and edx, 0xf
+    movzx edx, dl
+    add rax, rdx
+    mov rdx, rcx
+    shl edx, 0x13
+    sar edx, 0x19
+    movsx rdx, dx
+    add rax, rdx
+    shr ecx, 0xd
+    and ecx, 1
+    cmp ecx, 0
+    setne cl
+    movzx ecx, cl
+    movzx ecx, cl
+    add rsi, 1
+    add rax, rcx
+    jmp 3
+4:
+    add rsp, 0x18
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: all ===========
+make_packet:
+    movzx eax, dil
+    and eax, 0xf
+    shl edx, 0xe
+    movsx rcx, si
+    shl ecx, 6
+    and ecx, 0x1fc0
+    or eax, ecx
+    movabs rcx, 0xffffc000
+    and edx, ecx
+    or eax, edx
+    or eax, 0x10
+    ret
+swap:
+    mov rax, rdi
+    mov rcx, rax
+    shr cl, 4
+    and cl, 0xf
+    and al, 0xf
+    shl al, 4
+    and al, -0x10
+    or cl, al
+    mov rax, rcx
+    ret
+main:
+    push rbx
+    push rbp
+    sub rsp, 0x18
+    mov dil, 0x1f
+    mov rsi, -0x99
+    mov rdx, 0x7ffff
+    call make_packet
+    mov rbp, rax
+    mov dil, 3
+    mov rsi, -2
+    mov rdx, 0x10
+    call make_packet
+    mov rbx, rax
+    mov dil, -0x4b
+    call swap
+    mov r9, rax
+    movabs rax, 0xaaf373e9
+    mov.d [rsp], eax
+    mov.d [rsp + 0x4], ebp
+    mov.d [rsp + 0x8], 0x2002
+    mov edx, ebp
+    movabs rcx, 0x602971605
+    xor rdx, rcx
+    imul rdx, rdx, 3
+    mov rcx, rbp
+    shl ecx, 0x13
+    sar ecx, 0x19
+    movsx rcx, cx
+    xor rdx, rcx
+    mov r8, rbx
+    and r8d, -0x10
+    or r8d, 0xf
+    and r8d, -0x1fc1
+    or r8d, 0xfc0
+    mov rcx, rbp
+    shl ecx, 0x1a
+    sar ecx, 0x1e
+    movsx rcx, cl
+    mov rdi, rdx
+    xor rdi, rcx
+    mov rsi, rdi
+    add rsi, 1
+    cmp ebp, ebx
+    cmove rdi, rsi
+    mov rsi, rdi
+    add rsi, 0x10
+    movabs rdx, -0xffffc001
+    mov rcx, r8
+    and ecx, edx
+    movabs rdx, 0xffffc000
+    or ecx, edx
+    cmp ecx, ebp
+    mov rcx, rdi
+    cmove rcx, rsi
+    mov rsi, rcx
+    add rsi, 0x100
+    cmp ebp, eax
+    cmovne rcx, rsi
+    imul rcx, rcx, 5
+    movzx eax, r9b
+    add rcx, rax
+    mov rax, r9
+    and al, 0xf
+    movzx eax, al
+    add rcx, rax
+    imul rax, rcx, 3
+    xor rax, 0x21d950c
+    imul rax, rax, 9
+    xor rax, 0xa
+    xor esi, esi
+    add rax, 0x3000
+3:
+    imul rax, rax, 7
+    mov.d ecx, [rsp + rsi*4]
+    mov rdx, rcx
+    and edx, 0xf
+    movzx edx, dl
+    add rax, rdx
+    mov rdx, rcx
+    shl edx, 0x13
+    sar edx, 0x19
+    movsx rdx, dx
+    add rax, rdx
+    shr ecx, 0xd
+    and ecx, 1
+    cmp ecx, 0
+    setne cl
+    movzx ecx, cl
+    movzx ecx, cl
+    add rsi, 1
+    add rax, rcx
+    cmp rsi, 3
+    jl 3
+    add rsp, 0x18
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: aggresive ===========
+make_packet:
+    movzx eax, dil
+    and eax, 0xf
+    shl edx, 0xe
+    movsx rcx, si
+    shl ecx, 6
+    and ecx, 0x1fc0
+    or eax, ecx
+    movabs rcx, 0xffffc000
+    and edx, ecx
+    or eax, edx
+    or eax, 0x10
+    ret
+main:
+    push rbx
+    sub rsp, 0x10
+    mov dil, 0x1f
+    mov rsi, -0x99
+    mov rdx, 0x7ffff
+    call make_packet
+    mov rbx, rax
+    mov dil, 3
+    mov rsi, -2
+    mov rdx, 0x10
+    call make_packet
+    movabs rcx, 0xaaf373e9
+    mov.d [rsp], ecx
+    mov.d [rsp + 0x4], ebx
+    mov.d [rsp + 0x8], 0x2002
+    mov esi, ebx
+    movabs rdx, 0x602971605
+    xor rsi, rdx
+    imul rsi, rsi, 3
+    mov rdx, rbx
+    shl edx, 0x13
+    sar edx, 0x19
+    movsx rdx, dx
+    xor rsi, rdx
+    mov r8, rax
+    and r8d, -0x10
+    or r8d, 0xf
+    and r8d, -0x1fc1
+    or r8d, 0xfc0
+    mov rdx, rbx
+    shl edx, 0x1a
+    sar edx, 0x1e
+    movsx rdx, dl
+    mov rdi, rsi
+    xor rdi, rdx
+    mov rsi, rdi
+    add rsi, 1
+    cmp ebx, eax
+    mov rax, rdi
+    cmove rax, rsi
+    mov rdi, rax
+    add rdi, 0x10
+    movabs rdx, -0xffffc001
+    mov rsi, r8
+    and esi, edx
+    movabs rdx, 0xffffc000
+    or esi, edx
+    cmp esi, ebx
+    cmove rax, rdi
+    mov rsi, rax
+    add rsi, 0x100
+    cmp ebx, ecx
+    cmovne rax, rsi
+    imul rax, rax, 5
+    add rax, 0x66
+    imul rax, rax, 3
+    xor rax, 0x21d950c
+    imul rax, rax, 9
+    xor rax, 0xa
+    xor esi, esi
+    add rax, 0x3000
+2:
+    imul rax, rax, 7
+    mov.d ecx, [rsp + rsi*4]
+    mov rdx, rcx
+    and edx, 0xf
+    movzx edx, dl
+    add rax, rdx
+    mov rdx, rcx
+    shl edx, 0x13
+    sar edx, 0x19
+    movsx rdx, dx
+    add rax, rdx
+    shr ecx, 0xd
+    and ecx, 1
+    cmp ecx, 0
+    setne cl
+    movzx ecx, cl
+    movzx ecx, cl
+    add rsi, 1
+    add rax, rcx
+    cmp rsi, 3
+    jl 2
+    add rsp, 0x10
+    pop rbx
+    ret

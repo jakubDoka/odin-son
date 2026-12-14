@@ -1,0 +1,724 @@
+=========== OPT LEVEL: none-quick ===========
+opaques:
+    ret
+test_signed:
+    movz x2, #1
+    movz x3, #2
+    movz x4, #3
+    movz x5, #6
+    movz x6, #4
+    movz x7, #5
+    movz x8, #0
+    cmp x0, x1
+    csel x5, x5, x8, le
+    cmp x0, x1
+    csel x5, x7, x5, gt
+    cmp x0, x1
+    csel x5, x6, x5, ge
+    cmp x0, x1
+    csel x4, x4, x5, lt
+    cmp x0, x1
+    csel x3, x3, x4, ne
+    cmp x0, x1
+    csel x0, x2, x3, eq
+    ret
+test_unsigned:
+    movz x2, #10
+    movz x3, #20
+    movz x4, #30
+    movz x5, #60
+    movz x6, #40
+    movz x7, #50
+    movz x8, #0
+    cmp x0, x1
+    csel x5, x5, x8, ls
+    cmp x0, x1
+    csel x5, x7, x5, hi
+    cmp x0, x1
+    csel x5, x6, x5, cs
+    cmp x0, x1
+    csel x4, x4, x5, cc
+    cmp x0, x1
+    csel x3, x3, x4, ne
+    cmp x0, x1
+    csel x0, x2, x3, eq
+    ret
+test_mixed_patterns:
+    sub sp, sp, #32
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    stp x29, x30, [xzr, #16]
+    mov x19, x0
+    mov x0, x19
+    bl 0xffffff5c
+    mov x20, x0
+    movz x0, #1
+    add x0, x0, x19
+    bl 0xffffff5c
+    movz x1, #100
+    movz x2, #200
+    movz x3, #0
+    cmp x20, x0
+    csel x2, x2, x3, eq
+    cmp x20, x0
+    csel x2, x2, x3, ge
+    cmp x20, x0
+    csel x2, x2, x3, gt
+    cmp x20, x0
+    csel x1, x1, x2, ne
+    cmp x20, x0
+    csel x1, x1, x2, le
+    cmp x20, x0
+    csel x0, x1, x2, lt
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
+    ret
+main:
+    sub sp, sp, #64
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    str x24, [xzr, #40]
+    stp x29, x30, [xzr, #48]
+    movz x0, #10
+    movz x1, #20
+    bl 0xfffffee4
+    mov x19, x0
+    movz x1, #20
+    movz x0, #20
+    bl 0xfffffee4
+    mov x20, x0
+    movz x1, #10
+    movz x0, #30
+    bl 0xfffffee4
+    mov x21, x0
+    movz x0, #10
+    movz x1, #20
+    bl 0xffffff34
+    mov x22, x0
+    movz x1, #20
+    movz x0, #20
+    bl 0xffffff34
+    mov x23, x0
+    movz x1, #10
+    movz x0, #30
+    bl 0xffffff34
+    mov x24, x0
+    movz x0, #42
+    bl 0xffffff84
+    add x1, x19, x20
+    add x1, x1, x21
+    add x1, x1, x22
+    add x1, x1, x23
+    add x1, x1, x24
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldr x24, [xzr, #40]
+    ldp x29, x30, [xzr, #48]
+    add sp, sp, #64
+    ret
+=========== OPT LEVEL: none ===========
+opaques:
+    ret
+test_signed:
+    movz x8, #1
+    movz x7, #2
+    movz x6, #3
+    movz x5, #6
+    movz x4, #4
+    movz x3, #5
+    movz x2, #0
+    cmp x0, x1
+    csel x2, x5, x2, le
+    cmp x0, x1
+    csel x2, x3, x2, gt
+    cmp x0, x1
+    csel x2, x4, x2, ge
+    cmp x0, x1
+    csel x2, x6, x2, lt
+    cmp x0, x1
+    csel x2, x7, x2, ne
+    cmp x0, x1
+    csel x0, x8, x2, eq
+    ret
+test_unsigned:
+    movz x8, #10
+    movz x7, #20
+    movz x6, #30
+    movz x5, #60
+    movz x4, #40
+    movz x3, #50
+    movz x2, #0
+    cmp x0, x1
+    csel x2, x5, x2, ls
+    cmp x0, x1
+    csel x2, x3, x2, hi
+    cmp x0, x1
+    csel x2, x4, x2, cs
+    cmp x0, x1
+    csel x2, x6, x2, cc
+    cmp x0, x1
+    csel x2, x7, x2, ne
+    cmp x0, x1
+    csel x0, x8, x2, eq
+    ret
+test_mixed_patterns:
+    sub sp, sp, #32
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    stp x29, x30, [xzr, #16]
+    mov x19, x0
+    mov x0, x19
+    bl 0xffffff5c
+    mov x20, x0
+    movz x0, #1
+    add x0, x0, x19
+    bl 0xffffff5c
+    movz x4, #100
+    movz x2, #200
+    movz x3, #0
+    cmp x20, x0
+    csel x2, x2, x3, eq
+    cmp x20, x0
+    csel x2, x2, x3, ge
+    cmp x20, x0
+    csel x3, x2, x3, gt
+    cmp x20, x0
+    csel x2, x4, x3, ne
+    cmp x20, x0
+    csel x2, x2, x3, le
+    cmp x20, x0
+    csel x0, x2, x3, lt
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
+    ret
+main:
+    sub sp, sp, #64
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    str x24, [xzr, #40]
+    stp x29, x30, [xzr, #48]
+    movz x0, #10
+    movz x1, #20
+    bl 0xfffffee4
+    mov x21, x0
+    movz x1, #20
+    movz x0, #20
+    bl 0xfffffee4
+    mov x20, x0
+    movz x1, #10
+    movz x0, #30
+    bl 0xfffffee4
+    mov x19, x0
+    movz x0, #10
+    movz x1, #20
+    bl 0xffffff34
+    mov x24, x0
+    movz x1, #20
+    movz x0, #20
+    bl 0xffffff34
+    mov x23, x0
+    movz x1, #10
+    movz x0, #30
+    bl 0xffffff34
+    mov x22, x0
+    movz x0, #42
+    bl 0xffffff84
+    add x1, x21, x20
+    add x2, x1, x19
+    add x2, x2, x24
+    add x2, x2, x23
+    add x1, x2, x22
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldr x24, [xzr, #40]
+    ldp x29, x30, [xzr, #48]
+    add sp, sp, #64
+    ret
+=========== OPT LEVEL: moderate-quick ===========
+opaques:
+    ret
+test_signed:
+    movz x2, #1
+    movz x3, #2
+    movz x4, #3
+    movz x5, #6
+    movz x6, #4
+    movz x7, #5
+    movz x8, #0
+    cmp x0, x1
+    csel x5, x5, x8, le
+    cmp x0, x1
+    csel x5, x7, x5, gt
+    cmp x0, x1
+    csel x5, x6, x5, ge
+    cmp x0, x1
+    csel x4, x4, x5, lt
+    cmp x0, x1
+    csel x3, x3, x4, ne
+    cmp x0, x1
+    csel x0, x2, x3, eq
+    ret
+test_unsigned:
+    movz x2, #10
+    movz x3, #20
+    movz x4, #30
+    movz x5, #60
+    movz x6, #40
+    movz x7, #50
+    movz x8, #0
+    cmp x0, x1
+    csel x5, x5, x8, ls
+    cmp x0, x1
+    csel x5, x7, x5, hi
+    cmp x0, x1
+    csel x5, x6, x5, cs
+    cmp x0, x1
+    csel x4, x4, x5, cc
+    cmp x0, x1
+    csel x3, x3, x4, ne
+    cmp x0, x1
+    csel x0, x2, x3, eq
+    ret
+test_mixed_patterns:
+    sub sp, sp, #32
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    stp x29, x30, [xzr, #16]
+    mov x19, x0
+    mov x0, x19
+    bl 0xffffff5c
+    mov x20, x0
+    movz x0, #1
+    add x0, x0, x19
+    bl 0xffffff5c
+    movz x1, #100
+    movz x2, #200
+    movz x3, #0
+    cmp x20, x0
+    csel x2, x2, x3, eq
+    cmp x20, x0
+    csel x2, x2, x3, ge
+    cmp x20, x0
+    csel x2, x2, x3, gt
+    cmp x20, x0
+    csel x1, x1, x2, ne
+    cmp x20, x0
+    csel x1, x1, x2, le
+    cmp x20, x0
+    csel x0, x1, x2, lt
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
+    ret
+main:
+    sub sp, sp, #64
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    str x24, [xzr, #40]
+    stp x29, x30, [xzr, #48]
+    movz x0, #10
+    movz x1, #20
+    bl 0xfffffee4
+    mov x19, x0
+    movz x1, #20
+    movz x0, #20
+    bl 0xfffffee4
+    mov x20, x0
+    movz x1, #10
+    movz x0, #30
+    bl 0xfffffee4
+    mov x21, x0
+    movz x0, #10
+    movz x1, #20
+    bl 0xffffff34
+    mov x22, x0
+    movz x1, #20
+    movz x0, #20
+    bl 0xffffff34
+    mov x23, x0
+    movz x1, #10
+    movz x0, #30
+    bl 0xffffff34
+    mov x24, x0
+    movz x0, #42
+    bl 0xffffff84
+    add x1, x19, x20
+    add x1, x1, x21
+    add x1, x1, x22
+    add x1, x1, x23
+    add x1, x1, x24
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldr x24, [xzr, #40]
+    ldp x29, x30, [xzr, #48]
+    add sp, sp, #64
+    ret
+=========== OPT LEVEL: moderate ===========
+opaques:
+    ret
+test_signed:
+    movz x8, #1
+    movz x7, #2
+    movz x6, #3
+    movz x5, #6
+    movz x4, #4
+    movz x3, #5
+    movz x2, #0
+    cmp x0, x1
+    csel x2, x5, x2, le
+    cmp x0, x1
+    csel x2, x3, x2, gt
+    cmp x0, x1
+    csel x2, x4, x2, ge
+    cmp x0, x1
+    csel x2, x6, x2, lt
+    cmp x0, x1
+    csel x2, x7, x2, ne
+    cmp x0, x1
+    csel x0, x8, x2, eq
+    ret
+test_unsigned:
+    movz x8, #10
+    movz x7, #20
+    movz x6, #30
+    movz x5, #60
+    movz x4, #40
+    movz x3, #50
+    movz x2, #0
+    cmp x0, x1
+    csel x2, x5, x2, ls
+    cmp x0, x1
+    csel x2, x3, x2, hi
+    cmp x0, x1
+    csel x2, x4, x2, cs
+    cmp x0, x1
+    csel x2, x6, x2, cc
+    cmp x0, x1
+    csel x2, x7, x2, ne
+    cmp x0, x1
+    csel x0, x8, x2, eq
+    ret
+test_mixed_patterns:
+    sub sp, sp, #32
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    stp x29, x30, [xzr, #16]
+    mov x19, x0
+    mov x0, x19
+    bl 0xffffff5c
+    mov x20, x0
+    movz x0, #1
+    add x0, x0, x19
+    bl 0xffffff5c
+    movz x4, #100
+    movz x2, #200
+    movz x3, #0
+    cmp x20, x0
+    csel x2, x2, x3, eq
+    cmp x20, x0
+    csel x2, x2, x3, ge
+    cmp x20, x0
+    csel x3, x2, x3, gt
+    cmp x20, x0
+    csel x2, x4, x3, ne
+    cmp x20, x0
+    csel x2, x2, x3, le
+    cmp x20, x0
+    csel x0, x2, x3, lt
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
+    ret
+main:
+    sub sp, sp, #64
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    str x24, [xzr, #40]
+    stp x29, x30, [xzr, #48]
+    movz x0, #10
+    movz x1, #20
+    bl 0xfffffee4
+    mov x21, x0
+    movz x1, #20
+    movz x0, #20
+    bl 0xfffffee4
+    mov x20, x0
+    movz x1, #10
+    movz x0, #30
+    bl 0xfffffee4
+    mov x19, x0
+    movz x0, #10
+    movz x1, #20
+    bl 0xffffff34
+    mov x24, x0
+    movz x1, #20
+    movz x0, #20
+    bl 0xffffff34
+    mov x23, x0
+    movz x1, #10
+    movz x0, #30
+    bl 0xffffff34
+    mov x22, x0
+    movz x0, #42
+    bl 0xffffff84
+    add x1, x21, x20
+    add x2, x1, x19
+    add x2, x2, x24
+    add x2, x2, x23
+    add x1, x2, x22
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldr x24, [xzr, #40]
+    ldp x29, x30, [xzr, #48]
+    add sp, sp, #64
+    ret
+=========== OPT LEVEL: all ===========
+opaques:
+    ret
+test_signed:
+    movz x8, #1
+    movz x7, #2
+    movz x6, #3
+    movz x5, #6
+    movz x4, #4
+    movz x3, #5
+    movz x2, #0
+    cmp x0, x1
+    csel x2, x5, x2, le
+    cmp x0, x1
+    csel x2, x3, x2, gt
+    cmp x0, x1
+    csel x2, x4, x2, ge
+    cmp x0, x1
+    csel x2, x6, x2, lt
+    cmp x0, x1
+    csel x2, x7, x2, ne
+    cmp x0, x1
+    csel x0, x8, x2, eq
+    ret
+test_unsigned:
+    movz x8, #10
+    movz x7, #20
+    movz x6, #30
+    movz x5, #60
+    movz x4, #40
+    movz x3, #50
+    movz x2, #0
+    cmp x0, x1
+    csel x2, x5, x2, ls
+    cmp x0, x1
+    csel x2, x3, x2, hi
+    cmp x0, x1
+    csel x2, x4, x2, cs
+    cmp x0, x1
+    csel x2, x6, x2, cc
+    cmp x0, x1
+    csel x2, x7, x2, ne
+    cmp x0, x1
+    csel x0, x8, x2, eq
+    ret
+test_mixed_patterns:
+    sub sp, sp, #32
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    stp x29, x30, [xzr, #16]
+    mov x19, x0
+    mov x0, x19
+    bl 0xffffff5c
+    mov x20, x0
+    movz x0, #1
+    add x0, x0, x19
+    bl 0xffffff5c
+    movz x4, #100
+    movz x2, #200
+    movz x3, #0
+    cmp x20, x0
+    csel x2, x2, x3, eq
+    cmp x20, x0
+    csel x2, x2, x3, ge
+    cmp x20, x0
+    csel x3, x2, x3, gt
+    cmp x20, x0
+    csel x2, x4, x3, ne
+    cmp x20, x0
+    csel x2, x2, x3, le
+    cmp x20, x0
+    csel x0, x2, x3, lt
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
+    ret
+main:
+    sub sp, sp, #64
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    str x24, [xzr, #40]
+    stp x29, x30, [xzr, #48]
+    movz x0, #10
+    movz x1, #20
+    bl 0xfffffee4
+    mov x21, x0
+    movz x1, #20
+    movz x0, #20
+    bl 0xfffffee4
+    mov x20, x0
+    movz x1, #10
+    movz x0, #30
+    bl 0xfffffee4
+    mov x19, x0
+    movz x0, #10
+    movz x1, #20
+    bl 0xffffff34
+    mov x24, x0
+    movz x1, #20
+    movz x0, #20
+    bl 0xffffff34
+    mov x23, x0
+    movz x1, #10
+    movz x0, #30
+    bl 0xffffff34
+    mov x22, x0
+    movz x0, #42
+    bl 0xffffff84
+    add x1, x21, x20
+    add x2, x1, x19
+    add x2, x2, x24
+    add x2, x2, x23
+    add x1, x2, x22
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldr x24, [xzr, #40]
+    ldp x29, x30, [xzr, #48]
+    add sp, sp, #64
+    ret
+=========== OPT LEVEL: aggresive ===========
+test_signed:
+    movz x8, #1
+    movz x7, #2
+    movz x6, #3
+    movz x5, #6
+    movz x4, #4
+    movz x3, #5
+    movz x2, #0
+    cmp x0, x1
+    csel x2, x5, x2, le
+    cmp x0, x1
+    csel x2, x3, x2, gt
+    cmp x0, x1
+    csel x2, x4, x2, ge
+    cmp x0, x1
+    csel x2, x6, x2, lt
+    cmp x0, x1
+    csel x2, x7, x2, ne
+    cmp x0, x1
+    csel x0, x8, x2, eq
+    ret
+test_unsigned:
+    movz x8, #10
+    movz x7, #20
+    movz x6, #30
+    movz x5, #60
+    movz x4, #40
+    movz x3, #50
+    movz x2, #0
+    cmp x0, x1
+    csel x2, x5, x2, ls
+    cmp x0, x1
+    csel x2, x3, x2, hi
+    cmp x0, x1
+    csel x2, x4, x2, cs
+    cmp x0, x1
+    csel x2, x6, x2, cc
+    cmp x0, x1
+    csel x2, x7, x2, ne
+    cmp x0, x1
+    csel x0, x8, x2, eq
+    ret
+main:
+    sub sp, sp, #64
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    str x21, [xzr, #16]
+    str x22, [xzr, #24]
+    str x23, [xzr, #32]
+    stp x29, x30, [xzr, #40]
+    movz x0, #10
+    movz x1, #20
+    bl 0xffffff60
+    mov x22, x0
+    movz x1, #20
+    movz x0, #20
+    bl 0xffffff60
+    mov x21, x0
+    movz x1, #10
+    movz x0, #30
+    bl 0xffffff60
+    mov x20, x0
+    movz x0, #10
+    movz x1, #20
+    bl 0xffffffb0
+    mov x19, x0
+    movz x1, #20
+    movz x0, #20
+    bl 0xffffffb0
+    mov x23, x0
+    movz x1, #10
+    movz x0, #30
+    bl 0xffffffb0
+    add x1, x22, x21
+    add x1, x1, x20
+    add x2, x1, x19
+    add x1, x2, x23
+    add x1, x1, x0
+    movz x0, #100
+    add x0, x1, x0
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldr x21, [xzr, #16]
+    ldr x22, [xzr, #24]
+    ldr x23, [xzr, #32]
+    ldp x29, x30, [xzr, #40]
+    add sp, sp, #64
+    ret

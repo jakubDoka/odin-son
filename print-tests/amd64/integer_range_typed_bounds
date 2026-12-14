@@ -1,0 +1,240 @@
+=========== OPT LEVEL: none-quick ===========
+main:
+    push rbx
+    push rbp
+    movabs rax, -0x8000000000000000
+    movabs rcx, -0x7ffffffffffffffd
+    xor edx, edx
+    movabs rbx, -0x8000000000000000
+    xor ebp, ebp
+1:
+    cmp rbx, rcx
+    jae 2
+    mov rsi, rbx
+    sub rsi, rax
+    imul rdi, rbp, 0xa
+    add rsi, rdi
+    mov rdi, rbx
+    add rdi, 1
+    mov r8, rbp
+    add r8, 1
+    add rdx, rsi
+    mov rbp, r8
+    mov rbx, rdi
+    jmp 1
+2:
+    mov al, 1
+    mov rcx, rdx
+3:
+    cmp al, 4
+    jae 4
+    movzx edx, al
+    add rcx, rdx
+    add al, 1
+    jmp 3
+4:
+    mov dl, -3
+5:
+    cmp dl, 1
+    jg 6
+    movsx rax, dl
+    add rax, rcx
+    cmp dl, 0x7f
+    je 7
+    add dl, 1
+    mov rcx, rax
+    jmp 5
+6:
+    mov rax, rcx
+7:
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: none ===========
+main:
+    movabs r9, -0x8000000000000000
+    movabs r8, -0x7ffffffffffffffd
+    xor ecx, ecx
+    movabs rax, -0x8000000000000000
+    xor edx, edx
+1:
+    cmp rax, r8
+    jae 2
+    mov rsi, rax
+    sub rsi, r9
+    imul rdi, rdx, 0xa
+    add rsi, rdi
+    add rax, 1
+    add rdx, 1
+    add rcx, rsi
+    jmp 1
+2:
+    mov dl, 1
+3:
+    cmp dl, 4
+    jae 4
+    movzx eax, dl
+    add rcx, rax
+    add dl, 1
+    jmp 3
+4:
+    mov dl, -3
+5:
+    cmp dl, 1
+    jg 6
+    movsx rax, dl
+    add rax, rcx
+    cmp dl, 0x7f
+    je 7
+    add dl, 1
+    mov rcx, rax
+    jmp 5
+6:
+    mov rax, rcx
+7:
+    ret
+=========== OPT LEVEL: moderate-quick ===========
+main:
+    push rbx
+    push rbp
+    movabs rax, -0x8000000000000000
+    movabs rcx, -0x7ffffffffffffffd
+    xor edx, edx
+    movabs rbx, -0x8000000000000000
+    xor ebp, ebp
+1:
+    cmp rbx, rcx
+    jae 2
+    mov rsi, rbx
+    sub rsi, rax
+    imul rdi, rbp, 0xa
+    add rsi, rdi
+    mov rdi, rbx
+    add rdi, 1
+    mov r8, rbp
+    add r8, 1
+    add rdx, rsi
+    mov rbp, r8
+    mov rbx, rdi
+    jmp 1
+2:
+    mov al, 1
+    mov rcx, rdx
+3:
+    cmp al, 4
+    jae 4
+    movzx edx, al
+    add rcx, rdx
+    add al, 1
+    jmp 3
+4:
+    mov dl, -3
+5:
+    cmp dl, 1
+    jg 6
+    movsx rax, dl
+    add rax, rcx
+    cmp dl, 0x7f
+    je 7
+    add dl, 1
+    mov rcx, rax
+    jmp 5
+6:
+    mov rax, rcx
+7:
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: moderate ===========
+main:
+    movabs r9, -0x8000000000000000
+    movabs r8, -0x7ffffffffffffffd
+    xor ecx, ecx
+    movabs rax, -0x8000000000000000
+    xor edx, edx
+1:
+    cmp rax, r8
+    jae 2
+    mov rsi, rax
+    sub rsi, r9
+    imul rdi, rdx, 0xa
+    add rsi, rdi
+    add rax, 1
+    add rdx, 1
+    add rcx, rsi
+    jmp 1
+2:
+    mov dl, 1
+3:
+    cmp dl, 4
+    jae 4
+    movzx eax, dl
+    add rcx, rax
+    add dl, 1
+    jmp 3
+4:
+    mov dl, -3
+5:
+    cmp dl, 1
+    jg 6
+    movsx rax, dl
+    add rax, rcx
+    cmp dl, 0x7f
+    je 7
+    add dl, 1
+    mov rcx, rax
+    jmp 5
+6:
+    mov rax, rcx
+7:
+    ret
+=========== OPT LEVEL: all ===========
+main:
+    xor eax, eax
+    movabs r9, -0x8000000000000000
+    movabs r8, -0x7ffffffffffffffd
+    movabs rcx, -0x8000000000000000
+    xor esi, esi
+1:
+    mov rdx, rsi
+    mov rdi, rcx
+    sub rdi, r9
+    imul rsi, rax, 0xa
+    add rdi, rsi
+    add rax, 1
+    mov rsi, rdx
+    add rsi, rdi
+    mov rdi, rcx
+    add rdi, 1
+    cmp rcx, r8
+    mov rcx, rdi
+    jb 1
+    mov al, 1
+2:
+    mov rcx, rdx
+    movzx esi, al
+    mov rdx, rcx
+    add rdx, rsi
+    mov rsi, rax
+    add sil, 1
+    cmp al, 4
+    mov rax, rsi
+    jb 2
+    mov dl, -3
+3:
+    cmp dl, 1
+    jg 4
+    movsx rax, dl
+    add rax, rcx
+    mov rcx, rdx
+    add cl, 1
+    cmp dl, 0x7f
+    mov rdx, rcx
+    mov rcx, rax
+    jne 3
+    jmp 5
+4:
+    mov rax, rcx
+5:
+    ret
+=========== OPT LEVEL: aggresive ===========

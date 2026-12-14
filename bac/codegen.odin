@@ -85,15 +85,21 @@ Peep_Fn :: proc(_: Peep_Ctx, _: Expanded_Node) -> Maybe(Node_ID)
 Sccp_Compute_Fn :: proc(_: ^Proc, _: Expanded_Node) -> Lattice
 
 Codegen_Spec :: struct {
-	emit_function:      proc(_: Codegen_Emit_Ctx) -> Codegen_Emit_Output,
+	emit_proc:      proc(_: Codegen_Emit_Ctx) -> Codegen_Emit_Output,
 	sccp_compute:       Sccp_Compute_Fn,
 	peep:               Peep_Fn,
 	post_schedule_peep: PS_Peep_Fn,
 	pre_regalloc_hook:  Pre_Regalloc_Hook,
 }
 
-Opt_Hints :: struct {
-	select_types: bit_set[Node_Datatype],
+Opt_Config_Flags :: enum int {}
+
+Opt_Config :: struct {
+	select_types:    bit_set[Node_Datatype],
+	smallest_type:   Node_Datatype,
+	min_popcnt_type: Node_Datatype,
+	min_ctz_type:    Node_Datatype,
+	flags:           bit_set[Opt_Config_Flags;int],
 }
 
 // The fixed part of a DWARF CIE: everything the unwinder needs before the
@@ -274,6 +280,36 @@ Reloc_Slot :: struct #raw_union #align (1) {
 		addend_lo_2:  i32 | 2,
 		padd6:        u32 | 1,
 	},
+}
+
+eliminate_empty_branches :: proc(ctx: Codegen_Emit_Ctx) {
+	block_base := ctx.gvn - u32(len(ctx.bbs))
+
+	keep := 0
+	for &bb, i in ctx.bbs {
+		head := expand_node(ctx, bb.head)
+		if (head.itype == .Then || head.itype == .Else) && len(bb.instrs) == 1 {
+			if head.inps[0] != slice.last(ctx.bbs[keep - 1].instrs[:]) {
+				vl := expand_node(ctx, bb.instrs[0])
+				if vl.itype == .Jump {
+					assert(len(vl.outs) == 1)
+					outs := get_outputs(ctx, head.inps[0])
+					idx := slice.linear_search(outs, {id = bb.head}) or_else panic("")
+					outs[idx] = vl.outs[0]
+					get_inputs(ctx, vl.outs[0].id)[vl.outs[0].idx] = head.inps[0]
+					continue
+				}
+			}
+		}
+
+		head.gvn = block_base + u32(keep)
+
+		ctx.bbs[keep] = bb
+		keep += 1
+	}
+	resize(&ctx.bbs, keep)
+
+	ctx.gvn = block_base + u32(keep)
 }
 
 @(tag = "api")
@@ -812,10 +848,10 @@ spill_slot_offset :: proc(ctx: Codegen_Emit_Ctx, reg: Reg) -> i32 {
 
 layout_spill_slots :: proc(ctx: Codegen_Emit_Ctx, stack_size: ^i32) {
 	spill_slot_count: [8]i32
-	for reg in ctx.allocs {
+	for reg, i in ctx.allocs {
 		spill_slot_count[reg.kind] = max(
 			spill_slot_count[reg.kind],
-			i32(reg.index) - i32(ctx.spill_boundary[reg.kind]) + 1,
+			i32(reg.index) + i32(ctx.widths[i]) - i32(ctx.spill_boundary[reg.kind]),
 		)
 	}
 
@@ -852,28 +888,44 @@ compute_param_offsets :: proc(
 	}
 }
 
-c_int_as_global :: proc(ctx: ^Proc, node: ^Node) -> Node_ID {
-	cnst := get_extra(ctx, node, CInt)
+Small_Constant :: struct {
+	dt:          Node_Datatype,
+	using value: struct #raw_union #align (4) {
+		f32:  f32,
+		f64:  f64,
+		u8x8: [16]u8,
+	},
+}
 
-	size := DT_SIZE[node.dt] / 4
-	slot := get_next_extra_slot(ctx, u16(Node_Type.Global), size)
-
-	(^Node_Datatype)(slot)^ = node.dt
-	if node.dt == .F32 {
-		(^f32)(slot[1:])^ = f32(cnst.fvalue)
-	} else {
-		assert(node.dt == .F64)
-		// TODO: unaligned
-		(^f64)(slot[1:])^ = cnst.fvalue
-	}
+small_constant_as_global :: proc(ctx: ^Proc, slot: Small_Constant) -> Node_ID {
+	size := DT_SIZE[slot.dt] / 4 + 1
+	slot := slot
 
 	return add_raw(
 		ctx,
 		"iglb",
 		u16(Node_Type.Global),
 		.Void,
+		extra = &slot,
 		meta = {extra_dwords = size},
 	)
+}
+
+c_int_as_global :: proc(ctx: ^Proc, node: ^Node) -> Node_ID {
+	slot := Small_Constant {
+		dt = node.dt,
+	}
+
+	cnst := get_extra(ctx, node, CInt)
+	if node.dt == .F32 {
+		slot.f32 = f32(cnst.fvalue)
+	} else {
+		assert(node.dt == .F64)
+		// TODO: unaligned
+		slot.f64 = cnst.fvalue
+	}
+
+	return small_constant_as_global(ctx, slot)
 }
 
 emit_big_constant_from_global :: proc(
@@ -882,11 +934,14 @@ emit_big_constant_from_global :: proc(
 ) -> bool {
 	if inp.extra_dwords != 0 {
 		tup: ^Tup = get_extra(ctx, inp, Tup)
-		dwords := get_extra_dwords(ctx, inp)
+		scg := (^Small_Constant)(tup)
 		tup.idx = emit_big_constant(
 			ctx,
-			DT_SIZE[Node_Datatype(dwords[0])],
-			mem.slice_data_cast([]u8, dwords[1:]),
+			DT_SIZE[scg.dt], // align actually
+			mem.slice_data_cast(
+				[]u8,
+				mem.ptr_to_bytes(&scg.value)[:DT_SIZE[scg.dt]],
+			),
 		)
 		inp.extra_dwords = 0
 		return true
@@ -1006,28 +1061,7 @@ putb :: #force_inline proc(b: ^[dynamic]u8, vl: $T) {
 	append(b, transmute(u8)vl)
 }
 
-normalize_ctz :: proc(
-	ctx: ^Proc,
-	node: Expanded_Node,
-	min_width: Node_Datatype,
-	_: $T,
-) -> Maybe(Node_ID) {
-	assert(node.itype == .Ctz)
-	if node.dt < min_width {
-		bctzg := add_c_int(
-			ctx,
-			"bctzg",
-			min_width,
-			1 << uint(DT_SIZE[node.dt] * 8),
-		)
-		ext := add_bin_op(ctx, "bctzo", .Or, min_width, node.inps[0], bctzg)
-		worklist_add(ctx, ctx.worklist, ext)
-		return add_un_op(ctx, "bctz", .Ctz, min_width, ext)
-	}
-	return nil
-}
-
-lsbs_to_msbs :: proc(ctx: ^Proc, node: Expanded_Node, _: $T) -> Node_ID {
+lsbs_to_msbs :: proc(ctx: ^Proc, node: $N/Expanded_Node) -> Node_ID {
 	assert(node.itype == .Simd_Extract_Lsbs)
 	lsbsmt := add_c_int(
 		ctx,

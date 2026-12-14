@@ -14,6 +14,12 @@ get_lattice :: bac.get_lattice
 
 DEAD_EXCEPTIONS := bit_set[bac.Node_Type]{.Nil, .Entry, .Region, .Loop}
 
+uext :: proc(oper: i64, ty: bac.Node_Datatype) -> i64 {
+	bit_size := uint(bac.DT_SIZE[ty] * 8)
+	mask := max(u64) >> (64 - bit_size)
+	return oper & i64(mask)
+}
+
 sext :: proc(oper: i64, ty: bac.Node_Datatype) -> (value: i64) {
 	bit_size := uint(bac.DT_SIZE[ty] * 8)
 	mask: i64 = -1 << bit_size
@@ -46,6 +52,9 @@ fold_un_op :: proc(
 		value = ~oper
 	case .Neg:
 		value = -oper
+	case .Popcnt:
+		bits := uint(bac.DT_SIZE[src_ty] * 8)
+		value = i64(intrinsics.count_ones(u64(oper) & (max(u64) >> (64 - bits))))
 	case .Cast:
 		assert((src_ty in bac.FLOAT_DTS) != (dst_ty in bac.FLOAT_DTS))
 		if src_ty == .F32 {
@@ -112,11 +121,15 @@ fold_bin_op :: proc(
 	#partial switch op {
 	case .Div, .Rem, .Shr, .Shl, .Le ..= .Ge:
 		lhs = sext(lhs, op_ty)
+	case:
+		lhs = uext(lhs, op_ty)
 	}
 
 	#partial switch op {
 	case .Div, .Rem, .Le ..= .Ge:
 		rhs = sext(rhs, op_ty)
+	case:
+		rhs = uext(rhs, op_ty)
 	}
 
 	switch op {
@@ -138,8 +151,6 @@ fold_bin_op :: proc(
 		value = lhs | rhs
 	case .Xor:
 		value = lhs ~ rhs
-	case .And_Not:
-		value = lhs &~ rhs
 	case .Shl:
 		if u64(rhs) >= u64(bac.DT_SIZE[op_ty] * 8) do return 0
 		value = sext(lhs << u64(rhs), op_ty)
@@ -175,7 +186,12 @@ fold_bin_op :: proc(
 	case .U_Shr:
 		if u64(rhs) >= u64(bac.DT_SIZE[op_ty] * 8) do return 0
 		value = i64(u64(lhs) >> u64(rhs))
+	case .U_Mul_Hi:
+		bits := uint(bac.DT_SIZE[op_ty] * 8)
+		mask := max(u64) >> (64 - bits)
+		value = i64((u128(u64(lhs) & mask) * u128(u64(rhs) & mask)) >> bits)
 	}
+
 	return
 
 	float_ops :: proc(lhs: $T, op: Bin_Op, rhs: T) -> i64 {
@@ -208,8 +224,7 @@ fold_bin_op :: proc(
 
 peep :: proc(
 	ctx: bac.Peep_Ctx,
-	node: bac.Expanded_Node,
-	_: $T,
+	node: $N/bac.Expanded_Node,
 ) -> (
 	res: Maybe(Node_ID),
 ) {
@@ -240,6 +255,113 @@ peep :: proc(
 		if bac.get_extra(ctx, bnode.inps[0], Local).size == bac.DEAD_LOCAL {
 			return node.inps[1]
 		}
+	}
+
+	kind := node.itype
+
+	#partial switch kind {
+	case .Add ..= .U_Rem, .Neg, .Not:
+		min_width := ctx.smallest_type
+		if bac.operation_datatype(ctx, node) >= min_width ||
+		   node.dt in bac.VECTOR_DTS {
+			break
+		}
+
+		signed :=
+			kind in bit_set[bac.Node_Type]{.Le, .Lt, .Gt, .Ge, .Div, .Rem, .Shr}
+		ext: bac.Un_Op = signed ? .Conv : .U_Conv
+		inps: [2]bac.Node_ID
+		for inp, i in node.inps {
+			inps[i] = inp
+			inp_dt := get_node(ctx, inp).dt
+			if .Mem < inp_dt && inp_dt < min_width {
+				inp_ext := ext
+				if .Shl <= kind && kind <= .U_Shr && i == 1 do inp_ext = .U_Conv
+				inps[i] = bac.add_un_op(ctx, "iext", inp_ext, min_width, inp)
+				bac.worklist_add(ctx, ctx.worklist, inps[i])
+			}
+		}
+
+		comparison := .Eq <= kind && kind <= .U_Ge
+		dt := comparison ? node.dt : min_width
+		wide := bac.add_raw(ctx, "iwide", node.rtype, dt, inps[:len(node.inps)])
+		bac.worklist_add(ctx, ctx.worklist, wide)
+		if comparison do return wide
+
+		// Consumers must still observe overflow at the original width, including stores.
+		return bac.add_un_op(ctx, "inar", .U_Conv, node.dt, wide)
+	case .Ctz:
+		min_width := ctx.min_ctz_type
+		if min_width == .Void do min_width = ctx.smallest_type
+
+		if node.dt < min_width {
+			bctzg := bac.add_c_int(
+				ctx,
+				"bctzg",
+				min_width,
+				1 << uint(bac.DT_SIZE[node.dt] * 8),
+			)
+			ext := bac.add_bin_op(ctx, "bctzo", .Or, min_width, node.inps[0], bctzg)
+			bac.worklist_add(ctx, ctx.worklist, ext)
+			res := bac.add_un_op(ctx, "bctz", .Ctz, min_width, ext)
+			bac.worklist_add(ctx, ctx.worklist, res)
+			return bac.add_un_op(ctx, "bctzn", .U_Conv, node.dt, res)
+		}
+	case .Popcnt:
+		min_width := ctx.min_popcnt_type
+		if min_width == .Void do min_width = ctx.smallest_type
+
+		if get_node(ctx, node.inps[0]).dt < min_width {
+			ext := bac.add_un_op(ctx, "bpcx", .U_Conv, min_width, node.inps[0])
+			bac.worklist_add(ctx, ctx.worklist, ext)
+			// users get to widen the popcnt before the target lowers it
+			for out in node.outs do bac.worklist_add(ctx, ctx.worklist, out.id)
+			res := bac.add_un_op(ctx, "bpc", .Popcnt, node.dt, ext)
+			bac.worklist_add(ctx, ctx.worklist, res)
+			return res
+		}
+	case .Conv, .U_Conv:
+		if node.dt not_in bac.INT_DTS do break
+		inp := expand_node(ctx, node.inps[0])
+
+		if inp.itype == .Popcnt {
+			zext := expand_node(ctx, inp.inps[0])
+			if node.dt <= inp.dt || zext.itype != .U_Conv do break
+			if get_node(ctx, zext.inps[0]).dt >= node.dt do break
+
+			wide := bac.add_un_op(ctx, "bcfx", .U_Conv, node.dt, zext.inps[0])
+			bac.worklist_add(ctx, ctx.worklist, wide)
+			res := bac.add_un_op(ctx, "bcfp", .Popcnt, node.dt, wide)
+			bac.worklist_add(ctx, ctx.worklist, res)
+			return res
+		}
+
+		if (inp.itype != .Conv && inp.itype != .U_Conv) ||
+		   inp.dt not_in bac.INT_DTS {
+			break
+		}
+
+		cnt := expand_node(ctx, inp.inps[0])
+		if cnt.itype != .Ctz do break
+
+		if cnt.dt == node.dt do return inp.inps[0]
+		return bac.add_un_op(ctx, "bcfc", .U_Conv, node.dt, inp.inps[0])
+	case .U_Mul_Hi:
+		if node.dt == .I64 || ctx.smallest_type == .Void do break
+
+		wide := max(node.dt + bac.Node_Datatype(1), ctx.smallest_type)
+		assert(wide in bac.INT_DTS)
+
+		lhs := bac.add_un_op(ctx, "umhl", .U_Conv, wide, node.inps[0])
+		bac.worklist_add(ctx, ctx.worklist, lhs)
+		rhs := bac.add_un_op(ctx, "umhr", .U_Conv, wide, node.inps[1])
+		bac.worklist_add(ctx, ctx.worklist, rhs)
+		prod := bac.add_bin_op(ctx, "umhm", .Mul, wide, lhs, rhs)
+		bac.worklist_add(ctx, ctx.worklist, prod)
+		bits := bac.add_c_int(ctx, "umhb", wide, i64(bac.DT_SIZE[node.dt] * 8))
+		high := bac.add_bin_op(ctx, "umhs", .U_Shr, wide, prod, bits)
+		bac.worklist_add(ctx, ctx.worklist, high)
+		return bac.add_un_op(ctx, "umhn", .U_Conv, node.dt, high)
 	}
 
 	#partial match: switch node.itype {
@@ -511,6 +633,42 @@ peep :: proc(
 			}
 		}
 
+		cursor := 0
+		collapse: for {
+			d := diamond_next(ctx, id, id, &cursor) or_break
+			node = expand_node(ctx, id)
+
+			for out in node.outs {
+				onode := expand_node(ctx, out.id)
+				if onode.itype == .Phi &&
+				   onode.inps[1 + d.then_idx] != onode.inps[1 + d.else_idx] {
+					// Phis that do not select (memory) only converge through
+					// their inputs being replaced, which does not peep the phi.
+					bac.peep_ctx_add_trigger(ctx, onode.inps[1 + d.then_idx], id)
+					bac.peep_ctx_add_trigger(ctx, onode.inps[1 + d.else_idx], id)
+					continue collapse
+				}
+			}
+
+			// The kept slot must hold the If control before the heads die,
+			// otherwise the control chain above the If can be killed with them.
+			lo, hi := min(d.then_idx, d.else_idx), max(d.then_idx, d.else_idx)
+			bac.set_input(ctx, id, lo, bac.get_inputs(ctx, d.if_)[0])
+
+			node = expand_node(ctx, id)
+			ordered_remove(ctx, &node, hi)
+			for out in node.outs {
+				onode := expand_node(ctx, out.id)
+				if onode.itype == .Phi {
+					ordered_remove(ctx, &onode, hi + 1)
+					bac.worklist_add(ctx, ctx.worklist, out.id)
+				}
+			}
+
+			node = expand_node(ctx, id)
+			cursor = 0
+		}
+
 		if len(node.inps) == 0 {
 			return 0
 		}
@@ -527,33 +685,16 @@ peep :: proc(
 			return node.inps[0]
 		}
 
-		if if_, ok := select_diamond(ctx, id, id); ok {
-			has_phis := false
-			for out in node.outs {
-				has_phis |= get_node(ctx, out.id).itype == .Phi
-			}
-			if !has_phis do return bac.get_inputs(ctx, if_)[0]
-		}
-
-		phi_count := 0
-		for out in node.outs {
-			onode := expand_node(ctx, out.id)
-			phi_count += int(onode.itype == .Phi)
-		}
-
-		changed := true
-
-		for changed {
-			changed = false
-
+		for {
 			node = expand_node(ctx, id)
+
+			changed := false
 
 			// TODO: remove this redundant clone
 			merge: #reverse for inp, i in slice.clone(node.inps) {
 				inode := expand_node(ctx, inp)
 				if inode.itype != .Region do continue
 
-				not_covered_count := phi_count
 				for out in inode.outs {
 					onode := expand_node(ctx, out.id)
 					if onode.itype == .Region do continue
@@ -573,12 +714,6 @@ peep :: proc(
 					if bac.get_inputs(ctx, onode.outs[0].id)[0] != id {
 						continue merge
 					}
-
-					not_covered_count -= 1
-				}
-
-				if not_covered_count != 0 {
-					continue
 				}
 
 				for iinp in inode.inps[1:] {
@@ -589,14 +724,19 @@ peep :: proc(
 					onode := expand_node(ctx, out.id)
 					if onode.itype != .Phi do continue
 
-					to_merge := expand_node(ctx, onode.inps[1 + i])
-					assert(to_merge.itype == .Phi)
+					val := onode.inps[1 + i]
+					to_merge := expand_node(ctx, val)
+					if to_merge.itype == .Phi && to_merge.inps[0] == inp {
+						for iinp in to_merge.inps[2:] {
+							bac.connect(ctx, out.id, iinp)
+						}
 
-					for iinp in to_merge.inps[2:] {
-						bac.connect(ctx, out.id, iinp)
+						bac.set_input(ctx, out.id, 1 + i, to_merge.inps[1])
+					} else {
+						for _ in inode.inps[1:] {
+							bac.connect(ctx, out.id, val)
+						}
 					}
-
-					bac.set_input(ctx, out.id, 1 + i, to_merge.inps[1])
 
 					bac.worklist_add(ctx, ctx.worklist, out.id)
 				}
@@ -606,6 +746,8 @@ peep :: proc(
 				node = expand_node(ctx, id)
 				changed = true
 			}
+
+			if !changed do break
 		}
 
 		if !ODIN_DISABLE_ASSERT {
@@ -635,41 +777,55 @@ peep :: proc(
 		}
 
 		if node.dt in ctx.select_types {
-			region := expand_node(ctx, node.inps[0])
-			if if_, ok := select_diamond(ctx, node.inps[0], id); ok {
+			changed := false
+			cursor := 0
+			for d in diamond_next(ctx, node.inps[0], id, &cursor) {
+				then_val := node.inps[1 + d.then_idx]
+				else_val := node.inps[1 + d.else_idx]
+				if then_val == else_val do continue
+
 				budget := 64
-				if !can_speculate_select_value(ctx, id, node.inps[1], &budget) ||
-				   !can_speculate_select_value(ctx, id, node.inps[2], &budget) {
+				if !can_speculate_select_value(ctx, id, then_val, &budget) ||
+				   !can_speculate_select_value(ctx, id, else_val, &budget) {
 
 					budget = 64
 					can_speculate_select_value(
 						ctx,
 						id,
-						node.inps[1],
+						then_val,
 						&budget,
 						collect_triggers = true,
 					)
 					can_speculate_select_value(
 						ctx,
 						id,
-						node.inps[2],
+						else_val,
 						&budget,
 						collect_triggers = true,
 					)
 
-					break match
+					continue
 				}
-				first_is_then := get_node(ctx, region.inps[0]).itype == .Then
+
 				sel := bac.add_select(
 					ctx,
 					"phisel",
 					node.dt,
-					node.inps[1 + int(!first_is_then)],
-					node.inps[1 + int(first_is_then)],
-					bac.get_inputs(ctx, if_)[1],
+					then_val,
+					else_val,
+					bac.get_inputs(ctx, d.if_)[1],
 				)
 				bac.worklist_add(ctx, ctx.worklist, sel)
-				return sel
+				bac.set_input(ctx, id, 1 + d.then_idx, sel)
+				bac.set_input(ctx, id, 1 + d.else_idx, sel)
+				changed = true
+			}
+
+			// The region collapses the diamond once every phi agrees on both slots.
+			if changed {
+				bac.worklist_add(ctx, ctx.worklist, node.inps[0])
+				bac.worklist_add(ctx, ctx.worklist, id)
+				return id
 			}
 		}
 	case .Select:
@@ -720,7 +876,7 @@ peep :: proc(
 		} else {
 			bac.peep_ctx_add_trigger(ctx, if_.inps[1], id)
 		}
-	case .Neg ..= .U_Conv:
+	case .Neg ..= .U_Conv, .Popcnt:
 		op := Un_Op(node.itype)
 		oper := expand_node(ctx.prc, node.inps[0])
 		coper := bac.get_extra(ctx.prc, oper, CInt)
@@ -747,7 +903,7 @@ peep :: proc(
 			value := fold_un_op(op, coper.value, node.dt, oper.dt)
 			return bac.add_c_int(ctx.prc, "fld", node.dt, value)
 		}
-	case .Add ..= .And_Not:
+	case .Add ..= .U_Mul_Hi:
 		lhs := expand_node(ctx.prc, node.inps[0])
 		rhs := expand_node(ctx.prc, node.inps[1])
 
@@ -785,7 +941,6 @@ peep :: proc(
 				.U_Shr,
 				.Shl,
 				.Xor,
-				.And_Not,
 			}
 			if op in ZERO_IS_NEUTRAL && crhs.value == 0 {
 				return node.inps[0]
@@ -795,13 +950,16 @@ peep :: proc(
 			if op in ONE_IS_NEUTRAL && crhs.value == 1 {
 				return node.inps[0]
 			}
+
+			if op == .U_Mul_Hi && (crhs.value == 0 || crhs.value == 1) {
+				return bac.add_c_int(ctx, "umhz", node.dt, 0)
+			}
 		}
 
 		if is_integer && lhs.node == rhs.node {
 			SYMETRI_IS_ZERO := bit_set[Bin_Op] {
 				.Sub,
 				.Xor,
-				.And_Not,
 				.Ne,
 				.Lt,
 				.Gt,
@@ -852,6 +1010,7 @@ peep :: proc(
 		COMUTATIVE_OR_SWAPPABLE :: bit_set[Bin_Op] {
 			.Add,
 			.Mul,
+			.U_Mul_Hi,
 			.Ne,
 			.Eq,
 			.Or,
@@ -1033,18 +1192,16 @@ peep :: proc(
 						cursor = out.id
 						continue
 					}
-					if onode.itype == .Copy &&
-					   bac.is_noalias(ctx, node.inps[2], onode.inps[3]) {}
 					osize := bac.mem_op_size(ctx, out.id) or_break eliminate
 					obase, ooff := bac.base_and_offset(ctx, onode.inps[2])
-					if base != obase {
-						bac.peep_ctx_add_trigger(ctx, obase, id)
-						break eliminate
-					}
 
-					if ooff <= off && off + size <= ooff + osize {
+					if base == obase && ooff <= off && off + size <= ooff + osize {
 						clobbered = false
 						return node.inps[1]
+					}
+
+					for inp in bac.get_inputs(ctx, onode.inps[2]) {
+						bac.peep_ctx_add_trigger(ctx, inp, id)
 					}
 
 					break eliminate
@@ -1198,12 +1355,11 @@ peep :: proc(
 					offset = off
 				case .Load:
 					for &slot in slots {
-						if slot.offset == off {
-							assert(slot.size == bac.DT_SIZE[onode.dt])
+						if slot.offset >= off &&
+						   off + bac.DT_SIZE[onode.dt] >= slot.offset + slot.size {
 							if slot.state == .Uninit {
 								slot.state = .Needs_Init
 							}
-							break
 						}
 					}
 				case:
@@ -1353,35 +1509,60 @@ peep :: proc(
 	return nil
 }
 
-select_diamond :: proc(
+Diamond :: struct {
+	if_:      Node_ID,
+	then_idx: int,
+	else_idx: int,
+}
+
+diamond_next :: proc(
 	ctx: bac.Peep_Ctx,
 	region, root: Node_ID,
+	cursor: ^int,
 ) -> (
-	Node_ID,
-	bool,
+	d: Diamond,
+	ok: bool,
 ) {
 	rnode := expand_node(ctx, region)
-	if rnode.itype != .Region || len(rnode.inps) != 2 do return 0, false
-	lhs := expand_node(ctx, rnode.inps[0])
-	rhs := expand_node(ctx, rnode.inps[1])
-	if !((lhs.itype == .Then && rhs.itype == .Else) ||
-		   (lhs.itype == .Else && rhs.itype == .Then)) {
-		bac.peep_ctx_add_trigger(ctx, rnode.inps[0], root)
-		bac.peep_ctx_add_trigger(ctx, rnode.inps[1], root)
-		return 0, false
-	}
-	if lhs.inps[0] != rhs.inps[0] do return 0, false
-	if get_node(ctx, lhs.inps[0]).itype != .If do return 0, false
-	// Branch-pinned memory operations must not become speculative select operands.
-	for head in rnode.inps {
-		for out in bac.get_outputs(ctx, head) {
-			if out.id != region {
-				bac.peep_ctx_add_trigger(ctx, out.id, root)
-				return 0, false
+	if rnode.itype != .Region do return
+
+	HEADS :: bit_set[bac.Node_Type]{.Then, .Else}
+
+	scan: for i in cursor^ ..< len(rnode.inps) {
+		head := expand_node(ctx, rnode.inps[i])
+		if head.itype not_in HEADS {
+			bac.peep_ctx_add_trigger(ctx, rnode.inps[i], root)
+			continue
+		}
+		if get_node(ctx, head.inps[0]).itype != .If do continue
+
+		for j in i + 1 ..< len(rnode.inps) {
+			other := expand_node(ctx, rnode.inps[j])
+			if other.itype not_in HEADS ||
+			   other.itype == head.itype ||
+			   other.inps[0] != head.inps[0] {
+				continue
 			}
+
+			// Branch-pinned memory operations must not become speculative select operands.
+			for h in ([2]Node_ID{rnode.inps[i], rnode.inps[j]}) {
+				for out in bac.get_outputs(ctx, h) {
+					if out.id != region {
+						bac.peep_ctx_add_trigger(ctx, out.id, root)
+						continue scan
+					}
+				}
+			}
+
+			cursor^ = i + 1
+			d = {head.inps[0], i, j}
+			if head.itype == .Else do d.then_idx, d.else_idx = j, i
+			return d, true
 		}
 	}
-	return lhs.inps[0], true
+
+	cursor^ = len(rnode.inps)
+	return
 }
 
 can_speculate_select_value :: proc(
@@ -1421,12 +1602,11 @@ can_speculate_select_value :: proc(
 
 post_schedule_peep :: proc(
 	ctx: bac.PS_Peep_Ctx,
-	node: bac.Expanded_Node,
-	_: $T,
+	node: $N/bac.Expanded_Node,
 ) -> Node_ID {
 	return 0
 }
 
-emit_function :: proc(ectx: bac.Codegen_Emit_Ctx) -> bac.Codegen_Emit_Output {
+emit_proc :: proc(ectx: bac.Codegen_Emit_Ctx) -> bac.Codegen_Emit_Output {
 	return {}
 }

@@ -93,6 +93,7 @@ regalloc_round :: proc(
 		block_offset:    int,
 		blocks:          []Block,
 		res:             []bac.Reg,
+		lrgs:            []bac.Lrg,
 		block_base:      int,
 		pre_split_gvn:   u32,
 	}
@@ -115,8 +116,6 @@ regalloc_round :: proc(
 	ctx.gmetas, def_count = prc.collect_meta(prc, ra, sched)
 
 	ctx.instr_placement = make([dynamic]Instr_Placement, block_base)
-
-	log_lrgs(&ctx)
 
 	for bb, j in sched.bbs {
 		for instr in bb.instrs {
@@ -171,19 +170,29 @@ regalloc_round :: proc(
 					}
 				}
 
-				mask := bac.rm_get(ctx.ra, ctx.gmetas[inode.gvn].out)
+				meta := ctx.gmetas[inode.gvn]
+				assert(mode == .with_coloring || meta.width == 1)
+				assert(meta.width <= bac.MASK_SIZE)
+
+				mask := bac.rm_get(ctx.ra, meta.out)
 				if lrg == nil {
 					lrg = &lrgs[used_lrgs]
 					lrg.node = instr
 					lrg.must_spill = inode.must_spill
 					lrg.index = used_lrgs
 					lrg.mask = bac.reg_mask_clone(mask)
+					lrg.width = meta.width
 					lrg.reg = -1
 					used_lrgs += 1
 				} else {
 					lrg = find(lrg)
+					lrg.width = max(lrg.width, meta.width)
 					lrg.must_spill |= inode.must_spill
 					intersect(lrg, mask)
+				}
+
+				if inode.itype == .Split {
+					lrg.width = max(lrg.width, find(get_lrg(ctx, inode.inps[0])).width)
 				}
 
 				for o in inode.outs {
@@ -214,6 +223,18 @@ regalloc_round :: proc(
 	preserved: u32
 	for &lrg, i in lrgs[:used_lrgs] {
 		if lrg.parent == nil {
+			// NOTE: bases past the boundary are stack slots, a spilled wide
+			// value needs all of its slots
+			limits := [2]int {
+				ctx.ra.spill_boundary[lrg.mask.kind],
+				int(lrg.mask.bit_length),
+			}
+			for limit in limits {
+				for base in max(limit - int(lrg.width) + 1, 0) ..< limit {
+					bac.reg_mask_set(lrg.mask, base, false)
+				}
+			}
+
 			projection[i] = preserved
 			lrg.index = preserved
 			lrgs[preserved] = lrg
@@ -222,6 +243,7 @@ regalloc_round :: proc(
 	}
 
 	used_lrgs = preserved
+	ctx.lrgs = lrgs
 
 	for &lrg in ctx.lrg_table {
 		idx := (uintptr(lrg) - uintptr(raw_data(lrgs))) / size_of(bac.Lrg)
@@ -247,13 +269,13 @@ regalloc_round :: proc(
 		mem.zero_slice(into.data.hash[from.len - from.old:max(into.len, from.len)])
 		into.len = from.len - from.old
 		mem.copy_non_overlapping(
-			into.data.hash,
-			from.data.hash[from.old:],
+			raw_data(into.data.hash),
+			raw_data(from.data.hash[from.old:]),
 			into.len,
 		)
 		mem.copy_non_overlapping(
-			into.data.id,
-			from.data.id[from.old:],
+			raw_data(into.data.id),
+			raw_data(from.data.id[from.old:]),
 			into.len * size_of(Liveout),
 		)
 
@@ -381,6 +403,13 @@ regalloc_round :: proc(
 
 			if is_def(ctx, inode) {
 				lrg := ctx.lrg_table[inode.gvn]
+				// NOTE: a split of a phi can be visited before the wide def coming
+				// over the back edge widens the phi
+				assert(
+					inode.itype != .Split ||
+					lrg.width >= get_lrg(ctx, inode.inps[0]).width,
+				)
+
 				v := liveouts_delete(&curr_live, lrg.index)
 				if v.node != 0 {
 					// NOTE: this will not happen twice for a given def since
@@ -393,7 +422,14 @@ regalloc_round :: proc(
 				if interference.bit_length != 0 {
 					for l in curr_live.data.id[:curr_live.len] {
 						l := &lrgs[l.lrg]
-						if !bac.reg_mask_intersects(l.mask, lrg.mask) do continue
+						if !bac.reg_mask_spans_intersect(
+							l.mask,
+							l.width,
+							lrg.mask,
+							lrg.width,
+						) {
+							continue
+						}
 
 						pair := []^bac.Lrg{lrg, l}
 
@@ -402,10 +438,11 @@ regalloc_round :: proc(
 
 							// TODO: this could be a single operation
 							if bac.reg_mask_pop_count(ll.mask) == 1 {
-								bac.reg_mask_set(
+								bac.reg_mask_exclude_span(
 									rl.mask,
+									rl.width,
 									bac.reg_mask_first_set(ll.mask) or_else fmt.panicf(""),
-									false,
+									ll.width,
 								)
 
 								// TODO: one of them will fail, and its pretty
@@ -434,7 +471,10 @@ regalloc_round :: proc(
 				for l in curr_live.data.id[:curr_live.len] {
 					l := &lrgs[l.lrg]
 					assert(l.mask.bit_length != 0)
-					l.mask.masks[0] &= ~clobbers[l.mask.kind]
+					l.mask.masks[0] &= ~bac.reg_word_forbidden_bases(
+						clobbers[l.mask.kind],
+						l.width,
+					)
 					if bac.reg_mask_is_empty(l.mask) {
 						l.killed = true
 					}
@@ -900,6 +940,10 @@ regalloc_round :: proc(
 
 				slices[slice_cursor] = u32(edge - base)
 				slice_cursor += 1
+				lrgs[cursor].degree += edge_degree(
+					lrgs[u32(edge - base)],
+					lrgs[cursor],
+				)
 				break
 			}
 		}
@@ -978,6 +1022,10 @@ regalloc_round :: proc(
 				ifg[winner.index] = buf
 				ifg[other.index] = {}
 
+				// NOTE: the winner can be wider than both, so all its edges change
+				winner.degree = degree_of(lrgs, buf, winner^)
+				for adj in buf do lrgs[adj].degree = degree_of(lrgs, ifg[adj], lrgs[adj])
+
 				ordered_remove(&bb.instrs, j)
 				bac.subsume(prc, inode.inps[0], instr)
 			}
@@ -1008,8 +1056,10 @@ regalloc_round :: proc(
 
 		when !ODIN_DISABLE_ASSERT {
 			sum := 0
-			for i in ifg {
-				sum += len(i)
+			for adj, i in ifg {
+				sum += len(adj)
+				if lrgs[i].parent != nil do continue
+				assert(lrgs[i].degree == degree_of(lrgs, adj, lrgs[i]))
 			}
 		}
 
@@ -1103,6 +1153,7 @@ regalloc_round :: proc(
 					lrg_search(slc^, lrg.index) or_else fmt.panicf("removed a lrg twice")
 				slc[idx], slc[len(slc) - 1] = slc[len(slc) - 1], slc[idx]
 				slc^ = slc[:len(slc) - 1]
+				ctx.lrgs[adj].degree -= edge_degree(lrg^, ctx.lrgs[adj])
 			}
 		}
 
@@ -1114,12 +1165,21 @@ regalloc_round :: proc(
 			yes: bool,
 		) {
 			return(
-				bac.reg_mask_pop_count(lrg.mask) > len(ctx.adj[lrg.index]) &&
+				bac.reg_mask_pop_count(lrg.mask) > int(lrg.degree) &&
 				lrg.color_ord_idx >= u32(ready) \
 			)
 		}
 
 		if failed_any do ctx.color_ord = {}
+
+		degree_of :: proc(lrgs: []bac.Lrg, adj: []u32, lrg: bac.Lrg) -> (d: u32) {
+			for a in adj do d += edge_degree(lrg, lrgs[a])
+			return
+		}
+
+		edge_degree :: #force_inline proc(a, b: bac.Lrg) -> u32 {
+			return u32(a.width + b.width - 1)
+		}
 
 		#reverse for co in ctx.color_ord {
 			n := ifg[co]
@@ -1131,7 +1191,12 @@ regalloc_round :: proc(
 				adjs^ = raw_data(adjs^)[:len(adjs) + 1]
 				assert(adjs[len(adjs) - 1] == lrg.index)
 				if lrgs[inter].reg != -1 {
-					bac.reg_mask_set(lrg.mask, lrgs[inter].reg, false)
+					bac.reg_mask_exclude_span(
+						lrg.mask,
+						lrg.width,
+						lrgs[inter].reg,
+						lrgs[inter].width,
+					)
 				}
 			}
 
@@ -1163,12 +1228,14 @@ regalloc_round :: proc(
 
 	}
 
-	res.allocs = make([]bac.Reg, def_count)
+	res.allocs = make([]bac.Reg, def_count, scratch)
+	res.widths = make([]u8, def_count, scratch)
 	for lrg, j in ctx.lrg_table {
 		res.allocs[j] = {
 			kind  = lrg.mask.kind,
 			index = u16(lrg.reg),
 		}
+		res.widths[j] = lrg.width
 	}
 
 	ctx.res = res.allocs
@@ -1196,6 +1263,7 @@ regalloc_round :: proc(
 		}
 
 		b.parent = a
+		a.width = max(a.width, b.width)
 
 		intersect(a, b.mask)
 
@@ -1299,8 +1367,7 @@ regalloc_round :: proc(
 					out_node := get_node(prc, out.id)
 
 					split := id
-					if out_node.itype != .Split {
-						assert(out_node.gvn < ctx.pre_split_gvn)
+					if !is_split_point(ctx, out_node) {
 						split = split_before(ctx, out.id, out.idx, "suse", redirect = id)
 						inserted_splits += 1
 					}
@@ -1334,11 +1401,6 @@ regalloc_round :: proc(
 				redirect := m
 				for out in slice.clone(mnode.outs) {
 					onode := expand_node(prc, out.id)
-					oblock := get_node_block(ctx, out.id)
-					if onode.itype == .Phi {
-						last := bac.get_inputs(ctx.prc, onode.inps[0])[out.idx - 1]
-						oblock = get_node_block(ctx, last)
-					}
 
 					if redirect == m {
 						redirect = split_after(ctx, "kla", m)
@@ -1346,7 +1408,7 @@ regalloc_round :: proc(
 					}
 
 					split := redirect
-					if onode.itype != .Split {
+					if !is_split_point(ctx, onode) {
 						split = split_before(ctx, out.id, out.idx, "klb", redirect)
 						inserted_splits += int(split != redirect)
 					}
@@ -1378,7 +1440,7 @@ regalloc_round :: proc(
 					}
 
 					splita := split
-					if get_node(prc, out.id).itype != .Split {
+					if !is_split_point(ctx, get_node(prc, out.id)) {
 						splita = split_before(
 							ctx,
 							out.id,
@@ -1415,12 +1477,6 @@ regalloc_round :: proc(
 					onode := expand_node(prc, out.id)
 					onode.must_spill = true
 					if !can_spill(ctx, &lrg) {
-						oblock := get_node_block(ctx, out.id)
-						if onode.itype == .Phi {
-							last := bac.get_inputs(ctx.prc, onode.inps[0])[out.idx - 1]
-							oblock = get_node_block(ctx, last)
-						}
-
 						if redirect == m {
 							redirect = split_after(
 								ctx,
@@ -1433,7 +1489,7 @@ regalloc_round :: proc(
 						}
 
 						split := redirect
-						if onode.itype != .Split && onode.itype != .Phi {
+						if !is_split_point(ctx, onode) && onode.itype != .Phi {
 							split = split_before(ctx, out.id, out.idx, "assb", redirect)
 							get_node(ctx.prc, split).must_spill = true
 							inserted_splits += 1
@@ -1460,6 +1516,8 @@ regalloc_round :: proc(
 		int(fail_count == 1 && round > 0),
 		0,
 	)
+
+	log_lrgs(&ctx)
 
 	assert(any_fails == !ok)
 
@@ -1498,7 +1556,7 @@ regalloc_round :: proc(
 			for inp, j in node.inps {
 				if get_lrg(ctx, inp) == nil do continue
 
-				inode := get_node(prc, inp)
+				inode := expand_node(prc, inp)
 
 				if j != int(ctx.gmetas[node.gvn].in_place_slot) && node.itype != .Phi {
 					continue
@@ -1512,12 +1570,18 @@ regalloc_round :: proc(
 					continue
 				}
 
+				// NOTE: special case where we absolutely need to split the phi def
+				// because it collides with the immediate use that outlives the loop
+
 				inp_lrg := ctx.lrg_table[inode.gvn]
 				if inp_lrg == lrg &&
 				   ((inode.itype != .Split &&
 							   (ctx.instr_placement[inode.gvn] !=
 										   ctx.instr_placement[node.gvn] ||
-									   inode.gvn != node.gvn - 1)) ||
+									   inode.gvn != node.gvn - 1 ||
+									   (inode.itype == .Phi &&
+											   get_lrg(ctx, inp) == get_lrg(ctx, id) &&
+											   inode.inps[2] == oth))) ||
 						   inode.output_count > 1) {
 					split: Node_ID
 					if last_split != 0 &&
@@ -1771,7 +1835,12 @@ regalloc_round :: proc(
 			for j in idx + 1 ..< sindex {
 				clobber := expand_node(ctx.prc, bb.instrs[j])
 				if !is_def(ctx, clobber) do continue
-				if res[inpnode.gvn] == res[clobber.gvn] {
+				a, b := res[inpnode.gvn], res[clobber.gvn]
+				aw := int(ctx.lrg_table[inpnode.gvn].width)
+				bw := int(ctx.lrg_table[clobber.gvn].width)
+				if a.kind == b.kind &&
+				   int(a.index) < int(b.index) + bw &&
+				   int(b.index) < int(a.index) + aw {
 					//bac.display_graph(
 					//	os.to_writer(os.stderr),
 					//	ctx.prc,
@@ -1847,7 +1916,7 @@ regalloc_round :: proc(
 		prc := ctx.prc
 		fnode := get_node(prc, use)
 
-		if bac.has_flag(prc, fnode, .Clonable) && !must {
+		if !must && should_clone(ctx, use) {
 			return use
 		}
 
@@ -1886,7 +1955,7 @@ regalloc_round :: proc(
 		if !is_def_while_splitting(ctx, inp_node) do return inp
 
 		split: Node_ID
-		if bac.has_flag(ctx.prc, inp_node, .Clonable) && !must {
+		if !must && should_clone(ctx, inp) {
 			if int(inp_node.gvn) > len(ctx.instr_placement) {
 				// NOTE: means we already split this to the largest extent
 				return inp
@@ -1918,6 +1987,91 @@ regalloc_round :: proc(
 
 		inject_at(&block.instrs, bidx, split)
 		return split
+	}
+
+	should_clone :: proc(ctx: Ctx, id: Node_ID) -> bool {
+		prc := ctx.prc
+		node := expand_node(prc, id)
+		if !bac.has_flag(prc, node, .Clonable) do return false
+
+		// Folded loads keep the memory state in the second slot, a clone could
+		// read the memory after it was clobbered.
+		if len(node.inps) > 1 && get_node(prc, node.inps[1]).dt == .Mem {
+			return false
+		}
+
+		if int(node.gvn) >= len(ctx.instr_placement) do return true
+
+		dmask := bac.rm_get(ctx.ra, ctx.gmetas[node.gvn].out)
+
+		// The clone replaces the value living from the def to the use, so
+		// extending at most one input over that range keeps the pressure.
+		for out in node.outs {
+			onode := get_node(prc, out.id)
+			if int(onode.gvn) >= len(ctx.gmetas) do return false
+
+			// A clone defines the same register class, only a split can move the
+			// value into a register the use accepts.
+			umeta := &ctx.gmetas[onode.gvn]
+			midx := out.idx - int(umeta.input_start)
+			if 0 <= midx && midx < len(umeta.masks) {
+				umask := bac.rm_get(ctx.ra, umeta.masks[midx])
+				if !bac.reg_mask_intersects(dmask, umask) do return false
+			}
+
+			extended := 0
+			for inp in node.inps {
+				if inp == 0 do continue
+				inode := get_node(prc, inp)
+				if bac.has_flag(prc, inode, .Clonable) do continue
+				if !is_def_while_splitting(ctx, inode) do continue
+				extended += int(!is_live_at_use(ctx, inp, id, out))
+			}
+			if extended > 1 do return false
+		}
+
+		return true
+	}
+
+	is_live_at_use :: proc(
+		ctx: Ctx,
+		val, def: Node_ID,
+		use: bac.Node_Output,
+	) -> bool {
+		prc := ctx.prc
+		unode := expand_node(prc, use.id)
+		if int(unode.gvn) >= len(ctx.instr_placement) do return false
+
+		block_idx: u32
+		use_idx: int
+		if unode.itype == .Phi {
+			last := bac.get_inputs(prc, unode.inps[0])[use.idx - 1]
+			block_idx = ctx.instr_placement[get_node(prc, last).gvn].block
+			use_idx = len(ctx.sched.bbs[block_idx].instrs) - 1
+		} else {
+			block_idx = ctx.instr_placement[unode.gvn].block
+			_, use_idx = get_node_block_and_idx(ctx, use.id)
+		}
+
+		vnode := get_node(prc, val)
+		if lrg := get_lrg(ctx, val); lrg != nil {
+			liveouts := &ctx.blocks[block_idx].liveouts
+			i, ok := liveouts_find(liveouts, lrg.index)
+			if ok && liveouts.data.id[i].node == val do return true
+		}
+
+		block := &ctx.sched.bbs[block_idx]
+		for out in bac.get_outputs(prc, vnode) {
+			if out.id == def do continue
+			onode := get_node(prc, out.id)
+			if onode.itype == .Phi do continue
+			if int(onode.gvn) >= len(ctx.instr_placement) do continue
+			if ctx.instr_placement[onode.gvn].block != block_idx do continue
+			oidx := arna.simd_search(block.instrs[:], out.id) or_continue
+			if oidx >= use_idx do return true
+		}
+
+		return false
 	}
 
 	get_node_block :: #force_inline proc(
@@ -2014,6 +2168,12 @@ regalloc_round :: proc(
 
 	is_def_while_splitting :: proc(ctx: Ctx, node: ^bac.Node) -> bool {
 		return node.gvn >= ctx.pre_split_gvn || is_def(ctx, node)
+	}
+
+	// Clones placed this round are not in the placement tables yet, they are
+	// revisited with fresh liveness next round.
+	is_split_point :: proc(ctx: Ctx, node: ^bac.Node) -> bool {
+		return node.itype == .Split || node.gvn >= ctx.pre_split_gvn
 	}
 
 	is_data_dep :: proc(

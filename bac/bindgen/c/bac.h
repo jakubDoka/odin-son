@@ -105,20 +105,20 @@ typedef struct bac_Node bac_Node;
 typedef bac_u8 bac_Node_Datatype;
 typedef bac_u32 bac_Node_ID;
 typedef struct bac_Node_Output bac_Node_Output;
+typedef struct bac_Opt_Config bac_Opt_Config;
+typedef bac_int bac_Opt_Config_Flags;
 typedef bac_int bac_Opt_Flag;
-typedef struct bac_Opt_Hints bac_Opt_Hints;
 typedef struct bac_PS_Peep_Ctx bac_PS_Peep_Ctx;
+typedef struct bac_Reg bac_Reg;
 typedef struct bac_Param_Spec bac_Param_Spec;
-typedef bac_u16 bac_Reg_Kind;
 typedef bac_int bac_Pass;
 typedef struct bac_Peep_Ctx bac_Peep_Ctx;
-typedef struct bac_Schedule bac_Schedule;
-typedef struct bit_arr_Bit_Set bit_arr_Bit_Set;
-typedef struct bac_Proc bac_Proc;
+typedef struct bac_ssa_Param_Gen bac_ssa_Param_Gen;
 typedef struct bac_Proc_Meta bac_Proc_Meta;
-typedef struct bac_RM_Intern_Idx bac_RM_Intern_Idx;
+typedef struct bac_Proc bac_Proc;
 typedef struct bac_RM_Interner bac_RM_Interner;
-typedef struct bac_Reg bac_Reg;
+typedef struct bac_RM_Intern_Idx bac_RM_Intern_Idx;
+typedef bac_u16 bac_Reg_Kind;
 typedef struct bac_Regalloc bac_Regalloc;
 typedef bac_int bac_Regalloc_Mode;
 typedef struct bac_Regalloc_Node_Meta bac_Regalloc_Node_Meta;
@@ -127,6 +127,7 @@ typedef struct bac_Regalloc_Spec bac_Regalloc_Spec;
 typedef struct bac_Reloc bac_Reloc;
 typedef bac_u32 bac_Reloc_Kind;
 typedef bac_u32 bac_Reloc_Size;
+typedef struct bac_Schedule bac_Schedule;
 typedef bac_int bac_Schedule_Mode;
 typedef struct bac_Sloc bac_Sloc;
 typedef struct bac_Stats bac_Stats;
@@ -141,24 +142,27 @@ typedef struct bac_ssa_Block_State bac_ssa_Block_State;
 typedef struct bac_ssa_If_State bac_ssa_If_State;
 typedef bac_int bac_ssa_Loop_Control;
 typedef struct bac_ssa_Loop_State bac_ssa_Loop_State;
-typedef struct bac_ssa_Param_Gen bac_ssa_Param_Gen;
+typedef struct bit_arr_Bit_Set bit_arr_Bit_Set;
 typedef bac_u8 bac_Bs_Class_Flag;
 typedef bac_u16 bac_Bs_Node_Datatype;
+typedef bac_u64 bac_Bs_Opt_Config_Flags;
 typedef bac_u8 bac_Bs_Opt_Flag;
 typedef bac_u8 bac_Bs_Pass;
 typedef struct container_queue_Queue_T_Node_ID container_queue_Queue_T_Node_ID;
-typedef struct runtime_Maybe_T_Node_ID runtime_Maybe_T_Node_ID;
 typedef struct runtime_Allocator runtime_Allocator;
 typedef bac_u8 runtime_Allocator_Error;
 typedef bac_u8 runtime_Allocator_Mode;
-typedef struct runtime_Raw_Dynamic_Array runtime_Raw_Dynamic_Array;
+typedef struct runtime_Maybe_T_Node_ID runtime_Maybe_T_Node_ID;
 typedef struct runtime_Source_Code_Location runtime_Source_Code_Location;
-typedef bac_Lattice (*bac_Sccp_Compute_Fn)(bac_Proc *, bac_Expanded_Node);
-typedef runtime_Maybe_T_Node_ID (*bac_Peep_Fn)(bac_Peep_Ctx, bac_Expanded_Node);
-typedef bac_Node_ID (*bac_PS_Peep_Fn)(bac_PS_Peep_Ctx, bac_Expanded_Node);
+typedef struct runtime_Raw_Dynamic_Array runtime_Raw_Dynamic_Array;
 typedef void (*bac_Pre_Regalloc_Hook)(bac_Regalloc *, bac_Proc *, bac_Schedule *);
+typedef bac_Node_ID (*bac_PS_Peep_Fn)(bac_PS_Peep_Ctx, bac_Expanded_Node);
+typedef runtime_Maybe_T_Node_ID (*bac_Peep_Fn)(bac_Peep_Ctx, bac_Expanded_Node);
+typedef bac_Lattice (*bac_Sccp_Compute_Fn)(bac_Proc *, bac_Expanded_Node);
 typedef runtime_Allocator_Error (*runtime_Allocator_Proc)(void *, runtime_Allocator_Mode, bac_int, bac_int, void *, bac_int, runtime_Source_Code_Location, Slice_Of_bac_u8 *);
-struct bac_Codegen_Emit_Output {
+struct Slice_Of_bac_i64 {
+	bac_i64 *data;
+	bac_int len;
 };
 struct Slice_Of_bac_u32 {
 	bac_u32 *data;
@@ -166,10 +170,6 @@ struct Slice_Of_bac_u32 {
 };
 struct Slice_Of_bac_i32 {
 	bac_i32 *data;
-	bac_int len;
-};
-struct Slice_Of_bac_i64 {
-	bac_i64 *data;
 	bac_int len;
 };
 struct Slice_Of_bac_int {
@@ -184,36 +184,24 @@ struct Slice_Of_bac_u8 {
 	bac_u8 *data;
 	bac_int len;
 };
+struct bac_Codegen_Emit_Output {
+};
 enum {
 	bac_Reloc_Kind_Text = 0,
 	bac_Reloc_Kind_Got = 1,
 	bac_Reloc_Kind_Global = 2,
 };
 enum {
-	bac_Regalloc_Mode_with_scan = 0,
-	bac_Regalloc_Mode_with_coloring = 1,
-};
-enum {
-	bac_Schedule_Mode_for_regalloc = 0,
-	bac_Schedule_Mode_for_loopopt = 1,
-	bac_Schedule_Mode_for_display = 2,
-};
-enum {
-	bac_Opt_Flag_Sccp = 0,
-	bac_Opt_Flag_Local_Peeps = 1,
-	bac_Opt_Flag_Mem_Opt = 2,
-	bac_Opt_Flag_Loop_Opt = 3,
-	bac_Opt_Flag_Inline = 4,
+	bac_Reloc_Size_r32 = 0,
+	bac_Reloc_Size_r26 = 1,
+	bac_Reloc_Size_r19 = 2,
+	bac_Reloc_Size_r2_19 = 3,
 };
 struct runtime_Source_Code_Location {
 	bac_String file_path;
 	bac_i32 line;
 	bac_i32 column;
 	bac_String procedure;
-};
-struct Slice_Of_bac_Node_ID {
-	bac_Node_ID *data;
-	bac_int len;
 };
 enum {
 	runtime_Allocator_Mode_Alloc = 0,
@@ -226,8 +214,188 @@ enum {
 	runtime_Allocator_Mode_Resize_Non_Zeroed = 7,
 };
 enum {
+	bac_Sym_Ref_Type_Func = 14,
+};
+enum {
+	bac_Regalloc_Mode_with_scan = 0,
+	bac_Regalloc_Mode_with_coloring = 1,
+};
+struct Slice_Of_bac_Node_ID {
+	bac_Node_ID *data;
+	bac_int len;
+};
+struct bac_Codegen_Emit_Buf_Checkpoint {
+	bac_uint code;
+	bac_uint constants;
+	bac_uint relocs;
+	bac_uint slocs;
+	bac_uint cfi;
+	bac_uint dbg_locs;
+};
+struct bac_Cfi_Spec {
+	bac_u8 cfa_reg;
+	bac_u8 return_addr_reg;
+	bac_u32 initial_cfa_offset;
+	bac_u32 code_align;
+	bac_i32 data_align;
+};
+enum {
+	bac_Class_Flag_Is_Basic_Block_Start = 0,
+	bac_Class_Flag_Interned = 1,
+	bac_Class_Flag_Comutes = 2,
+	bac_Class_Flag_Store = 3,
+	bac_Class_Flag_Load = 4,
+	bac_Class_Flag_Clonable = 5,
+	bac_Class_Flag_Widening = 6,
+};
+struct bac_Cfg {
+	bac_u32 idepth;
+};
+struct bac_Dbg_Sym {
+	bac_String name;
+	bac_u64 type;
+};
+enum {
+	bac_Cfi_Kind_Def_Cfa_Offset = 0,
+	bac_Cfi_Kind_Save_Reg = 1,
+	bac_Cfi_Kind_Restore_Reg = 2,
+	bac_Cfi_Kind_Remember_State = 3,
+	bac_Cfi_Kind_Restore_State = 4,
+};
+enum {
+	bac_Dbg_Location_Kind_Register = 0,
+	bac_Dbg_Location_Kind_Register_Offset = 1,
+};
+enum {
+	bac_Un_Op_Neg = 60,
+	bac_Un_Op_Not = 61,
+	bac_Un_Op_Cast = 62,
+	bac_Un_Op_Conv = 63,
+	bac_Un_Op_U_Conv = 64,
+	bac_Un_Op_Splat = 65,
+	bac_Un_Op_Ctz = 66,
+	bac_Un_Op_Popcnt = 67,
+	bac_Un_Op_Simd_Extract_Lsbs = 68,
+	bac_Un_Op_Simd_Extract_Msbs = 69,
+	bac_Un_Op_Simd_Reduce_Add_Bisect = 70,
+};
+enum {
 	bac_ssa_Loop_Control_Break = 0,
 	bac_ssa_Loop_Control_Continue = 1,
+};
+enum {
+	bac_Bin_Op_Add = 28,
+	bac_Bin_Op_Sub = 29,
+	bac_Bin_Op_And = 30,
+	bac_Bin_Op_Or = 31,
+	bac_Bin_Op_Xor = 32,
+	bac_Bin_Op_Eq = 33,
+	bac_Bin_Op_Ne = 34,
+	bac_Bin_Op_Le = 35,
+	bac_Bin_Op_Lt = 36,
+	bac_Bin_Op_Gt = 37,
+	bac_Bin_Op_Ge = 38,
+	bac_Bin_Op_U_Lt = 39,
+	bac_Bin_Op_U_Gt = 40,
+	bac_Bin_Op_U_Le = 41,
+	bac_Bin_Op_U_Ge = 42,
+	bac_Bin_Op_Shl = 43,
+	bac_Bin_Op_Shr = 44,
+	bac_Bin_Op_U_Shr = 45,
+	bac_Bin_Op_Mul = 46,
+	bac_Bin_Op_Div = 47,
+	bac_Bin_Op_U_Div = 48,
+	bac_Bin_Op_Rem = 49,
+	bac_Bin_Op_U_Rem = 50,
+	bac_Bin_Op_U_Mul_Hi = 51,
+};
+enum {
+	bac_Opt_Flag_Sccp = 0,
+	bac_Opt_Flag_Local_Peeps = 1,
+	bac_Opt_Flag_Mem_Opt = 2,
+	bac_Opt_Flag_Loop_Opt = 3,
+	bac_Opt_Flag_Widen = 4,
+	bac_Opt_Flag_Inline = 5,
+};
+struct bac_Interner {
+	bac_uintptr hash_idx;
+	bac_uintptr node_idx;
+	bac_int len;
+	bac_int cap;
+};
+enum {
+	bac_Efficiency_Stat_Kind_graph_waste = 0,
+	bac_Efficiency_Stat_Kind_late_schedule_rounds = 1,
+	bac_Efficiency_Stat_Kind_ifg_rounds = 2,
+	bac_Efficiency_Stat_Kind_regalloc_rounds = 3,
+	bac_Efficiency_Stat_Kind_regalloc_memory_overhead = 4,
+	bac_Efficiency_Stat_Kind_regalloc_wasted_lrgs = 5,
+	bac_Efficiency_Stat_Kind_peephole_rounds = 6,
+	bac_Efficiency_Stat_Kind_splits_inserted = 7,
+	bac_Efficiency_Stat_Kind_pressure_splits_inserted = 8,
+	bac_Efficiency_Stat_Kind_fail_count_ratio = 9,
+	bac_Efficiency_Stat_Kind_kill_splits_inserted = 10,
+	bac_Efficiency_Stat_Kind_conflict_splits_inserted = 11,
+	bac_Efficiency_Stat_Kind_clones = 12,
+	bac_Efficiency_Stat_Kind_inlines = 13,
+	bac_Efficiency_Stat_Kind_duplicated_nodes = 14,
+	bac_Efficiency_Stat_Kind_deleted_nodes = 15,
+	bac_Efficiency_Stat_Kind_immediate_deletes = 16,
+	bac_Efficiency_Stat_Kind_redundant_peep = 17,
+	bac_Efficiency_Stat_Kind_sroad_locals = 18,
+	bac_Efficiency_Stat_Kind_sroa_slot_mismatch = 19,
+};
+struct bac_Efficiency_Stat {
+	bac_int total;
+	bac_int ideal;
+};
+enum {
+	bac_Lattice_Type_Top = 0,
+	bac_Lattice_Type_Int = 1,
+	bac_Lattice_Type_Float = 2,
+	bac_Lattice_Type_Ctlr = 3,
+	bac_Lattice_Type_Mem = 4,
+	bac_Lattice_Type_Bot = 5,
+};
+struct bac_Lib_Call {
+	bac_u32 id : 31;
+	bac_u32 absolute : 1;
+};
+enum {
+	bac_Lane_Type_I8 = 0,
+	bac_Lane_Type_I16 = 1,
+	bac_Lane_Type_I32 = 2,
+	bac_Lane_Type_I64 = 3,
+	bac_Lane_Type_F32 = 4,
+	bac_Lane_Type_F64 = 5,
+};
+enum {
+	runtime_Allocator_Error_None = 0,
+	runtime_Allocator_Error_Out_Of_Memory = 1,
+	runtime_Allocator_Error_Invalid_Pointer = 2,
+	runtime_Allocator_Error_Invalid_Argument = 3,
+	runtime_Allocator_Error_Mode_Not_Implemented = 4,
+};
+struct bac_Loop_Tree {
+	bac_Loop_Tree *parent;
+	bac_u32 depth;
+	_Bool infinite;
+	_Bool already_always;
+};
+enum {
+	bac_Node_Datatype_Void = 0,
+	bac_Node_Datatype_Mem = 1,
+	bac_Node_Datatype_I8 = 2,
+	bac_Node_Datatype_I16 = 3,
+	bac_Node_Datatype_I32 = 4,
+	bac_Node_Datatype_I64 = 5,
+	bac_Node_Datatype_F32 = 6,
+	bac_Node_Datatype_F64 = 7,
+	bac_Node_Datatype_V128 = 8,
+	bac_Node_Datatype_V256 = 9,
+	bac_Node_Datatype_V512 = 10,
+};
+enum {
 };
 enum {
 	bac_Node_Type_Nil = 0,
@@ -281,7 +449,7 @@ enum {
 	bac_Node_Type_U_Div = 48,
 	bac_Node_Type_Rem = 49,
 	bac_Node_Type_U_Rem = 50,
-	bac_Node_Type_And_Not = 51,
+	bac_Node_Type_U_Mul_Hi = 51,
 	bac_Node_Type_Split = 52,
 	bac_Node_Type_Local_Addr = 53,
 	bac_Node_Type_Global_Addr = 54,
@@ -297,190 +465,38 @@ enum {
 	bac_Node_Type_U_Conv = 64,
 	bac_Node_Type_Splat = 65,
 	bac_Node_Type_Ctz = 66,
-	bac_Node_Type_Simd_Extract_Lsbs = 67,
-	bac_Node_Type_Simd_Extract_Msbs = 68,
-	bac_Node_Type_Simd_Reduce_Add_Bisect = 69,
-	bac_Node_Type_Select = 70,
+	bac_Node_Type_Popcnt = 67,
+	bac_Node_Type_Simd_Extract_Lsbs = 68,
+	bac_Node_Type_Simd_Extract_Msbs = 69,
+	bac_Node_Type_Simd_Reduce_Add_Bisect = 70,
+	bac_Node_Type_Select = 71,
+	bac_Node_Type_Thread_Id = 72,
+	bac_Node_Type_Lane_Id = 73,
+	bac_Node_Type_Uniform_Addr = 74,
 };
 struct Slice_Of_Slice_Of_bac_i64 {
 	Slice_Of_bac_i64 *data;
 	bac_int len;
 };
 enum {
-	bac_Sym_Ref_Type_Func = 14,
-};
-enum {
-	bac_Dbg_Location_Kind_Register = 0,
-	bac_Dbg_Location_Kind_Register_Offset = 1,
-};
-struct bac_Codegen_Emit_Buf_Checkpoint {
-	bac_uint code;
-	bac_uint constants;
-	bac_uint relocs;
-	bac_uint slocs;
-	bac_uint cfi;
-	bac_uint dbg_locs;
-};
-struct bac_Cfi_Spec {
-	bac_u8 cfa_reg;
-	bac_u8 return_addr_reg;
-	bac_u32 initial_cfa_offset;
-	bac_u32 code_align;
-	bac_i32 data_align;
-};
-enum {
-	bac_Class_Flag_Is_Basic_Block_Start = 0,
-	bac_Class_Flag_Interned = 1,
-	bac_Class_Flag_Comutes = 2,
-	bac_Class_Flag_Store = 3,
-	bac_Class_Flag_Load = 4,
-	bac_Class_Flag_Clonable = 5,
-};
-struct bac_Cfg {
-	bac_u32 idepth;
-};
-struct bac_Dbg_Sym {
-	bac_String name;
-	bac_u64 type;
-};
-enum {
-	bac_Cfi_Kind_Def_Cfa_Offset = 0,
-	bac_Cfi_Kind_Save_Reg = 1,
-	bac_Cfi_Kind_Restore_Reg = 2,
-	bac_Cfi_Kind_Remember_State = 3,
-	bac_Cfi_Kind_Restore_State = 4,
-};
-enum {
-	bac_Lattice_Type_Top = 0,
-	bac_Lattice_Type_Int = 1,
-	bac_Lattice_Type_Float = 2,
-	bac_Lattice_Type_Ctlr = 3,
-	bac_Lattice_Type_Mem = 4,
-	bac_Lattice_Type_Bot = 5,
-};
-struct bac_Lib_Call {
-	bac_u32 id : 31;
-	bac_u32 absolute : 1;
-};
-struct bac_Interner {
-	bac_uintptr hash_idx;
-	bac_uintptr node_idx;
-	bac_int len;
-	bac_int cap;
-};
-enum {
-	bac_Efficiency_Stat_Kind_graph_waste = 0,
-	bac_Efficiency_Stat_Kind_late_schedule_rounds = 1,
-	bac_Efficiency_Stat_Kind_ifg_rounds = 2,
-	bac_Efficiency_Stat_Kind_regalloc_rounds = 3,
-	bac_Efficiency_Stat_Kind_regalloc_memory_overhead = 4,
-	bac_Efficiency_Stat_Kind_regalloc_wasted_lrgs = 5,
-	bac_Efficiency_Stat_Kind_peephole_rounds = 6,
-	bac_Efficiency_Stat_Kind_splits_inserted = 7,
-	bac_Efficiency_Stat_Kind_pressure_splits_inserted = 8,
-	bac_Efficiency_Stat_Kind_fail_count_ratio = 9,
-	bac_Efficiency_Stat_Kind_kill_splits_inserted = 10,
-	bac_Efficiency_Stat_Kind_conflict_splits_inserted = 11,
-	bac_Efficiency_Stat_Kind_clones = 12,
-	bac_Efficiency_Stat_Kind_inlines = 13,
-	bac_Efficiency_Stat_Kind_duplicated_nodes = 14,
-	bac_Efficiency_Stat_Kind_deleted_nodes = 15,
-	bac_Efficiency_Stat_Kind_immediate_deletes = 16,
-	bac_Efficiency_Stat_Kind_redundant_peep = 17,
-	bac_Efficiency_Stat_Kind_sroad_locals = 18,
-	bac_Efficiency_Stat_Kind_sroa_slot_mismatch = 19,
-};
-struct bac_Efficiency_Stat {
-	bac_int total;
-	bac_int ideal;
-};
-enum {
-	bac_Lane_Type_I8 = 0,
-	bac_Lane_Type_I16 = 1,
-	bac_Lane_Type_I32 = 2,
-	bac_Lane_Type_I64 = 3,
-	bac_Lane_Type_F32 = 4,
-	bac_Lane_Type_F64 = 5,
-};
-enum {
-	bac_Node_Datatype_Void = 0,
-	bac_Node_Datatype_Mem = 1,
-	bac_Node_Datatype_I8 = 2,
-	bac_Node_Datatype_I16 = 3,
-	bac_Node_Datatype_I32 = 4,
-	bac_Node_Datatype_I64 = 5,
-	bac_Node_Datatype_F32 = 6,
-	bac_Node_Datatype_F64 = 7,
-	bac_Node_Datatype_V128 = 8,
-	bac_Node_Datatype_V256 = 9,
-	bac_Node_Datatype_V512 = 10,
-};
-struct bac_Loop_Tree {
-	bac_Loop_Tree *parent;
-	bac_u32 depth;
-	_Bool infinite;
-	_Bool already_always;
-};
-enum {
-	runtime_Allocator_Error_None = 0,
-	runtime_Allocator_Error_Out_Of_Memory = 1,
-	runtime_Allocator_Error_Invalid_Pointer = 2,
-	runtime_Allocator_Error_Invalid_Argument = 3,
-	runtime_Allocator_Error_Mode_Not_Implemented = 4,
-};
-enum {
-	bac_Bin_Op_Add = 28,
-	bac_Bin_Op_Sub = 29,
-	bac_Bin_Op_And = 30,
-	bac_Bin_Op_Or = 31,
-	bac_Bin_Op_Xor = 32,
-	bac_Bin_Op_Eq = 33,
-	bac_Bin_Op_Ne = 34,
-	bac_Bin_Op_Le = 35,
-	bac_Bin_Op_Lt = 36,
-	bac_Bin_Op_Gt = 37,
-	bac_Bin_Op_Ge = 38,
-	bac_Bin_Op_U_Lt = 39,
-	bac_Bin_Op_U_Gt = 40,
-	bac_Bin_Op_U_Le = 41,
-	bac_Bin_Op_U_Ge = 42,
-	bac_Bin_Op_Shl = 43,
-	bac_Bin_Op_Shr = 44,
-	bac_Bin_Op_U_Shr = 45,
-	bac_Bin_Op_Mul = 46,
-	bac_Bin_Op_Div = 47,
-	bac_Bin_Op_U_Div = 48,
-	bac_Bin_Op_Rem = 49,
-	bac_Bin_Op_U_Rem = 50,
-	bac_Bin_Op_And_Not = 51,
-};
-enum {
-	bac_Un_Op_Neg = 60,
-	bac_Un_Op_Not = 61,
-	bac_Un_Op_Cast = 62,
-	bac_Un_Op_Conv = 63,
-	bac_Un_Op_U_Conv = 64,
-	bac_Un_Op_Splat = 65,
-	bac_Un_Op_Ctz = 66,
-	bac_Un_Op_Simd_Extract_Lsbs = 67,
-	bac_Un_Op_Simd_Extract_Msbs = 68,
-	bac_Un_Op_Simd_Reduce_Add_Bisect = 69,
-};
-enum {
-	bac_Reloc_Size_r32 = 0,
-	bac_Reloc_Size_r26 = 1,
-	bac_Reloc_Size_r19 = 2,
-	bac_Reloc_Size_r2_19 = 3,
+	bac_Schedule_Mode_for_regalloc = 0,
+	bac_Schedule_Mode_for_loopopt = 1,
+	bac_Schedule_Mode_for_display = 2,
 };
 enum {
 	bac_Pass_Peep = 0,
 	bac_Pass_Sccp = 1,
 	bac_Pass_Mem = 2,
 	bac_Pass_Loop = 3,
+	bac_Pass_Widen = 4,
 };
 struct bac_Node_Output {
 	bac_u32 id : 22;
 	bac_u32 idx : 10;
+};
+struct bac_Reg {
+	bac_u16 index : 12;
+	bac_u16 kind : 4;
 };
 struct bac_Dbg_Data_Def {
 	bac_Node_ID node;
@@ -491,49 +507,13 @@ struct arna_Allocator {
 	bac_uint commited;
 	bac_uint reserved;
 };
-struct bac_Sloc {
-	bac_u64 file : 20;
-	bac_u64 line : 20;
-	bac_u64 col : 16;
-	bac_u64 range : 8;
-} __attribute__((packed, aligned(4)));
-struct bac_Tag {
-	bac_String name[1];
-	bac_u32 stable_id[1];
-} __attribute__((packed, aligned(4)));
-struct bac_ssa_Block_State {
-	bac_Node_ID end_scope;
-};
-struct Fidxe_Cap_Dyn_Arr_Of_2_bac_Node_Datatype {
-	bac_Node_Datatype data[2];
-	bac_u8 _padding[6];
-	bac_int len;
-};
-enum {
-	bac_Bs_Class_Flag_Is_Basic_Block_Start = 1 << 0,
-	bac_Bs_Class_Flag_Interned = 1 << 1,
-	bac_Bs_Class_Flag_Comutes = 1 << 2,
-	bac_Bs_Class_Flag_Store = 1 << 3,
-	bac_Bs_Class_Flag_Load = 1 << 4,
-	bac_Bs_Class_Flag_Clonable = 1 << 5,
-};
 enum {
 	bac_Bs_Opt_Flag_Sccp = 1 << 0,
 	bac_Bs_Opt_Flag_Local_Peeps = 1 << 1,
 	bac_Bs_Opt_Flag_Mem_Opt = 1 << 2,
 	bac_Bs_Opt_Flag_Loop_Opt = 1 << 3,
-	bac_Bs_Opt_Flag_Inline = 1 << 4,
-};
-enum {
-	bac_Bs_Pass_Peep = 1 << 0,
-	bac_Bs_Pass_Sccp = 1 << 1,
-	bac_Bs_Pass_Mem = 1 << 2,
-	bac_Bs_Pass_Loop = 1 << 3,
-};
-struct Soa_Slice_Of_bac_SS_Entry_V____i64 {
-	bac_u8 *hash;
-	bac_i64 **id;
-	bac_int __len;
+	bac_Bs_Opt_Flag_Widen = 1 << 4,
+	bac_Bs_Opt_Flag_Inline = 1 << 5,
 };
 enum {
 	bac_Bs_Node_Datatype_Void = 1 << 0,
@@ -548,6 +528,27 @@ enum {
 	bac_Bs_Node_Datatype_V256 = 1 << 9,
 	bac_Bs_Node_Datatype_V512 = 1 << 10,
 };
+struct Fidxe_Cap_Dyn_Arr_Of_2_bac_Node_Datatype {
+	bac_Node_Datatype data[2];
+	bac_u8 _padding[6];
+	bac_int len;
+};
+enum {
+	bac_Bs_Class_Flag_Is_Basic_Block_Start = 1 << 0,
+	bac_Bs_Class_Flag_Interned = 1 << 1,
+	bac_Bs_Class_Flag_Comutes = 1 << 2,
+	bac_Bs_Class_Flag_Store = 1 << 3,
+	bac_Bs_Class_Flag_Load = 1 << 4,
+	bac_Bs_Class_Flag_Clonable = 1 << 5,
+	bac_Bs_Class_Flag_Widening = 1 << 6,
+};
+struct Soa_Slice_Of_bac_SS_Entry_V____i64 {
+	bac_u8 *hash;
+	bac_i64 **id;
+	bac_int __len;
+};
+enum {
+};
 struct bit_arr_Bit_Set {
 	bac_int *masks;
 	bac_int bit_length;
@@ -559,13 +560,29 @@ struct runtime_Maybe_T_Node_ID {
 	};
 	bac_u32 tag;
 };
-struct bac_Reg {
-	bac_u16 index : 12;
-	bac_u16 kind : 4;
-};
 struct bac_RM_Intern_Idx {
 	bac_u16 index : 12;
 	bac_u16 kind : 4;
+};
+enum {
+	bac_Bs_Pass_Peep = 1 << 0,
+	bac_Bs_Pass_Sccp = 1 << 1,
+	bac_Bs_Pass_Mem = 1 << 2,
+	bac_Bs_Pass_Loop = 1 << 3,
+	bac_Bs_Pass_Widen = 1 << 4,
+};
+struct bac_Tag {
+	bac_String name[1];
+	bac_u32 stable_id[1];
+} __attribute__((packed, aligned(4)));
+struct bac_Sloc {
+	bac_u64 file : 20;
+	bac_u64 line : 20;
+	bac_u64 col : 16;
+	bac_u64 range : 8;
+} __attribute__((packed, aligned(4)));
+struct bac_ssa_Block_State {
+	bac_Node_ID end_scope;
 };
 struct bac_Lib_Calls {
 	bac_Lib_Call copy;
@@ -633,12 +650,12 @@ struct bac_ssa_Abi_Param {
 	_Bool scalar;
 	_Bool copied;
 };
+struct bac_Stats {
+	bac_Efficiency_Stat efficiency[20];
+};
 struct bac_ssa_Loop_State {
 	bac_Node_ID scope;
 	bac_Node_ID scopes[2];
-};
-struct bac_Stats {
-	bac_Efficiency_Stat efficiency[20];
 };
 struct bac_Reloc {
 	bac_u32 offset;
@@ -649,8 +666,12 @@ struct bac_Reloc {
 		bac_u32 id : 26;
 	} _0;
 };
-struct bac_Opt_Hints {
+struct bac_Opt_Config {
 	bac_Bs_Node_Datatype select_types;
+	bac_Node_Datatype smallest_type;
+	bac_Node_Datatype min_popcnt_type;
+	bac_Node_Datatype min_ctz_type;
+	bac_Bs_Opt_Config_Flags flags;
 };
 struct bac_Lattice {
 	bac_i64 min;
@@ -675,7 +696,6 @@ struct bac_Dbg_Location {
 	bac_Reg reg;
 	bac_Dbg_Location_Kind kind;
 };
-typedef arna_Allocator arna_Temps[2];
 struct bac_Call {
 	bac_Cfg _1;
 	struct {
@@ -698,17 +718,20 @@ struct Slice_Of_Slice_Of_bac_Reg {
 	Slice_Of_bac_Reg *data;
 	bac_int len;
 };
-struct bac_Regalloc_Output {
-	Slice_Of_bac_Reg allocs;
-	bac_Reg_Kind temp_stack_slot;
-	_Bool computed;
-};
+typedef arna_Allocator arna_Temps[2];
 struct bac_Regalloc_Node_Meta {
 	Slice_Of_bac_RM_Intern_Idx masks;
 	Slice_Of_bac_i64 clobbers;
 	bac_RM_Intern_Idx out;
 	bac_i8 in_place_slot;
 	bac_u8 input_start;
+	bac_u8 width;
+};
+struct bac_Regalloc_Output {
+	Slice_Of_bac_Reg allocs;
+	Slice_Of_bac_u8 widths;
+	bac_Reg_Kind temp_stack_slot;
+	_Bool computed;
 };
 struct bac_RM_Interner {
 	Slice_Of_Soa_Slice_Of_bac_SS_Entry_V____i64 slots;
@@ -743,10 +766,6 @@ struct bac_Node {
 	bac_Tag tag;
 	bac_u32 extra[0];
 };
-struct runtime_Allocator {
-	runtime_Allocator_Proc procedure;
-	void *data;
-};
 struct bac_Codegen_Emit_Buf {
 	arna_Allocator *code;
 	arna_Allocator *constants;
@@ -759,6 +778,10 @@ struct Slice_Of_bac_Reloc {
 	bac_Reloc *data;
 	bac_int len;
 };
+struct runtime_Allocator {
+	runtime_Allocator_Proc procedure;
+	void *data;
+};
 struct Slice_Of_bac_Lattice {
 	bac_Lattice *data;
 	bac_int len;
@@ -769,7 +792,7 @@ struct Slice_Of_bac_Dbg_Location {
 };
 struct bac_Peep_Ctx {
 	bac_Proc *prc;
-	bac_Opt_Hints opt_hints;
+	bac_Opt_Config opt_hints;
 };
 struct bac_Call_Conv {
 	Slice_Of_Slice_Of_bac_Reg callee_saved;
@@ -909,7 +932,7 @@ struct bac_Regalloc_Spec {
 	bac_int (*collect_meta)(bac_Proc *, bac_Regalloc *, bac_Schedule *, Slice_Of_bac_Regalloc_Node_Meta *);
 };
 struct bac_Codegen_Spec {
-	bac_Codegen_Emit_Output (*emit_function)(bac_Codegen_Emit_Ctx);
+	bac_Codegen_Emit_Output (*emit_proc)(bac_Codegen_Emit_Ctx);
 	bac_Sccp_Compute_Fn sccp_compute;
 	bac_Peep_Fn peep;
 	bac_PS_Peep_Fn post_schedule_peep;
@@ -986,24 +1009,24 @@ extern arna_Allocator arna_init_from_buffer(Slice_Of_bac_u8 buf);
 /// to track control flow and initial memory in a Scope node, all of the ssa
 /// builders expect the scope to have the control flow as the first input node.
 extern bac_Node_ID bac_start_proc(bac_Proc *prc, arna_Allocator *mem, arna_Temps *temps);
+/// declare a scalar value or a memory thread that should have phys generated
+/// based on updates done by set_scope_value and must be accessed trough
+/// get_scope_value, it retunrs the index withing the scope by which you can
+/// acces and modify the value.
+extern bac_int bac_push_scope_value(bac_Proc *prc, bac_Node_ID scope, bac_Node_ID value, bac_String name, bac_u64 type);
 /// Update the scope value so it gets phys generated to express the ssa
 /// changes.
 extern void bac_set_scope_value(bac_Proc *prc, bac_Node_ID scope, bac_int idx, bac_Node_ID value);
 /// Delete the scope properly. This is nescessary to generate a proper debug
 /// info.
 extern void bac_delete_scope(bac_Proc *prc, bac_Node_ID scope);
-/// declare a scalar value or a memory thread that should have phys generated
-/// based on updates done by set_scope_value and must be accessed trough
-/// get_scope_value, it retunrs the index withing the scope by which you can
-/// acces and modify the value.
-extern bac_int bac_push_scope_value(bac_Proc *prc, bac_Node_ID scope, bac_Node_ID value, bac_String name, bac_u64 type);
+/// Drops value that are no loger alive from the scope, this usually should be
+/// called at the end of a lexical scope.
+extern void bac_truncate_scope(bac_Proc *prc, bac_Node_ID scope, bac_int to_len);
 /// The args[0] needs to be a control flow, args[1] should be an end of a memory
 /// thread. You have to call this at least once if the function has reachable
 /// return path.
 extern bac_Node_ID bac_merge_return(bac_Proc *prc, Slice_Of_bac_Node_ID args);
-/// Drops value that are no loger alive from the scope, this usually should be
-/// called at the end of a lexical scope.
-extern void bac_truncate_scope(bac_Proc *prc, bac_Node_ID scope, bac_int to_len);
 /// Compile the proc to the current node_spec. The minimal configuration of the
 /// context is the `.prc` and `.buf.code`. Function will crash the program if
 /// other buffers are required. This function also computes missing
@@ -1018,12 +1041,6 @@ extern bac_Codegen_Output bac_compile(bac_Codegen_Emit_Ctx ctx);
 /// For separate passes, grep for `apply_peeps`, `conpute_latices`, `memopt`,
 /// `loopopt`. They have their own documentation.
 extern void bac_opt(bac_Peep_Ctx ctx);
-/// Pass will rename scalar local variables to registers and also pull
-/// non-escaping local variables that are too big to a separate memory threads.
-/// It's a good idea to run this in combination of `apply_peeps` to termination.
-/// Pass complexity scales with the amount of locals in the function and memory
-/// ops they have.
-extern _Bool bac_memopt(bac_Proc *prc);
 /// Grep for "inline_and_optimize ::" for an example usage.
 ///
 /// Inline a `from` into `prc` at `call`, the from and the call node shoul
@@ -1035,6 +1052,9 @@ extern _Bool bac_memopt(bac_Proc *prc);
 /// performance since same code does not get copyes and reoptimized
 /// redundantly.
 extern void bac_inline_graph(bac_Proc *prc, bac_Node_ID call, bac_Proc *from);
+/// This just expands the `from` into a graph, refer to `inline_graph` for
+/// docs.
+extern void bac_inline_stencil(bac_Proc *prc, bac_Node_ID call, bac_Stencil from);
 /// Reverse of get_stencil, if the proc has empty arena, the proc will borrow the
 /// .mem field and the prc should not be modifyed, but its safe to use it for
 /// inlining or other ops that just read the graph.
@@ -1056,9 +1076,12 @@ extern bac_Stencil bac_get_stencil(bac_Proc *prc);
 /// right now, the loop can be turned into memset or memcpy, or get eliminated
 /// if they have no sideffects.
 extern _Bool bac_loopopt(bac_Proc *prc);
-/// This just expands the `from` into a graph, refer to `inline_graph` for
-/// docs.
-extern void bac_inline_stencil(bac_Proc *prc, bac_Node_ID call, bac_Stencil from);
+/// Pass will rename scalar local variables to registers and also pull
+/// non-escaping local variables that are too big to a separate memory threads.
+/// It's a good idea to run this in combination of `apply_peeps` to termination.
+/// Pass complexity scales with the amount of locals in the function and memory
+/// ops they have.
+extern _Bool bac_memopt(bac_Proc *prc);
 /// The graph can accumulate wasted space of dead nodes during optimizations.
 /// Function will garbige collect the nodes into the smallest possible
 /// allocation. This is particularly usefull before `get_stencil`, as it
@@ -1143,31 +1166,31 @@ extern _Bool bac_sym_iter_next(bac_Proc *prc, bac_Node_ID sym, bac_int *iter, ba
 extern bac_Sloc bac_sloc_scope(bac_Proc *prc, bac_Sloc sloc, bac_Proc **out_prc);
 extern void bac_unpin(bac_Proc *prc, bac_Node_ID id, _Bool no_delete);
 extern bac_Call_Conv bac_amd64_CC_TABLE[2];
-extern bac_Node_Spec bac_anal_SPEC;
+extern bac_Call_Conv bac_arm64_CC_TABLE[1];
 extern bac_Node_Spec bac_amd64_SPEC;
-extern bac_Opt_Hints bac_arm_OPT_HINTS;
-extern bac_Call_Conv bac_arm_CC_TABLE[1];
+extern bac_Node_Spec bac_arm64_SPEC;
+extern bac_Opt_Config bac_arm64_OPT_HINTS;
 extern bac_Call_Conv bac_intel_xelp_CC_TABLE[1];
-extern bac_Opt_Hints bac_intel_xelp_OPT_HINTS;
 extern bac_Node_Spec bac_intel_xelp_SPEC;
-extern bac_Node_Spec bac_arm_SPEC;
-extern void bac_set_local_size(bac_Proc *prc, bac_Node_ID loc, bac_i32 size);
-extern bac_Opt_Hints bac_amd64_OPT_HINTS;
+extern bac_Opt_Config bac_intel_xelp_OPT_HINTS;
 extern bac_Node_Spec bac_ssa_SPEC;
-extern bac_Node_ID bac_add_arbitrary_store(bac_Proc *ctx, bac_Node_ID cfg, bac_Node_ID mem, bac_Node_ID addr, bac_Node_ID rvalue, bac_int rsize, bac_int extra_offset, bac_Node_Datatype unit);
-extern bac_Node_ID bac_add_field_offset(bac_Proc *prc, bac_Node_ID base, bac_int offset);
+extern void bac_set_local_size(bac_Proc *prc, bac_Node_ID loc, bac_i32 size);
+extern bac_Opt_Config bac_amd64_OPT_HINTS;
 extern bac_Node_ID bac_add_arbitrary_load(bac_Proc *ctx, bac_Node_ID cfg, bac_Node_ID mem, bac_Node_ID addr, bac_int rsize, bac_int extra_offset, bac_Node_Datatype unit);
-extern bac_Node_ID bac_add_lazy_phi(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID reg, bac_Node_ID lhs);
-extern bac_Node_ID bac_add_scope(bac_Proc *prc, bac_String name, bac_Node_ID cfg);
-extern Slice_Of_bac_Param_Spec bac_arg_gen_finalize(bac_Proc *ctx, bac_ssa_Param_Gen *gen);
 extern bac_Node_ID bac_add_field_load(bac_Proc *ctx, bac_String name, bac_Node_Datatype dt, bac_Node_ID cfg, bac_Node_ID mem, bac_Node_ID base, bac_int offset);
 extern bac_Node_ID bac_add_field_store(bac_Proc *ctx, bac_String name, bac_Node_ID cfg, bac_Node_ID mem, bac_Node_ID base, bac_int offset, bac_Node_ID value);
+extern bac_Node_ID bac_add_arbitrary_store(bac_Proc *ctx, bac_Node_ID cfg, bac_Node_ID mem, bac_Node_ID addr, bac_Node_ID rvalue, bac_int rsize, bac_int extra_offset, bac_Node_Datatype unit);
+extern bac_Node_ID bac_add_scope(bac_Proc *prc, bac_String name, bac_Node_ID cfg);
+extern Slice_Of_bac_Param_Spec bac_arg_gen_finalize(bac_Proc *ctx, bac_ssa_Param_Gen *gen);
 extern bac_Node_ID bac_arg_gen_next(bac_Proc *ctx, bac_Node_ID mem, bac_ssa_Param_Gen *gen, bac_String name, bac_ssa_Abi_Param apa, bac_Node_ID *omem);
+extern bac_Node_ID bac_add_field_offset(bac_Proc *prc, bac_Node_ID base, bac_int offset);
+extern bac_Node_ID bac_add_lazy_phi(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID reg, bac_Node_ID lhs);
 extern void bac_break_block(bac_Proc *prc, bac_Node_ID *scope, bac_ssa_Block_State *state);
-extern void bac_decl_local(bac_Proc *prc, bac_Node_ID loc, bac_String name, bac_u64 type);
 extern bac_Node_ID bac_compute_index_offset(bac_Proc *ctx, bac_Node_ID base, bac_Node_ID index, bac_i64 stride);
+extern void bac_decl_local(bac_Proc *prc, bac_Node_ID loc, bac_String name, bac_u64 type);
 extern void bac_end_block(bac_Proc *prc, bac_Node_ID *scope, bac_ssa_Block_State *state);
 extern void bac_end_else(bac_Proc *prc, bac_Node_ID *else_scope, bac_ssa_If_State *state);
+extern void bac_end_if(bac_Proc *prc, bac_Node_ID *then_scope, bac_ssa_If_State *state);
 extern bac_Node_ID bac_add_dbg_scope(bac_Proc *prc, bac_String name, Slice_Of_bac_Node_ID inputs);
 extern bac_Node_ID bac_add_c_int(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_i64 value);
 extern bac_Node_ID bac_add_always(bac_Proc *prc, bac_String name, Slice_Of_bac_Node_ID inputs);
@@ -1179,16 +1202,15 @@ extern bac_Node_ID bac_add_global(bac_Proc *prc, bac_String name, bac_u32 idx);
 extern bac_Node_ID bac_add_merge_mem(bac_Proc *prc, bac_String name, Slice_Of_bac_Node_ID inputs);
 extern bac_Node_ID bac_add_trap(bac_Proc *prc, bac_String name, Slice_Of_bac_Node_ID inputs);
 extern void bac_init_custom_fmt();
-extern void bac_end_if(bac_Proc *prc, bac_Node_ID *then_scope, bac_ssa_If_State *state);
-extern bac_Node_ID bac_make_call(bac_Proc *prc, Slice_Of_bac_Node_ID args, bac_Call extra, bac_Node_ID *ctrl);
+extern void bac_end_loop(bac_Proc *prc, bac_Node_ID *node_scope, bac_ssa_Loop_State *state);
 extern void bac_start_block(bac_ssa_Block_State *state);
 extern void bac_start_else(bac_Proc *prc, bac_Node_ID *then_scope, bac_ssa_If_State *state);
-extern bac_Node_ID bac_get_scope_value(bac_Proc *prc, bac_Node_ID scope, bac_int idx);
-extern void bac_end_loop(bac_Proc *prc, bac_Node_ID *node_scope, bac_ssa_Loop_State *state);
-extern void bac_loop_control(bac_ssa_Loop_Control variant, bac_Proc *ctx, bac_Node_ID scope, bac_ssa_Loop_State *loop);
 extern void bac_start_if(bac_Proc *prc, bac_Node_ID scope, bac_ssa_If_State *state, bac_Node_ID cond);
-extern void bac_start_loop_increment(bac_Proc *prc, bac_Node_ID *node_scope, bac_ssa_Loop_State *state);
+extern bac_Node_ID bac_make_call(bac_Proc *prc, Slice_Of_bac_Node_ID args, bac_Call extra, bac_Node_ID *ctrl);
+extern void bac_loop_control(bac_ssa_Loop_Control variant, bac_Proc *ctx, bac_Node_ID scope, bac_ssa_Loop_State *loop);
+extern bac_Node_ID bac_get_scope_value(bac_Proc *prc, bac_Node_ID scope, bac_int idx);
 extern void bac_start_loop(bac_Proc *prc, bac_Node_ID scope, bac_ssa_Loop_State *state);
 extern bac_Call_Conv bac_wasm_CC_TABLE[1];
+extern void bac_start_loop_increment(bac_Proc *prc, bac_Node_ID *node_scope, bac_ssa_Loop_State *state);
+extern bac_Opt_Config bac_wasm_OPT_HINTS;
 extern bac_Node_Spec bac_wasm_SPEC;
-extern bac_Opt_Hints bac_wasm_OPT_HINTS;

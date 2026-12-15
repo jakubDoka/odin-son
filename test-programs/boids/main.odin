@@ -53,12 +53,7 @@ MIN_SPEED :: 0.35
 // ---------------------------------------------------------------------------
 
 write_bytes :: proc(buf: [^]u8, n: int) {
-	intrinsics.syscall(
-		uintptr(SYS_WRITE),
-		uintptr(1),
-		uintptr(buf),
-		uintptr(n),
-	)
+	intrinsics.syscall(uintptr(SYS_WRITE), uintptr(1), uintptr(buf), uintptr(n))
 }
 
 outbuf: [65536]u8

@@ -105,15 +105,7 @@ main :: proc() -> int {
 			v14 +
 			v15 +
 			v16
-		checkpoint += debug_checkpoint(
-			&debug_record,
-			i,
-			total,
-			v0,
-			v5,
-			v11,
-			v16,
-		)
+		checkpoint += debug_checkpoint(&debug_record, i, total, v0, v5, v11, v16)
 		total = checkpoint + i
 		v0 += i + 1
 		v1 += i + 2

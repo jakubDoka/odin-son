@@ -17,6 +17,9 @@ expand_node :: bac.expand_node
 get_node :: bac.get_node
 Mode :: bac.Regalloc_Mode
 
+// NOTE: these checks are quadratic in the size of the procedure
+QUADRATIC_CHECKS :: #config(REGALLOC_QUADRATIC_CHECKS, true)
+
 /// Regalloc computes the register allocation information for the given proc.
 /// You can choose between scan and graph coloring strategy. Scan scales
 /// linearly with the size fo the graph, but will not discover better
@@ -365,7 +368,7 @@ regalloc_round :: proc(
 	switch mode {
 	case .with_scan:
 	case .with_coloring:
-		interference = bit_arr.init(used_lrgs * used_lrgs)
+		interference = bit_arr.init(int(used_lrgs) * int(used_lrgs))
 	}
 
 	blocks := make([]Block, len(sched.bbs))
@@ -463,7 +466,10 @@ regalloc_round :: proc(
 								}
 							}
 
-							bit_arr.set(interference, rl.index * used_lrgs + ll.index)
+							bit_arr.set(
+								interference,
+								int(rl.index) * int(used_lrgs) + int(ll.index),
+							)
 						}
 					}
 				}
@@ -632,6 +638,20 @@ regalloc_round :: proc(
 		current_slrg: Slrg_ID,
 	}
 
+	admits_slots :: proc(ctx: Ctx, lrg: bac.Lrg) -> bool {
+		spill_boundary := ctx.ra.spill_boundary[lrg.mask.kind]
+		for reg in spill_boundary ..< int(lrg.mask.bit_length) {
+			if bac.reg_mask_contains(lrg.mask, reg) do return true
+		}
+		return false
+	}
+
+	// NOTE: stack slots are interchangeable, a range that admits them and still
+	// finds nothing free means the round ran out of slots
+	request_slots :: proc(ctx: Ctx) {
+		ctx.ra.min_mask_len = max(ctx.ra.min_mask_len, 2 * ctx.ra.mask_len)
+	}
+
 	must_spill :: proc(ctx: Ctx, lrg: ^bac.Lrg) -> bool {
 		return can_spill(ctx, lrg) && lrg.must_spill
 	}
@@ -741,12 +761,12 @@ regalloc_round :: proc(
 		for i in 0 ..< 3 {
 			if !ok do break
 
-			free_regs_slots := make([][8]i64, len(ctx.ra.spill_boundary))
 			free_regs := make([]bac.Reg_Mask, len(ctx.ra.spill_boundary))
-			for &s, kind in free_regs_slots {
-				slice.fill(s[:], -1)
-				free_regs[kind] = {
-					masks      = raw_data(&s),
+			for &free, kind in free_regs {
+				slots := make([]i64, ctx.ra.mask_len / bac.MASK_SIZE)
+				slice.fill(slots, -1)
+				free = {
+					masks      = raw_data(slots),
 					bit_length = ctx.ra.mask_len,
 					kind       = bac.Reg_Kind(kind),
 				}
@@ -840,6 +860,9 @@ regalloc_round :: proc(
 					}
 
 					recoverable_failure |= reg == -1
+					if reg == -1 && admits_slots(ctx, slrg.lrg^) {
+						request_slots(ctx)
+					}
 
 					// NOTE: we do this even if we already failed as we
 					// also mark the killed lrgs
@@ -1046,10 +1069,12 @@ regalloc_round :: proc(
 				for adj, i in ifg {
 					if lrgs[i].parent != nil do continue
 
-					for a, k in adj {
-						for b, j in adj {
-							if k == j do continue
-							assert(a != b)
+					when QUADRATIC_CHECKS {
+						for a, k in adj {
+							for b, j in adj {
+								if k == j do continue
+								assert(a != b)
+							}
 						}
 					}
 
@@ -1195,6 +1220,7 @@ regalloc_round :: proc(
 			n := ifg[co]
 			lrg := &lrgs[co]
 			assert(lrg.parent == nil)
+			spillable := admits_slots(ctx, lrg^)
 
 			for inter in n {
 				adjs := &ifg[inter]
@@ -1219,6 +1245,7 @@ regalloc_round :: proc(
 
 			first_set, fok := bac.reg_mask_first_set(lrg.mask)
 			if !fok {
+				if spillable do request_slots(ctx)
 				lrg.failed_to_color = true
 				//assert(lrg.low_cost_spill)
 				continue
@@ -1818,7 +1845,9 @@ regalloc_round :: proc(
 
 					fmt.assertf(is_def(ctx, nd), "%v", nd)
 
-					check_blocks(ctx, res, inp, block.head, i, seen)
+					when QUADRATIC_CHECKS {
+						check_blocks(ctx, res, inp, block.head, i, seen)
+					}
 				}
 			}
 		}

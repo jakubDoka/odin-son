@@ -387,6 +387,7 @@ when #config(COMPACT_NODE_OUTPUTS, true) {
 		id:  Node_ID | 22,
 		idx: int     | 10,
 	}
+	MAX_NODE_ID :: Node_ID(1 << 22 - 1)
 } else {
 	Node_Output :: struct {
 		id:      Node_ID,
@@ -394,6 +395,7 @@ when #config(COMPACT_NODE_OUTPUTS, true) {
 			idx: int | 32,
 		},
 	}
+	MAX_NODE_ID :: Node_ID(max(u32))
 }
 
 Node :: struct {
@@ -920,7 +922,13 @@ shallow_clone :: proc(prc: ^Proc, node: ^Node) -> (^Node, Node_ID) {
 	size := compute_node_size(prc, node.rtype, node.extra_dwords)
 	slot := arna.alloc(prc.mem, uint(size), PRECISION)
 	mem.copy_non_overlapping(raw_data(slot), node, len(slot))
-	return (^Node)(raw_data(slot)), get_node_id(prc, (^Node)(raw_data(slot)))
+	id := get_node_id(prc, (^Node)(raw_data(slot)))
+	fmt.assertf(
+		id <= MAX_NODE_ID,
+		"the graph outgrew the %v node ids Node_Output can address",
+		MAX_NODE_ID,
+	)
+	return (^Node)(raw_data(slot)), id
 }
 
 init_counts :: proc(prc: ^Proc, new_node: ^Node) {
@@ -1832,12 +1840,22 @@ interner_grow :: proc(prc: ^Proc, new_cap: int) {
 unintern :: proc(prc: ^Proc, id: Node_ID, precomputed_hash: u8 = 0) {
 	if !has_flag(prc, id, .Interned) || prc.dont_intern do return
 
-	idx, _, _ := interner_find(prc, id, precomputed_hash)
-	if idx < 0 do return
+	needle := precomputed_hash
+	if needle == 0 do needle = node_hash(prc, id)
 
 	iview := interner_zip(prc)
 
-	if iview[idx].id != id do return
+	// NOTE: after an in-place edit an equal node can share the bucket, so
+	// match the identity, not the contents
+	idx := -1
+	siter := simd_iter_from(iview.hash[:len(iview)], needle)
+	for i in simd_iter_next(&siter) {
+		if iview.id[i] == id {
+			idx = i
+			break
+		}
+	}
+	if idx < 0 do return
 
 	prc.interner.len -= 1
 	iview[idx] = iview[prc.interner.len]
@@ -2259,6 +2277,11 @@ add_raw_2 :: #force_no_inline proc(
 	assert(prc.node_spec != nil, "call bac_ssa.start_proc first")
 
 	id = Node_ID(prc.mem.pos / PRECISION)
+	fmt.assertf(
+		id <= MAX_NODE_ID,
+		"the graph outgrew the %v node ids Node_Output can address",
+		MAX_NODE_ID,
+	)
 
 	size := compute_node_size(prc, type, meta.extra_dwords)
 	slot := arna.alloc(prc.mem, uint(size), PRECISION)
@@ -2377,7 +2400,12 @@ add_input_node :: proc(prc: ^Proc, node: ^Node, inp: Node_ID) -> int {
 	grow: if node.input_count == node.input_cap {
 		prc.waste += int(node.input_cap * size_of(Node_ID))
 		base := u32(prc.mem.pos / PRECISION)
-		new_cap := node.input_cap * 2 + 2
+		fmt.assertf(
+			node.input_count < max(u16),
+			"a node has more than %v inputs",
+			max(u16),
+		)
+		new_cap := min(int(node.input_cap) * 2 + 2, int(max(u16)))
 		slot := arna.alloc(
 			prc.mem,
 			uint(new_cap * PRECISION),
@@ -2385,7 +2413,7 @@ add_input_node :: proc(prc: ^Proc, node: ^Node, inp: Node_ID) -> int {
 			zeroed = true,
 		)
 		copy(mem.slice_data_cast([]Node_ID, slot), get_inputs(prc, node))
-		node.input_cap = new_cap
+		node.input_cap = u16(new_cap)
 		node.input_idx = base
 	}
 
@@ -2404,14 +2432,20 @@ ensure_available_output_cap :: proc(prc: ^Proc, node: ^Node, available: u16) {
 	if node.output_cap - node.output_count < available {
 		prc.waste += int(node.output_cap * size_of(Node_ID))
 		base := u32(prc.mem.pos / PRECISION)
-		new_cap := max(node.output_cap * 2 + 2, node.output_cap + available)
+		need := int(node.output_count) + int(available)
+		fmt.assertf(
+			need <= int(max(u16)),
+			"a node has more than %v uses",
+			max(u16),
+		)
+		new_cap := min(max(int(node.output_cap) * 2 + 2, need), int(max(u16)))
 		slot := arna.alloc(
 			prc.mem,
 			uint(new_cap * size_of(Node_Output)),
 			PRECISION,
 		)
 		copy(mem.slice_data_cast([]Node_Output, slot), get_outputs(prc, node))
-		node.output_cap = new_cap
+		node.output_cap = u16(new_cap)
 		node.output_idx = base
 	}
 }

@@ -694,6 +694,8 @@ peep :: proc(
 			merge: #reverse for inp, i in slice.clone(node.inps) {
 				inode := expand_node(ctx, inp)
 				if inode.itype != .Region do continue
+				// NOTE: wider merges overflow regalloc phi and node output indices
+				if len(node.inps) + len(inode.inps) - 1 > 128 do continue
 
 				for out in inode.outs {
 					onode := expand_node(ctx, out.id)

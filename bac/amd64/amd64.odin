@@ -788,22 +788,28 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 		changed |= node.inps[2] != base
 		bac.set_input(ctx, id, 2, base)
 
-		widen_load: if atype(node) == .AMD64_Load && node.dt < .I64 {
+		// NOTE: the load takes the type of the conversions it replaces, a wider
+		// type turns their own users into identity or wrongly signed conversions
+		widen_load: if atype(node) == .AMD64_Load &&
+		   node.dt < .I64 &&
+		   mem_op.dt == node.dt {
 			dominant: bac.Node_Type
+			wide: bac.Node_Datatype
 			for out in node.outs {
 				onode := get_node(ctx, out.id)
 				if onode.dt not_in bac.INT_DTS do break widen_load
 				if bac.DT_SIZE[onode.dt] <= bac.DT_SIZE[node.dt] do break widen_load
 				if dominant != {} {
-					if dominant != onode.itype do break widen_load
+					if dominant != onode.itype || wide != onode.dt do break widen_load
 				}
 				dominant = onode.itype
+				wide = onode.dt
 			}
 			if dominant == .Conv || dominant == .U_Conv {
 				context.allocator, _ = arna.scrath(ctx.temps)
 				outs := slice.clone(node.outs)
 				mem_op.dt = node.dt
-				node.dt = .I64
+				node.dt = wide
 				mem_op.signed = dominant == .Conv
 				for out in outs {
 					bac.peep_subsume(ctx, id, out.id)

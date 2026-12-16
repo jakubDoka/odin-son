@@ -245,7 +245,7 @@ alloc :: proc(
 		commit_chunk: uint = 1024 * 1024
 		commit_chunk = max(
 			min(commit_chunk, arena.reserved - arena.commited),
-			size,
+			end - arena.commited,
 		)
 		commit_chunk = mem.align_forward_uint(commit_chunk, uint(mem.PAGE_SIZE))
 		commit_pos := uintptr(arena.ptr) + uintptr(arena.commited)

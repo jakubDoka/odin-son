@@ -681,6 +681,8 @@ inline_graph :: proc(prc: ^bac.Proc, call: Node_ID, from: ^bac.Proc) {
 
 	call := expand_node(prc, call)
 	assert(call.itype == .Call)
+	// NOTE: without control the callee entry would be cloned as a second entry
+	fmt.assertf(call.inps[0] != 0, "inlining an unreachable call")
 	proj_of(&ctx, from.entry)^ = call.inps[0]
 	proj_of(&ctx, bac.find_node(from, .Mem))^ = call.inps[1]
 	proj_of(&ctx, bac.find_node(from, .Sym))^ = call.inps[2]
@@ -701,22 +703,30 @@ inline_graph :: proc(prc: ^bac.Proc, call: Node_ID, from: ^bac.Proc) {
 		arg_idx := ai + bac.CALL_PREFIX
 		arg := raw_data(call.inps)[arg_idx]
 		arg_node := expand_node(prc, arg)
+		if arg_node.itype == .Local {
+			// NOTE: an outgoing slot outlives the call it fed, so it has to become a
+			// plain local even when the callee no longer reads the parameter
+			assert(arg_node.inps[0] == prc.entry)
+			bac.set_input(prc, arg, 0, rmem)
+		}
 		if param == 0 do continue
 		if arg_node.itype != .Local {
 			assert(pnode.itype != .Local)
 		} else {
-			assert(arg_node.inps[0] == prc.entry)
-			bac.set_input(prc, arg, 0, rmem)
+			// NOTE: the address is not necessarily the first output of a local,
+			// pins and removed users reorder them
+			arg_addr := local_addr(prc, arg) or_else fmt.panicf("%v", arg_node)
 			if pnode.itype == .Local {
 				// project the addr too or we get dups
 				assert(ctx.projection[pnode.gvn] == 0)
-				ctx.projection[get_node(from, pnode.outs[0].id).gvn] =
-					arg_node.outs[0].id
+				if addr, ok := local_addr(from, param); ok {
+					ctx.projection[get_node(from, addr).gvn] = arg_addr
+				}
 			} else {
 				// reach out for the store value
-				arg = arg_node.outs[0].id
-				arg = bac.get_outputs(prc, arg)[0].id
-				arg = bac.get_inputs(prc, arg)[3]
+				stores := bac.get_outputs(prc, arg_addr)
+				fmt.assertf(len(stores) == 1, "%v", arg_node)
+				arg = bac.get_inputs(prc, stores[0].id)[3]
 			}
 		}
 		assert(ctx.projection[pnode.gvn] == 0)
@@ -777,6 +787,15 @@ inline_graph :: proc(prc: ^bac.Proc, call: Node_ID, from: ^bac.Proc) {
 	bac.assert_live_pins(prc)
 
 	bac.verify(prc)
+
+	local_addr :: proc(prc: ^bac.Proc, local: Node_ID) -> (addr: Node_ID, ok: bool) {
+		for out in bac.get_outputs(prc, local) {
+			if get_node(prc, out.id).itype != .Local_Addr do continue
+			assert(!ok)
+			addr, ok = out.id, true
+		}
+		return
+	}
 
 	clone_along_cfg :: proc(ctx: ^Ctx, root: Node_ID) {
 		rnode := expand_node(ctx.from, root)

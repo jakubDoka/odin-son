@@ -2,6 +2,7 @@ package bac_ssa
 
 import bac ".."
 import "../../utils/arna"
+import "../../utils/bit_arr"
 import "../../utils/fmt"
 import "core:mem"
 import "core:slice"
@@ -48,13 +49,23 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 		merges:            [dynamic]Merge,
 		threads_start:     u32,
 		scope:             []Value_Entry,
+		return_scope:      []Value_Entry,
 		slot_idx:          []u32,
 		split_slot:        ^Split_Slot,
+		// slots stored to on the memory path being walked
+		written:           bit_arr.Bit_Set,
 	}
 
+	// NOTE: the paths out of a Split_Mem are disjoint memories walked one after
+	// another; each starts from the split's scope and the merge takes from a path
+	// only the slots it stored to, anything else would leak one path's loop state
+	// into the next
 	Split_Slot :: struct {
-		prev:  ^Split_Slot,
-		scope: []Value_Entry,
+		prev:          ^Split_Slot,
+		start:         []Value_Entry,
+		merged:        []Value_Entry,
+		written:       bit_arr.Bit_Set,
+		outer_written: bit_arr.Bit_Set,
 	}
 
 	Loop :: struct {
@@ -72,6 +83,8 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 	ctx.prc = prc
 	ctx.slot_idx = make([]u32, prc.gvn)
 	ctx.prc.dont_delete = true
+	deferred: [dynamic]Node_ID
+	ctx.prc.deferred = &deferred
 
 	threads: [dynamic]Node_ID
 
@@ -97,6 +110,8 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 		Slot :: struct {
 			start: i32,
 			end:   i32,
+			// NOTE: int and float views of one slot would meet in a phi
+			dt:    bac.Node_Datatype,
 			local: Node_ID,
 		}
 
@@ -116,15 +131,15 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 				failed_split = true
 				break
 			}
+			if out.idx != 2 {
+				continue sroa
+			}
 			if onode.itype == .Copy {
 				failed_split = true
 			}
 			if i32(iter.offset + size) > slot_size {
 				failed_sroa = true
 				continue
-			}
-			if out.idx != 2 {
-				continue sroa
 			}
 			if onode.itype == .Copy || onode.itype == .Set {
 				failed_sroa = true
@@ -134,6 +149,10 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 			new_slot := Slot {
 				start = i32(iter.offset),
 				end   = i32(iter.offset + size),
+				dt    = onode.dt,
+			}
+			if onode.itype == .Store {
+				new_slot.dt = get_node(prc, bac.get_inputs(prc, out.id)[3]).dt
 			}
 
 			for slot in slots {
@@ -328,15 +347,19 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 	}
 
 	if rename_slot_count != 0 {
+		ctx.written = bit_arr.init(len(ctx.scope))
 		walk_thread(&ctx, emem, emem)
 	}
 
 	ctx.dont_delete = false
+	ctx.prc.deferred = nil
 
 	if len(ctx.scope) > int(ctx.threads_start) {
 		for einp in bac.get_inputs(ctx, ctx.end) {
 			if bac.is_end_ctrl(prc, einp) {
 				node := expand_node(ctx, einp)
+				// NOTE: a trap never observes stack slots
+				if node.itype == .Trap do continue
 				connect_to := einp
 				if node.itype == .Return {
 					connect_to = node.inps[1]
@@ -345,8 +368,11 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 						bac.set_input(ctx, einp, 1, connect_to)
 					}
 				}
+				// NOTE: the walk ends on whichever path it took last, which need not
+				// be the one reaching the return
+				assert(node.itype == .Return && ctx.return_scope != nil)
 				for i in int(ctx.threads_start) ..< len(ctx.scope) {
-					value := get_scope_value(&ctx, ctx.scope, i)
+					value := get_scope_value(&ctx, ctx.return_scope, i)
 					bac.connect(ctx, connect_to, value)
 				}
 			}
@@ -356,6 +382,18 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 	for phi in ctx.deleted_lazy_phys {
 		if get_node(prc, phi).rtype == bac.DEAD_NODE_KIND do continue
 		bac.subsume(prc, bac.get_inputs(prc, phi)[1], phi)
+	}
+
+	// NOTE: a scope entry is not an edge, so a node subsumed by its GVN twin during
+	// the walk can be handed out again from a scope and come back uninterned
+	for n in deferred {
+		node := get_node(prc, n)
+		if node.rtype == bac.DEAD_NODE_KIND do continue
+		if node.output_count == 0 {
+			bac.delete_node(prc, n)
+		} else if twin := bac.intern(prc, n); twin != n {
+			bac.subsume(prc, twin, n)
+		}
 	}
 
 	if !ODIN_DISABLE_ASSERT {
@@ -371,15 +409,16 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 	return rename_slot_count != 0
 
 	walk_thread :: proc(ctx: ^Ctx, thread: Node_ID, root: Node_ID) {
-
-		slot: Split_Slot
-		slot.prev = ctx.split_slot
+		outer_split := ctx.split_slot
+		defer ctx.split_slot = outer_split
+		base_scope: []Value_Entry
 
 		cursor := thread
-		limita := 1000
+		// NOTE: a thread visits each memory node at most once
+		limit := int(ctx.gvn)
 		for {
-			assert(limita > 0)
-			limita -= 1
+			assert(limit > 0)
+			limit -= 1
 			cnode := expand_node(ctx, cursor)
 			pcursor := cursor
 			cursor = 0
@@ -393,6 +432,7 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 			#partial switch cnode.itype {
 			case .Store, .Set, .Copy:
 				id := get_edited_node_idx(ctx, cnode) or_break
+				bit_arr.set(ctx.written, id)
 				slot := &ctx.scope[id]
 				if id < ctx.threads_start {
 					slot^ = Value_Entry(cnode.inps[3])
@@ -410,7 +450,9 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 				cursor = cnode.outs[0].id
 				cursor = bac.find_node(ctx, .Mem, cursor) or_else fmt.panicf("")
 				continue
-			case .Mem, .Phi, .Return, .Split_Mem, .Merge_Mem:
+			case .Return:
+				ctx.return_scope = slice.clone(ctx.scope)
+			case .Mem, .Phi, .Split_Mem, .Merge_Mem:
 			case:
 				fmt.panicf("%v", cnode.node)
 			}
@@ -432,6 +474,11 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 					if id, ok := get_edited_node_idx(ctx, conode); ok {
 						value := get_scope_value(ctx, ctx.scope, id)
 						if id < ctx.threads_start {
+							// NOTE: copies read padding nothing ever stored to
+							if value == 0 {
+								dt := bac.int_for_size(bac.DT_SIZE[conode.dt])
+								value = bac.add_c_int(ctx, "sroundef", dt, 0)
+							}
 							if get_node(ctx, value).dt != conode.dt {
 								value = bac.add_un_op(ctx, "mcst", .Cast, conode.dt, value)
 							}
@@ -460,20 +507,32 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 				}
 			}
 
-			slot.scope = ctx.scope
+			base_scope = ctx.scope
 
 			if cnode.itype == .Split_Mem {
-				ctx.split_slot = &slot
+				region := new(Split_Slot)
+				region^ = {
+					prev          = ctx.split_slot,
+					start         = slice.clone(ctx.scope),
+					merged        = slice.clone(ctx.scope),
+					written       = bit_arr.init(len(ctx.scope)),
+					outer_written = ctx.written,
+				}
+				ctx.split_slot = region
 			}
 
 			for cout, i in fin_outs {
 				last := i == len(fin_outs) - 1
 
-				if last || cnode.itype == .Split_Mem {
+				if cnode.itype == .Split_Mem {
 					cursor = cout.id
-					ctx.scope = slot.scope
+					ctx.scope = slice.clone(ctx.split_slot.start)
+					ctx.written = bit_arr.init(len(ctx.scope))
+				} else if last {
+					cursor = cout.id
+					ctx.scope = base_scope
 				} else {
-					ctx.scope = slice.clone(slot.scope)
+					ctx.scope = slice.clone(base_scope)
 				}
 
 				conode := expand_node(ctx, cout.id)
@@ -489,11 +548,30 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 					}
 
 					ctx.merges[id].seen_cnt += 1
-					fmt.assertf(ctx.split_slot != nil, "%v")
-					ctx.split_slot.scope = ctx.scope
+					region := ctx.split_slot
+					fmt.assertf(region != nil, "%v", conode)
+					iter := bit_arr.iter(ctx.written)
+					for k in bit_arr.iter_next(&iter) {
+						fmt.assertf(
+							!bit_arr.contains(region.written, k),
+							"slot %v is stored to on two memory paths of %v",
+							k,
+							conode,
+						)
+						bit_arr.set(region.written, k)
+						region.merged[k] = ctx.scope[k]
+					}
+
 					if ctx.merges[id].seen_cnt < len(conode.inps) {
 						cursor = 0
+						break
 					}
+
+					ctx.scope = region.merged
+					ctx.written = region.outer_written
+					iter = bit_arr.iter(region.written)
+					for k in bit_arr.iter_next(&iter) do bit_arr.set(ctx.written, k)
+					ctx.split_slot = region.prev
 				case .Phi:
 					reg := get_node(ctx, conode.inps[0])
 
@@ -520,21 +598,30 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 						sloter[0] = Value_Entry(conode.inps[0])
 						next_scope := join.entries[0]
 						for k in 0 ..< len(ctx.scope) {
-							res, dirty := Value_Entry{}, false
+							// NOTE: a slot unstored on some path is a variable not declared there
+							// yet, which nothing after the join can read, and the stored values
+							// would not dominate the join
+							res, dirty, unstored := Value_Entry{}, false, false
 							for &v, j in sloter[1:] {
 								vl := join.entries[j][k]
 								v = vl
+								unstored |= vl == {}
 								if res == {} do res = vl
 								dirty |= vl != res
 							}
 
-							if dirty {
+							if dirty && !unstored {
 								res, dirty = {}, false
 								for &v, j in sloter[1:] {
 									v = Value_Entry(get_scope_value(ctx, join.entries[j], k))
+									unstored |= v == {}
 									if res == {} do res = v
 									dirty |= v != res
 								}
+							}
+
+							if unstored {
+								res, dirty = {}, false
 							}
 
 							if dirty {
@@ -559,6 +646,13 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 							edit_node_id(ctx, cout.id, id)
 
 							loop_scope := slice.clone(ctx.scope)
+							for v in loop_scope {
+								fmt.assertf(
+									!v.is_loop || ctx.loops[v.node].loop_node != conode.inps[0],
+									"%v enters its loop with a value of that loop",
+									conode,
+								)
+							}
 							scope := make([]Value_Entry, len(ctx.scope))
 							for &s, j in scope {
 								if loop_scope[j] != {} {
@@ -577,21 +671,31 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 							backedge := ctx.scope
 
 							for j in 0 ..< len(ctx.scope) {
-								init := loop.scope[j]
 								bnode := &backedge[j]
+								// NOTE: a slot left untouched by an inner loop that is still being
+								// walked exits it through that loop's header value
+								if bnode.is_loop && u32(bnode.node) != id {
+									get_scope_value(ctx, backedge, j)
+								}
+
+								// NOTE: a slot only written inside the loop has no phi yet but
+								// still changes across iterations
+								if loop.scope[j] != {} && !bnode.is_loop && loop.scope[j] != bnode^ {
+									entry := get_scope_value(ctx, loop.scope, j)
+									enode := expand_node(ctx, entry)
+									if (btype(enode) != .Lazy_Phi || enode.inps[0] != loop.loop_node) &&
+									   entry != bnode.node {
+										phi := add_lazy_phi(ctx, "srlphi", enode.dt, loop.loop_node, entry)
+										loop.scope[j] = Value_Entry(phi)
+									}
+								}
+
+								init := loop.scope[j]
 								if init.is_loop do continue
 
 								inode := expand_node(ctx, init.node)
 								// Resolving an inherited slot can expose a phi owned by an outer loop.
 								if btype(inode) != .Lazy_Phi || inode.inps[0] != loop.loop_node do continue
-
-								for bnode.is_loop {
-									loop := ctx.loops[bnode.node]
-									if !loop.done || id == u32(bnode.node) {
-										break
-									}
-									bnode^ = loop.scope[j]
-								}
 
 								if bnode.is_loop || init == bnode^ {
 									append(&ctx.deleted_lazy_phys, init.node)
@@ -599,8 +703,11 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 								} else {
 									bac.connect(ctx, init.node, bnode.node)
 									inode.itype = .Phi
-									vl := bac.intern(ctx, init.node)
-									assert(vl == init.node)
+									// NOTE: slots only written in the loop can end up with equal phis
+									if twin := bac.intern(ctx, init.node); twin != init.node {
+										bac.subsume(ctx, twin, init.node)
+										loop.scope[j] = Value_Entry(twin)
+									}
 								}
 							}
 
@@ -626,7 +733,6 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 			if cursor == 0 do break
 		}
 
-		ctx.split_slot = slot.prev
 	}
 
 	get_scope_value :: proc(

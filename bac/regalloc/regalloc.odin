@@ -88,6 +88,7 @@ regalloc_round :: proc(
 		instr_placement: [dynamic]Instr_Placement,
 		lrg_table:       []^bac.Lrg,
 		self_conflicts:  Self_Conflicts,
+		max_live:        int,
 		adj:             [][]u32,
 		gmetas:          []bac.Regalloc_Node_Meta,
 		smetas:          []Lrg_Meta,
@@ -161,6 +162,17 @@ regalloc_round :: proc(
 					swap_becuase_use &=
 						len(inode.outs) != 1 || inode.outs[0].id != inode.inps[0]
 
+					// NOTE: when the def feeds a phi whose range already holds the rhs,
+					// updating the lhs in place puts both operands in that range
+					rhs_lrg := get_lrg(ctx, inode.inps[1])
+					for o in inode.outs {
+						if rhs_lrg == nil || get_node(prc, o.id).itype != .Phi do continue
+						phi_lrg := get_lrg(ctx, o.id)
+						if phi_lrg != nil && find(phi_lrg) == find(rhs_lrg) {
+							swap_becuase_use = true
+						}
+					}
+
 					if swap_becuase_use {
 						bac.swap_inputs(ctx.prc, inode, 0, 1)
 					}
@@ -178,7 +190,7 @@ regalloc_round :: proc(
 
 				for o in inode.outs {
 					onode := expand_node(prc, o.id)
-					if ctx.gmetas[onode.gvn].in_place_slot == i8(o.idx) {
+					if int(ctx.gmetas[onode.gvn].in_place_slot) == o.idx {
 						lrg = unify(lrg, ctx.lrg_table[onode.gvn])
 					}
 				}
@@ -363,13 +375,9 @@ regalloc_round :: proc(
 		start:    int,
 	}
 
-	interference: bit_arr.Bit_Set
-
-	switch mode {
-	case .with_scan:
-	case .with_coloring:
-		interference = bit_arr.init(int(used_lrgs) * int(used_lrgs))
-	}
+	// NOTE: a bit matrix of used_lrgs^2 does not fit procedures with ~100k live
+	// ranges, so each edge is listed once as low << 32 | high
+	interference: [dynamic]u64
 
 	blocks := make([]Block, len(sched.bbs))
 	ctx.blocks = blocks
@@ -432,7 +440,8 @@ regalloc_round :: proc(
 					}
 				}
 
-				if interference.bit_length != 0 {
+				ctx.max_live = max(ctx.max_live, curr_live.len)
+				if mode == .with_coloring {
 					for l in curr_live.data.id[:curr_live.len] {
 						l := &lrgs[l.lrg]
 						if !bac.reg_mask_spans_intersect(
@@ -465,12 +474,9 @@ regalloc_round :: proc(
 									rl.killed = true
 								}
 							}
-
-							bit_arr.set(
-								interference,
-								int(rl.index) * int(used_lrgs) + int(ll.index),
-							)
 						}
+
+						add_edge(&interference, lrg.index, l.index)
 					}
 				}
 			}
@@ -628,7 +634,7 @@ regalloc_round :: proc(
 
 	if ctx.self_conflicts.len != 0 || failed_any {
 		used_lrgs = 0
-		interference.bit_length = 0
+		clear(&interference)
 		ok = false
 	}
 
@@ -647,9 +653,14 @@ regalloc_round :: proc(
 	}
 
 	// NOTE: stack slots are interchangeable, a range that admits them and still
-	// finds nothing free means the round ran out of slots
-	request_slots :: proc(ctx: Ctx) {
-		ctx.ra.min_mask_len = max(ctx.ra.min_mask_len, 2 * ctx.ra.mask_len)
+	// finds nothing free means the round ran out of slots. Split ranges stay in
+	// SSA, so no point of the procedure needs more slots than ranges live across
+	// it, which lets one round ask for all of them.
+	request_slots :: proc(ctx: Ctx, kind: bac.Reg_Kind) {
+		need := u32(ctx.ra.spill_boundary[kind] + ctx.max_live)
+		want := 2 * ctx.ra.mask_len
+		for want < need && want < 1 << 12 do want *= 2
+		ctx.ra.min_mask_len = max(ctx.ra.min_mask_len, want)
 	}
 
 	must_spill :: proc(ctx: Ctx, lrg: ^bac.Lrg) -> bool {
@@ -861,7 +872,7 @@ regalloc_round :: proc(
 
 					recoverable_failure |= reg == -1
 					if reg == -1 && admits_slots(ctx, slrg.lrg^) {
-						request_slots(ctx)
+						request_slots(ctx, slrg.lrg.mask.kind)
 					}
 
 					// NOTE: we do this even if we already failed as we
@@ -941,10 +952,20 @@ regalloc_round :: proc(
 		ifg := make([][]u32, used_lrgs)
 		ifg_counts := make([]int, used_lrgs)
 		ctx.adj = ifg
-		slices := make([]u32, bit_arr.pop_count(interference))
-		cursor := 0
+		dedup_edges(&interference)
+
+		for edge in interference {
+			ifg_counts[edge >> 32] += 1
+			ifg_counts[u32(edge)] += 1
+		}
+
+		slices := make([]u32, 2 * len(interference))
 		slice_base := 0
-		slice_cursor := 0
+		for &row, i in ifg {
+			row = slices[slice_base:][:ifg_counts[i]]
+			slice_base += ifg_counts[i]
+			ifg_counts[i] = 0
+		}
 
 		bac.add_efficiency_stat(
 			prc,
@@ -953,40 +974,24 @@ regalloc_round :: proc(
 			used_lrgs,
 		)
 
-		iter := bit_arr.iter(interference)
-		for edge in bit_arr.iter_next(&iter) {
-			assert(edge != cursor)
+		for edge in interference {
+			a, b := u32(edge >> 32), u32(edge)
+			assert(ok && a != b)
+			ifg[a][ifg_counts[a]] = b
+			ifg[b][ifg_counts[b]] = a
+			ifg_counts[a] += 1
+			ifg_counts[b] += 1
+		}
 
-			assert(ok)
-
-			for {
-				base := cursor * int(used_lrgs)
-				end := base + int(used_lrgs)
-
-				if edge >= end {
-					ifg[cursor] = slices[slice_base:slice_cursor]
-					ifg_counts[cursor] = len(ifg[cursor])
-					slice_base = slice_cursor
-					cursor += 1
-					continue
-				}
-
-				slices[slice_cursor] = u32(edge - base)
-				slice_cursor += 1
-				lrgs[cursor].degree += edge_degree(
-					lrgs[u32(edge - base)],
-					lrgs[cursor],
-				)
-				break
+		for row, i in ifg {
+			slice.sort(row)
+			for col in row {
+				lrgs[i].degree += edge_degree(lrgs[col], lrgs[i])
 			}
 		}
 
-		if len(ifg) != 0 {
-			ifg[cursor] = slices[slice_base:slice_cursor]
-			ifg_counts[cursor] = len(ifg[cursor])
-		}
-
 		coalesced := false
+		in_inadj := bit_arr.init(used_lrgs)
 		// TODO: add priority to at least the blocks by loop depth
 		for &bb in sched.bbs {
 			if !ok do break
@@ -1004,13 +1009,15 @@ regalloc_round :: proc(
 
 				collision := false
 				to_move := 0
+				for a in inadj do bit_arr.set(in_inadj, a)
 				for &a in iadj {
 					collision |= a == inlrg.index
-					if !lrg_contains(inadj, a) {
+					if !bit_arr.contains(in_inadj, a) {
 						a, iadj[to_move] = iadj[to_move], a
 						to_move += 1
 					}
 				}
+				for a in inadj do bit_arr.set(in_inadj, a, value = false)
 				if collision {
 					continue
 				}
@@ -1033,6 +1040,7 @@ regalloc_round :: proc(
 				copy(buf, iadj[:to_move])
 				copy(buf[to_move:], inadj)
 
+				i_width, in_width := ilrg.width, inlrg.width
 				winner := unify(ilrg, inlrg)
 				fmt.assertf(winner.fails == {}, "%v", winner.fails)
 
@@ -1057,7 +1065,9 @@ regalloc_round :: proc(
 
 				// NOTE: the winner can be wider than both, so all its edges change
 				winner.degree = degree_of(lrgs, buf, winner^)
-				for adj in buf do lrgs[adj].degree = degree_of(lrgs, ifg[adj], lrgs[adj])
+				for adj in iadj do lrgs[adj].degree -= u32(lrgs[adj].width + i_width - 1)
+				for adj in inadj do lrgs[adj].degree -= u32(lrgs[adj].width + in_width - 1)
+				for adj in buf do lrgs[adj].degree += edge_degree(lrgs[adj], winner^)
 
 				ordered_remove(&bb.instrs, j)
 				bac.subsume(prc, inode.inps[0], instr)
@@ -1076,10 +1086,10 @@ regalloc_round :: proc(
 								assert(a != b)
 							}
 						}
-					}
 
-					for a in adj {
-						assert(lrg_contains(ifg[a], u32(i)))
+						for a in adj {
+							assert(lrg_contains(ifg[a], u32(i)))
+						}
 					}
 				}
 			}
@@ -1181,13 +1191,12 @@ regalloc_round :: proc(
 			assert(ctx.color_ord[b.color_ord_idx] == b.index)
 		}
 
+		// NOTE: lrgs are removed in color order, so the adjacency stays intact
+		// and a neighbor earlier in the order is already out of the graph;
+		// searching the neighbor lists instead is quadratic in the degree
 		remove_from_ifg :: proc(ctx: Ctx, lrg: ^bac.Lrg) {
 			for adj in ctx.adj[lrg.index] {
-				slc := &ctx.adj[adj]
-				idx :=
-					lrg_search(slc^, lrg.index) or_else fmt.panicf("removed a lrg twice")
-				slc[idx], slc[len(slc) - 1] = slc[len(slc) - 1], slc[idx]
-				slc^ = slc[:len(slc) - 1]
+				if ctx.lrgs[adj].color_ord_idx < lrg.color_ord_idx do continue
 				ctx.lrgs[adj].degree -= edge_degree(lrg^, ctx.lrgs[adj])
 			}
 		}
@@ -1223,9 +1232,7 @@ regalloc_round :: proc(
 			spillable := admits_slots(ctx, lrg^)
 
 			for inter in n {
-				adjs := &ifg[inter]
-				adjs^ = raw_data(adjs^)[:len(adjs) + 1]
-				assert(adjs[len(adjs) - 1] == lrg.index)
+				if lrgs[inter].color_ord_idx < lrg.color_ord_idx do continue
 				if lrgs[inter].reg != -1 {
 					bac.reg_mask_exclude_span(
 						lrg.mask,
@@ -1245,7 +1252,10 @@ regalloc_round :: proc(
 
 			first_set, fok := bac.reg_mask_first_set(lrg.mask)
 			if !fok {
-				if spillable do request_slots(ctx)
+				if spillable {
+					lrg.out_of_slots = true
+					request_slots(ctx, lrg.mask.kind)
+				}
 				lrg.failed_to_color = true
 				//assert(lrg.low_cost_spill)
 				continue
@@ -1369,8 +1379,13 @@ regalloc_round :: proc(
 		fail_count += 1
 		any_fails = true
 
-		members := collect_lrg_members(ctx, &lrg)
 		ok = false
+
+		// NOTE: the next round has enough slots, splitting would only multiply the
+		// ranges competing for them
+		if lrg.out_of_slots do continue
+
+		members := collect_lrg_members(ctx, &lrg)
 
 		if lrg.failed_to_color {
 			inserted_splits := 0
@@ -1777,15 +1792,34 @@ regalloc_round :: proc(
 		)
 	}
 
+	add_edge :: proc(edges: ^[dynamic]u64, a, b: u32) {
+		if len(edges) == cap(edges) && len(edges) >= 1 << 20 {
+			dedup_edges(edges)
+		}
+		n := append(edges, u64(min(a, b)) << 32 | u64(max(a, b)))
+		assert(n == 1, "interference edges outgrew the allocator")
+	}
+
+	dedup_edges :: proc(edges: ^[dynamic]u64) {
+		slice.sort(edges[:])
+		count := 0
+		for edge, i in edges {
+			if i != 0 && edge == edges[i - 1] do continue
+			edges[count] = edge
+			count += 1
+		}
+		resize(edges, count)
+	}
+
 	rm_get_use :: proc(
 		ctx: Ctx,
 		node: ^bac.Node,
 		#any_int pos: int,
 	) -> bac.Reg_Mask {
 		meta := &ctx.gmetas[node.gvn]
-		idx := i8(pos) - i8(meta.input_start)
+		idx := pos - int(meta.input_start)
 		fmt.assertf(
-			0 <= idx && int(idx) < len(meta.masks),
+			0 <= idx && idx < len(meta.masks),
 			"%v %v %v %v",
 			node,
 			pos,

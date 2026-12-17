@@ -718,7 +718,7 @@ cc_node_meta :: proc(
 		counts[rk] += 1
 	}
 
-	return {out = INVALID_RM_INDEX, input_start = u8(prefix), masks = nmasks}
+	return {out = INVALID_RM_INDEX, input_start = u16(prefix), masks = nmasks}
 }
 
 param_mask :: proc(
@@ -1018,13 +1018,18 @@ layout_locals :: proc(ctx: ^Proc, schedule: ^Schedule, stack_size: ^i32) {
 				&locals,
 				Local_Slot {
 					node = mout.id,
-					priority = intrinsics.count_trailing_zeros(extra.size),
+					priority = 32 - intrinsics.count_trailing_zeros(extra.size),
 				},
 			)
 		}
 	}
 
+	// NOTE: the largest power of two dividing the size goes first from a 16
+	// aligned base, so every local is aligned to min(16, that power)
 	sort.quick_sort(locals[:])
+	if len(locals) != 0 {
+		stack_size^ = i32(mem.align_forward_int(int(stack_size^), 16))
+	}
 
 	for loc in locals {
 		extra := get_extra(ctx, loc.node, Local)

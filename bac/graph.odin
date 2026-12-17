@@ -382,20 +382,11 @@ int_for_size :: proc(size: int) -> Node_Datatype {
 
 Node_ID :: distinct u32
 
-when #config(COMPACT_NODE_OUTPUTS, true) {
-	Node_Output :: bit_field u32 {
-		id:  Node_ID | 22,
-		idx: int     | 10,
-	}
-	MAX_NODE_ID :: Node_ID(1 << 22 - 1)
-} else {
-	Node_Output :: struct {
-		id:      Node_ID,
-		using _: bit_field u32 {
-			idx: int | 32,
-		},
-	}
-	MAX_NODE_ID :: Node_ID(max(u32))
+Node_Output :: struct {
+	id:      Node_ID,
+	using _: bit_field u32 {
+		idx: int | 32,
+	},
 }
 
 Node :: struct {
@@ -462,6 +453,9 @@ Proc :: struct {
 	using meta:      Proc_Meta,
 	dont_intern:     bool,
 	dont_delete:     bool,
+	// NOTE: what delete_node skipped under dont_delete, so the section can settle
+	// it when it lifts dont_delete
+	deferred:        ^[dynamic]Node_ID,
 	computed_passes: bit_set[Pass],
 	lattices:        []Lattice,
 }
@@ -821,7 +815,12 @@ compact :: proc(prc: ^Proc) {
 	prev := prc^
 	prev.mem = &prev_mem
 
-	prc.mem.ptr = prc.mem.ptr[prc.mem.pos:]
+	// NOTE: the copy is built after the live graph in the same arena, so the
+	// commit and reserve marks have to move with the base
+	shift := mem.align_forward_uint(prc.mem.pos, PRECISION)
+	prc.mem.ptr = prc.mem.ptr[shift:]
+	prc.mem.commited -= shift
+	prc.mem.reserved -= shift
 	prc.mem.pos = PRECISION
 	prc.gvn = 1
 	prc.gdn = 1
@@ -910,6 +909,8 @@ compact :: proc(prc: ^Proc) {
 
 	mem.copy(prev.mem.ptr, prc.mem.ptr, int(prc.mem.pos))
 	prc.mem.ptr = prev.mem.ptr
+	prc.mem.commited += shift
+	prc.mem.reserved += shift
 	prc.waste = 0
 
 	assert_live_pins(prc)
@@ -922,13 +923,13 @@ shallow_clone :: proc(prc: ^Proc, node: ^Node) -> (^Node, Node_ID) {
 	size := compute_node_size(prc, node.rtype, node.extra_dwords)
 	slot := arna.alloc(prc.mem, uint(size), PRECISION)
 	mem.copy_non_overlapping(raw_data(slot), node, len(slot))
-	id := get_node_id(prc, (^Node)(raw_data(slot)))
 	fmt.assertf(
-		id <= MAX_NODE_ID,
-		"the graph outgrew the %v node ids Node_Output can address",
-		MAX_NODE_ID,
+		prc.mem.pos / PRECISION <= uint(max(Node_ID)),
+		"the graph outgrew the %v node ids",
+		max(Node_ID),
 	)
-	return (^Node)(raw_data(slot)), id
+	clone := (^Node)(raw_data(slot))
+	return clone, get_node_id(prc, clone)
 }
 
 init_counts :: proc(prc: ^Proc, new_node: ^Node) {
@@ -1417,7 +1418,10 @@ widen :: proc(prc: ^Proc) -> (opted: bool) {
 	for widen, i in widens {
 		if get_node(prc, worklist.data[i]).rtype == DEAD_NODE_KIND do continue
 		node := expand_node(prc, worklist.data[i])
-		if node.itype in CONVS && widen.used_type < node.dt {
+		// NOTE: Void marks a node the analysis skipped, such as a float conversion
+		if node.itype in CONVS &&
+		   widen.used_type != .Void &&
+		   widen.used_type < node.dt {
 			inp := expand_node(prc, node.inps[0])
 			if inp.itype in CONVS {
 				inp_inp := expand_node(prc, inp.inps[0])
@@ -1943,6 +1947,9 @@ subsume :: proc(prc: ^Proc, with: Node_ID, target: Node_ID) {
 		if out == {} do continue
 		unintern(prc, out.id)
 		get_inputs(prc, out.id)[out.idx] = with
+		// NOTE: recursive GVN hits merge inputs of nodes the peephole loop
+		// would otherwise never revisit
+		worklist_add(prc, prc.worklist, out.id)
 	}
 
 	pin(prc, with)
@@ -2115,6 +2122,14 @@ get_node_id :: #force_inline proc(prc: ^Proc, node: ^Node) -> Node_ID {
 delete_node_node :: proc(prc: ^Proc, node: ^Node) {
 	id := get_node_id(prc, node)
 
+	if prc.dont_delete &&
+	   prc.deferred != nil &&
+	   node.output_count == 0 &&
+	   id != 0 &&
+	   node.rtype != DEAD_NODE_KIND {
+		append(prc.deferred, id)
+	}
+
 	if (node.output_count != 0) |
 	   (id == 0) |
 	   prc.dont_delete |
@@ -2276,12 +2291,12 @@ add_raw_2 :: #force_no_inline proc(
 	assert(mem.is_aligned(extra, PRECISION))
 	assert(prc.node_spec != nil, "call bac_ssa.start_proc first")
 
-	id = Node_ID(prc.mem.pos / PRECISION)
 	fmt.assertf(
-		id <= MAX_NODE_ID,
-		"the graph outgrew the %v node ids Node_Output can address",
-		MAX_NODE_ID,
+		prc.mem.pos / PRECISION <= uint(max(Node_ID)),
+		"the graph outgrew the %v node ids",
+		max(Node_ID),
 	)
+	id = Node_ID(prc.mem.pos / PRECISION)
 
 	size := compute_node_size(prc, type, meta.extra_dwords)
 	slot := arna.alloc(prc.mem, uint(size), PRECISION)
@@ -2472,7 +2487,6 @@ add_output_node :: proc(
 	)
 
 	node.output_count += 1
-	assert(i < 256)
 	get_outputs(prc, node)[node.output_count - 1] = {
 		id  = out,
 		idx = i,

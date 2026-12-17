@@ -17,6 +17,22 @@ loopopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 	if .Loop_Opt not_in prc.opt_flags do return
 	bac.pass_quard(prc, .Loop, &optimized) or_return
 
+	// NOTE: the schedule below dominates the cost and only loops need it
+	has_loop: {
+		seen := bit_arr.init(prc.gvn * 2)
+		stack: [dynamic]Node_ID
+		append(&stack, prc.entry)
+		for id in pop_safe(&stack) {
+			node := expand_node(prc, id)
+			if node.itype == .Loop do break has_loop
+			for out in node.outs {
+				if !bac.is_cfg(prc, out.id) do continue
+				if bit_arr.set(seen, get_node(prc, out.id).gvn) do append(&stack, out.id)
+			}
+		}
+		return
+	}
+
 	Ctx :: struct {
 		using prc:    ^bac.Proc,
 		sched:        bac.Schedule,
@@ -216,6 +232,9 @@ loopopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 			ctx.node_blocks[get_node(ctx, join_phi).gvn] = join_bb
 
 			oouts: []bac.Node_Output = bac.get_outputs(ctx, to_clone)
+			// NOTE: blocks reachable from several uses or along several paths are
+			// resolved once, the walk is exponential in the joins otherwise
+			walked := make(map[Node_ID]Node_ID)
 
 			#reverse for tcout in oouts {
 				tco_blk := block_of(ctx, tcout.id)
@@ -245,6 +264,7 @@ loopopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 					to_clone,
 					join_phi,
 					bb.loop_tree,
+					&walked,
 				)
 
 				bac.set_input(ctx, tcout.id, tcout.idx, res)
@@ -254,7 +274,9 @@ loopopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 		bac.pin(ctx, continue_branch.head)
 		couts := bac.get_outputs(ctx, continue_branch.head)
 		for out in couts[:len(couts) - 1] {
-			bac.set_input(ctx, out.id, out.idx, bb.head)
+			// NOTE: a moved node can become identical to one already in the header,
+			// e.g. two loads of the same memory state once Mem_Opt ran
+			bac.set_input(ctx, out.id, out.idx, bb.head, subsume_on_intern = true)
 		}
 
 		bac.set_input(ctx, next_ctrl, 0, hnode.inps[1])
@@ -712,8 +734,10 @@ loopopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 	return
 
 	block_of :: proc(ctx: Ctx, node: Node_ID) -> (v: ^bac.Basic_Block) {
-		defer fmt.assertf(v != nil, "%v %v", get_node(ctx, node), int(node))
-		return ctx.node_blocks[get_node(ctx, node).gvn]
+		v = ctx.node_blocks[get_node(ctx, node).gvn]
+		// NOTE: assertf would format its arguments on every call
+		if v == nil do fmt.panicf("%v %v", get_node(ctx, node), int(node))
+		return
 	}
 
 	walk_use_blocks :: proc(
@@ -723,9 +747,14 @@ loopopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 		out: Node_ID,
 		nphy: Node_ID,
 		to_loop: ^bac.Loop_Tree,
-	) -> Node_ID {
+		walked: ^map[Node_ID]Node_ID,
+	) -> (
+		ref: Node_ID,
+	) {
 		node := expand_node(ctx, root)
 		if root == guard do return nphy
+		if prev, ok := walked[root]; ok do return prev
+		defer walked[root] = ref
 
 		if in_loop(to_loop, block_of(ctx, root).loop_tree) {
 			return out
@@ -735,14 +764,14 @@ loopopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 		edges: [dynamic]Node_ID
 		for inp in node.inps[:len(node.inps) - int(loop)] {
 			if bac.is_cfg(ctx, inp) {
-				vl := walk_use_blocks(ctx, inp, guard, out, nphy, to_loop)
+				vl := walk_use_blocks(ctx, inp, guard, out, nphy, to_loop, walked)
 				append(&edges, vl)
 			} else {
 				break
 			}
 		}
 
-		ref := edges[0]
+		ref = edges[0]
 		for oth in edges[1:] {
 			if oth != ref {
 				inject_at(&edges, 0, root)

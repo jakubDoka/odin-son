@@ -412,7 +412,9 @@ peep :: proc(
 
 			#reverse for out in node.outs {
 				onode := expand_node(ctx, out.id)
-				if onode.itype == .Merge_Mem {
+				// NOTE: an untouched thread adds nothing to a merge, but the last input
+				// still carries the memory from before the split
+				if onode.itype == .Merge_Mem && len(onode.inps) > 1 {
 					ordered_remove(ctx, &onode, out.idx)
 					bac.worklist_add(ctx, ctx.worklist, out.id)
 				}
@@ -623,6 +625,8 @@ peep :: proc(
 		#reverse for inp, i in node.inps {
 			if inp != 0 do continue
 			ordered_remove(ctx, &node, i)
+			// NOTE: dropping an input of a dead cycle can delete this region
+			if get_node(ctx, id).rtype == bac.DEAD_NODE_KIND do return
 
 			for out in node.outs {
 				onode := expand_node(ctx, out.id)
@@ -631,11 +635,15 @@ peep :: proc(
 					bac.worklist_add(ctx, ctx.worklist, out.id)
 				}
 			}
+			if get_node(ctx, id).rtype == bac.DEAD_NODE_KIND do return
 		}
 
 		cursor := 0
 		collapse: for {
 			d := diamond_next(ctx, id, id, &cursor) or_break
+			// NOTE: a dead If is about to take its heads with it, which requeues
+			// this region; collapsing it now would leave its nil control here
+			if bac.get_inputs(ctx, d.if_)[0] == 0 do break
 			node = expand_node(ctx, id)
 
 			for out in node.outs {
@@ -694,8 +702,6 @@ peep :: proc(
 			merge: #reverse for inp, i in slice.clone(node.inps) {
 				inode := expand_node(ctx, inp)
 				if inode.itype != .Region do continue
-				// NOTE: wider merges overflow regalloc phi and node output indices
-				if len(node.inps) + len(inode.inps) - 1 > 128 do continue
 
 				for out in inode.outs {
 					onode := expand_node(ctx, out.id)
@@ -1199,7 +1205,7 @@ peep :: proc(
 
 					if base == obase && ooff <= off && off + size <= ooff + osize {
 						clobbered = false
-						return node.inps[1]
+						continue
 					}
 
 					for inp in bac.get_inputs(ctx, onode.inps[2]) {
@@ -1209,7 +1215,8 @@ peep :: proc(
 					break eliminate
 				}
 
-				if cursor == 0 do break
+				// NOTE: the value is dead only once every memory successor overwrote it
+				if cursor == 0 do return node.inps[1]
 			}
 		}
 	case .Set:
@@ -1255,6 +1262,8 @@ peep :: proc(
 
 		slots: Slots
 		dst_size := int(bac.get_extra(ctx, dst_slot, Local).size)
+		// NOTE: the slot layout below assumes the whole local is being zeroed
+		if sze_const.value != i64(dst_size) do break
 
 		members: [dynamic; 32]Node_ID
 

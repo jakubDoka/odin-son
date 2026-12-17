@@ -554,8 +554,8 @@ pre_regalloc_hook :: proc(
 	Meta :: struct {
 		def:         bool,
 		is_mem:      bool,
-		input_start: u8,
-		input_count: u8,
+		input_start: u16,
+		input_count: u16,
 	}
 
 	meta_of :: proc(ctx: ^Ctx, node: $N/bac.Expanded_Node) -> Meta {
@@ -582,32 +582,32 @@ pre_regalloc_hook :: proc(
 			return {
 				def = true,
 				is_mem = true,
-				input_start = 2 + u8(is_local),
-				input_count = 1 - u8(is_local),
+				input_start = 2 + u16(is_local),
+				input_count = 1 - u16(is_local),
 			}
 		case .Store, .WASM_Store:
 			is_local := get_node(ctx, node.inps[2]).itype == .Local
 			return {
 				def = true,
 				is_mem = true,
-				input_start = 2 + u8(is_local),
-				input_count = 2 - u8(is_local),
+				input_start = 2 + u16(is_local),
+				input_count = 2 - u16(is_local),
 			}
 		case .Split:
 			return {def = true, input_count = 1}
 		case .If:
 			return {input_start = 1, input_count = 1}
 		case .Call, .Return:
-			prefix: u8 = bac.CALL_PREFIX
+			prefix: u16 = bac.CALL_PREFIX
 			if node.itype == .Return do prefix = bac.RET_PREFIX
 
-			prefix = min(prefix, u8(len(node.inps)))
+			prefix = min(prefix, u16(len(node.inps)))
 
 			real_len := len(node.inps)
 			for ; get_node(ctx, node.inps[real_len - 1]).itype == .Local;
 			    real_len -= 1 {}
 
-			return {input_start = prefix, input_count = u8(real_len) - prefix}
+			return {input_start = prefix, input_count = u16(real_len) - prefix}
 		case .Set, .Copy:
 			return {is_mem = true, input_start = 2, input_count = 3}
 		case .Phi:
@@ -615,7 +615,7 @@ pre_regalloc_hook :: proc(
 			return {
 				def = true,
 				input_start = 1,
-				input_count = u8(len(node.inps) - 1),
+				input_count = u16(len(node.inps) - 1),
 			}
 		case .Add ..= .U_Mul_Hi, .WASM_Shl ..= .WASM_U_Shr:
 			return {def = true, input_count = 2}

@@ -159,6 +159,7 @@ schedule_graph :: proc(
 		using prc:  ^Proc,
 		loop_trees: []^Loop_Tree,
 		root:       ^Loop_Tree,
+		open_loops: [dynamic]^Loop_Tree,
 	}
 
 	lctx: Loop_Ctx
@@ -212,12 +213,23 @@ schedule_graph :: proc(
 			tree.depth = 1 + prev_tree.depth
 			tree.infinite = true
 			ctx.loop_trees[node.gvn] = tree
+			append(&ctx.open_loops, tree)
 		}
 
 		deepest: ^Loop_Tree
 		for o in node.outs {
 			if !is_cfg(ctx, o.id) do continue
 			other := build_loop_tree(ctx, o.id, tree, emit_always, scratch)
+
+			// NOTE: the walk keeps an inner loop's tree past its exit, so an exit
+			// to a shallower loop found there also leaves the enclosing open loops
+			if other != nil && other.depth < tree.depth {
+				#reverse for l in ctx.open_loops {
+					if l.depth <= other.depth do break
+					l.parent = select(l.parent, other, true)
+					l.infinite = false
+				}
+			}
 
 			// The other != tree check is not enough, rotated loops cause the
 			// tree to be different from both if branches
@@ -240,6 +252,7 @@ schedule_graph :: proc(
 		}
 
 		if node.itype == .Loop {
+			assert(pop(&ctx.open_loops) == tree)
 			tree.depth = 0
 			if tree.parent == nil {
 				assert(tree != ctx.root)
@@ -848,6 +861,13 @@ schedule_graph :: proc(
 					) or_continue
 					posa += pos
 					lowest_schedule = min(lowest_schedule, posa)
+				}
+				// NOTE: a store that overwrites what the load read is not its user
+				for other, j in bb.instrs[pos:lowest_schedule] {
+					if slice.contains(ctx.antideps[get_node(prc, other).gvn][:], inode.inps[2]) {
+						lowest_schedule = pos + j
+						break
+					}
 				}
 				slice.rotate_left(bb.instrs[pos:lowest_schedule], 1)
 			}

@@ -1291,8 +1291,8 @@ meta_of_raw :: proc(
 			nmasks = masks[ra.datatype_to_reg_kind[dt]]
 		}
 
-		start: u8 = 0
-		in_place_slot: i8 = 0
+		start: u16 = 0
+		in_place_slot: i32 = 0
 		masks: [dynamic; 4]bac.RM_Intern_Idx
 		append(&masks, nmasks[0])
 
@@ -1332,7 +1332,7 @@ meta_of_raw :: proc(
 		case .AMD64_Neg, .AMD64_Not:
 			masks = {}
 		case .AMD64_Fma_213:
-			in_place_slot = 1 + i8(is_cload)
+			in_place_slot = 1 + i32(is_cload)
 			append(&masks, out)
 		}
 
@@ -1346,8 +1346,8 @@ meta_of_raw :: proc(
 			} else {
 				start = 2
 				extra_start := get_node(prc, node.inps[start]).dt == .Void
-				start += u8(extra_start)
-				in_place_slot -= i8(extra_start)
+				start += u16(extra_start)
+				in_place_slot -= i32(extra_start)
 				if start == 2 {
 					inject_at(&masks, 0, GPA_MASK_IDX)
 				}
@@ -1367,13 +1367,13 @@ meta_of_raw :: proc(
 		return {
 			out = out,
 			masks = nmasks[:1 + int(mem_op.scale != 0) - int(inp.dt == .Void)],
-			input_start = u8(inp.dt == .Void),
+			input_start = u16(inp.dt == .Void),
 		}
 	case .AMD64_Load:
 		return {
 			out = out,
 			masks = GPA_MASKS[:1 + int(mem_op.scale != 0)],
-			input_start = 2 + u8(get_node(prc, node.inps[2]).dt == .Void),
+			input_start = 2 + u16(get_node(prc, node.inps[2]).dt == .Void),
 		}
 	case .AMD64_Mul8:
 		rax := single(ra, RAX)

@@ -358,8 +358,8 @@ Regalloc_Node_Meta :: struct {
 	masks:         []RM_Intern_Idx,
 	clobbers:      []i64,
 	out:           RM_Intern_Idx,
-	in_place_slot: i8,
-	input_start:   u8,
+	in_place_slot: i32,
+	input_start:   u16,
 	// NOTE: masks of wide values hold legal base registers, zero means one
 	width:         u8,
 }
@@ -413,7 +413,7 @@ regalloc_collect_meta :: #force_inline proc(
 			slots[inode.gvn].width = max(meta.width, 1)
 			slots[inode.gvn].in_place_slot -= 1
 			if slots[inode.gvn].in_place_slot >= 0 {
-				slots[inode.gvn].in_place_slot += i8(slots[inode.gvn].input_start)
+				slots[inode.gvn].in_place_slot += i32(slots[inode.gvn].input_start)
 			}
 		}
 	}
@@ -472,6 +472,7 @@ Lrg_Fails :: bit_field u8 {
 	reg_conflict:     bool | 1,
 	self_conflict:    bool | 1,
 	pushed_out:       bool | 1,
+	out_of_slots:     bool | 1,
 }
 
 Lrg :: struct {

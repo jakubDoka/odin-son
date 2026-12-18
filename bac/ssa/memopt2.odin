@@ -2,7 +2,6 @@ package bac_ssa
 
 import bac ".."
 import "../../utils/arna"
-import "../../utils/bit_arr"
 import "../../utils/fmt"
 import "core:slice"
 
@@ -30,10 +29,15 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 		on:  Node_ID | 32,
 	}
 
+	Cache_Link :: struct {
+		key:  Cache_Key,
+		next: ^Cache_Link,
+	}
+
 	Ctx :: struct {
 		using prc:     ^bac.Proc,
 		cache:         map[Cache_Key]Node_ID,
-		reverse_cache: map[Node_ID]Cache_Key,
+		reverse_cache: map[Node_ID]Cache_Link,
 		nodes:         []Meta,
 	}
 
@@ -45,6 +49,8 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 	ctx: Ctx
 	ctx.prc = prc
 	ctx.nodes = make([]Meta, prc.gvn)
+
+	rename_loads: [dynamic]Node_ID
 
 	emem := bac.find_node(prc, .Mem)
 	var_count: Var_ID
@@ -154,13 +160,16 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 				iter := bac.offset_iter(locals[i])
 				var_count += 1
 				for out in bac.offset_iter_next(prc, &iter) {
-					ctx.nodes[bac.node_gvn(prc, out.id)] = {
+					out_node := get_node(prc, out.id)
+					ctx.nodes[out_node.gvn] = {
 						id = var_count,
+					}
+					if out_node.itype == .Load {
+						append(&rename_loads, out.id)
 					}
 				}
 			}
 
-			optimized = true
 		} else if !failed_parallel {
 			var_count += 1
 
@@ -249,187 +258,166 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 		new_phy: Node_ID,
 	}
 
-	frontier: [dynamic]Node_ID
-	visited := bit_arr.init(prc.gvn)
+	optimized = len(rename_loads) != 0
+
 	sub_frounter: [dynamic]Sub_Frame
 	trivial_phy_frontier: [dynamic]Node_ID
 
-	for end in bac.get_inputs(prc, prc.end) {
-		end_node := expand_node(prc, end)
-		#partial switch end_node.itype {
-		case .Return:
-			append(&frontier, end_node.inps[1])
-		case .Trap, .Always:
-			append(&frontier, ..end_node.inps[1:])
-		}
-	}
+	for load in rename_loads {
+		out_node := expand_node(prc, load)
+		var, _ := slice.get(ctx.nodes, int(out_node.gvn))
 
-	for op in pop_safe(&frontier) {
-		op_node := expand_node(prc, op)
+		if var.id != 0 && !var.is_thread {
+			sub_node := expand_node(prc, out_node.inps[1])
+			for {
+				sub_var := ctx.nodes[sub_node.gvn]
+				sub_id := bac.get_node_id(prc, sub_node)
+				key := Cache_Key {
+					var = var.id,
+					on  = sub_id,
+				}
 
-		if !bit_arr.set(visited, op_node.gvn) do continue
-
-		#reverse for op_out in op_node.outs {
-			out_node := expand_node(prc, op_out.id)
-			var, _ := slice.get(ctx.nodes, int(out_node.gvn))
-
-			if var.id != 0 && !var.is_thread && out_node.itype == .Load {
-				sub_node := op_node
-				for {
-					sub_var := ctx.nodes[sub_node.gvn]
-					sub_id := bac.get_node_id(prc, sub_node)
-					key := Cache_Key {
-						var = var.id,
-						on  = sub_id,
+				value: Node_ID
+				#partial switch sub_node.itype {
+				case .Store:
+					if sub_var == var {
+						value = sub_node.inps[3]
 					}
-
-					value: Node_ID
-					#partial switch sub_node.itype {
-					case .Store:
-						if sub_var == var {
-							value = sub_node.inps[3]
-						}
-						fallthrough
-					case .Set, .Copy:
-						sub_node = expand_node(prc, sub_node.inps[1])
-					case .Phi:
-						_, slot, _, _ := map_entry(&ctx.cache, key)
-						value = slot^
-						// TODO: this most likely failes due to reverse_cache reuse
-						expand_node(prc, value)
-						if value == 0 {
-							slot^ = bac.add_raw(
-								prc,
-								"m2rph",
-								u16(Node_Type.Lazy_Phi),
-								out_node.dt,
-								sub_node.inps[:1],
-							)
-							ctx.reverse_cache[slot^] = key
-							append(&sub_frounter, Sub_Frame{phi = sub_id, new_phy = slot^})
-
-							sub_node = expand_node(prc, sub_node.inps[1])
-						}
-					case .Mem:
-						sub_node = expand_node(prc, sub_node.inps[0])
-					case .Call_End:
-						sub_node = expand_node(prc, sub_node.inps[0])
-						sub_node = expand_node(prc, sub_node.inps[1])
-					case .Entry:
-						value = bac.add_poison(prc, "m2rpsn")
-					case:
-						fmt.panicf("\n%v\n%v", sub_node, op_node)
-					}
-
+					fallthrough
+				case .Set, .Copy:
+					sub_node = expand_node(prc, sub_node.inps[1])
+				case .Phi:
+					value = ctx.cache[key]
 					if value != 0 {
-						for frame in pop_safe(&sub_frounter) {
-							frame := frame
-							bac.connect(prc, frame.new_phy, value)
+						// NOTE: this can still trigger since subsume can merge nodes
+						// recursively, some node can be deleted and we don't track that
+						expand_node(prc, value)
+					} else {
+						phi := bac.add_raw(
+							prc,
+							"m2rph",
+							u16(Node_Type.Lazy_Phi),
+							out_node.dt,
+							sub_node.inps[:1],
+						)
+						ctx.cache[key] = phi
+						ctx.reverse_cache[phi] = {
+							key = key,
+						}
+						append(&sub_frounter, Sub_Frame{phi = sub_id, new_phy = phi})
 
-							cur := expand_node(prc, frame.phi)
-							new := expand_node(prc, frame.new_phy)
-							reg := expand_node(prc, cur.inps[0])
+						sub_node = expand_node(prc, sub_node.inps[1])
+					}
+				case .Mem:
+					sub_node = expand_node(prc, sub_node.inps[0])
+				case .Call_End:
+					sub_node = expand_node(prc, sub_node.inps[0])
+					sub_node = expand_node(prc, sub_node.inps[1])
+				case .Entry:
+					value = bac.add_poison(prc, "m2rpsn")
+				case:
+					fmt.panicf("\n%v\n%v", sub_node)
+				}
 
-							if len(new.inps) < len(cur.inps) {
-								sub_node = expand_node(prc, cur.inps[len(new.inps)])
-								append(&sub_frounter, frame)
-								break
-							}
+				if value != 0 {
+					for frame in pop_safe(&sub_frounter) {
+						frame := frame
+						bac.connect(prc, frame.new_phy, value)
 
-							new.itype = .Phi
-							value = bac.intern(prc, frame.new_phy, subsume_on_hit = true)
+						cur := expand_node(prc, frame.phi)
+						new := expand_node(prc, frame.new_phy)
+						reg := expand_node(prc, cur.inps[0])
 
-							append(&trivial_phy_frontier, value)
+						if len(new.inps) < len(cur.inps) {
+							sub_node = expand_node(prc, cur.inps[len(new.inps)])
+							append(&sub_frounter, frame)
+							break
+						}
 
-							key := Cache_Key {
-								var = var.id,
-								on  = frame.phi,
-							}
+						new.itype = .Phi
+						value = bac.intern(prc, frame.new_phy, subsume_on_hit = true)
 
-							if new.rtype == bac.DEAD_NODE_KIND {
-								ctx.cache[key] = value
-								delete_key(&ctx.reverse_cache, frame.new_phy)
-								ctx.reverse_cache[value] = key
-							}
+						append(&trivial_phy_frontier, value)
+
+						if value != frame.new_phy {
+							move_cache_entries(&ctx, frame.new_phy, value)
 						}
 					}
+				}
 
-					bac.pin(prc, value)
+				bac.pin(prc, value)
 
-					for trivia in pop_safe(&trivial_phy_frontier) {
-						tri_node := bac.try_expand_node(prc, trivia) or_continue
-						reg := expand_node(prc, tri_node.inps[0])
+				for trivia in pop_safe(&trivial_phy_frontier) {
+					tri_node := bac.try_expand_node(prc, trivia) or_continue
+					reg := expand_node(prc, tri_node.inps[0])
 
-						if (tri_node.inps[2] == trivia && reg.itype == .Loop) ||
-						   slice.all_of(tri_node.inps[2:], tri_node.inps[1]) {
+					if (tri_node.inps[2] == trivia && reg.itype == .Loop) ||
+					   slice.all_of(tri_node.inps[2:], tri_node.inps[1]) {
 
-							for tri_out in tri_node.outs {
-								out_node := expand_node(prc, tri_out.id)
-								if out_node.itype == .Phi {
-									append(&trivial_phy_frontier, tri_out.id)
-								}
+						for tri_out in tri_node.outs {
+							out_node := expand_node(prc, tri_out.id)
+							if out_node.itype == .Phi {
+								append(&trivial_phy_frontier, tri_out.id)
 							}
-
-							_, v := delete_key(&ctx.reverse_cache, trivia)
-							delete_key(&ctx.cache, v)
-
-							rep := tri_node.inps[1]
-							bac.subsume(prc, rep, trivia)
-							if trivia == value do value = rep
-
-							ctx.cache[v] = rep
-							ctx.reverse_cache[rep] = v
 						}
-					}
 
-					bac.unpin(prc, value, no_delete = true)
-
-					if value != 0 && len(sub_frounter) == 0 {
-						bac.subsume(prc, value, op_out.id)
-						break
+						rep := tri_node.inps[1]
+						move_cache_entries(&ctx, trivia, rep)
+						bac.subsume(prc, rep, trivia)
+						if trivia == value do value = rep
 					}
+				}
+
+				bac.unpin(prc, value, no_delete = true)
+
+				if value != 0 && len(sub_frounter) == 0 {
+					bac.subsume(prc, value, load)
+					break
 				}
 			}
 		}
-
-		#partial switch op_node.itype {
-		case .Store, .Set, .Copy:
-			append(&frontier, op_node.inps[1])
-		case .Phi:
-			append(&frontier, ..op_node.inps[1:])
-		case .Mem:
-			append(&frontier, op_node.inps[0])
-		case .Call_End:
-			op_node = expand_node(prc, op_node.inps[0])
-			append(&frontier, op_node.inps[1])
-		case .Entry:
-		case:
-			fmt.panicf("\n%v", op_node)
-		}
 	}
 
 	return
-}
 
-expand_local :: proc(
-	prc: ^bac.Proc,
-	node: Node_ID,
-) -> (
-	local: bac.Expanded_Node,
-	slot: ^bac.Local,
-	addr_id: Node_ID,
-	addr: bac.Expanded_Node,
-	ok: bool,
-) {
-	local = expand_node(prc, node)
-	if local.itype != .Local do return
+	move_cache_entries :: proc(ctx: ^Ctx, from, to: Node_ID) {
+		first, found := ctx.reverse_cache[from]
+		if !found do return
+		delete_key(&ctx.reverse_cache, from)
 
-	slot = bac.get_extra(prc, local, Local)
+		last := &first
+		for link := &first; link != nil; link = link.next {
+			ctx.cache[link.key] = to
+			last = link
+		}
+		if head, ok := ctx.reverse_cache[to]; ok {
+			last.next = new(Cache_Link)
+			last.next^ = head
+		}
+		ctx.reverse_cache[to] = first
+	}
 
-	assert(len(local.outs) == 1)
-	addr_id = local.outs[0].id
-	addr = expand_node(prc, addr_id)
-	ok = true
+	// TODO: actually use this elsewhere, brah
+	expand_local :: proc(
+		prc: ^bac.Proc,
+		node: Node_ID,
+	) -> (
+		local: bac.Expanded_Node,
+		slot: ^bac.Local,
+		addr_id: Node_ID,
+		addr: bac.Expanded_Node,
+		ok: bool,
+	) {
+		local = expand_node(prc, node)
+		if local.itype != .Local do return
 
-	return
+		slot = bac.get_extra(prc, local, Local)
+
+		assert(len(local.outs) == 1)
+		addr_id = local.outs[0].id
+		addr = expand_node(prc, addr_id)
+		ok = true
+
+		return
+	}
 }

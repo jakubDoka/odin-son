@@ -2,6 +2,7 @@ package bac_ssa
 
 import bac ".."
 import "../../utils/arna"
+import "../../utils/bit_arr"
 import "../../utils/fmt"
 import "core:slice"
 
@@ -158,6 +159,8 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 					}
 				}
 			}
+
+			optimized = true
 		} else if !failed_parallel {
 			var_count += 1
 
@@ -247,6 +250,7 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 	}
 
 	frontier: [dynamic]Node_ID
+	visited := bit_arr.init(prc.gvn)
 	sub_frounter: [dynamic]Sub_Frame
 	trivial_phy_frontier: [dynamic]Node_ID
 
@@ -263,22 +267,21 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 	for op in pop_safe(&frontier) {
 		op_node := expand_node(prc, op)
 
+		if !bit_arr.set(visited, op_node.gvn) do continue
+
 		#reverse for op_out in op_node.outs {
 			out_node := expand_node(prc, op_out.id)
-			var := ctx.nodes[out_node.gvn]
+			var, _ := slice.get(ctx.nodes, int(out_node.gvn))
 
 			if var.id != 0 && !var.is_thread && out_node.itype == .Load {
-				fmt.eprintln(out_node)
 				sub_node := op_node
 				for {
 					sub_var := ctx.nodes[sub_node.gvn]
 					sub_id := bac.get_node_id(prc, sub_node)
 					key := Cache_Key {
-						var = sub_var.id,
+						var = var.id,
 						on  = sub_id,
 					}
-
-					fmt.eprintln(sub_var, var, sub_node)
 
 					value: Node_ID
 					#partial switch sub_node.itype {
@@ -286,10 +289,13 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 						if sub_var == var {
 							value = sub_node.inps[3]
 						}
+						fallthrough
+					case .Set, .Copy:
 						sub_node = expand_node(prc, sub_node.inps[1])
 					case .Phi:
 						_, slot, _, _ := map_entry(&ctx.cache, key)
 						value = slot^
+						// TODO: this most likely failes due to reverse_cache reuse
 						expand_node(prc, value)
 						if value == 0 {
 							slot^ = bac.add_raw(
@@ -326,15 +332,12 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 
 							if len(new.inps) < len(cur.inps) {
 								sub_node = expand_node(prc, cur.inps[len(new.inps)])
-								fmt.println("next", sub_node)
 								append(&sub_frounter, frame)
 								break
 							}
 
 							new.itype = .Phi
 							value = bac.intern(prc, frame.new_phy, subsume_on_hit = true)
-
-							fmt.eprintln("interned", get_node(prc, value))
 
 							append(&trivial_phy_frontier, value)
 
@@ -387,6 +390,21 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 					}
 				}
 			}
+		}
+
+		#partial switch op_node.itype {
+		case .Store, .Set, .Copy:
+			append(&frontier, op_node.inps[1])
+		case .Phi:
+			append(&frontier, ..op_node.inps[1:])
+		case .Mem:
+			append(&frontier, op_node.inps[0])
+		case .Call_End:
+			op_node = expand_node(prc, op_node.inps[0])
+			append(&frontier, op_node.inps[1])
+		case .Entry:
+		case:
+			fmt.panicf("\n%v", op_node)
 		}
 	}
 

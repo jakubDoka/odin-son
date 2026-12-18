@@ -74,6 +74,7 @@ unsafe extern "C" {
     pub fn bac_inline_stencil(r#prc: *mut Proc, r#call: Node_ID, r#from: Stencil);
     pub fn bac_loopopt(r#prc: *mut Proc) -> bool;
     pub fn bac_memopt(r#prc: *mut Proc) -> bool;
+    pub fn bac_memopt2(r#prc: *mut Proc) -> bool;
     pub fn bac_schedule_graph(
         r#prc: *mut Proc,
         r#gs: *mut Schedule,
@@ -483,7 +484,7 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 184)]
+    #[abi(size = 200)]
     pub struct Proc {
         #[abi(offset = 0)] pub r#node_spec: *mut Node_Spec,
         #[abi(offset = 8)] pub r#preserved: Proc_preserved,
@@ -496,8 +497,9 @@ crate::abi_struct! {
         #[abi(offset = 64)] pub r#meta: Proc_Meta,
         #[abi(offset = 160)] pub r#dont_intern: bool,
         #[abi(offset = 161)] pub r#dont_delete: bool,
-        #[abi(offset = 162)] pub r#computed_passes: Proc_computed_passes,
-        #[abi(offset = 168)] pub r#lattices: Slice<Lattice>,
+        #[abi(offset = 168)] pub r#deferred: *mut DynamicArray<Node_ID>,
+        #[abi(offset = 176)] pub r#computed_passes: Proc_computed_passes,
+        #[abi(offset = 184)] pub r#lattices: Slice<Lattice>,
     }
 }
 pub type arna_Temps = [arna_Allocator; 2];
@@ -597,13 +599,14 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 88)]
+    #[abi(size = 96)]
     pub struct Regalloc {
         #[abi(offset = 0)] pub r#spec: *mut Regalloc_Spec,
         #[abi(offset = 8)] pub r#cc: *mut Call_Conv,
         #[abi(offset = 16)] pub r#rms: RM_Interner,
         #[abi(offset = 56)] pub r#param_specs: Slice<Param_Spec>,
         #[abi(offset = 72)] pub r#cc_table: Slice<Call_Conv>,
+        #[abi(offset = 88)] pub r#min_mask_len: u32,
     }
 }
 crate::abi_enum! {
@@ -1360,35 +1363,10 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(4))]
-    #[abi(size = 4)]
+    #[abi(size = 8)]
     pub struct Node_Output {
-        #[abi(offset = 0)] pub bytes: [u8; 4],
-    }
-}
-impl Node_Output {
-    pub fn r#id(self) -> u64 {
-        let mut b = [0; 8];
-        b[..4].copy_from_slice(&self.bytes);
-        (u64::from_le_bytes(b) >> 0) & 4194303
-    }
-    pub fn set_id(&mut self, value: u64) {
-        assert!(value <= 4194303);
-        let mut b = [0; 8];
-        b[..4].copy_from_slice(&self.bytes);
-        let bits = (u64::from_le_bytes(b) & !(4194303u64 << 0)) | (value << 0);
-        self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
-    }
-    pub fn r#idx(self) -> u64 {
-        let mut b = [0; 8];
-        b[..4].copy_from_slice(&self.bytes);
-        (u64::from_le_bytes(b) >> 22) & 1023
-    }
-    pub fn set_idx(&mut self, value: u64) {
-        assert!(value <= 1023);
-        let mut b = [0; 8];
-        b[..4].copy_from_slice(&self.bytes);
-        let bits = (u64::from_le_bytes(b) & !(1023u64 << 22)) | (value << 22);
-        self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
+        #[abi(offset = 0)] pub r#id: Node_ID,
+        #[abi(offset = 4)] pub r#field_1: Node_Output_field_1,
     }
 }
 crate::abi_enum! {
@@ -1786,6 +1764,28 @@ impl Node_spec_meta {
         b[..2].copy_from_slice(&self.bytes);
         let bits = (u64::from_le_bytes(b) & !(7u64 << 9)) | (value << 9);
         self.bytes.copy_from_slice(&bits.to_le_bytes()[..2]);
+    }
+}
+crate::abi_struct! {
+    #[derive(AbiStruct)]
+    #[repr(C, align(4))]
+    #[abi(size = 4)]
+    pub struct Node_Output_field_1 {
+        #[abi(offset = 0)] pub bytes: [u8; 4],
+    }
+}
+impl Node_Output_field_1 {
+    pub fn r#idx(self) -> u64 {
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        (u64::from_le_bytes(b) >> 0) & 4294967295
+    }
+    pub fn set_idx(&mut self, value: u64) {
+        assert!(value <= 4294967295);
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        let bits = (u64::from_le_bytes(b) & !(4294967295u64 << 0)) | (value << 0);
+        self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
     }
 }
 pub type Sccp_Compute_Fn = *mut core::ffi::c_void;

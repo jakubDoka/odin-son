@@ -35,7 +35,7 @@ opt :: proc(ctx: bac.Peep_Ctx) {
 		when DEBUG_OPT do fmt.println("peeps:", dirty_lat)
 		dirty_widen := bac.widen(ctx)
 		when DEBUG_OPT do fmt.println("widen:", dirty_widen)
-		dirty_mem := memopt(ctx)
+		dirty_mem := memopt2(ctx)
 		when DEBUG_OPT do fmt.println("mem:", dirty_lat)
 
 		dirty = dirty_peep | dirty_mem
@@ -56,7 +56,7 @@ opt :: proc(ctx: bac.Peep_Ctx) {
 		when DEBUG_OPT do fmt.println("peeps:", dirty_peep)
 		dirty_widen := bac.widen(ctx)
 		when DEBUG_OPT do fmt.println("widen:", dirty_widen)
-		dirty_mem := memopt(ctx)
+		dirty_mem := memopt2(ctx)
 		when DEBUG_OPT do fmt.println("mem:", dirty_mem)
 		dirty = dirty_lat | dirty_peep | dirty_mem | dirty_loop
 	}
@@ -788,7 +788,13 @@ inline_graph :: proc(prc: ^bac.Proc, call: Node_ID, from: ^bac.Proc) {
 
 	bac.verify(prc)
 
-	local_addr :: proc(prc: ^bac.Proc, local: Node_ID) -> (addr: Node_ID, ok: bool) {
+	local_addr :: proc(
+		prc: ^bac.Proc,
+		local: Node_ID,
+	) -> (
+		addr: Node_ID,
+		ok: bool,
+	) {
 		for out in bac.get_outputs(prc, local) {
 			if get_node(prc, out.id).itype != .Local_Addr do continue
 			assert(!ok)

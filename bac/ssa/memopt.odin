@@ -680,12 +680,21 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 
 								// NOTE: a slot only written inside the loop has no phi yet but
 								// still changes across iterations
-								if loop.scope[j] != {} && !bnode.is_loop && loop.scope[j] != bnode^ {
+								if loop.scope[j] != {} &&
+								   !bnode.is_loop &&
+								   loop.scope[j] != bnode^ {
 									entry := get_scope_value(ctx, loop.scope, j)
 									enode := expand_node(ctx, entry)
-									if (btype(enode) != .Lazy_Phi || enode.inps[0] != loop.loop_node) &&
+									if (btype(enode) != .Lazy_Phi ||
+										   enode.inps[0] != loop.loop_node) &&
 									   entry != bnode.node {
-										phi := add_lazy_phi(ctx, "srlphi", enode.dt, loop.loop_node, entry)
+										phi := add_lazy_phi(
+											ctx,
+											"srlphi",
+											enode.dt,
+											loop.loop_node,
+											entry,
+										)
 										loop.scope[j] = Value_Entry(phi)
 									}
 								}

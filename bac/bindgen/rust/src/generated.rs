@@ -52,6 +52,10 @@ impl Proc<'_> {
         let result = unsafe { sys::bac_memopt(self.raw_ptr()) };
         result
     }
+    pub unsafe fn r#memopt2(&self) -> bool {
+        let result = unsafe { sys::bac_memopt2(self.raw_ptr()) };
+        result
+    }
     pub unsafe fn r#add_always(&self, r#name: &str, r#inputs: &[NodeId]) -> NodeId {
         let result = unsafe {
             sys::bac_add_always(
@@ -789,6 +793,10 @@ impl Builder<'_> {
     }
     pub fn r#memopt(&self) -> bool {
         let result = unsafe { self.proc.r#memopt() };
+        result
+    }
+    pub fn r#memopt2(&self) -> bool {
+        let result = unsafe { self.proc.r#memopt2() };
         result
     }
     pub fn r#add_always(&self, r#name: &'static str, r#inputs: &[&Node]) -> &Node {

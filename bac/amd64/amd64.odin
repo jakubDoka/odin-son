@@ -532,7 +532,7 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 		}
 	case .Simd_Reduce_Add_Bisect:
 		inp := expand_node(ctx, node.inps[0])
-		assert(inp.dt == .V128)
+		fmt.assertf(inp.dt == .V128, "%v %v", node, inp)
 
 		#partial switch node.lane {
 		case .I8:

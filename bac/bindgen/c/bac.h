@@ -506,8 +506,10 @@ struct bac_Dbg_Data_Def {
 	bac_Node_ID node;
 };
 struct bac_Node_Output {
-	bac_u32 id : 22;
-	bac_u32 idx : 10;
+	bac_Node_ID id;
+	struct {
+		bac_u32 idx : 32;
+	} _0;
 };
 struct bac_RM_Intern_Idx {
 	bac_u16 index : 12;
@@ -651,7 +653,7 @@ struct Slice_Of_bac_Param_Spec {
 	bac_int len;
 };
 struct bac_Call {
-	bac_Cfg _0;
+	bac_Cfg _1;
 	struct {
 		bac_u32 ccid : 26;
 		bac_u32 ret_count : 4;
@@ -697,7 +699,7 @@ struct bac_Reloc {
 		bac_u32 size : 2;
 		bac_u32 scale_pow : 2;
 		bac_u32 id : 26;
-	} _1;
+	} _2;
 };
 struct bac_Stats {
 	bac_Efficiency_Stat efficiency[20];
@@ -772,8 +774,8 @@ struct bac_Regalloc_Node_Meta {
 	Slice_Of_bac_RM_Intern_Idx masks;
 	Slice_Of_bac_i64 clobbers;
 	bac_RM_Intern_Idx out;
-	bac_i8 in_place_slot;
-	bac_u8 input_start;
+	bac_i32 in_place_slot;
+	bac_u16 input_start;
 	bac_u8 width;
 };
 struct bac_Regalloc_Output {
@@ -865,6 +867,7 @@ struct bac_Regalloc {
 	bac_RM_Interner rms;
 	Slice_Of_bac_Param_Spec param_specs;
 	Slice_Of_bac_Call_Conv cc_table;
+	bac_u32 min_mask_len;
 };
 struct bac_Basic_Block {
 	bac_Node_ID head;
@@ -984,6 +987,7 @@ struct bac_Proc {
 	bac_Proc_Meta meta;
 	_Bool dont_intern;
 	_Bool dont_delete;
+	Dyn_Arr_Of_bac_Node_ID *deferred;
 	bac_Bs_Pass computed_passes;
 	Slice_Of_bac_Lattice lattices;
 };
@@ -1093,6 +1097,12 @@ extern _Bool bac_loopopt(bac_Proc *prc);
 /// Pass complexity scales with the amount of locals in the function and memory
 /// ops they have.
 extern _Bool bac_memopt(bac_Proc *prc);
+/// Pass will rename scalar local variables to registers and also pull
+/// non-escaping local variables that are too big to a separate memory threads.
+/// It's a good idea to run this in combination of `apply_peeps` to termination.
+/// Pass complexity scales with the amount of locals in the function and memory
+/// ops they have.
+extern _Bool bac_memopt2(bac_Proc *prc);
 /// The function initialzes `gs` with the graph schedule. This is a
 /// sidestructure that is trivial to invalidate. It supports 2 modes:
 /// - regalloc - slow and full schedule, it is required for regalloc to work

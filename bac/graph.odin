@@ -1626,6 +1626,10 @@ Offset_Iter :: struct {
 	out_idx: int,
 }
 
+offset_iter :: #force_inline proc(curr: Node_ID) -> Offset_Iter {
+	return {curr = curr}
+}
+
 offset_iter_next :: proc(
 	ctx: ^Proc,
 	iter: ^Offset_Iter,
@@ -1779,7 +1783,7 @@ interner_find :: proc(
 }
 
 @(require_results)
-intern :: proc(prc: ^Proc, id: Node_ID) -> Node_ID {
+intern :: proc(prc: ^Proc, id: Node_ID, subsume_on_hit := false) -> Node_ID {
 	if !has_flag(prc, id, .Interned) || prc.dont_intern {
 		return id
 	}
@@ -1787,7 +1791,13 @@ intern :: proc(prc: ^Proc, id: Node_ID) -> Node_ID {
 	iview := interner_zip(prc)
 
 	idx, hash, _ := interner_find(prc, id, 0)
-	if idx >= 0 do return iview.id[idx]
+	if idx >= 0 {
+		ex_id := iview.id[idx]
+		if subsume_on_hit {
+			subsume(prc, ex_id, id)
+		}
+		return ex_id
+	}
 
 	if len(iview) == prc.interner.len {
 		new_cap := len(iview) * 2 + size_of(Intern_Vec)
@@ -1909,7 +1919,7 @@ subsume :: proc(prc: ^Proc, with: Node_ID, target: Node_ID) {
 		return
 	}
 
-	wnode.stable_id = tnode.stable_id
+	//wnode.stable_id = tnode.stable_id
 
 	assert(with != target)
 
@@ -2195,10 +2205,30 @@ get_node :: #force_inline proc(prc: ^Proc, id: Node_ID) -> ^Node {
 	return id == 0 ? &NIL_NODE : node
 }
 
+node_dt :: #force_inline proc(prc: ^Proc, id: Node_ID) -> Node_Datatype {
+	return get_node(prc, id).dt
+}
+
+node_gvn :: #force_inline proc(prc: ^Proc, id: Node_ID) -> u32 {
+	return get_node(prc, id).gvn
+}
+
 Expanded_Node :: struct {
 	using node: ^Node,
 	inps:       []Node_ID,
 	outs:       []Node_Output,
+}
+
+try_expand_node :: proc(
+	prc: ^Proc,
+	id: Node_ID,
+) -> (
+	Expanded_Node,
+	bool,
+) #optional_ok {
+	node := get_node(prc, id)
+	return {node, get_inputs(prc, node), get_outputs(prc, node)},
+		node.rtype != DEAD_NODE_KIND
 }
 
 @(tag = "api")

@@ -206,6 +206,16 @@ bac_memopt :: proc "c" (
 }
 
 @(export)
+bac_memopt2 :: proc "c" (
+	prc: ^bac.Proc,
+) -> (
+	bool,
+) {
+	context = {}
+	return bac_ssa.memopt2(prc)
+}
+
+@(export)
 bac_schedule_graph :: proc "c" (
 	prc: ^bac.Proc,
 	gs: ^bac.Schedule,

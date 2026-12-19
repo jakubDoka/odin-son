@@ -628,14 +628,19 @@ peep :: proc(
 			// NOTE: dropping an input of a dead cycle can delete this region
 			if get_node(ctx, id).rtype == bac.DEAD_NODE_KIND do return
 
-			for out in node.outs {
-				onode := expand_node(ctx, out.id)
-				if onode.itype == .Phi {
+			// NOTE: trimming a phi can delete or merge its siblings (phi cycles),
+			// which reorders the outputs, so rescan after each trim
+			trim: for {
+				for out in bac.get_outputs(ctx, id) {
+					onode := expand_node(ctx, out.id)
+					if onode.itype != .Phi || len(onode.inps) == len(node.inps) + 1 do continue
 					ordered_remove(ctx, &onode, i + 1)
 					bac.worklist_add(ctx, ctx.worklist, out.id)
+					if get_node(ctx, id).rtype == bac.DEAD_NODE_KIND do return
+					continue trim
 				}
+				break
 			}
-			if get_node(ctx, id).rtype == bac.DEAD_NODE_KIND do return
 		}
 
 		cursor := 0
@@ -854,6 +859,10 @@ peep :: proc(
 		    cursor != 0 && fuel > 0;
 		    cursor, prev_cursor = bac.get_idom(ctx, cursor), cursor {
 			fuel -= 1
+
+			// NOTE: collapsing any node of the walked chain can bring a dominating If
+			// within the fuel or past a Region, the condition trigger alone misses that
+			bac.peep_ctx_add_trigger(ctx, cursor, id)
 
 			pcnode := expand_node(ctx, prev_cursor)
 			cnode := expand_node(ctx, cursor)
@@ -1111,6 +1120,10 @@ peep :: proc(
 			}
 		}
 	case .Store:
+		// NOTE: memopt2 forwards poison for memory nothing stored to, such as the
+		// padding a struct copy reads; keeping the old contents is as good a value
+		if get_node(ctx, node.inps[3]).itype == .Poison do return node.inps[1]
+
 		coalesce_stores: {
 			SIZE_LIMIT :: 8
 			fuel := SIZE_LIMIT

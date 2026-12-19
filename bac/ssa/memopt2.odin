@@ -241,14 +241,14 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 				case:
 					fmt.panicf("%v", op_node)
 				}
+			}
 
-				if already_loose {
-					iter := bac.offset_iter(addr_id)
-					for op in bac.offset_iter_next(prc, &iter) {
-						ctx.nodes[bac.node_gvn(prc, op.id)] = {}
-					}
-					var_count -= 1
+			if already_loose {
+				iter := bac.offset_iter(addr_id)
+				for op in bac.offset_iter_next(prc, &iter) {
+					ctx.nodes[bac.node_gvn(prc, op.id)] = {}
 				}
+				var_count -= 1
 			}
 		}
 	}
@@ -263,11 +263,21 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 	sub_frounter: [dynamic]Sub_Frame
 	trivial_phy_frontier: [dynamic]Node_ID
 
+	// NOTE: removing a trivial phi can merge `value` into a twin recursively,
+	// the scope input follows the merge where a pinned id would go stale
+	hold: Node_ID
+	if optimized {
+		hold = add_scope(prc, "m2hold", prc.entry)
+		bac.pin(prc, hold)
+		bac.connect(prc, hold, 0)
+	}
+
 	for load in rename_loads {
 		out_node := expand_node(prc, load)
 		var, _ := slice.get(ctx.nodes, int(out_node.gvn))
 
-		if var.id != 0 && !var.is_thread {
+		{
+			fmt.assertf(var.id != 0 && !var.is_thread, "%v", out_node)
 			sub_node := expand_node(prc, out_node.inps[1])
 			for {
 				sub_var := ctx.nodes[sub_node.gvn]
@@ -288,11 +298,12 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 					sub_node = expand_node(prc, sub_node.inps[1])
 				case .Phi:
 					value = ctx.cache[key]
-					if value != 0 {
-						// NOTE: this can still trigger since subsume can merge nodes
-						// recursively, some node can be deleted and we don't track that
-						expand_node(prc, value)
-					} else {
+					// NOTE: subsume can merge nodes recursively, so a cached phi can be gone
+					// into its twin; building it again interns into that same twin
+					if value != 0 && get_node(prc, value).rtype == bac.DEAD_NODE_KIND {
+						value = 0
+					}
+					if value == 0 {
 						phi := bac.add_raw(
 							prc,
 							"m2rph",
@@ -345,7 +356,8 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 					}
 				}
 
-				bac.pin(prc, value)
+				bac.add_output(prc, value, hold, 1)
+				bac.get_inputs(prc, hold)[1] = value
 
 				for trivia in pop_safe(&trivial_phy_frontier) {
 					tri_node := bac.try_expand_node(prc, trivia) or_continue
@@ -364,11 +376,12 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 						rep := tri_node.inps[1]
 						move_cache_entries(&ctx, trivia, rep)
 						bac.subsume(prc, rep, trivia)
-						if trivia == value do value = rep
 					}
 				}
 
-				bac.unpin(prc, value, no_delete = true)
+				value = bac.get_inputs(prc, hold)[1]
+				bac.remove_output(prc, value, {id = hold, idx = 1}, no_delete = true)
+				bac.get_inputs(prc, hold)[1] = 0
 
 				if value != 0 && len(sub_frounter) == 0 {
 					bac.subsume(prc, value, load)
@@ -377,6 +390,8 @@ memopt2 :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 			}
 		}
 	}
+
+	if optimized do bac.unpin(prc, hold)
 
 	return
 

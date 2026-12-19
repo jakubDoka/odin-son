@@ -848,6 +848,9 @@ inline_graph :: proc(prc: ^bac.Proc, call: Node_ID, from: ^bac.Proc) {
 				for lout in onode.outs {
 					lonode := expand_node(ctx.from, lout.id)
 					if lonode.itype == .Phi {
+						// NOTE: a phi whose only users sit behind its own backedge or past the
+						// loop exit was not reached yet, eg. `p, q = q, p * q + 1`
+						clone_node(ctx, lout.id)
 						clone_node(ctx, lonode.inps[2])
 						lproj := ctx.projection[lonode.gvn]
 						lpnode := get_node(ctx.prc, lproj)

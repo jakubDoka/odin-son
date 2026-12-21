@@ -87,24 +87,24 @@ membership:
     movz x2, #1
     uxtb w1, w1
     uxtb w1, w1
-    movz x3, #0
     uxtb w0, w0
     lsr w0, w0, w1
-    movz x4, #0
-    movz x5, #32
-    cmp w1, w5
-    csel w0, w0, w4, cc
+    movz x3, #0
+    movz x4, #32
+    cmp w1, w4
+    csel w0, w0, w3, cc
     uxtb w0, w0
     uxtb w0, w0
     movz x1, #1
     and w0, w0, w1
     uxtb w0, w0
-    uxtb w0, w0
-    cmp w0, w4
-    csel x1, x2, x3, ne
+    movz x1, #0
+    cmp w0, #0
+    csel x1, x2, x1, ne
     movz x2, #2
     orr x2, x2, x1
-    cmp w0, w4
+    uxtb w0, w0
+    cmp w0, w3
     csel x0, x2, x1, eq
     ret
 invert:
@@ -133,8 +133,8 @@ main:
     movz x0, #17
     bl 0xfffffe3c
     mov x19, x0
-    movz x1, #8
     movz x0, #0
+    movz x1, #8
     bl 0xfffffe3c
     mov x20, x0
     movz x1, #17
@@ -312,10 +312,9 @@ compare:
     csel x0, x2, x3, ne
     ret
 membership:
-    movz x5, #1
+    movz x4, #1
     uxtb w1, w1
     uxtb w2, w1
-    movz x4, #0
     uxtb w0, w0
     lsr w1, w0, w2
     movz x3, #0
@@ -327,13 +326,14 @@ membership:
     movz x0, #1
     and w0, w1, w0
     uxtb w0, w0
-    uxtb w2, w0
-    cmp w2, w3
-    csel x1, x5, x4, ne
-    movz x0, #2
-    orr x0, x0, x1
-    cmp w2, w3
-    csel x0, x0, x1, eq
+    movz x1, #0
+    cmp w0, #0
+    csel x2, x4, x1, ne
+    movz x1, #2
+    orr x1, x1, x2
+    uxtb w0, w0
+    cmp w0, w3
+    csel x0, x1, x2, eq
     ret
 invert:
     uxtb w0, w0
@@ -361,8 +361,8 @@ main:
     movz x0, #17
     bl 0xfffffe3c
     mov x29, x0
-    movz x1, #8
     movz x0, #0
+    movz x1, #8
     bl 0xfffffe3c
     mov x28, x0
     movz x1, #17
@@ -534,24 +534,24 @@ membership:
     movz x2, #1
     uxtb w1, w1
     uxtb w1, w1
-    movz x3, #0
     uxtb w0, w0
     lsr w0, w0, w1
-    movz x4, #0
-    movz x5, #32
-    cmp w1, w5
-    csel w0, w0, w4, cc
+    movz x3, #0
+    movz x4, #32
+    cmp w1, w4
+    csel w0, w0, w3, cc
     uxtb w0, w0
     uxtb w0, w0
     movz x1, #1
     and w0, w0, w1
     uxtb w0, w0
-    uxtb w0, w0
-    cmp w0, w4
-    csel x1, x2, x3, ne
+    movz x1, #0
+    cmp w0, #0
+    csel x1, x2, x1, ne
     movz x2, #2
     orr x2, x2, x1
-    cmp w0, w4
+    uxtb w0, w0
+    cmp w0, w3
     csel x0, x2, x1, eq
     ret
 invert:
@@ -577,8 +577,8 @@ main:
     movz x0, #17
     bl 0xfffffe6c
     mov x19, x0
-    movz x1, #8
     movz x0, #0
+    movz x1, #8
     bl 0xfffffe6c
     mov x20, x0
     movz x1, #17
@@ -747,10 +747,9 @@ compare:
     csel x0, x1, x2, ne
     ret
 membership:
-    movz x5, #1
+    movz x4, #1
     uxtb w1, w1
     uxtb w2, w1
-    movz x4, #0
     uxtb w0, w0
     lsr w1, w0, w2
     movz x3, #0
@@ -762,13 +761,14 @@ membership:
     movz x0, #1
     and w0, w1, w0
     uxtb w0, w0
-    uxtb w2, w0
-    cmp w2, w3
-    csel x1, x5, x4, ne
-    movz x0, #2
-    orr x0, x0, x1
-    cmp w2, w3
-    csel x0, x0, x1, eq
+    movz x1, #0
+    cmp w0, #0
+    csel x2, x4, x1, ne
+    movz x1, #2
+    orr x1, x1, x2
+    uxtb w0, w0
+    cmp w0, w3
+    csel x0, x1, x2, eq
     ret
 invert:
     uxtb w1, w0
@@ -793,8 +793,8 @@ main:
     movz x0, #17
     bl 0xfffffe6c
     mov x29, x0
-    movz x1, #8
     movz x0, #0
+    movz x1, #8
     bl 0xfffffe6c
     mov x28, x0
     movz x1, #17
@@ -963,10 +963,9 @@ compare:
     csel x0, x1, x2, ne
     ret
 membership:
-    movz x5, #1
+    movz x4, #1
     uxtb w1, w1
     uxtb w2, w1
-    movz x4, #0
     uxtb w0, w0
     lsr w1, w0, w2
     movz x3, #0
@@ -978,13 +977,14 @@ membership:
     movz x0, #1
     and w0, w1, w0
     uxtb w0, w0
-    uxtb w2, w0
-    cmp w2, w3
-    csel x1, x5, x4, ne
-    movz x0, #2
-    orr x0, x0, x1
-    cmp w2, w3
-    csel x0, x0, x1, eq
+    movz x1, #0
+    cmp w0, #0
+    csel x2, x4, x1, ne
+    movz x1, #2
+    orr x1, x1, x2
+    uxtb w0, w0
+    cmp w0, w3
+    csel x0, x1, x2, eq
     ret
 invert:
     uxtb w1, w0
@@ -1009,8 +1009,8 @@ main:
     movz x0, #17
     bl 0xfffffe6c
     mov x29, x0
-    movz x1, #8
     movz x0, #0
+    movz x1, #8
     bl 0xfffffe6c
     mov x28, x0
     movz x1, #17
@@ -1179,10 +1179,9 @@ compare:
     csel x0, x1, x2, ne
     ret
 membership:
-    movz x5, #1
+    movz x4, #1
     uxtb w1, w1
     uxtb w2, w1
-    movz x4, #0
     uxtb w0, w0
     lsr w1, w0, w2
     movz x3, #0
@@ -1194,13 +1193,14 @@ membership:
     movz x0, #1
     and w0, w1, w0
     uxtb w0, w0
-    uxtb w2, w0
-    cmp w2, w3
-    csel x1, x5, x4, ne
-    movz x0, #2
-    orr x0, x0, x1
-    cmp w2, w3
-    csel x0, x0, x1, eq
+    movz x1, #0
+    cmp w0, #0
+    csel x2, x4, x1, ne
+    movz x1, #2
+    orr x1, x1, x2
+    uxtb w0, w0
+    cmp w0, w3
+    csel x0, x1, x2, eq
     ret
 main:
     sub sp, sp, #80
@@ -1217,8 +1217,8 @@ main:
     movz x0, #17
     bl 0xfffffe80
     mov x26, x0
-    movz x1, #8
     movz x0, #0
+    movz x1, #8
     bl 0xfffffe80
     mov x25, x0
     movz x1, #17

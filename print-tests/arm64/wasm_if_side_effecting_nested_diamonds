@@ -18,8 +18,9 @@ choose:
     mov x0, x19
     movz x1, #1
     and x0, x0, x1
-    cmp x0, x20
-    b.ne 0x80
+    uxtb w0, w0
+    cmp w0, #0
+    b.ne 0x84
     movz x1, #5
     add x0, sp, #32
     bl 0xffffffe8
@@ -27,11 +28,11 @@ choose:
     movz x1, #4
     and x0, x0, x1
     cmp x0, x20
-    b.ne 0x64
+    b.ne 0x68
     movz x1, #7
     add x0, sp, #32
     bl 0xffffffe8
-    b 0x70
+    b 0x74
 2:
     movz x1, #6
     add x0, sp, #32
@@ -49,11 +50,11 @@ choose:
     movz x1, #2
     and x0, x0, x1
     cmp x0, x20
-    b.ne 0xb0
+    b.ne 0xb4
     movz x1, #3
     add x0, sp, #32
     bl 0xffffffe8
-    b 0xbc
+    b 0xc0
 5:
     add x0, sp, #32
     movz x1, #2
@@ -83,7 +84,7 @@ main:
     str x24, [xzr, #40]
     stp x29, x30, [xzr, #48]
     movz x19, #1
-    adr x0, 0xe5c
+    adr x0, 0xe58
     ldr x0, [x0]
     sub x0, x0, x19
     movz x20, #8
@@ -98,16 +99,15 @@ main:
     add x0, x0, x19
     mov x24, x0
     cmp x24, x20
-    b.ge 0x80
+    b.ge 2
     mov x0, x24
-    bl 0xffffff10
+    bl 0xffffff0c
     madd x3, x22, x23, xzr
     add x0, x3, x0
     and x0, x0, x21
     mov x1, x24
     mov x2, x0
     b 0x48
-10:
     mov x0, x23
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
@@ -137,19 +137,20 @@ choose:
     add x0, sp, #32
     str x20, [x0]
     and x0, x19, x1
-    cmp x0, x20
-    b.ne 0x78
+    uxtb w0, w0
+    cmp w0, #0
+    b.ne 0x7c
     movz x1, #5
     add x0, sp, #32
     bl 0xffffffe8
     movz x0, #4
     and x0, x19, x0
     cmp x0, x20
-    b.ne 0x5c
+    b.ne 0x60
     movz x1, #7
     add x0, sp, #32
     bl 0xffffffe8
-    b 0x68
+    b 0x6c
 2:
     movz x1, #6
     add x0, sp, #32
@@ -158,18 +159,18 @@ choose:
     movz x1, #8
     add x0, sp, #32
     bl 0xffffffe8
-    b 0xb4
+    b 0xb8
 4:
     add x0, sp, #32
     bl 0xffffffe8
     movz x1, #2
     and x0, x19, x1
     cmp x0, x20
-    b.ne 0xa0
+    b.ne 0xa4
     movz x1, #3
     add x0, sp, #32
     bl 0xffffffe8
-    b 0xa8
+    b 0xac
 5:
     add x0, sp, #32
     bl 0xffffffe8
@@ -198,7 +199,7 @@ main:
     str x24, [xzr, #40]
     stp x29, x30, [xzr, #48]
     movz x22, #1
-    adr x0, 0xe8c
+    adr x0, 0xe88
     ldr x0, [x0]
     sub x0, x0, x22
     movz x20, #8
@@ -212,7 +213,7 @@ main:
     cmp x24, x20
     b.ge 0x70
     mov x0, x24
-    bl 0xffffff24
+    bl 0xffffff20
     madd x1, x21, x23, xzr
     add x0, x1, x0
     and x23, x0, x19
@@ -249,8 +250,9 @@ choose:
     mov x0, x19
     movz x1, #1
     and x0, x0, x1
-    cmp x0, x20
-    b.ne 0x80
+    uxtb w0, w0
+    cmp w0, #0
+    b.ne 0x84
     movz x1, #5
     add x0, sp, #32
     bl 0xffffffe8
@@ -258,11 +260,11 @@ choose:
     movz x1, #4
     and x0, x0, x1
     cmp x0, x20
-    b.ne 0x64
+    b.ne 0x68
     movz x1, #7
     add x0, sp, #32
     bl 0xffffffe8
-    b 0x70
+    b 0x74
 2:
     movz x1, #6
     add x0, sp, #32
@@ -280,11 +282,11 @@ choose:
     movz x1, #2
     and x0, x0, x1
     cmp x0, x20
-    b.ne 0xb0
+    b.ne 0xb4
     movz x1, #3
     add x0, sp, #32
     bl 0xffffffe8
-    b 0xbc
+    b 0xc0
 5:
     add x0, sp, #32
     movz x1, #2
@@ -314,7 +316,7 @@ main:
     str x24, [xzr, #40]
     stp x29, x30, [xzr, #48]
     movz x19, #1
-    adr x0, 0xe5c
+    adr x0, 0xe58
     ldr x0, [x0]
     sub x0, x0, x19
     movz x20, #8
@@ -329,16 +331,15 @@ main:
     add x0, x0, x19
     mov x24, x0
     cmp x24, x20
-    b.ge 0x80
+    b.ge 2
     mov x0, x24
-    bl 0xffffff10
+    bl 0xffffff0c
     madd x3, x22, x23, xzr
     add x0, x3, x0
     and x0, x0, x21
     mov x1, x24
     mov x2, x0
     b 0x48
-10:
     mov x0, x23
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
@@ -368,19 +369,20 @@ choose:
     add x0, sp, #32
     str x20, [x0]
     and x0, x19, x1
-    cmp x0, x20
-    b.ne 0x78
+    uxtb w0, w0
+    cmp w0, #0
+    b.ne 0x7c
     movz x1, #5
     add x0, sp, #32
     bl 0xffffffe8
     movz x0, #4
     and x0, x19, x0
     cmp x0, x20
-    b.ne 0x5c
+    b.ne 0x60
     movz x1, #7
     add x0, sp, #32
     bl 0xffffffe8
-    b 0x68
+    b 0x6c
 2:
     movz x1, #6
     add x0, sp, #32
@@ -389,18 +391,18 @@ choose:
     movz x1, #8
     add x0, sp, #32
     bl 0xffffffe8
-    b 0xb4
+    b 0xb8
 4:
     add x0, sp, #32
     bl 0xffffffe8
     movz x1, #2
     and x0, x19, x1
     cmp x0, x20
-    b.ne 0xa0
+    b.ne 0xa4
     movz x1, #3
     add x0, sp, #32
     bl 0xffffffe8
-    b 0xa8
+    b 0xac
 5:
     add x0, sp, #32
     bl 0xffffffe8
@@ -429,7 +431,7 @@ main:
     str x24, [xzr, #40]
     stp x29, x30, [xzr, #48]
     movz x22, #1
-    adr x0, 0xe8c
+    adr x0, 0xe88
     ldr x0, [x0]
     sub x0, x0, x22
     movz x20, #8
@@ -443,7 +445,7 @@ main:
     cmp x24, x20
     b.ge 0x70
     mov x0, x24
-    bl 0xffffff24
+    bl 0xffffff20
     madd x1, x21, x23, xzr
     add x0, x1, x0
     and x23, x0, x19
@@ -479,19 +481,20 @@ choose:
     add x0, sp, #32
     str x20, [x0]
     and x0, x19, x1
-    cmp x0, x20
-    b.ne 0x78
+    uxtb w0, w0
+    cmp w0, #0
+    b.ne 0x7c
     movz x1, #5
     add x0, sp, #32
     bl 0xffffffe8
     movz x0, #4
     and x0, x19, x0
     cmp x0, x20
-    b.ne 0x5c
+    b.ne 0x60
     movz x1, #7
     add x0, sp, #32
     bl 0xffffffe8
-    b 0x68
+    b 0x6c
 2:
     movz x1, #6
     add x0, sp, #32
@@ -500,18 +503,18 @@ choose:
     movz x1, #8
     add x0, sp, #32
     bl 0xffffffe8
-    b 0xb4
+    b 0xb8
 4:
     add x0, sp, #32
     bl 0xffffffe8
     movz x1, #2
     and x0, x19, x1
     cmp x0, x20
-    b.ne 0xa0
+    b.ne 0xa4
     movz x1, #3
     add x0, sp, #32
     bl 0xffffffe8
-    b 0xa8
+    b 0xac
 5:
     add x0, sp, #32
     bl 0xffffffe8
@@ -543,7 +546,7 @@ main:
     stp x29, x30, [xzr, #64]
     movz x23, #1
     movz x22, #8
-    adr x0, 0xe8c
+    adr x0, 0xe88
     ldr x0, [x0]
     sub x2, x0, x23
     add x0, x2, x23
@@ -560,7 +563,7 @@ main:
     add x0, x25, x23
     mov x24, x0
     mov x0, x24
-    bl 0xffffff24
+    bl 0xffffff20
     madd x1, x26, x19, xzr
     add x0, x1, x0
     and x0, x0, x21
@@ -593,7 +596,7 @@ step:
     str x1, [x0]
     ret
 main:
-    sub sp, sp, #64
+    sub sp, sp, #80
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -616,17 +619,17 @@ main:
     mov x22, x2
 2:
     mov x23, x1
-    add x1, sp, #56
+    add x1, sp, #64
     movz x0, #0
     str x0, [x1]
     movz x0, #1
     add x19, x0, x22
     movz x0, #1
-    and x1, x0, x19
-    movz x0, #0
-    cmp x1, x0
+    and x0, x0, x19
+    uxtb w0, w0
+    cmp w0, #0
     b.ne 0xcc
-    add x0, sp, #56
+    add x0, sp, #64
     movz x1, #5
     bl 0xffffffe8
     movz x0, #4
@@ -634,46 +637,46 @@ main:
     movz x0, #0
     cmp x1, x0
     b.ne 0xb0
-    add x0, sp, #56
+    add x0, sp, #64
     movz x1, #7
     bl 0xffffffe8
     b 0xbc
 3:
-    add x0, sp, #56
+    add x0, sp, #64
     movz x1, #6
     bl 0xffffffe8
 4:
     movz x1, #8
-    add x0, sp, #56
+    add x0, sp, #64
     bl 0xffffffe8
     b 6
 5:
     movz x1, #1
-    add x0, sp, #56
+    add x0, sp, #64
     bl 0xffffffe8
     movz x0, #2
     and x1, x0, x19
     movz x0, #0
     cmp x1, x0
     b.ne 0xfc
-    add x0, sp, #56
+    add x0, sp, #64
     movz x1, #3
     bl 0xffffffe8
     b 0x108
 6:
-    add x0, sp, #56
+    add x0, sp, #64
     movz x1, #2
     bl 0xffffffe8
 7:
-    add x0, sp, #56
+    add x0, sp, #64
     movz x1, #4
     bl 0xffffffe8
 8:
-    add x0, sp, #56
+    add x0, sp, #64
     movz x1, #9
     bl 0xffffffe8
     madd x1, x23, x20, xzr
-    add x0, sp, #56
+    add x0, sp, #64
     ldr x0, [x0]
     add x0, x1, x0
     and x0, x0, x21
@@ -694,5 +697,5 @@ main:
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
     ldp x29, x30, [xzr, #40]
-    add sp, sp, #64
+    add sp, sp, #80
     ret

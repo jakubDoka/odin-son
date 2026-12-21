@@ -186,34 +186,28 @@ pick:
 main:
     push rbx
     push rbp
-    push r12
-    sub rsp, 0x10
+    sub rsp, 8
+    mov.w [rsp], 0x705
     mov dil, 4
     call pick
-    mov r12, rax
-    mov.w [rsp], 0x705
-    movzx.b eax, [rsp]
-    mov rbp, rax
-    mov rdi, rbp
-    call pick
     mov rbx, rax
+    movzx.b edi, [rsp]
+    call pick
+    mov rbp, rax
     xor edi, edi
     call pick
-    mov rcx, rax
-    movzx.b esi, [rsp + 0x1]
-    mov rax, r12
-    add rax, rbx
-    add rax, rcx
-    mov rcx, rax
-    add rcx, 0x3000
-    add rax, 0x1000
-    cmp bpl, 4
-    cmovne rax, rcx
-    add rsi, 5
-    lea rax, [rax + rsi + 0x4000]
+    add rbx, rbp
+    add rbx, rax
+    mov rax, rbx
+    add rax, 0x3000
+    add rbx, 0x1000
+    cmp.b [rsp], 4
+    cmovne rbx, rax
+    movzx.b eax, [rsp + 0x1]
+    add rax, 5
+    lea rax, [rbx + rax + 0x4000]
     add rax, 0x48002
-    add rsp, 0x10
-    pop r12
+    add rsp, 8
     pop rbp
     pop rbx
     ret

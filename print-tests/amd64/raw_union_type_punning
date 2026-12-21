@@ -11,15 +11,15 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    movss.d xmm0, [rip + 0xf1a]
+    movss.d xmm0, [rip + 0xf17]
     call to_bits
     mov rbx, rax
-    movss.d xmm0, [rip + 0xf0d]
+    movss.d xmm0, [rip + 0xf0a]
     call to_bits
     mov rbp, rax
     mov rdi, 0x40400000
     call from_bits
-    movsd.q xmm1, [rip + 0xef4]
+    movsd.q xmm1, [rip + 0xef1]
     movsd.q [rsp], xmm1
     cmp.d [rsp + 0x4], 0x3ff00000
     sete al
@@ -50,7 +50,7 @@ main:
     cmove rbx, rdx
     mov rdx, rbx
     add rdx, 4
-    ucomiss.d xmm0, [rip + 0xe5e]
+    ucomiss.d xmm0, [rip + 0xe5b]
     jp 5
     cmove rbx, rdx
 5:
@@ -73,7 +73,7 @@ main:
     cmove rax, rcx
     mov rcx, rax
     add rcx, 0x40
-    ucomisd.q xmm1, [rip + 0xdf9]
+    ucomisd.q xmm1, [rip + 0xdf6]
     jp 6
     cmove rax, rcx
 6:
@@ -94,15 +94,15 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    movss.d xmm0, [rip + 0xf37]
+    movss.d xmm0, [rip + 0xf3a]
     call to_bits
     mov rbp, rax
-    movss.d xmm0, [rip + 0xf2a]
+    movss.d xmm0, [rip + 0xf2d]
     call to_bits
     mov rbx, rax
     mov rdi, 0x40400000
     call from_bits
-    movsd.q xmm1, [rip + 0xf11]
+    movsd.q xmm1, [rip + 0xf14]
     movsd.q [rsp], xmm1
     cmp.d [rsp + 0x4], 0x3ff00000
     sete r9b
@@ -133,7 +133,7 @@ main:
     cmove rsi, rdi
     mov rcx, rsi
     add rcx, 4
-    ucomiss.d xmm0, [rip + 0xe7b]
+    ucomiss.d xmm0, [rip + 0xe7e]
     jp 5
     cmove rsi, rcx
 5:
@@ -154,7 +154,7 @@ main:
     cmove rdx, rsi
     mov rcx, rdx
     add rcx, 0x40
-    ucomisd.q xmm1, [rip + 0xe1c]
+    ucomisd.q xmm1, [rip + 0xe1f]
     mov rax, rdx
     jp 6
     cmove rax, rcx
@@ -176,15 +176,15 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    movss.d xmm0, [rip + 0xf1a]
+    movss.d xmm0, [rip + 0xf17]
     call to_bits
     mov rbx, rax
-    movss.d xmm0, [rip + 0xf0d]
+    movss.d xmm0, [rip + 0xf0a]
     call to_bits
     mov rbp, rax
     mov rdi, 0x40400000
     call from_bits
-    movsd.q xmm1, [rip + 0xef4]
+    movsd.q xmm1, [rip + 0xef1]
     movsd.q [rsp], xmm1
     cmp.d [rsp + 0x4], 0x3ff00000
     sete al
@@ -215,7 +215,7 @@ main:
     cmove rbx, rdx
     mov rdx, rbx
     add rdx, 4
-    ucomiss.d xmm0, [rip + 0xe5e]
+    ucomiss.d xmm0, [rip + 0xe5b]
     jp 5
     cmove rbx, rdx
 5:
@@ -238,7 +238,7 @@ main:
     cmove rax, rcx
     mov rcx, rax
     add rcx, 0x40
-    ucomisd.q xmm1, [rip + 0xdf9]
+    ucomisd.q xmm1, [rip + 0xdf6]
     jp 6
     cmove rax, rcx
 6:
@@ -259,15 +259,15 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    movss.d xmm0, [rip + 0xf37]
+    movss.d xmm0, [rip + 0xf3a]
     call to_bits
     mov rbp, rax
-    movss.d xmm0, [rip + 0xf2a]
+    movss.d xmm0, [rip + 0xf2d]
     call to_bits
     mov rbx, rax
     mov rdi, 0x40400000
     call from_bits
-    movsd.q xmm1, [rip + 0xf11]
+    movsd.q xmm1, [rip + 0xf14]
     movsd.q [rsp], xmm1
     cmp.d [rsp + 0x4], 0x3ff00000
     sete r9b
@@ -298,7 +298,7 @@ main:
     cmove rsi, rdi
     mov rcx, rsi
     add rcx, 4
-    ucomiss.d xmm0, [rip + 0xe7b]
+    ucomiss.d xmm0, [rip + 0xe7e]
     jp 5
     cmove rsi, rcx
 5:
@@ -319,7 +319,7 @@ main:
     cmove rdx, rsi
     mov rcx, rdx
     add rcx, 0x40
-    ucomisd.q xmm1, [rip + 0xe1c]
+    ucomisd.q xmm1, [rip + 0xe1f]
     mov rax, rdx
     jp 6
     cmove rax, rcx
@@ -330,24 +330,26 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 to_bits:
-    movd eax, xmm0
+    movss.d [rsp - 0x8], xmm0
+    mov.d eax, [rsp - 0x8]
     ret
 from_bits:
-    movd xmm0, edi
+    mov.d [rsp - 0x8], edi
+    movss.d xmm0, [rsp - 0x8]
     ret
 main:
     push rbx
     push rbp
     sub rsp, 8
-    movss.d xmm0, [rip + 0xf45]
+    movss.d xmm0, [rip + 0xf3a]
     call to_bits
     mov rbp, rax
-    movss.d xmm0, [rip + 0xf38]
+    movss.d xmm0, [rip + 0xf2d]
     call to_bits
     mov rbx, rax
     mov rdi, 0x40400000
     call from_bits
-    movsd.q xmm1, [rip + 0xf1f]
+    movsd.q xmm1, [rip + 0xf14]
     movsd.q [rsp], xmm1
     cmp.d [rsp + 0x4], 0x3ff00000
     sete r9b
@@ -378,7 +380,7 @@ main:
     cmove rsi, rdi
     mov rcx, rsi
     add rcx, 4
-    ucomiss.d xmm0, [rip + 0xe89]
+    ucomiss.d xmm0, [rip + 0xe7e]
     jp 5
     cmove rsi, rcx
 5:
@@ -399,7 +401,7 @@ main:
     cmove rdx, rsi
     mov rcx, rdx
     add rcx, 0x40
-    ucomisd.q xmm1, [rip + 0xe2a]
+    ucomisd.q xmm1, [rip + 0xe1f]
     mov rax, rdx
     jp 6
     cmove rax, rcx
@@ -410,43 +412,68 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    movsd.q xmm0, [rip + 0xf59]
-    movsd.q [rsp - 0x8], xmm0
-    cmp.d [rsp - 0x4], 0x3ff00000
-    sete dil
-    movzx edi, dil
-    test dil, dil
+    movss.d xmm0, [rip + 0xf5c]
+    movss.d [rsp - 0x8], xmm0
+    mov.d r10d, [rsp - 0x8]
+    movss.d xmm0, [rip + 0xf4b]
+    movss.d [rsp - 0xc], xmm0
+    mov.d r9d, [rsp - 0xc]
+    mov.d [rsp - 0x10], 0x40400000
+    movss.d xmm1, [rsp - 0x10]
+    movsd.q xmm0, [rip + 0xf2a]
+    movsd.q [rsp - 0x18], xmm0
+    cmp.d [rsp - 0x14], 0x3ff00000
+    sete r8b
+    movzx r8d, r8b
+    test r8b, r8b
     jne 1
     jmp 2
 1:
-    cmp.d [rsp - 0x8], 0
-    sete dil
-    movzx edi, dil
+    cmp.d [rsp - 0x18], 0
+    sete r8b
+    movzx r8d, r8b
 2:
-    mov.q rdx, [rsp - 0x8]
-    mov rcx, 0x13
-    mov.d [rsp - 0x8], 1
-    mov.q rsi, [rsp - 0x8]
-    movabs rax, -0x4000000000000000
-    mov.q [rsp - 0x8], rax
-    movsd.q xmm0, [rsp - 0x8]
-    movabs rax, 0x3ff0000000000000
-    cmp rdx, rax
-    mov rax, 0xb
-    cmove rax, rcx
-    mov rcx, rax
-    add rcx, 0x10
-    test dil, dil
-    cmovne rax, rcx
-    mov rdx, rax
-    add rdx, 0x20
-    movabs rcx, 0x3ff0000000000001
-    cmp rsi, rcx
-    cmove rax, rdx
-    mov rcx, rax
-    add rcx, 0x40
-    ucomisd.q xmm0, [rip + 0xea3]
+    mov.q rdi, [rsp - 0x18]
+    mov rsi, 1
+    mov.d [rsp - 0x18], 1
+    mov.q rax, [rsp - 0x18]
+    movabs rcx, -0x4000000000000000
+    mov.q [rsp - 0x18], rcx
+    movsd.q xmm0, [rsp - 0x18]
+    xor edx, edx
+    cmp r10d, 0x3f800000
+    cmove rdx, rsi
+    mov rsi, rdx
+    add rsi, 2
+    movabs rcx, 0xc0000000
+    cmp r9d, ecx
+    cmove rdx, rsi
+    mov rcx, rdx
+    add rcx, 4
+    ucomiss.d xmm1, [rip + 0xe90]
     jp 3
-    cmove rax, rcx
+    cmove rdx, rcx
 3:
+    mov rsi, rdx
+    add rsi, 0xc
+    add rdx, 4
+    movabs rcx, 0x3ff0000000000000
+    cmp rdi, rcx
+    cmove rdx, rsi
+    mov rcx, rdx
+    add rcx, 0x10
+    test r8b, r8b
+    cmovne rdx, rcx
+    mov rsi, rdx
+    add rsi, 0x20
+    movabs rcx, 0x3ff0000000000001
+    cmp rax, rcx
+    cmove rdx, rsi
+    mov rcx, rdx
+    add rcx, 0x40
+    ucomisd.q xmm0, [rip + 0xe31]
+    mov rax, rdx
+    jp 4
+    cmove rax, rcx
+4:
     ret

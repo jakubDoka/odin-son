@@ -197,7 +197,7 @@ compute_latices :: proc(
 	}
 
 	if !ODIN_DISABLE_ASSERT {
-		collect_nodes(ctx, ctx.worklist)
+		collect_nodes(ctx, ctx.worklist, renumber = false)
 
 		//slice.reverse(ctx.worklist.data[:ctx.worklist.len])
 

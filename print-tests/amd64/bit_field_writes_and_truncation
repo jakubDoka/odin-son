@@ -10,8 +10,8 @@ main:
     push r12
     push r13
     sub rsp, 0x18
-    mov.d [rsp + 0x2], 0
-    mov.d eax, [rsp + 0x2]
+    mov.d [rsp + 0x8], 0
+    mov.d eax, [rsp + 0x8]
     mov rdi, 0x1f
     mov rsi, -9
     movabs rcx, -0xfffff001
@@ -61,9 +61,6 @@ main:
     shr ecx, 8
     and ecx, 1
     cmp ecx, 0
-    setne cl
-    movzx ecx, cl
-    cmp cl, 0
     sete cl
     movzx ecx, cl
     movzx ecx, cl
@@ -88,11 +85,11 @@ main:
     and ecx, 0xf8
     mov r13, rax
     or r13d, ecx
-    mov.d [rsp + 0x2], r13d
-    lea rdx, [rsp]
+    mov.d [rsp + 0x8], r13d
+    lea rdx, [rsp + 0xc]
     call pair
-    mov.d ecx, [rsp + 0x2]
-    movzx.b edx, [rsp]
+    mov.d ecx, [rsp + 0x8]
+    movzx.b edx, [rsp + 0xc]
     and ecx, -8
     and edx, 7
     or ecx, edx
@@ -103,8 +100,8 @@ main:
     or ecx, eax
     mov eax, ebx
     imul rax, rax, 3
-    mov.d [rsp + 0x2], ecx
-    mov.b [rsp + 0x1], 0
+    mov.d [rsp + 0x8], ecx
+    mov.b [rsp + 0xd], 0
     mov edx, ebp
     xor rax, rdx
     imul rax, rax, 3
@@ -120,7 +117,7 @@ main:
 2:
     cmp rdx, 0x15
     jge 3
-    movzx.b ecx, [rsp + 0x1]
+    movzx.b ecx, [rsp + 0xd]
     mov rbx, rcx
     and bl, -0x10
     and cl, 0xf
@@ -135,7 +132,7 @@ main:
     shl bl, 4
     and bl, -0x10
     or cl, bl
-    mov.b [rsp + 0x1], cl
+    mov.b [rsp + 0xd], cl
     movzx ebx, cl
     add rax, rbx
     sar cl, 4
@@ -144,8 +141,8 @@ main:
     add rax, rcx
     jmp 2
 3:
-    mov.q [rsp + 0x6], 0
-    mov.q rcx, [rsp + 0x6]
+    mov.q [rsp], 0
+    mov.q rcx, [rsp]
     movabs rdx, -0x1fffffff80000001
     movabs rbx, 0x1fffffff80000000
     and rcx, rdx
@@ -167,7 +164,7 @@ main:
     and rdx, rbx
     mov rbx, rsi
     or rbx, rdx
-    mov.q [rsp + 0x6], rbx
+    mov.q [rsp], rbx
     sar rcx, 4
     xor rcx, rax
     mov rax, rcx
@@ -190,8 +187,8 @@ main:
     push r12
     push r13
     sub rsp, 0x18
-    mov.d [rsp + 0x2], 0
-    mov.d edx, [rsp + 0x2]
+    mov.d [rsp + 0x8], 0
+    mov.d edx, [rsp + 0x8]
     mov rdi, 0x1f
     mov rsi, -9
     movabs rax, -0xfffff001
@@ -205,18 +202,18 @@ main:
     or edx, 0xe00
     and edx, eax
     movabs rcx, 0xabcde000
-    mov rbx, rdx
-    or ebx, ecx
-    mov rbp, rbx
-    and ebp, -8
-    or ebp, 7
-    and ebp, -0xf9
-    or ebp, 0x88
-    and ebp, eax
-    or ebp, 0x45678000
-    mov rdx, rbp
+    mov rbp, rdx
+    or ebp, ecx
+    mov rbx, rbp
+    and ebx, -8
+    or ebx, 7
+    and ebx, -0xf9
+    or ebx, 0x88
+    and ebx, eax
+    or ebx, 0x45678000
+    mov rdx, rbx
     and edx, -8
-    mov rcx, rbp
+    mov rcx, rbx
     and ecx, 7
     add cl, 6
     movzx ecx, cl
@@ -240,9 +237,6 @@ main:
     shr ecx, 8
     and ecx, 1
     cmp ecx, 0
-    setne al
-    movzx eax, al
-    cmp al, 0
     sete al
     movzx eax, al
     movzx eax, al
@@ -267,11 +261,11 @@ main:
     and eax, 0xf8
     mov r12, rcx
     or r12d, eax
-    mov.d [rsp + 0x2], r12d
-    lea rdx, [rsp]
+    mov.d [rsp + 0x8], r12d
+    lea rdx, [rsp + 0xc]
     call pair
-    mov.d ecx, [rsp + 0x2]
-    movzx.b edx, [rsp]
+    mov.d ecx, [rsp + 0x8]
+    movzx.b edx, [rsp + 0xc]
     and ecx, -8
     and edx, 7
     or ecx, edx
@@ -280,11 +274,11 @@ main:
     shl eax, 3
     and eax, 0xf8
     or ecx, eax
-    mov eax, ebx
-    imul rdx, rax, 3
-    mov.d [rsp + 0x2], ecx
-    mov.b [rsp + 0x1], 0
     mov eax, ebp
+    imul rdx, rax, 3
+    mov.d [rsp + 0x8], ecx
+    mov.b [rsp + 0xd], 0
+    mov eax, ebx
     xor rdx, rax
     imul rdx, rdx, 3
     mov eax, r13d
@@ -299,7 +293,7 @@ main:
 2:
     cmp rsi, 0x15
     jge 3
-    movzx.b edx, [rsp + 0x1]
+    movzx.b edx, [rsp + 0xd]
     mov rcx, rdx
     and cl, -0x10
     and dl, 0xf
@@ -314,7 +308,7 @@ main:
     shl cl, 4
     and cl, -0x10
     or dl, cl
-    mov.b [rsp + 0x1], dl
+    mov.b [rsp + 0xd], dl
     movzx ecx, dl
     add rax, rcx
     sar dl, 4
@@ -323,8 +317,8 @@ main:
     add rax, rcx
     jmp 2
 3:
-    mov.q [rsp + 0x6], 0
-    mov.q rcx, [rsp + 0x6]
+    mov.q [rsp], 0
+    mov.q rcx, [rsp]
     movabs r8, -0x1fffffff80000001
     movabs rdi, 0x1fffffff80000000
     and rcx, r8
@@ -344,7 +338,7 @@ main:
     shl rsi, 0x1f
     and rsi, rdi
     or rdx, rsi
-    mov.q [rsp + 0x6], rdx
+    mov.q [rsp], rdx
     sar rcx, 4
     xor rcx, rax
     mov rax, rcx
@@ -367,8 +361,8 @@ main:
     push r12
     push r13
     sub rsp, 0x18
-    mov.d [rsp + 0x2], 0
-    mov.d eax, [rsp + 0x2]
+    mov.d [rsp + 0x8], 0
+    mov.d eax, [rsp + 0x8]
     mov rdi, 0x1f
     mov rsi, -9
     movabs rcx, -0xfffff001
@@ -417,9 +411,6 @@ main:
     mov rcx, rdx
     shr ecx, 8
     and ecx, 1
-    cmp ecx, 0
-    setne cl
-    movzx ecx, cl
     cmp cl, 0
     sete cl
     movzx ecx, cl
@@ -445,11 +436,11 @@ main:
     and ecx, 0xf8
     mov r13, rax
     or r13d, ecx
-    mov.d [rsp + 0x2], r13d
-    lea rdx, [rsp]
+    mov.d [rsp + 0x8], r13d
+    lea rdx, [rsp + 0xc]
     call pair
-    mov.d ecx, [rsp + 0x2]
-    movzx.b edx, [rsp]
+    mov.d ecx, [rsp + 0x8]
+    movzx.b edx, [rsp + 0xc]
     and ecx, -8
     and edx, 7
     or ecx, edx
@@ -460,8 +451,8 @@ main:
     or ecx, eax
     mov eax, ebx
     imul rax, rax, 3
-    mov.d [rsp + 0x2], ecx
-    mov.b [rsp + 0x1], 0
+    mov.d [rsp + 0x8], ecx
+    mov.b [rsp + 0xd], 0
     mov edx, ebp
     xor rax, rdx
     imul rax, rax, 3
@@ -477,7 +468,7 @@ main:
 2:
     cmp rdx, 0x15
     jge 3
-    movzx.b ecx, [rsp + 0x1]
+    movzx.b ecx, [rsp + 0xd]
     mov rbx, rcx
     and bl, -0x10
     and cl, 0xf
@@ -492,7 +483,7 @@ main:
     shl bl, 4
     and bl, -0x10
     or cl, bl
-    mov.b [rsp + 0x1], cl
+    mov.b [rsp + 0xd], cl
     movzx ebx, cl
     add rax, rbx
     sar cl, 4
@@ -501,8 +492,8 @@ main:
     add rax, rcx
     jmp 2
 3:
-    mov.q [rsp + 0x6], 0
-    mov.q rcx, [rsp + 0x6]
+    mov.q [rsp], 0
+    mov.q rcx, [rsp]
     movabs rdx, -0x1fffffff80000001
     movabs rbx, 0x1fffffff80000000
     and rcx, rdx
@@ -524,7 +515,7 @@ main:
     and rdx, rbx
     mov rbx, rsi
     or rbx, rdx
-    mov.q [rsp + 0x6], rbx
+    mov.q [rsp], rbx
     sar rcx, 4
     xor rcx, rax
     mov rax, rcx
@@ -547,8 +538,8 @@ main:
     push r12
     push r13
     sub rsp, 0x18
-    mov.d [rsp + 0x2], 0
-    mov.d edx, [rsp + 0x2]
+    mov.d [rsp + 0x8], 0
+    mov.d edx, [rsp + 0x8]
     mov rdi, 0x1f
     mov rsi, -9
     movabs rax, -0xfffff001
@@ -562,18 +553,18 @@ main:
     or edx, 0xe00
     and edx, eax
     movabs rcx, 0xabcde000
-    mov rbx, rdx
-    or ebx, ecx
-    mov rbp, rbx
-    and ebp, -8
-    or ebp, 7
-    and ebp, -0xf9
-    or ebp, 0x88
-    and ebp, eax
-    or ebp, 0x45678000
-    mov rdx, rbp
+    mov rbp, rdx
+    or ebp, ecx
+    mov rbx, rbp
+    and ebx, -8
+    or ebx, 7
+    and ebx, -0xf9
+    or ebx, 0x88
+    and ebx, eax
+    or ebx, 0x45678000
+    mov rdx, rbx
     and edx, -8
-    mov rcx, rbp
+    mov rcx, rbx
     and ecx, 7
     add cl, 6
     movzx ecx, cl
@@ -596,9 +587,7 @@ main:
     and edx, -0x101
     shr ecx, 8
     and ecx, 1
-    cmp ecx, 0
-    setne al
-    movzx eax, al
+    mov rax, rcx
     cmp al, 0
     sete al
     movzx eax, al
@@ -624,11 +613,11 @@ main:
     and eax, 0xf8
     mov r12, rcx
     or r12d, eax
-    mov.d [rsp + 0x2], r12d
-    lea rdx, [rsp]
+    mov.d [rsp + 0x8], r12d
+    lea rdx, [rsp + 0xc]
     call pair
-    mov.d ecx, [rsp + 0x2]
-    movzx.b edx, [rsp]
+    mov.d ecx, [rsp + 0x8]
+    movzx.b edx, [rsp + 0xc]
     and ecx, -8
     and edx, 7
     or ecx, edx
@@ -637,11 +626,11 @@ main:
     shl eax, 3
     and eax, 0xf8
     or ecx, eax
-    mov eax, ebx
-    imul rdx, rax, 3
-    mov.d [rsp + 0x2], ecx
-    mov.b [rsp + 0x1], 0
     mov eax, ebp
+    imul rdx, rax, 3
+    mov.d [rsp + 0x8], ecx
+    mov.b [rsp + 0xd], 0
+    mov eax, ebx
     xor rdx, rax
     imul rdx, rdx, 3
     mov eax, r13d
@@ -656,7 +645,7 @@ main:
 2:
     cmp rsi, 0x15
     jge 3
-    movzx.b edx, [rsp + 0x1]
+    movzx.b edx, [rsp + 0xd]
     mov rcx, rdx
     and cl, -0x10
     and dl, 0xf
@@ -671,7 +660,7 @@ main:
     shl cl, 4
     and cl, -0x10
     or dl, cl
-    mov.b [rsp + 0x1], dl
+    mov.b [rsp + 0xd], dl
     movzx ecx, dl
     add rax, rcx
     sar dl, 4
@@ -680,8 +669,8 @@ main:
     add rax, rcx
     jmp 2
 3:
-    mov.q [rsp + 0x6], 0
-    mov.q rcx, [rsp + 0x6]
+    mov.q [rsp], 0
+    mov.q rcx, [rsp]
     movabs r8, -0x1fffffff80000001
     movabs rdi, 0x1fffffff80000000
     and rcx, r8
@@ -701,7 +690,7 @@ main:
     shl rsi, 0x1f
     and rsi, rdi
     or rdx, rsi
-    mov.q [rsp + 0x6], rdx
+    mov.q [rsp], rdx
     sar rcx, 4
     xor rcx, rax
     mov rax, rcx
@@ -739,20 +728,22 @@ main:
     xor ecx, ecx
     xor eax, eax
 2:
-    mov rdi, rdx
-    imul rdx, rdi, 5
+    mov r8, rdx
+    imul rdx, r8, 5
+    mov rdi, rcx
+    and dil, -0x10
     mov rsi, rcx
-    and sil, -0x10
-    and cl, 0xf
-    add cl, 3
-    and cl, 0xf
-    or sil, cl
-    mov rcx, rsi
-    and cl, 0xf
-    sar sil, 4
-    sub sil, 5
-    shl sil, 4
-    and sil, -0x10
+    and sil, 0xf
+    add sil, 3
+    and sil, 0xf
+    mov rcx, rdi
+    or cl, sil
+    mov rsi, rcx
+    and sil, 0xf
+    sar cl, 4
+    sub cl, 5
+    shl cl, 4
+    and cl, -0x10
     or cl, sil
     movzx esi, cl
     add rdx, rsi
@@ -766,7 +757,7 @@ main:
     mov rax, rsi
     jl 2
     movabs rax, 0x4400000007ffffff
-    xor rax, rdi
+    xor rax, r8
     add rsp, 8
     ret
 =========== OPT LEVEL: aggresive ===========
@@ -775,20 +766,22 @@ main:
     movabs rdx, 0x385316a8c4
     xor eax, eax
 1:
-    mov rdi, rdx
-    imul rdx, rdi, 5
+    mov r8, rdx
+    imul rdx, r8, 5
+    mov rdi, rcx
+    and dil, -0x10
     mov rsi, rcx
-    and sil, -0x10
-    and cl, 0xf
-    add cl, 3
-    and cl, 0xf
-    or sil, cl
-    mov rcx, rsi
-    and cl, 0xf
-    sar sil, 4
-    sub sil, 5
-    shl sil, 4
-    and sil, -0x10
+    and sil, 0xf
+    add sil, 3
+    and sil, 0xf
+    mov rcx, rdi
+    or cl, sil
+    mov rsi, rcx
+    and sil, 0xf
+    sar cl, 4
+    sub cl, 5
+    shl cl, 4
+    and cl, -0x10
     or cl, sil
     movzx esi, cl
     add rdx, rsi
@@ -802,5 +795,5 @@ main:
     mov rax, rsi
     jl 1
     movabs rax, 0x4400000007ffffff
-    xor rax, rdi
+    xor rax, r8
     ret

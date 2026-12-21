@@ -2,7 +2,7 @@ package bac_amd64
 import bac ".."
 Reg_Kind :: bac.Reg_Kind
 Class_Flag :: bac.Class_Flag
-import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/personal/odin/jit/bac/meta2/meta2.odin(122:3)
+import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta2/meta2.odin(122:3)
 
 @(tag = "api", rodata, export, link_name = "bac_amd64_SPEC")SPEC := bac.Node_Spec{
 	datatype_to_reg_kind = {.Void = 0, .Mem = 0, .I8 = 0, .I16 = 0, .I32 = 0, .I64 = 0, .F32 = 1, .F64 = 1, .V128 = 1, .V256 = 1, .V512 = 1},

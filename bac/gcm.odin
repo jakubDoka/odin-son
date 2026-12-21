@@ -149,7 +149,7 @@ schedule_graph :: proc(
 	gs: ^Schedule,
 	purpose: Schedule_Mode,
 	scratch := context.allocator,
-) {
+) -> bool {
 	loop_opt := purpose == .for_loopopt
 	gs^ = {}
 
@@ -159,6 +159,7 @@ schedule_graph :: proc(
 		using prc:  ^Proc,
 		loop_trees: []^Loop_Tree,
 		root:       ^Loop_Tree,
+		open_loops: [dynamic]^Loop_Tree,
 	}
 
 	lctx: Loop_Ctx
@@ -179,6 +180,9 @@ schedule_graph :: proc(
 
 	build_loop_tree(&lctx, prc.entry, lctx.root, !loop_opt, scratch)
 	lctx.root.depth = 0
+
+	// NOTE: no loops, loop opt is useless
+	if cap(lctx.open_loops) == 0 && loop_opt do return false
 
 	tree_depth :: proc(tree: ^Loop_Tree, depht := 0) -> u32 {
 		assert(tree != nil)
@@ -212,12 +216,23 @@ schedule_graph :: proc(
 			tree.depth = 1 + prev_tree.depth
 			tree.infinite = true
 			ctx.loop_trees[node.gvn] = tree
+			append(&ctx.open_loops, tree)
 		}
 
 		deepest: ^Loop_Tree
 		for o in node.outs {
 			if !is_cfg(ctx, o.id) do continue
 			other := build_loop_tree(ctx, o.id, tree, emit_always, scratch)
+
+			// NOTE: the walk keeps an inner loop's tree past its exit, so an exit
+			// to a shallower loop found there also leaves the enclosing open loops
+			if other != nil && other.depth < tree.depth {
+				#reverse for l in ctx.open_loops {
+					if l.depth <= other.depth do break
+					l.parent = select(l.parent, other, true)
+					l.infinite = false
+				}
+			}
 
 			// The other != tree check is not enough, rotated loops cause the
 			// tree to be different from both if branches
@@ -240,6 +255,8 @@ schedule_graph :: proc(
 		}
 
 		if node.itype == .Loop {
+			closed := pop(&ctx.open_loops)
+			assert(closed == tree)
 			tree.depth = 0
 			if tree.parent == nil {
 				assert(tree != ctx.root)
@@ -766,6 +783,8 @@ schedule_graph :: proc(
 		verify_schedule_integrity(prc, gs, ctx.antideps, loop_opt)
 	}
 
+	return true
+
 	schedule_block :: proc(ctx: Ctx, bb: ^Basic_Block) {
 		PUSHED_UP :: bit_set[Node_Type]{.Phi, .Ret, .Param}
 
@@ -812,7 +831,7 @@ schedule_graph :: proc(
 
 				if innode.output_count + ctx.extra_outputs[innode.gvn] == 1 &&
 				   innode.itype not_in PUSHED_UP {
-					pos := slice.linear_search(bb.instrs[:i], inp) or_continue
+					pos := arna.simd_search(bb.instrs[:i], inp) or_continue
 					slice.rotate_left(bb.instrs[pos:i], 1)
 					break
 				}
@@ -829,26 +848,38 @@ schedule_graph :: proc(
 			if phi_count > boundary do break push_down
 
 			for instr in bb.instrs[:phi_count] {
-				inode := expand_node(prc, instr)
-				if inode.dt <= .Mem do continue
-				pos := slice.linear_search(
+				phi := expand_node(prc, instr)
+				if phi.dt <= .Mem do continue
+				pos := arna.simd_search(
 					bb.instrs[phi_count:boundary],
-					inode.inps[2],
+					phi.inps[2],
 				) or_continue
 				pos += phi_count
 
-				next := expand_node(prc, inode.inps[2])
+				next := expand_node(prc, phi.inps[2])
 
 				lowest_schedule := boundary
 				for out in next.outs {
 					if out.id == instr do continue
-					posa := slice.linear_search(
+					posa := arna.simd_search(
 						bb.instrs[pos:lowest_schedule],
 						out.id,
 					) or_continue
 					posa += pos
 					lowest_schedule = min(lowest_schedule, posa)
 				}
+
+				// TODO: skip this if we have no adntideps
+				for other, j in bb.instrs[pos:lowest_schedule] {
+					if arna.simd_containt(
+						ctx.antideps[get_node(prc, other).gvn][:],
+						phi.inps[2],
+					) {
+						lowest_schedule = pos + j
+						break
+					}
+				}
+
 				slice.rotate_left(bb.instrs[pos:lowest_schedule], 1)
 			}
 		}
@@ -913,9 +944,11 @@ verify_schedule_integrity :: proc(
 			nd := expand_node(prc, bb.head)
 			for inp in nd.inps[:len(nd.inps) - int(nd.itype == .Loop)] {
 				if !is_cfg(prc, inp) do continue
+				// NOTE: get_idepth caches and raises max_idepth, so it runs in both builds
+				inp_idepth := get_idepth(prc, inp)
+				head_idepth := get_idepth(prc, bb.head)
 				fmt.assertf(
-					get_idepth(prc, inp) < get_idepth(prc, bb.head) ||
-					expand_node(prc, inp).itype == .Jump,
+					inp_idepth < head_idepth || expand_node(prc, inp).itype == .Jump,
 					"%v %v",
 					expand_node(prc, inp),
 					nd,

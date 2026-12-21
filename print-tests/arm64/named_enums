@@ -16,12 +16,12 @@ pick:
     csel x0, x1, x2, eq
     ret
 main:
-    sub sp, sp, #48
+    sub sp, sp, #64
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     stp x29, x30, [xzr, #24]
-    add x19, sp, #40
+    add x19, sp, #48
     movz x0, #1797
     strh w0, [x19]
     movz x0, #4
@@ -59,7 +59,7 @@ main:
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
     ldp x29, x30, [xzr, #24]
-    add sp, sp, #48
+    add sp, sp, #64
     ret
 =========== OPT LEVEL: none ===========
 pick:
@@ -79,12 +79,12 @@ pick:
     csel x0, x5, x1, eq
     ret
 main:
-    sub sp, sp, #48
+    sub sp, sp, #64
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     stp x29, x30, [xzr, #24]
-    add x19, sp, #40
+    add x19, sp, #48
     movz x0, #1797
     strh w0, [x19]
     movz x0, #4
@@ -122,7 +122,7 @@ main:
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
     ldp x29, x30, [xzr, #24]
-    add sp, sp, #48
+    add sp, sp, #64
     ret
 =========== OPT LEVEL: moderate-quick ===========
 pick:
@@ -142,12 +142,12 @@ pick:
     csel x0, x1, x2, eq
     ret
 main:
-    sub sp, sp, #48
+    sub sp, sp, #64
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     stp x29, x30, [xzr, #24]
-    add x19, sp, #40
+    add x19, sp, #48
     movz x0, #1797
     strh w0, [x19]
     movz x0, #4
@@ -185,7 +185,7 @@ main:
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
     ldp x29, x30, [xzr, #24]
-    add sp, sp, #48
+    add sp, sp, #64
     ret
 =========== OPT LEVEL: moderate ===========
 pick:
@@ -205,12 +205,12 @@ pick:
     csel x0, x5, x1, eq
     ret
 main:
-    sub sp, sp, #48
+    sub sp, sp, #64
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     stp x29, x30, [xzr, #24]
-    add x19, sp, #40
+    add x19, sp, #48
     movz x0, #1797
     strh w0, [x19]
     movz x0, #4
@@ -248,7 +248,7 @@ main:
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
     ldp x29, x30, [xzr, #24]
-    add sp, sp, #48
+    add sp, sp, #64
     ret
 =========== OPT LEVEL: all ===========
 pick:
@@ -272,31 +272,30 @@ main:
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    stp x29, x30, [xzr, #32]
+    stp x29, x30, [xzr, #24]
+    add x19, sp, #48
+    movz x0, #1797
+    strh w0, [x19]
     movz x0, #4
     bl 0xffffffc4
-    mov x20, x0
-    add x22, sp, #48
-    movz x0, #1797
-    strh w0, [x22]
-    ldrb w21, [x22]
-    mov x0, x21
+    mov x21, x0
+    ldrb w0, [x19]
     bl 0xffffffc4
-    mov x19, x0
+    mov x20, x0
     movz x0, #0
     bl 0xffffffc4
-    add x1, x20, x19
-    add x5, x1, x0
-    uxtb w4, w21
-    movz x0, #1
-    add x0, x0, x22
-    ldrb w1, [x0]
+    add x1, x21, x20
+    add x1, x1, x0
+    ldrb w0, [x19]
+    uxtb w4, w0
     movz x0, #12288
-    add x3, x0, x5
-    uxtb w2, w1
+    add x3, x0, x1
+    movz x0, #1
+    add x0, x0, x19
+    ldrb w0, [x0]
+    uxtb w2, w0
     movz x0, #4096
-    add x1, x0, x5
+    add x1, x0, x1
     movz x0, #4
     cmp w4, w0
     csel x1, x3, x1, ne
@@ -311,8 +310,7 @@ main:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldp x29, x30, [xzr, #32]
+    ldp x29, x30, [xzr, #24]
     add sp, sp, #64
     ret
 =========== OPT LEVEL: aggresive ===========

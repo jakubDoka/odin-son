@@ -130,7 +130,13 @@ rust_struct_open :: proc(
 }
 
 rust_struct_field :: proc(f: ^os.File, name, type: string, offset: uintptr) {
-	fmt.fprintfln(f, "        #[abi(offset = %v)] pub %v: %v,", offset, name, type)
+	fmt.fprintfln(
+		f,
+		"        #[abi(offset = %v)] pub %v: %v,",
+		offset,
+		name,
+		type,
+	)
 }
 
 rust_default :: proc(f: ^os.File, name: string, generics := "") {

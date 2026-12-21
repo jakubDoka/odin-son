@@ -197,11 +197,13 @@ Regalloc_Mode :: enum {
 }
 
 Regalloc :: struct {
-	using spec:  ^Regalloc_Spec,
-	using cc:    ^Call_Conv,
-	using rms:   RM_Interner,
-	param_specs: []Param_Spec,
-	cc_table:    []Call_Conv,
+	using spec:   ^Regalloc_Spec,
+	using cc:     ^Call_Conv,
+	using rms:    RM_Interner,
+	param_specs:  []Param_Spec,
+	cc_table:     []Call_Conv,
+	// NOTE: a round that ran out of stack slots asks for wider masks
+	min_mask_len: u32,
 }
 
 ensure_cc :: proc(ra: ^Regalloc, table: []Call_Conv) {
@@ -263,22 +265,44 @@ rm_intern_slice :: proc(
 }
 
 rm_intern_single :: proc(interner: ^RM_Interner, reg: Reg) -> RM_Intern_Idx {
-	buf: [4]i64
 	mask := Reg_Mask {
-		masks      = transmute([^]i64)raw_data(&buf),
+		masks      = raw_data(make([]i64, interner.mask_len / MASK_SIZE)),
 		kind       = reg.kind,
 		bit_length = interner.mask_len,
 	}
 	reg_mask_set(mask, reg.index)
-	idx := rm_intern(interner, mask)
+	return rm_intern(interner, mask)
+}
 
-	if rm_get(interner, idx).masks == mask.masks {
-		interner.slots[idx.kind][idx.index].id = raw_data(
-			slice.clone(buf[:interner.mask_len / MASK_SIZE]),
-		)
+// NOTE: interned indices are already held by the node metas. Stack slots are
+// interchangeable, so a mask admitting every encodable slot admits new ones.
+rm_interner_widen :: proc(ra: ^Regalloc, mask_len: u32) {
+	assert(mask_len % MASK_SIZE == 0 && mask_len > ra.mask_len)
+	fmt.assertf(
+		mask_len <= 1 << 12,
+		"the frame needs more than the %v slots a Reg can index",
+		1 << 12,
+	)
+
+	for slot, kind in ra.slots {
+		for i in 0 ..< ra.lens[kind] {
+			old := Reg_Mask{slot.id[i], Reg_Kind(kind), ra.mask_len}
+			all_slots := true
+			for reg in ra.spill_boundary[kind] ..< int(ra.mask_len) {
+				all_slots &= reg_mask_contains(old, reg)
+			}
+
+			wide := make([]i64, mask_len / MASK_SIZE)
+			copy(wide, old.masks[:ra.mask_len / MASK_SIZE])
+			if all_slots {
+				slice.fill(wide[ra.mask_len / MASK_SIZE:], -1)
+			}
+
+			slot[i] = {rm_hash(wide), raw_data(wide)}
+		}
 	}
 
-	return idx
+	ra.mask_len = mask_len
 }
 
 rm_intern :: proc(interner: ^RM_Interner, mask: Reg_Mask) -> RM_Intern_Idx {
@@ -334,8 +358,8 @@ Regalloc_Node_Meta :: struct {
 	masks:         []RM_Intern_Idx,
 	clobbers:      []i64,
 	out:           RM_Intern_Idx,
-	in_place_slot: i8,
-	input_start:   u8,
+	in_place_slot: i32,
+	input_start:   u16,
 	// NOTE: masks of wide values hold legal base registers, zero means one
 	width:         u8,
 }
@@ -369,7 +393,8 @@ regalloc_collect_meta :: #force_inline proc(
 		for instr in bb.instrs {
 			inode := expand_node(prc, instr)
 			when !ODIN_DISABLE_ASSERT {
-				fmt.assertf(bit_arr.set(seen, inode.gvn), "%v", inode)
+				fresh := bit_arr.set(seen, inode.gvn)
+				fmt.assertf(fresh, "%v", inode)
 			}
 
 			inode.gvn = u32(idx)
@@ -389,10 +414,12 @@ regalloc_collect_meta :: #force_inline proc(
 			slots[inode.gvn].width = max(meta.width, 1)
 			slots[inode.gvn].in_place_slot -= 1
 			if slots[inode.gvn].in_place_slot >= 0 {
-				slots[inode.gvn].in_place_slot += i8(slots[inode.gvn].input_start)
+				slots[inode.gvn].in_place_slot += i32(slots[inode.gvn].input_start)
 			}
 		}
 	}
+
+	if ra.min_mask_len > ra.mask_len do rm_interner_widen(ra, ra.min_mask_len)
 
 	return
 }
@@ -446,6 +473,7 @@ Lrg_Fails :: bit_field u8 {
 	reg_conflict:     bool | 1,
 	self_conflict:    bool | 1,
 	pushed_out:       bool | 1,
+	out_of_slots:     bool | 1,
 }
 
 Lrg :: struct {

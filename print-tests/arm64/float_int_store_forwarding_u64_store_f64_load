@@ -100,7 +100,11 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 from_bits:
-    fmov d0, x0
+    sub sp, sp, #16
+    add x1, sp, #0
+    str x0, [x1]
+    ldr d0, [x1]
+    add sp, sp, #16
     ret
 main:
     sub sp, sp, #16
@@ -109,10 +113,10 @@ main:
     movk x0, #0, lsl #16
     movk x0, #0, lsl #32
     movk x0, #49152, lsl #48
-    bl 0xfffffff8
+    bl 0xffffffe8
     movz x2, #1
     movz x1, #0
-    adr x0, 0xf78
+    adr x0, 0xf68
     ldr d1, [x0]
     fcmp d0, d1
     csel x0, x2, x1, eq
@@ -121,5 +125,19 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    movz x0, #1
+    sub sp, sp, #16
+    movz x3, #1
+    add x2, sp, #0
+    movn x0, #65535
+    movk x0, #0, lsl #16
+    movk x0, #0, lsl #32
+    movk x0, #49152, lsl #48
+    str x0, [x2]
+    movz x1, #0
+    ldr d1, [x2]
+    adr x0, 0xf80
+    ldr d0, [x0]
+    fcmp d1, d0
+    csel x0, x3, x1, eq
+    add sp, sp, #16
     ret

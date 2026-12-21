@@ -381,37 +381,37 @@ main:
     sub rsp, 0x18
     mov r8, 6
     mov r15, 4
-    mov r13, 3
-    mov r12, 2
-    xor ebp, ebp
+    mov r14, 3
+    mov r13, 2
+    xor r12d, r12d
     mov rdi, 7
     mov rax, 1
-    mov r14, 8
-    mov rbx, 5
+    mov rbx, 8
+    mov rbp, 5
 2:
     mov.q [rsp + 0x10], rdi
     mov.q [rsp + 0x8], r8
     mov.q [rsp], rax
-    add rbp, 1
+    add r12, 1
     mov.q rax, [rsp]
-    add rax, rbp
+    add rax, r12
     mov rdi, rax
     call opaque
     mov.q rsi, [rsp]
-    add rsi, r12
+    add rsi, r13
     add rsi, rax
     mov rdx, rsi
-    mov rcx, r14
+    mov rcx, rbx
     add rcx, rdx
     add rcx, rax
-    add r12, r13
-    add r12, rax
-    add r13, r15
+    add r13, r14
     add r13, rax
-    add r15, rbx
+    add r14, r15
+    add r14, rax
+    add r15, rbp
     add r15, rax
     mov.q rdx, [rsp + 0x8]
-    add rdx, rbx
+    add rdx, rbp
     add rdx, rax
     mov.q rdi, [rsp + 0x8]
     mov.q r8, [rsp + 0x10]
@@ -419,18 +419,18 @@ main:
     add rdi, rax
     mov r10, rdi
     mov.q rdi, [rsp + 0x10]
-    add rdi, r14
+    add rdi, rbx
     add rdi, rax
     mov r9, rdi
-    cmp rbp, 5
+    cmp r12, 5
     mov rax, rsi
-    mov r14, rcx
+    mov rbx, rcx
     mov r8, r10
     mov rdi, r9
-    mov rbx, rdx
+    mov rbp, rdx
     jne 2
-    lea rsi, [rsi]
-    imul rax, r13, 3
+    lea rsi, [rsi + r13*2]
+    imul rax, r14, 3
     add rsi, rax
     lea rsi, [rsi + r15*4]
     imul rax, rdx, 5

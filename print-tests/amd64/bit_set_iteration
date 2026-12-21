@@ -1,7 +1,6 @@
 =========== OPT LEVEL: none-quick ===========
 colors:
     push rbx
-    push rbp
     xor eax, eax
     mov rcx, rdi
 1:
@@ -15,13 +14,11 @@ colors:
     tzcnt bx, bx
     add bl, 2
     movzx ebx, bl
-    mov rbp, rcx
-    and bpl, dl
+    and dl, cl
     add rax, rbx
-    mov rcx, rbp
+    mov rcx, rdx
     jmp 1
 2:
-    pop rbp
     pop rbx
     ret
 digits:
@@ -44,7 +41,8 @@ digits:
 5:
     mov rdx, rcx
     sub dl, 1
-    and cl, dl
+    and dl, cl
+    mov rcx, rdx
     jmp 4
 6:
     ret
@@ -52,9 +50,8 @@ around:
     push rbx
     xor eax, eax
     mov rcx, rdi
-8:
     cmp cl, 0
-    je 9
+    je 8
     imul rax, rax, 0x10
     mov rdx, rcx
     sub dl, 1
@@ -64,33 +61,29 @@ around:
     movzx ebx, bx
     add rbx, -2
     add rax, rbx
-    mov rbx, rcx
-    and bl, dl
+    and dl, cl
     add rax, 2
-    mov rcx, rbx
-    jmp 8
-9:
+    mov rcx, rdx
+    jmp -0x47
+8:
     pop rbx
     ret
 huge:
     push rbx
-    push rbp
     xor eax, eax
     mov rcx, rdi
     cmp rcx, 0
-    je 11
+    je 10
     imul rax, rax, 0x40
     mov rdx, rcx
     sub rdx, 1
     mov rbx, rcx
     tzcnt rbx, rbx
-    mov rbp, rcx
-    and rbp, rdx
+    and rdx, rcx
     add rax, rbx
-    mov rcx, rbp
-    jmp -0x37
-11:
-    pop rbp
+    mov rcx, rdx
+    jmp -0x34
+10:
     pop rbx
     ret
 nested:
@@ -98,6 +91,7 @@ nested:
     push rbp
     xor eax, eax
     mov rcx, rdi
+12:
     cmp cl, 0
     je 15
     mov rdx, rcx
@@ -118,16 +112,16 @@ nested:
     movzx edi, dil
     mov r8, rdx
     imul r8, rdi
-    mov rdi, rbx
-    and dil, bpl
+    and bpl, bl
     add rax, r8
-    mov rbx, rdi
+    mov rbx, rbp
     jmp 13
 14:
     mov rdx, rcx
     sub dl, 1
-    and cl, dl
-    jmp -0x76
+    and dl, cl
+    mov rcx, rdx
+    jmp 12
 15:
     pop rbp
     pop rbx
@@ -182,15 +176,16 @@ colors:
     cmp cl, 0
     je 2
     imul rax, rax, 0x10
-    mov rsi, rcx
-    sub sil, 1
     mov rdx, rcx
-    or dx, 0x100
-    tzcnt dx, dx
-    add dl, 2
-    movzx edx, dl
-    and cl, sil
-    add rax, rdx
+    sub dl, 1
+    mov rsi, rcx
+    or si, 0x100
+    tzcnt si, si
+    add sil, 2
+    movzx esi, sil
+    and dl, cl
+    add rax, rsi
+    mov rcx, rdx
     jmp 1
 2:
     ret
@@ -213,8 +208,9 @@ digits:
 4:
     mov rdx, rcx
     sub dl, 1
-    and cl, dl
-    jmp -0x57
+    and dl, cl
+    mov rcx, rdx
+    jmp -0x5a
 5:
     ret
 around:
@@ -223,17 +219,18 @@ around:
     cmp cl, 0
     je 7
     imul rax, rax, 0x10
-    mov rsi, rcx
-    sub sil, 1
     mov rdx, rcx
-    or dx, 0x100
-    tzcnt dx, dx
-    movzx edx, dx
-    add rdx, -2
-    add rax, rdx
-    and cl, sil
+    sub dl, 1
+    mov rsi, rcx
+    or si, 0x100
+    tzcnt si, si
+    movzx esi, si
+    add rsi, -2
+    add rax, rsi
+    and dl, cl
     add rax, 2
-    jmp -0x44
+    mov rcx, rdx
+    jmp -0x47
 7:
     ret
 huge:
@@ -242,13 +239,14 @@ huge:
     cmp rcx, 0
     je 9
     imul rax, rax, 0x40
-    mov rsi, rcx
-    sub rsi, 1
     mov rdx, rcx
-    tzcnt rdx, rdx
-    and rcx, rsi
-    add rax, rdx
-    jmp -0x31
+    sub rdx, 1
+    mov rsi, rcx
+    tzcnt rsi, rsi
+    and rdx, rcx
+    add rax, rsi
+    mov rcx, rdx
+    jmp -0x34
 9:
     ret
 nested:
@@ -265,23 +263,25 @@ nested:
 11:
     cmp dl, 0
     je 12
-    mov r9, rdx
-    sub r9b, 1
     mov rdi, rdx
-    or di, 0x100
-    tzcnt di, di
-    add dil, 2
-    movzx r8d, dil
-    mov rdi, r10
-    imul rdi, r8
-    and dl, r9b
-    add rax, rdi
+    sub dil, 1
+    mov r8, rdx
+    or r8w, 0x100
+    tzcnt r8w, r8w
+    add r8b, 2
+    movzx r9d, r8b
+    mov r8, r10
+    imul r8, r9
+    and dil, dl
+    add rax, r8
+    mov rdx, rdi
     jmp 11
 12:
     mov rdx, rcx
     sub dl, 1
-    and cl, dl
-    jmp -0x70
+    and dl, cl
+    mov rcx, rdx
+    jmp -0x76
 13:
     ret
 main:
@@ -329,7 +329,6 @@ main:
 =========== OPT LEVEL: moderate-quick ===========
 colors:
     push rbx
-    push rbp
     xor eax, eax
     mov rcx, rdi
 1:
@@ -343,13 +342,11 @@ colors:
     tzcnt bx, bx
     add bl, 2
     movzx ebx, bl
-    mov rbp, rcx
-    and bpl, dl
+    and dl, cl
     add rax, rbx
-    mov rcx, rbp
+    mov rcx, rdx
     jmp 1
 2:
-    pop rbp
     pop rbx
     ret
 digits:
@@ -372,7 +369,8 @@ digits:
 5:
     mov rdx, rcx
     sub dl, 1
-    and cl, dl
+    and dl, cl
+    mov rcx, rdx
     jmp 4
 6:
     ret
@@ -380,9 +378,8 @@ around:
     push rbx
     xor eax, eax
     mov rcx, rdi
-8:
     cmp cl, 0
-    je 9
+    je 8
     imul rax, rax, 0x10
     mov rdx, rcx
     sub dl, 1
@@ -392,33 +389,29 @@ around:
     movzx ebx, bx
     add rbx, -2
     add rax, rbx
-    mov rbx, rcx
-    and bl, dl
+    and dl, cl
     add rax, 2
-    mov rcx, rbx
-    jmp 8
-9:
+    mov rcx, rdx
+    jmp -0x47
+8:
     pop rbx
     ret
 huge:
     push rbx
-    push rbp
     xor eax, eax
     mov rcx, rdi
     cmp rcx, 0
-    je 11
+    je 10
     imul rax, rax, 0x40
     mov rdx, rcx
     sub rdx, 1
     mov rbx, rcx
     tzcnt rbx, rbx
-    mov rbp, rcx
-    and rbp, rdx
+    and rdx, rcx
     add rax, rbx
-    mov rcx, rbp
-    jmp -0x37
-11:
-    pop rbp
+    mov rcx, rdx
+    jmp -0x34
+10:
     pop rbx
     ret
 nested:
@@ -426,6 +419,7 @@ nested:
     push rbp
     xor eax, eax
     mov rcx, rdi
+12:
     cmp cl, 0
     je 15
     mov rdx, rcx
@@ -446,16 +440,16 @@ nested:
     movzx edi, dil
     mov r8, rdx
     imul r8, rdi
-    mov rdi, rbx
-    and dil, bpl
+    and bpl, bl
     add rax, r8
-    mov rbx, rdi
+    mov rbx, rbp
     jmp 13
 14:
     mov rdx, rcx
     sub dl, 1
-    and cl, dl
-    jmp -0x76
+    and dl, cl
+    mov rcx, rdx
+    jmp 12
 15:
     pop rbp
     pop rbx
@@ -510,15 +504,16 @@ colors:
     cmp cl, 0
     je 2
     imul rax, rax, 0x10
-    mov rsi, rcx
-    sub sil, 1
     mov rdx, rcx
-    or dx, 0x100
-    tzcnt dx, dx
-    add dl, 2
-    movzx edx, dl
-    and cl, sil
-    add rax, rdx
+    sub dl, 1
+    mov rsi, rcx
+    or si, 0x100
+    tzcnt si, si
+    add sil, 2
+    movzx esi, sil
+    and dl, cl
+    add rax, rsi
+    mov rcx, rdx
     jmp 1
 2:
     ret
@@ -541,8 +536,9 @@ digits:
 4:
     mov rdx, rcx
     sub dl, 1
-    and cl, dl
-    jmp -0x57
+    and dl, cl
+    mov rcx, rdx
+    jmp -0x5a
 5:
     ret
 around:
@@ -551,17 +547,18 @@ around:
     cmp cl, 0
     je 7
     imul rax, rax, 0x10
-    mov rsi, rcx
-    sub sil, 1
     mov rdx, rcx
-    or dx, 0x100
-    tzcnt dx, dx
-    movzx edx, dx
-    add rdx, -2
-    add rax, rdx
-    and cl, sil
+    sub dl, 1
+    mov rsi, rcx
+    or si, 0x100
+    tzcnt si, si
+    movzx esi, si
+    add rsi, -2
+    add rax, rsi
+    and dl, cl
     add rax, 2
-    jmp -0x44
+    mov rcx, rdx
+    jmp -0x47
 7:
     ret
 huge:
@@ -570,13 +567,14 @@ huge:
     cmp rcx, 0
     je 9
     imul rax, rax, 0x40
-    mov rsi, rcx
-    sub rsi, 1
     mov rdx, rcx
-    tzcnt rdx, rdx
-    and rcx, rsi
-    add rax, rdx
-    jmp -0x31
+    sub rdx, 1
+    mov rsi, rcx
+    tzcnt rsi, rsi
+    and rdx, rcx
+    add rax, rsi
+    mov rcx, rdx
+    jmp -0x34
 9:
     ret
 nested:
@@ -593,23 +591,25 @@ nested:
 11:
     cmp dl, 0
     je 12
-    mov r9, rdx
-    sub r9b, 1
     mov rdi, rdx
-    or di, 0x100
-    tzcnt di, di
-    add dil, 2
-    movzx r8d, dil
-    mov rdi, r10
-    imul rdi, r8
-    and dl, r9b
-    add rax, rdi
+    sub dil, 1
+    mov r8, rdx
+    or r8w, 0x100
+    tzcnt r8w, r8w
+    add r8b, 2
+    movzx r9d, r8b
+    mov r8, r10
+    imul r8, r9
+    and dil, dl
+    add rax, r8
+    mov rdx, rdi
     jmp 11
 12:
     mov rdx, rcx
     sub dl, 1
-    and cl, dl
-    jmp -0x70
+    and dl, cl
+    mov rcx, rdx
+    jmp -0x76
 13:
     ret
 main:
@@ -661,16 +661,15 @@ colors:
 1:
     mov rax, rcx
     imul rcx, rax, 0x10
+    mov rsi, rdx
+    sub sil, 1
     mov rdi, rdx
-    sub dil, 1
-    mov rsi, rdx
-    or si, 0x100
-    tzcnt si, si
-    add sil, 2
-    movzx esi, sil
-    add rcx, rsi
-    mov rsi, rdx
-    and sil, dil
+    or di, 0x100
+    tzcnt di, di
+    add dil, 2
+    movzx edi, dil
+    add rcx, rdi
+    and sil, dl
     cmp dl, 0
     mov rdx, rsi
     jne 1
@@ -706,36 +705,34 @@ around:
     xor ecx, ecx
     mov rax, rcx
     imul rcx, rax, 0x10
+    mov rsi, rdx
+    sub sil, 1
     mov rdi, rdx
-    sub dil, 1
-    mov rsi, rdx
-    or si, 0x100
-    tzcnt si, si
-    movzx esi, si
-    add rsi, -2
-    add rcx, rsi
+    or di, 0x100
+    tzcnt di, di
+    movzx edi, di
+    add rdi, -2
+    add rcx, rdi
     add rcx, 2
-    mov rsi, rdx
-    and sil, dil
+    and sil, dl
     cmp dl, 0
     mov rdx, rsi
-    jne -0x48
+    jne -0x45
     ret
 huge:
     mov rdx, rdi
     xor ecx, ecx
     mov rax, rcx
     imul rcx, rax, 0x40
+    mov rsi, rdx
+    sub rsi, 1
     mov rdi, rdx
-    sub rdi, 1
-    mov rsi, rdx
-    tzcnt rsi, rsi
-    add rcx, rsi
-    mov rsi, rdx
-    and rsi, rdi
+    tzcnt rdi, rdi
+    add rcx, rdi
+    and rsi, rdx
     cmp rdx, 0
     mov rdx, rsi
-    jne -0x35
+    jne -0x32
     ret
 nested:
     xor eax, eax
@@ -746,24 +743,23 @@ nested:
     mov rdx, rcx
     or dx, 0x100
     tzcnt dx, dx
-    movzx r11d, dx
-    add r11, 3
+    movzx r10d, dx
+    add r10, 3
     mov rdx, rax
     mov rax, rsi
 10:
-    mov r10, rdx
-    mov r9, rax
-    sub r9b, 1
+    mov r9, rdx
+    mov rdi, rax
+    sub dil, 1
     mov rdx, rax
     or dx, 0x100
     tzcnt dx, dx
     add dl, 2
     movzx edx, dl
-    mov r8, r11
+    mov r8, r10
     imul r8, rdx
-    mov rdi, rax
-    and dil, r9b
-    mov rdx, r10
+    and dil, al
+    mov rdx, r9
     add rdx, r8
     cmp al, 0
     mov rax, rdi
@@ -773,9 +769,9 @@ nested:
     and al, cl
     cmp al, 0
     mov rcx, rax
-    mov rax, r10
+    mov rax, r9
     jne 9
-    mov rax, r10
+    mov rax, r9
 11:
     ret
 main:
@@ -827,16 +823,15 @@ colors:
 1:
     mov rax, rcx
     imul rcx, rax, 0x10
+    mov rsi, rdx
+    sub sil, 1
     mov rdi, rdx
-    sub dil, 1
-    mov rsi, rdx
-    or si, 0x100
-    tzcnt si, si
-    add sil, 2
-    movzx esi, sil
-    add rcx, rsi
-    mov rsi, rdx
-    and sil, dil
+    or di, 0x100
+    tzcnt di, di
+    add dil, 2
+    movzx edi, dil
+    add rcx, rdi
+    and sil, dl
     cmp dl, 0
     mov rdx, rsi
     jne 1
@@ -882,17 +877,16 @@ main:
 7:
     mov rsi, rdx
     imul rdx, rsi, 0x10
+    mov r8, rcx
+    sub r8b, 1
     mov r9, rcx
-    sub r9b, 1
-    mov r8, rcx
-    or r8w, 0x100
-    tzcnt r8w, r8w
-    movzx r8d, r8w
-    add r8, -2
-    add rdx, r8
+    or r9w, 0x100
+    tzcnt r9w, r9w
+    movzx r9d, r9w
+    add r9, -2
+    add rdx, r9
     add rdx, 2
-    mov r8, rcx
-    and r8b, r9b
+    and r8b, cl
     cmp cl, 0
     mov rcx, r8
     jne 7
@@ -901,13 +895,12 @@ main:
 8:
     mov rdx, r8
     imul r8, rdx, 0x40
-    mov r9, rcx
-    tzcnt r9, r9
     mov r10, rcx
-    sub r10, 1
-    add r8, r9
+    tzcnt r10, r10
     mov r9, rcx
-    and r9, r10
+    sub r9, 1
+    add r8, r10
+    and r9, rcx
     cmp rcx, 0
     mov rcx, r9
     jne 8
@@ -933,8 +926,8 @@ main:
     imul rbx, rbp
     mov rbp, rcx
     add rbp, rbx
-    mov rbx, r9
-    and bl, r11b
+    mov rbx, r11
+    and bl, r9b
     cmp r9b, 0
     mov r11, rbp
     mov r9, rbx

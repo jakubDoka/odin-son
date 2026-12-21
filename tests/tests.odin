@@ -14820,6 +14820,60 @@ main :: proc() -> int {
 }
 `, main_())
 }
+@(test) forwarded_union_payload_copy_keeps_the_neighbouring_field :: proc(t: ^testing.T) {
+
+
+
+P :: struct {
+	x: int,
+	y: int,
+}
+
+V :: union {
+	int,
+	P,
+}
+
+Pair :: struct {
+	p:     P,
+	guard: int,
+}
+
+main_ :: proc() -> int {
+	pr: Pair
+	pr.guard = 0x70
+	v: V = P{x = 4, y = 5}
+	pr.p = v.(P)
+	return pr.p.x + pr.p.y + pr.guard
+}
+
+run_test(t, `forwarded_union_payload_copy_keeps_the_neighbouring_field`, `
+package main
+
+P :: struct {
+	x: int,
+	y: int,
+}
+
+V :: union {
+	int,
+	P,
+}
+
+Pair :: struct {
+	p:     P,
+	guard: int,
+}
+
+main :: proc() -> int {
+	pr: Pair
+	pr.guard = 0x70
+	v: V = P{x = 4, y = 5}
+	pr.p = v.(P)
+	return pr.p.x + pr.p.y + pr.guard
+}
+`, main_())
+}
 @(test) union_type_switch_default :: proc(t: ^testing.T) {
 
 
@@ -16092,6 +16146,326 @@ main :: proc() -> int {
 		r = r * 3 + shifts(u64(11936128518282651045), n)
 		r = r * 3 + shifts(i64(-6148914691236517205), n)
 	}
+	return r
+}
+`, main_())
+}
+@(test) division_and_remainder_by_powers_of_two_at_every_width :: proc(t: ^testing.T) {
+
+
+
+opt_level :: "none"
+
+signed :: proc(x: $T) -> int {
+	return(
+		int(x / 2) * 3 +
+		int(x % 2) * 5 +
+		int(x / 8) * 7 +
+		int(x % 8) * 11 +
+		int(x / -4) * 13 +
+		int(x % -4) * 17 \
+	)
+}
+
+unsigned :: proc(x: $T) -> int {
+	return int(x / 2) * 3 + int(x % 2) * 5 + int(x / 16) * 7 + int(x % 16) * 11
+}
+
+main_ :: proc() -> int {
+	// COMPILER BUG: inferred array lengths are rejected by the frontend.
+	// values := [?]i64{...}
+	values := [14]i64{
+		0,
+		1,
+		-1,
+		7,
+		-7,
+		8,
+		-8,
+		0x7f,
+		-0x80,
+		0x7fff,
+		-0x8000,
+		0x7fff_ffff,
+		-0x8000_0000,
+		-0x7fff_ffff_ffff_ffff - 1,
+	}
+	r := 0
+	for v in values {
+		r = r * 3 + signed(i8(v))
+		r = r * 3 + signed(i16(v))
+		r = r * 3 + signed(i32(v))
+		r = r * 3 + signed(i64(v))
+		r = r * 3 + unsigned(u8(v))
+		r = r * 3 + unsigned(u16(v))
+		r = r * 3 + unsigned(u32(v))
+		r = r * 3 + unsigned(u64(v))
+	}
+	return r
+}
+
+run_test(t, `division_and_remainder_by_powers_of_two_at_every_width`, `
+package main
+
+opt_level :: "none"
+
+signed :: proc(x: $T) -> int {
+	return(
+		int(x / 2) * 3 +
+		int(x % 2) * 5 +
+		int(x / 8) * 7 +
+		int(x % 8) * 11 +
+		int(x / -4) * 13 +
+		int(x % -4) * 17 \
+	)
+}
+
+unsigned :: proc(x: $T) -> int {
+	return int(x / 2) * 3 + int(x % 2) * 5 + int(x / 16) * 7 + int(x % 16) * 11
+}
+
+main :: proc() -> int {
+	// COMPILER BUG: inferred array lengths are rejected by the frontend.
+	// values := [?]i64{...}
+	values := [14]i64{
+		0,
+		1,
+		-1,
+		7,
+		-7,
+		8,
+		-8,
+		0x7f,
+		-0x80,
+		0x7fff,
+		-0x8000,
+		0x7fff_ffff,
+		-0x8000_0000,
+		-0x7fff_ffff_ffff_ffff - 1,
+	}
+	r := 0
+	for v in values {
+		r = r * 3 + signed(i8(v))
+		r = r * 3 + signed(i16(v))
+		r = r * 3 + signed(i32(v))
+		r = r * 3 + signed(i64(v))
+		r = r * 3 + unsigned(u8(v))
+		r = r * 3 + unsigned(u16(v))
+		r = r * 3 + unsigned(u32(v))
+		r = r * 3 + unsigned(u64(v))
+	}
+	return r
+}
+`, main_())
+}
+@(test) boolean_chains_test_the_comparison_directly :: proc(t: ^testing.T) {
+
+
+
+opt_level :: "none"
+
+chain :: proc(a, b: int, p: ^bool) -> int {
+	r := 0
+	if a < b && b != 7 do r += 1
+	if !(a == b) do r += 2
+	if p^ && a > 3 do r += 4
+	c := a < b
+	d := !c
+	if d == false do r += 8
+	if (a > 0) == (b > 0) do r += 16
+	if (a != 0) != c do r += 32
+	if c && !(b == 3) || a == 5 do r += 64
+	return r
+}
+
+main_ :: proc() -> int {
+	t := true
+	f := false
+	r := 0
+	// COMPILER BUG: on wasm the inner backedge re-enters the outer loop and
+	// reruns the inner initializer, so nested loops never terminate.
+	// for a := -2; a <= 8; a += 1 {
+	// 	for b := -2; b <= 8; b += 1 {
+	for k := 0; k < 121; k += 1 {
+		a := k / 11 - 2
+		b := k % 11 - 2
+		r = r * 7 + chain(a, b, &t)
+		r = r * 7 + chain(a, b, &f)
+	}
+	return r
+}
+
+run_test(t, `boolean_chains_test_the_comparison_directly`, `
+package main
+
+opt_level :: "none"
+
+chain :: proc(a, b: int, p: ^bool) -> int {
+	r := 0
+	if a < b && b != 7 do r += 1
+	if !(a == b) do r += 2
+	if p^ && a > 3 do r += 4
+	c := a < b
+	d := !c
+	if d == false do r += 8
+	if (a > 0) == (b > 0) do r += 16
+	if (a != 0) != c do r += 32
+	if c && !(b == 3) || a == 5 do r += 64
+	return r
+}
+
+main :: proc() -> int {
+	t := true
+	f := false
+	r := 0
+	// COMPILER BUG: on wasm the inner backedge re-enters the outer loop and
+	// reruns the inner initializer, so nested loops never terminate.
+	// for a := -2; a <= 8; a += 1 {
+	// 	for b := -2; b <= 8; b += 1 {
+	for k := 0; k < 121; k += 1 {
+		a := k / 11 - 2
+		b := k % 11 - 2
+		r = r * 7 + chain(a, b, &t)
+		r = r * 7 + chain(a, b, &f)
+	}
+	return r
+}
+`, main_())
+}
+@(test) byte_lane_equality_masks_and_their_lowest_bits :: proc(t: ^testing.T) {
+
+
+
+opt_level :: "none"
+
+V :: #simd[16]u8
+
+// COMPILER BUG: a #simd parameter passed by value crashes the argument lowering.
+// bits :: proc(h: V, n: u8) -> int {
+bits :: proc(hp: ^V, n: u8) -> int {
+	h := hp^
+	mask := intrinsics.simd_lanes_eq(h, V(n))
+	// COMPILER BUG: arm64 has no lowering for extracting the most significant bits.
+	// msbs := int(transmute(u16)intrinsics.simd_extract_msbs(mask))
+	return int(transmute(u16)intrinsics.simd_extract_lsbs(mask))
+}
+
+// COMPILER BUG: nested loops never terminate on wasm, so the lanes are walked
+// the way bac's simd_iter_next does it, in a single loop.
+// for h, i in hs {
+// 	m := transmute(u16)intrinsics.simd_extract_lsbs(intrinsics.simd_lanes_eq(h, V(n)))
+// 	for m != 0 {
+first_lanes :: proc(hs: []V, n: u8) -> int {
+	r := 0
+	i := 0
+	m: u16 = 0
+	for {
+		if m != 0 {
+			r = r * 31 + (i - 1) * 16 + int(intrinsics.count_trailing_zeros(m))
+			m &= m - 1
+		} else if i < len(hs) {
+			m = transmute(u16)intrinsics.simd_extract_lsbs(intrinsics.simd_lanes_eq(hs[i], V(n)))
+			i += 1
+		} else {
+			break
+		}
+	}
+	return r
+}
+
+main_ :: proc() -> int {
+	bytes := [4][16]u8{
+		{7, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15},
+		{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 7},
+		{7, 7, 0x80, 7, 0xff, 7, 6, 7, 0x87, 9, 7, 11, 12, 7, 14, 7},
+		{0, 1, 2, 3, 4, 5, 6, 0x80, 8, 9, 10, 11, 12, 13, 14, 0xff},
+	}
+	hs: [4]V
+	for i := 0; i < 4; i += 1 {
+		hs[i] = transmute(V)bytes[i]
+	}
+	needles := [5]u8{7, 0x80, 0xff, 0, 200}
+	r := 0
+	for k := 0; k < 20; k += 1 {
+		r = r * 5 + bits(&hs[k / 5], needles[k % 5])
+	}
+	// COMPILER BUG: inlining first_lanes into a loop nests the loops again.
+	// for n in needles {
+	// 	r = r * 5 + first_lanes(hs[:], n)
+	// }
+	r = r * 5 + first_lanes(hs[:], 7)
+	r = r * 5 + first_lanes(hs[:], 0x80)
+	r = r * 5 + first_lanes(hs[:], 0xff)
+	r = r * 5 + first_lanes(hs[:], 0)
+	r = r * 5 + first_lanes(hs[:], 200)
+	return r
+}
+
+run_test(t, `byte_lane_equality_masks_and_their_lowest_bits`, `
+package main
+
+opt_level :: "none"
+
+V :: #simd[16]u8
+
+// COMPILER BUG: a #simd parameter passed by value crashes the argument lowering.
+// bits :: proc(h: V, n: u8) -> int {
+bits :: proc(hp: ^V, n: u8) -> int {
+	h := hp^
+	mask := intrinsics.simd_lanes_eq(h, V(n))
+	// COMPILER BUG: arm64 has no lowering for extracting the most significant bits.
+	// msbs := int(transmute(u16)intrinsics.simd_extract_msbs(mask))
+	return int(transmute(u16)intrinsics.simd_extract_lsbs(mask))
+}
+
+// COMPILER BUG: nested loops never terminate on wasm, so the lanes are walked
+// the way bac's simd_iter_next does it, in a single loop.
+// for h, i in hs {
+// 	m := transmute(u16)intrinsics.simd_extract_lsbs(intrinsics.simd_lanes_eq(h, V(n)))
+// 	for m != 0 {
+first_lanes :: proc(hs: []V, n: u8) -> int {
+	r := 0
+	i := 0
+	m: u16 = 0
+	for {
+		if m != 0 {
+			r = r * 31 + (i - 1) * 16 + int(intrinsics.count_trailing_zeros(m))
+			m &= m - 1
+		} else if i < len(hs) {
+			m = transmute(u16)intrinsics.simd_extract_lsbs(intrinsics.simd_lanes_eq(hs[i], V(n)))
+			i += 1
+		} else {
+			break
+		}
+	}
+	return r
+}
+
+main :: proc() -> int {
+	bytes := [4][16]u8{
+		{7, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15},
+		{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 7},
+		{7, 7, 0x80, 7, 0xff, 7, 6, 7, 0x87, 9, 7, 11, 12, 7, 14, 7},
+		{0, 1, 2, 3, 4, 5, 6, 0x80, 8, 9, 10, 11, 12, 13, 14, 0xff},
+	}
+	hs: [4]V
+	for i := 0; i < 4; i += 1 {
+		hs[i] = transmute(V)bytes[i]
+	}
+	needles := [5]u8{7, 0x80, 0xff, 0, 200}
+	r := 0
+	for k := 0; k < 20; k += 1 {
+		r = r * 5 + bits(&hs[k / 5], needles[k % 5])
+	}
+	// COMPILER BUG: inlining first_lanes into a loop nests the loops again.
+	// for n in needles {
+	// 	r = r * 5 + first_lanes(hs[:], n)
+	// }
+	r = r * 5 + first_lanes(hs[:], 7)
+	r = r * 5 + first_lanes(hs[:], 0x80)
+	r = r * 5 + first_lanes(hs[:], 0xff)
+	r = r * 5 + first_lanes(hs[:], 0)
+	r = r * 5 + first_lanes(hs[:], 200)
 	return r
 }
 `, main_())
@@ -26020,6 +26394,7 @@ NAMES := []string{
 `union_nil_check`,
 `union_reassign_variant`,
 `union_struct_member`,
+`forwarded_union_payload_copy_keeps_the_neighbouring_field`,
 `union_type_switch_default`,
 `generic_fuctions`,
 `function_pointers`,
@@ -26042,6 +26417,9 @@ NAMES := []string{
 `float_equality_with_NaN_ignores_the_parity_flag`,
 `constant_shift_amount_larger_than_operand_width`,
 `scalar_shift_boundaries`,
+`division_and_remainder_by_powers_of_two_at_every_width`,
+`boolean_chains_test_the_comparison_directly`,
+`byte_lane_equality_masks_and_their_lowest_bits`,
 `mixed_width_shift_counts`,
 `u64_to_f64_conversion_uses_signed_cvtsi2sd`,
 `f64_to_u32_conversion_uses_signed_cvttsd2si`,
@@ -33407,6 +33785,32 @@ main :: proc() -> int {
 `
 package main
 
+P :: struct {
+	x: int,
+	y: int,
+}
+
+V :: union {
+	int,
+	P,
+}
+
+Pair :: struct {
+	p:     P,
+	guard: int,
+}
+
+main :: proc() -> int {
+	pr: Pair
+	pr.guard = 0x70
+	v: V = P{x = 4, y = 5}
+	pr.p = v.(P)
+	return pr.p.x + pr.p.y + pr.guard
+}
+`,
+`
+package main
+
 opt_level :: "none"
 
 V :: union {
@@ -34017,6 +34421,163 @@ main :: proc() -> int {
 		r = r * 3 + shifts(u64(11936128518282651045), n)
 		r = r * 3 + shifts(i64(-6148914691236517205), n)
 	}
+	return r
+}
+`,
+`
+package main
+
+opt_level :: "none"
+
+signed :: proc(x: $T) -> int {
+	return(
+		int(x / 2) * 3 +
+		int(x % 2) * 5 +
+		int(x / 8) * 7 +
+		int(x % 8) * 11 +
+		int(x / -4) * 13 +
+		int(x % -4) * 17 \
+	)
+}
+
+unsigned :: proc(x: $T) -> int {
+	return int(x / 2) * 3 + int(x % 2) * 5 + int(x / 16) * 7 + int(x % 16) * 11
+}
+
+main :: proc() -> int {
+	// COMPILER BUG: inferred array lengths are rejected by the frontend.
+	// values := [?]i64{...}
+	values := [14]i64{
+		0,
+		1,
+		-1,
+		7,
+		-7,
+		8,
+		-8,
+		0x7f,
+		-0x80,
+		0x7fff,
+		-0x8000,
+		0x7fff_ffff,
+		-0x8000_0000,
+		-0x7fff_ffff_ffff_ffff - 1,
+	}
+	r := 0
+	for v in values {
+		r = r * 3 + signed(i8(v))
+		r = r * 3 + signed(i16(v))
+		r = r * 3 + signed(i32(v))
+		r = r * 3 + signed(i64(v))
+		r = r * 3 + unsigned(u8(v))
+		r = r * 3 + unsigned(u16(v))
+		r = r * 3 + unsigned(u32(v))
+		r = r * 3 + unsigned(u64(v))
+	}
+	return r
+}
+`,
+`
+package main
+
+opt_level :: "none"
+
+chain :: proc(a, b: int, p: ^bool) -> int {
+	r := 0
+	if a < b && b != 7 do r += 1
+	if !(a == b) do r += 2
+	if p^ && a > 3 do r += 4
+	c := a < b
+	d := !c
+	if d == false do r += 8
+	if (a > 0) == (b > 0) do r += 16
+	if (a != 0) != c do r += 32
+	if c && !(b == 3) || a == 5 do r += 64
+	return r
+}
+
+main :: proc() -> int {
+	t := true
+	f := false
+	r := 0
+	// COMPILER BUG: on wasm the inner backedge re-enters the outer loop and
+	// reruns the inner initializer, so nested loops never terminate.
+	// for a := -2; a <= 8; a += 1 {
+	// 	for b := -2; b <= 8; b += 1 {
+	for k := 0; k < 121; k += 1 {
+		a := k / 11 - 2
+		b := k % 11 - 2
+		r = r * 7 + chain(a, b, &t)
+		r = r * 7 + chain(a, b, &f)
+	}
+	return r
+}
+`,
+`
+package main
+
+opt_level :: "none"
+
+V :: #simd[16]u8
+
+// COMPILER BUG: a #simd parameter passed by value crashes the argument lowering.
+// bits :: proc(h: V, n: u8) -> int {
+bits :: proc(hp: ^V, n: u8) -> int {
+	h := hp^
+	mask := intrinsics.simd_lanes_eq(h, V(n))
+	// COMPILER BUG: arm64 has no lowering for extracting the most significant bits.
+	// msbs := int(transmute(u16)intrinsics.simd_extract_msbs(mask))
+	return int(transmute(u16)intrinsics.simd_extract_lsbs(mask))
+}
+
+// COMPILER BUG: nested loops never terminate on wasm, so the lanes are walked
+// the way bac's simd_iter_next does it, in a single loop.
+// for h, i in hs {
+// 	m := transmute(u16)intrinsics.simd_extract_lsbs(intrinsics.simd_lanes_eq(h, V(n)))
+// 	for m != 0 {
+first_lanes :: proc(hs: []V, n: u8) -> int {
+	r := 0
+	i := 0
+	m: u16 = 0
+	for {
+		if m != 0 {
+			r = r * 31 + (i - 1) * 16 + int(intrinsics.count_trailing_zeros(m))
+			m &= m - 1
+		} else if i < len(hs) {
+			m = transmute(u16)intrinsics.simd_extract_lsbs(intrinsics.simd_lanes_eq(hs[i], V(n)))
+			i += 1
+		} else {
+			break
+		}
+	}
+	return r
+}
+
+main :: proc() -> int {
+	bytes := [4][16]u8{
+		{7, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15},
+		{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 7},
+		{7, 7, 0x80, 7, 0xff, 7, 6, 7, 0x87, 9, 7, 11, 12, 7, 14, 7},
+		{0, 1, 2, 3, 4, 5, 6, 0x80, 8, 9, 10, 11, 12, 13, 14, 0xff},
+	}
+	hs: [4]V
+	for i := 0; i < 4; i += 1 {
+		hs[i] = transmute(V)bytes[i]
+	}
+	needles := [5]u8{7, 0x80, 0xff, 0, 200}
+	r := 0
+	for k := 0; k < 20; k += 1 {
+		r = r * 5 + bits(&hs[k / 5], needles[k % 5])
+	}
+	// COMPILER BUG: inlining first_lanes into a loop nests the loops again.
+	// for n in needles {
+	// 	r = r * 5 + first_lanes(hs[:], n)
+	// }
+	r = r * 5 + first_lanes(hs[:], 7)
+	r = r * 5 + first_lanes(hs[:], 0x80)
+	r = r * 5 + first_lanes(hs[:], 0xff)
+	r = r * 5 + first_lanes(hs[:], 0)
+	r = r * 5 + first_lanes(hs[:], 200)
 	return r
 }
 `,
@@ -38646,6 +39207,10 @@ main :: proc() -> int {
 `#load("../fuzz/crashes/regalloc_ioob.odin")`,
 }
 IS_FUZZ := []bool{
+false,
+false,
+false,
+false,
 false,
 false,
 false,

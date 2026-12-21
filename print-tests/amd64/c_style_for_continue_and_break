@@ -41,8 +41,8 @@ main:
     mov rsi, rbx
 6:
     mov rbx, rsi
-    mov rdi, rbp
     lea rsi, [rsp]
+    mov rdi, rbp
     call step
     mov rcx, rax
     mov rdx, rbx
@@ -57,9 +57,10 @@ main:
     push rbx
     sub rsp, 0x10
     mov.q [rsp], 0
-    xor ecx, ecx
+    xor eax, eax
     xor edx, edx
 2:
+    mov rcx, rax
     cmp rcx, 8
     jl 3
     jmp 4
@@ -81,10 +82,9 @@ main:
     ret
 5:
     mov rbx, rdx
-    mov rdi, rcx
     lea rsi, [rsp]
+    mov rdi, rcx
     call step
-    mov rcx, rax
     mov rdx, rbx
     jmp 2
 =========== OPT LEVEL: moderate-quick ===========
@@ -130,8 +130,8 @@ main:
     mov rsi, rbx
 6:
     mov rbx, rsi
-    mov rdi, rbp
     lea rsi, [rsp]
+    mov rdi, rbp
     call step
     mov rcx, rax
     mov rdx, rbx
@@ -146,9 +146,10 @@ main:
     push rbx
     sub rsp, 0x10
     mov.q [rsp], 0
-    xor ecx, ecx
+    xor eax, eax
     xor edx, edx
 2:
+    mov rcx, rax
     cmp rcx, 8
     jl 3
     jmp 4
@@ -170,10 +171,9 @@ main:
     ret
 5:
     mov rbx, rdx
-    mov rdi, rcx
     lea rsi, [rsp]
+    mov rdi, rcx
     call step
-    mov rcx, rax
     mov rdx, rbx
     jmp 2
 =========== OPT LEVEL: all ===========
@@ -205,8 +205,8 @@ main:
     jmp 5
 4:
     mov rbx, rsi
-    mov rdi, rcx
     lea rsi, [rsp]
+    mov rdi, rcx
     call step
     mov rcx, rax
     mov.q rdx, [rsp]

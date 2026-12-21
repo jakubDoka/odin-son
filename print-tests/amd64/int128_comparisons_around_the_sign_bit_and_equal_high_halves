@@ -1081,19 +1081,19 @@ main:
     mov.q [rsp - 0x18], rax
     mov.q [rsp - 0x10], -1
     mov.q [rsp - 0x8], -1
-    xor edi, edi
-    xor ecx, ecx
-1:
-    imul r9, rdi, 0x10
-    add r9, rdx
+    xor eax, eax
     xor esi, esi
+1:
+    imul r9, rax, 0x10
+    add r9, rdx
+    xor ecx, ecx
 2:
-    imul rax, rsi, 0x10
-    add rax, rdx
+    imul rdi, rcx, 0x10
+    add rdi, rdx
     mov.q r11, [r9]
     mov.q rbp, [r9 + 0x8]
-    imul r8, rcx, 7
-    mov.q rbx, [rax + 0x8]
+    imul r8, rsi, 7
+    mov.q rbx, [rdi + 0x8]
     cmp rbp, rbx
     mov.q [rsp + 0x30], 0
     setl.b [rsp + 0x30]
@@ -1109,42 +1109,42 @@ main:
     cmp rbp, rbx
     mov.q [rsp + 0x18], 0
     setb.b [rsp + 0x18]
-    mov.q r10, [rax]
+    mov.q r10, [rdi]
     cmp r11, r10
     mov.q [rsp + 0x10], 0
     setne.b [rsp + 0x10]
     cmp r11, r10
-    setb cl
-    movzx ecx, cl
-    mov.q rax, [rsp + 0x28]
-    and cl, al
-    mov.q [rsp + 0x8], rcx
-    mov.q rcx, [rsp + 0x30]
-    mov.q rax, [rsp + 0x8]
-    or cl, al
-    movzx ecx, cl
+    setb dil
+    movzx edi, dil
+    mov.q rsi, [rsp + 0x28]
+    and dil, sil
+    mov.q [rsp + 0x8], rdi
+    mov.q rdi, [rsp + 0x30]
+    mov.q rsi, [rsp + 0x8]
+    or dil, sil
+    movzx edi, dil
     cmp r11, r10
     setbe r12b
     movzx r12d, r12b
-    mov.q rax, [rsp + 0x28]
-    and r12b, al
+    mov.q rsi, [rsp + 0x28]
+    and r12b, sil
     mov.q [rsp], r12
     cmp r11, r10
     seta r12b
     movzx r12d, r12b
-    mov.q rax, [rsp + 0x28]
-    and r12b, al
+    mov.q rsi, [rsp + 0x28]
+    and r12b, sil
     mov r15, r12
     cmp r11, r10
     setae r12b
     movzx r12d, r12b
-    mov.q rax, [rsp + 0x28]
-    and r12b, al
+    mov.q rsi, [rsp + 0x28]
+    and r12b, sil
     mov r14, r12
     mov.q r12, [rsp + 0x18]
-    mov.q rax, [rsp + 0x8]
-    or r12b, al
-    movzx eax, r12b
+    mov.q rsi, [rsp + 0x8]
+    or r12b, sil
+    movzx esi, r12b
     cmp rbp, rbx
     setne bpl
     movzx ebp, bpl
@@ -1157,13 +1157,13 @@ main:
     or r12b, bpl
     movzx ebp, r12b
     shl rbp, 1
-    or rcx, rbp
+    or rdi, rbp
     mov.q rbp, [rsp + 0x18]
     mov.q r12, [rsp]
     or bpl, r12b
     movzx ebp, bpl
     shl rbp, 1
-    or rax, rbp
+    or rsi, rbp
     cmp r11, r10
     sete r10b
     movzx r10d, r10b
@@ -1175,41 +1175,39 @@ main:
     or r11b, r15b
     movzx r11d, r11b
     shl r11, 2
-    or rcx, r11
+    or rdi, r11
     mov r11, r13
     or r11b, r15b
     movzx r11d, r11b
     shl r11, 2
-    or rax, r11
+    or rsi, r11
     mov.q r11, [rsp + 0x20]
     or r11b, r14b
     movzx r11d, r11b
     shl r11, 3
-    or rcx, r11
-    or rcx, r10
-    or rcx, rbx
-    add r8, rcx
+    or rdi, r11
+    or rdi, r10
+    or rdi, rbx
+    add r8, rdi
     imul r11, r8, 7
-    mov rcx, r13
-    or cl, r14b
-    movzx ecx, cl
-    shl rcx, 3
-    or rax, rcx
-    or rax, r10
-    or rax, rbx
-    add rsi, 1
-    mov r8, r11
-    add r8, rax
-    cmp rsi, 8
-    mov rcx, r8
+    mov rdi, r13
+    or dil, r14b
+    movzx edi, dil
+    shl rdi, 3
+    or rsi, rdi
+    or rsi, r10
+    or rsi, rbx
+    add rcx, 1
+    mov rdi, r11
+    add rdi, rsi
+    cmp rcx, 8
+    mov rsi, rdi
     jl 2
-    mov rax, rdi
     add rax, 1
     cmp rax, 8
-    mov rcx, r8
-    mov rdi, rax
+    mov rsi, rdi
     jl 1
-    mov rax, r8
+    mov rax, rdi
     add rax, 7
     add rsp, 0x38
     pop r15

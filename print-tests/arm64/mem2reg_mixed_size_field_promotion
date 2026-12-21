@@ -266,49 +266,67 @@ main:
 opaque:
     ret
 main:
-    sub sp, sp, #48
+    sub sp, sp, #64
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
-    stp x29, x30, [xzr, #24]
+    str x22, [xzr, #24]
+    stp x29, x30, [xzr, #32]
+    add x21, sp, #48
+    eor v0.16b, v0.16b, v0.16b
+    str q0, [x21]
     movz x0, #100
     bl 0xfffffffc
-    mov x21, x0
+    uxtb w0, w0
+    strb w0, [x21]
     movz x0, #300
     bl 0xfffffffc
-    mov x19, x0
+    movz x1, #2
+    add x20, x1, x21
+    uxth w0, w0
+    strh w0, [x20]
     movz x0, #4464
     movk x0, #1, lsl #16
     bl 0xfffffffc
-    mov x20, x0
+    movz x22, #4
+    add x19, x21, x22
+    mov w0, w0
+    str w0, [x19]
     movz x0, #500
     bl 0xfffffffc
-    uxtb w1, w21
-    uxtb w2, w1
-    mov w4, w20
-    uxth w1, w19
-    uxth w3, w1
-    movz x1, #1
-    add w1, w2, w1
+    movz x1, #8
+    add x5, x1, x21
+    str x0, [x5]
+    ldrb w1, [x21]
     uxtb w1, w1
-    uxtb w2, w1
-    movz x1, #2
-    add w1, w3, w1
-    uxth w1, w1
-    uxth w1, w1
-    add x2, x2, x1
-    movz x1, #3
-    add w1, w4, w1
-    mov w1, w1
-    add x2, x2, x1
-    movz x1, #4
-    add x0, x0, x1
-    add x0, x2, x0
+    add x4, x0, x22
+    movz x0, #1
+    add w0, w1, w0
+    uxtb w0, w0
+    uxtb w3, w0
+    strb w0, [x21]
+    ldrh w0, [x20]
+    uxth w1, w0
+    movz x0, #2
+    add w0, w1, w0
+    uxth w0, w0
+    strh w0, [x20]
+    ldr w2, [x19]
+    uxth w0, w0
+    add x1, x3, x0
+    movz x0, #3
+    add w0, w2, w0
+    str w0, [x19]
+    str x4, [x5]
+    mov w0, w0
+    add x0, x1, x0
+    add x0, x0, x4
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
-    ldp x29, x30, [xzr, #24]
-    add sp, sp, #48
+    ldr x22, [xzr, #24]
+    ldp x29, x30, [xzr, #32]
+    add sp, sp, #64
     ret
 =========== OPT LEVEL: aggresive ===========
 main:

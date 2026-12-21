@@ -68,7 +68,7 @@ has_flag_node_id :: #force_inline proc(
 	return has_flag_node(prc, get_node(prc, id), flag)
 }
 node_hash :: proc{node_hash_node, node_hash_node_id}
-node_hash_node_id :: #force_inline proc(prc: ^Proc, id: Node_ID) -> u8 {
+node_hash_node_id :: #force_inline proc(prc: ^Proc, id: Node_ID) -> u32 {
 	return node_hash_node(prc, get_node(prc, id))
 }
 remove_output :: proc{remove_output_node, remove_output_node_id}

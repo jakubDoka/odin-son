@@ -382,18 +382,11 @@ int_for_size :: proc(size: int) -> Node_Datatype {
 
 Node_ID :: distinct u32
 
-when #config(COMPACT_NODE_OUTPUTS, true) {
-	Node_Output :: bit_field u32 {
-		id:  Node_ID | 22,
-		idx: int     | 10,
-	}
-} else {
-	Node_Output :: struct {
-		id:      Node_ID,
-		using _: bit_field u32 {
-			idx: int | 32,
-		},
-	}
+Node_Output :: struct {
+	id:      Node_ID,
+	using _: bit_field u32 {
+		idx: int | 32,
+	},
 }
 
 Node :: struct {
@@ -427,17 +420,52 @@ Node :: struct {
 
 #assert(size_of(Node) - size_of(Tag) == 24)
 
-Node_Intern_Entry :: struct {
-	hash: u8,
-	id:   Node_ID,
+INTERNER_BUCKET_SIZE :: 256
+INTERNER_OVERFLOW_SIZE :: 32
+MAX_NODES ::
+	u32(32 * 1024 * 1024) /
+	(size_of(Node) + size_of(Node_ID) * 3 + size_of(Node_Output) * 3)
+INTERNER_MAX_BUCKETS :: MAX_NODES / INTERNER_BUCKET_SIZE
+INTERNER_MAX_SLOTS :: 32 - intrinsics.count_leading_zeros(INTERNER_MAX_BUCKETS)
+INTERNER_LOAD_FACTOR_PERC :: 80
+
+Rel_Ptr :: struct(T: typeid) {
+	pos: uintptr,
+}
+
+rel_ptr_init :: proc(base: [^]u8, ptr: ^$T) -> Rel_Ptr(T) {
+	vl := intrinsics.ptr_sub(([^]u8)(ptr), base)
+	assert(vl >= 0)
+	return {uintptr(vl)}
+}
+
+rel_ptr_get :: proc(ptr: Rel_Ptr($T), base: [^]u8) -> ^T {
+	if ptr.pos == 0 do return nil
+	return (^T)(base[ptr.pos:])
+}
+
+rel_ptr_slice :: proc(ptr: Rel_Ptr($T), len: int, base: [^]u8) -> []T {
+	return ([^]T)(base[ptr.pos:])[:len]
 }
 
 Interner :: struct {
-	hash_idx: uintptr,
-	node_idx: uintptr,
-	len:      int,
-	cap:      int,
+	size:          int,
+	capacity:      int,
+	free_overflow: Rel_Ptr(Interner_Overflow),
+	buckets:       [INTERNER_MAX_SLOTS]Rel_Ptr(Interner_Bucket),
 }
+
+Interner_Bucket :: struct #align (size_of(Intern_Vec)) {
+	elems:    #soa[dynamic; INTERNER_BUCKET_SIZE]SS_Entry(Node_ID),
+	overflow: Rel_Ptr(Interner_Overflow),
+}
+
+Interner_Overflow :: struct #align (size_of(Intern_Vec)) {
+	elems: #soa[dynamic; INTERNER_OVERFLOW_SIZE]SS_Entry(Node_ID),
+	next:  Rel_Ptr(Interner_Overflow),
+}
+
+#assert(INTERNER_MAX_SLOTS <= 11)
 
 Dbg_Ctx :: struct {}
 
@@ -462,6 +490,14 @@ Proc :: struct {
 	dont_delete:     bool,
 	computed_passes: bit_set[Pass],
 	lattices:        []Lattice,
+	// NOTE: a peephole may edit its node in place and leave the reintern to
+	// the caller, interning anything else meanwhile would see a stale entry
+	peeped:          Peeped_Node,
+}
+
+Peeped_Node :: struct {
+	id:   Node_ID,
+	hash: u32,
 }
 
 Proc_Meta :: struct {
@@ -819,13 +855,19 @@ compact :: proc(prc: ^Proc) {
 	prev := prc^
 	prev.mem = &prev_mem
 
-	prc.mem.ptr = prc.mem.ptr[prc.mem.pos:]
+	// NOTE: the copy is built after the live graph in the same arena, so the
+	// commit and reserve marks have to move with the base
+	shift := mem.align_forward_uint(prc.mem.pos, uint(mem.PAGE_SIZE))
+	prc.mem.ptr = prc.mem.ptr[shift:]
+	prc.mem.commited -= shift
+	prc.mem.reserved -= shift
 	prc.mem.pos = PRECISION
 	prc.gvn = 1
 	prc.gdn = 1
 	prc.cached = {}
 	prc.computed_passes &~= {.Sccp}
 	prc.lattices = {}
+	prc.interner = {}
 
 	interned_count := 0
 
@@ -851,14 +893,7 @@ compact :: proc(prc: ^Proc) {
 		n = id
 	}
 
-	prc.interner.len = 0
-	prc.interner.cap = 0
-	interner_grow(
-		prc,
-		mem.align_forward_int(interned_count, align_of(Intern_Vec)),
-	)
-
-	iview := interner_zip(prc)
+	interner_reserve(prc, interned_count)
 
 	for n in worklist.data[1:worklist.len] {
 		node := expand_node(prc, n)
@@ -878,15 +913,14 @@ compact :: proc(prc: ^Proc) {
 		}
 
 		if has_flag(prc, node, .Interned) {
-			hash := node_hash(prc, node)
-			iview[prc.interner.len] = {hash, n}
-			prc.interner.len += 1
+			interner_insert(prc, node_hash(prc, node), n)
+			prc.interner.size += 1
 		}
 
 		on_node_creation(prc, node)
 	}
 
-	assert(prc.interner.len == interned_count)
+	assert(prc.interner.size == interned_count)
 
 	for &n in mem.slice_data_cast([]Node_ID, mem.ptr_to_bytes(&prc.pinned)) {
 		n = project(&prev, worklist, n)
@@ -908,6 +942,8 @@ compact :: proc(prc: ^Proc) {
 
 	mem.copy(prev.mem.ptr, prc.mem.ptr, int(prc.mem.pos))
 	prc.mem.ptr = prev.mem.ptr
+	prc.mem.commited += shift
+	prc.mem.reserved += shift
 	prc.waste = 0
 
 	assert_live_pins(prc)
@@ -920,7 +956,13 @@ shallow_clone :: proc(prc: ^Proc, node: ^Node) -> (^Node, Node_ID) {
 	size := compute_node_size(prc, node.rtype, node.extra_dwords)
 	slot := arna.alloc(prc.mem, uint(size), PRECISION)
 	mem.copy_non_overlapping(raw_data(slot), node, len(slot))
-	return (^Node)(raw_data(slot)), get_node_id(prc, (^Node)(raw_data(slot)))
+	fmt.assertf(
+		prc.mem.pos / PRECISION <= uint(max(Node_ID)),
+		"the graph outgrew the %v node ids",
+		max(Node_ID),
+	)
+	clone := (^Node)(raw_data(slot))
+	return clone, get_node_id(prc, clone)
 }
 
 init_counts :: proc(prc: ^Proc, new_node: ^Node) {
@@ -941,10 +983,10 @@ apply_peep :: proc(prc: ^Proc, id: Node_ID) -> (r: Node_ID) {
 	node := expand_node(prc, id)
 	if len(node.outs) > 0 do return id
 
-	prev_hash := node_hash(prc, node)
-	mount_peep_node(prc, node)
+	peeped := mount_peep_node(prc, node)
+	prev_hash := prc.peeped.hash
 	res, ok := prc.peep({prc = prc}, node).?
-	unmount_peep_node(prc)
+	unmount_peep_node(prc, peeped)
 	if !ok do return id
 
 	if res == id {
@@ -964,27 +1006,59 @@ apply_peep :: proc(prc: ^Proc, id: Node_ID) -> (r: Node_ID) {
 verify :: proc(prc: ^Proc) {
 	CHECK_INTERN_INTEGRITY :: true
 
-	if !prc.dont_intern && CHECK_INTERN_INTEGRITY {
-		for entry in interner_zip(prc) {
-			if entry.hash == 0 {
-				assert(entry.id == 0)
-			} else {
-				node := expand_node(prc, entry.id)
-				fmt.assertf(has_flag(prc, node, .Interned), "%v", node)
+	context.allocator, _ = arna.scrath(prc.temps)
 
+	check_interner := !prc.dont_intern && CHECK_INTERN_INTEGRITY
+
+	// NOTE: the value marks whether the node is reachable
+	interned: map[Node_ID]bool
+	if check_interner {
+		for b in 0 ..< prc.interner.capacity / INTERNER_BUCKET_SIZE {
+			bucket := interner_bucket(prc, b)
+			check_entries(prc, &interned, bucket, bucket.elems[:], cap(bucket.elems))
+
+			head := rel_ptr_get(bucket.overflow, prc.mem.ptr)
+			fmt.assertf(
+				head == nil || len(bucket.elems) == cap(bucket.elems),
+				"%v",
+				b,
+			)
+
+			for chunk := head;
+			    chunk != nil;
+			    chunk = rel_ptr_get(chunk.next, prc.mem.ptr) {
 				fmt.assertf(
-					entry.hash == node_hash(prc, node),
-					"%v %v %v %v",
-					node,
-					int(entry.id),
-					entry.hash,
-					node,
+					len(chunk.elems) == cap(chunk.elems) ||
+					(chunk == head && len(chunk.elems) > 0),
+					"%v %v",
+					b,
+					len(chunk.elems),
+				)
+				check_entries(
+					prc,
+					&interned,
+					bucket,
+					bucket.elems[:],
+					cap(bucket.elems),
 				)
 			}
 		}
+
+		for chunk := rel_ptr_get(prc.interner.free_overflow, prc.mem.ptr);
+		    chunk != nil;
+		    chunk = rel_ptr_get(chunk.next, prc.mem.ptr) {
+			assert(len(chunk.elems) == 0)
+			check_entries(prc, &interned, nil, chunk.elems[:0], cap(chunk.elems))
+		}
+
+		fmt.assertf(
+			len(interned) == prc.interner.size,
+			"%v %v",
+			len(interned),
+			prc.interner.size,
+		)
 	}
 
-	seen_intern_slots := bit_arr.init(prc.interner.len)
 	wl: Worklist
 	worklist_init(&wl)
 	collect_nodes(prc, &wl)
@@ -1001,43 +1075,54 @@ verify :: proc(prc: ^Proc) {
 				node,
 			)
 		}
-		if has_flag(prc, n, .Interned) &&
-		   !prc.dont_intern &&
-		   CHECK_INTERN_INTEGRITY {
-			idx, _ :=
-				interner_find(prc, n, 0) or_else fmt.panicf(
-					"%v %v %v %#v",
-					node,
-					int(n),
-					node_hash(prc, n),
-					interner_zip(prc),
-				)
-			fmt.assertf(
-				bit_arr.set(seen_intern_slots, idx),
-				"%v %v %v",
-				node,
-				int(n),
-				get_node(prc, interner_zip(prc)[idx].id),
-			)
+		if has_flag(prc, n, .Interned) && check_interner {
+			_, found := interner_find(prc, n, node_hash(prc, n), true)
+			fmt.assertf(found != nil, "%v %v %v", node, int(n), node_hash(prc, n))
+			interned[n] = true
 		}
 	}
 
-	if !prc.dont_intern && CHECK_INTERN_INTEGRITY {
-		for it := bit_arr.iter(seen_intern_slots, inverted = true); idx in bit_arr.iter_next(&it) {
-			if idx < seen_intern_slots.bit_length {
-				arr := interner_zip(prc)
-				grub := get_node(prc, arr[idx].id)
-				// TODO: this is insufficient, we need to adress this in the
-				// dont_delete sections
-				if grub.output_count + grub.input_count == 0 {
-					bit_arr.set(seen_intern_slots, idx)
-				} else {
-					when !ODIN_DISABLE_ASSERT {
-					}
-				}
+	for id, reached in interned {
+		grub := get_node(prc, id)
+		// TODO: this is insufficient, we need to adress this in the
+		// dont_delete sections
+		fmt.assertf(
+			reached || grub.output_count + grub.input_count == 0,
+			"%v %v",
+			grub,
+			int(id),
+		)
+	}
+
+	check_entries :: proc(
+		prc: ^Proc,
+		interned: ^map[Node_ID]bool,
+		bucket: ^Interner_Bucket,
+		hashes: #soa[]SS_Entry(Node_ID),
+		capacity: int,
+	) {
+		for vl in hashes {
+			node := expand_node(prc, vl.id)
+			fmt.assertf(has_flag(prc, node, .Interned), "%v", node)
+
+			hash := node_hash(prc, node)
+			fmt.assertf(
+				vl.hash == u8(hash) && interner_bucket_of(prc, hash) == bucket,
+				"%v %v %v",
+				node,
+				int(vl.id),
+				vl.hash,
+			)
+
+			fmt.assertf(vl.id not_in interned, "%v %v", node, int(vl.id))
+			interned[vl.id] = false
+		}
+
+		#no_bounds_check {
+			for vl, i in hashes[len(hashes):capacity] {
+				fmt.assertf(vl == {}, "%v %v", i, len(hashes))
 			}
 		}
-		assert(bit_arr.pop_count(seen_intern_slots) == prc.interner.len)
 	}
 }
 
@@ -1047,12 +1132,16 @@ on_node_creation :: proc(prc: ^Proc, node: ^Node) {
 	//id := get_node_id(prc, node)
 }
 
-unmount_peep_node :: proc(prc: ^Proc) {
+unmount_peep_node :: proc(prc: ^Proc, prev: Peeped_Node) {
 	prc.curret_sloc = {}
+	prc.peeped = prev
 }
 
-mount_peep_node :: proc(prc: ^Proc, node: ^Node) {
+mount_peep_node :: proc(prc: ^Proc, node: ^Node) -> (prev: Peeped_Node) {
 	prc.curret_sloc = get_sloc(prc, node)^
+	prev = prc.peeped
+	prc.peeped = {get_node_id(prc, node), node_hash(prc, node)}
+	return
 }
 
 get_or_add_const_mem :: proc(prc: ^Proc) -> (cmem: Node_ID) {
@@ -1089,9 +1178,9 @@ schedule_peeps :: proc(prc: ^Proc, schedule: ^Schedule) {
 	for &bb in schedule.bbs {
 		for &instr, i in bb.instrs {
 			node := expand_node(prc, instr)
-			mount_peep_node(prc, node)
+			peeped := mount_peep_node(prc, node)
 			new_node := prc.post_schedule_peep({prc, bb.instrs[:i]}, node)
-			unmount_peep_node(prc)
+			unmount_peep_node(prc, peeped)
 			if new_node == 0 do continue
 			if new_node == instr do continue
 			subsume(prc, new_node, instr)
@@ -1218,10 +1307,10 @@ apply_peeps :: proc(ctx: Peep_Ctx) -> (optimized: bool) {
 
 		node := expand_node(prc, n)
 
-		mount_peep_node(prc, node)
-		prev_hash := node_hash(prc, node)
+		peeped := mount_peep_node(prc, node)
+		prev_hash := prc.peeped.hash
 		new_node, ok := prc.peep(ctx, node).?
-		unmount_peep_node(prc)
+		unmount_peep_node(prc, peeped)
 		if node.rtype == DEAD_NODE_KIND do continue
 		if !ok && node.output_count != 0 {
 			assert(prev_hash == node_hash(prc, node))
@@ -1264,9 +1353,9 @@ apply_peeps :: proc(ctx: Peep_Ctx) -> (optimized: bool) {
 	add_efficiency_stat(prc, .peephole_rounds, rounds, prc.gvn)
 
 	if !ODIN_DISABLE_ASSERT {
-		gvn := prc.gvn
-		collect_nodes(prc, &worklist)
-		assert(optimized || gvn == prc.gvn)
+		// NOTE: the check must not renumber (verify below does), or the build with assertions compiles differently
+		collect_nodes(prc, &worklist, renumber = false)
+		assert(optimized || u32(worklist.len) == prc.gvn)
 
 		for n in worklist_next(prc, &worklist) {
 			node := expand_node(prc, n)
@@ -1349,7 +1438,8 @@ collect_nodes :: proc(prc: ^Proc, worklist: ^Worklist, renumber := true) {
 		seen := bit_arr.init(prc.gvn)
 		for n in worklist.data[:worklist.len] {
 			node := get_node(prc, n)
-			fmt.assertf(bit_arr.set(seen, node.gvn), "%v", node)
+			fresh := bit_arr.set(seen, node.gvn)
+			fmt.assertf(fresh, "%v", node)
 		}
 	}
 
@@ -1409,7 +1499,10 @@ widen :: proc(prc: ^Proc) -> (opted: bool) {
 	for widen, i in widens {
 		if get_node(prc, worklist.data[i]).rtype == DEAD_NODE_KIND do continue
 		node := expand_node(prc, worklist.data[i])
-		if node.itype in CONVS && widen.used_type < node.dt {
+		// NOTE: Void marks a node the analysis skipped, such as a float conversion
+		if node.itype in CONVS &&
+		   widen.used_type != .Void &&
+		   widen.used_type < node.dt {
 			inp := expand_node(prc, node.inps[0])
 			if inp.itype in CONVS {
 				inp_inp := expand_node(prc, inp.inps[0])
@@ -1614,6 +1707,10 @@ Offset_Iter :: struct {
 	out_idx: int,
 }
 
+offset_iter :: #force_inline proc(curr: Node_ID) -> Offset_Iter {
+	return {curr = curr}
+}
+
 offset_iter_next :: proc(
 	ctx: ^Proc,
 	iter: ^Offset_Iter,
@@ -1656,13 +1753,6 @@ offset_iter_next :: proc(
 		iter.out_idx += 1
 		return next, true
 	}
-}
-
-interner_zip :: proc(prc: ^Proc) -> #soa[]SS_Entry(Node_ID) {
-	return soa_zip(
-		hash = prc.mem.ptr[prc.interner.hash_idx * PRECISION:][:prc.interner.cap],
-		id = ([^]Node_ID)(prc.mem.ptr)[prc.interner.node_idx:][:prc.interner.cap],
-	)
 }
 
 Intern_Vec :: #simd[16]u8
@@ -1738,53 +1828,96 @@ simd_iter_next :: proc(siter: ^Simd_Iter) -> (int, bool) {
 	}
 }
 
+interner_bucket :: proc(prc: ^Proc, idx: int) -> ^Interner_Bucket {
+	slot := 32 - int(intrinsics.count_leading_zeros(u32(idx)))
+	base := (1 << uint(slot)) >> 1
+	slot_buckets := rel_ptr_slice(
+		prc.interner.buckets[slot],
+		max(base, 1),
+		prc.mem.ptr,
+	)
+	return &slot_buckets[idx - base]
+}
+
+interner_bucket_of :: proc(prc: ^Proc, hash: u32) -> ^Interner_Bucket {
+	mask := prc.interner.capacity / INTERNER_BUCKET_SIZE - 1
+	return interner_bucket(prc, int(hash >> 8) & mask)
+}
+
 interner_find :: proc(
 	prc: ^Proc,
 	id: Node_ID,
-	precomputed_hash: u8,
+	hash: u32,
+	identity: bool,
 ) -> (
-	int,
-	u8,
-	bool,
+	^u8,
+	^Node_ID,
 ) {
-	iview := interner_zip(prc)
 	assert(id != 0)
+	assert(u8(hash) != 0)
 
-	needle := precomputed_hash
-	if needle == 0 {
-		needle = node_hash(prc, id)
+	if prc.interner.capacity == 0 do return nil, nil
+
+	bucket := interner_bucket_of(prc, hash)
+	hole_hash, hole_id := scan(prc, bucket.elems[:], id, u8(hash), identity)
+	for chunk := rel_ptr_get(bucket.overflow, prc.mem.ptr);
+	    hole_id == nil && chunk != nil;
+	    chunk = rel_ptr_get(chunk.next, prc.mem.ptr) {
+		hole_hash, hole_id = scan(prc, chunk.elems[:], id, u8(hash), identity)
 	}
-	assert(needle != 0)
 
-	siter := simd_iter_from(iview.hash[:len(iview)], needle)
-	for idx in simd_iter_next(&siter) {
-		if node_eq(prc, iview.id[idx], id) {
-			return idx, needle, true
+	return hole_hash, hole_id
+
+	scan :: proc(
+		prc: ^Proc,
+		elems: #soa[]SS_Entry(Node_ID),
+		id: Node_ID,
+		tag: u8,
+		identity: bool,
+	) -> (
+		^u8,
+		^Node_ID,
+	) #no_bounds_check {
+		haystack := elems[:mem.align_forward_int(len(elems), size_of(Intern_Vec))]
+		siter := simd_iter_from(haystack.hash, tag)
+		for i in simd_iter_next(&siter) {
+			if elems[i].id == id || (!identity && node_eq(prc, elems[i].id, id)) {
+				return &elems[i].hash, &elems[i].id
+			}
 		}
+		return nil, nil
 	}
-
-	return -1, needle, false
 }
 
 @(require_results)
-intern :: proc(prc: ^Proc, id: Node_ID) -> Node_ID {
+intern :: proc(prc: ^Proc, id: Node_ID, subsume_on_hit := false) -> Node_ID {
 	if !has_flag(prc, id, .Interned) || prc.dont_intern {
 		return id
 	}
 
-	iview := interner_zip(prc)
-
-	idx, hash, _ := interner_find(prc, id, 0)
-	if idx >= 0 do return iview.id[idx]
-
-	if len(iview) == prc.interner.len {
-		new_cap := len(iview) * 2 + size_of(Intern_Vec)
-		interner_grow(prc, new_cap)
-		iview = interner_zip(prc)
+	when !ODIN_DISABLE_ASSERT {
+		if prc.peeped.hash != 0 {
+			fmt.assertf(
+				node_hash(prc, prc.peeped.id) == prc.peeped.hash,
+				"the peephole edited %v in place and then interned other nodes",
+				get_node(prc, prc.peeped.id),
+			)
+		}
 	}
 
-	iview[prc.interner.len] = {hash, id}
-	prc.interner.len += 1
+	hash := node_hash(prc, id)
+	if _, existing := interner_find(prc, id, hash, false); existing != nil {
+		ex_id := existing^
+		if subsume_on_hit {
+			subsume(prc, ex_id, id)
+		}
+		return ex_id
+	}
+
+	interner_reserve(prc, prc.interner.size + 1)
+	interner_insert(prc, hash, id)
+	prc.interner.size += 1
+	if id == prc.peeped.id do prc.peeped.hash = hash
 
 	return id
 }
@@ -1816,36 +1949,126 @@ grow_search_space :: proc(
 	ss^ = soa_zip(hash = hashes, id = ([^]V)(raw_data(nodes))[:new_cap])
 }
 
-interner_grow :: proc(prc: ^Proc, new_cap: int) {
-	if new_cap == 0 do return
+interner_reserve :: proc(prc: ^Proc, count: int) {
+	for count > prc.interner.capacity * INTERNER_LOAD_FACTOR_PERC / 100 {
+		bucket_count := prc.interner.capacity / INTERNER_BUCKET_SIZE
+		slot := 32 - int(intrinsics.count_leading_zeros(u32(bucket_count)))
+		if slot == int(INTERNER_MAX_SLOTS) do return
 
-	iview := interner_zip(prc)
-	grow_search_space(&iview, new_cap, arna.allocator(prc.mem))
+		added := arna.smake(prc.mem, []Interner_Bucket, max(bucket_count, 1))
+		prc.interner.buckets[slot] = rel_ptr_init(prc.mem.ptr, raw_data(added))
+		prc.interner.capacity += len(added) * INTERNER_BUCKET_SIZE
 
-	prc.interner.hash_idx =
-		(uintptr(raw_data(iview.hash)) - uintptr(prc.mem.ptr)) / PRECISION
-	prc.interner.node_idx =
-		(uintptr(raw_data(iview.id)) - uintptr(prc.mem.ptr)) / PRECISION
-	prc.interner.cap = new_cap
+		// NOTE: the chain is walked from its end so that the entry filling a
+		// removed slot was already retained
+		for idx in 0 ..< bucket_count {
+			bucket := interner_bucket(prc, idx)
+			for chunk := rel_ptr_get(bucket.overflow, prc.mem.ptr); chunk != nil; {
+				next := rel_ptr_get(chunk.next, prc.mem.ptr)
+				retain(prc, bucket, &chunk.elems, bucket_count)
+				chunk = next
+			}
+			retain(prc, bucket, &bucket.elems, bucket_count)
+		}
+	}
+
+	retain :: proc(
+		prc: ^Proc,
+		bucket: ^Interner_Bucket,
+		elems: ^$T,
+		split_bit: int,
+	) {
+		for i := len(elems) - 1; i >= 0; i -= 1 {
+			id := elems[i].id
+			hash := node_hash(prc, id)
+			fmt.assertf(u8(hash) == elems[i].hash, "%v", get_node(prc, id))
+			if int(hash >> 8) & split_bit == 0 do continue
+
+			interner_insert(prc, hash, id)
+			interner_remove(prc, bucket, &elems.hash[i], &elems.id[i])
+		}
+	}
 }
 
-unintern :: proc(prc: ^Proc, id: Node_ID, precomputed_hash: u8 = 0) {
+interner_insert :: proc(prc: ^Proc, hash: u32, id: Node_ID) {
+	entry := SS_Entry(Node_ID){u8(hash), id}
+
+	bucket := interner_bucket_of(prc, hash)
+	if append(&bucket.elems, entry) == 1 {
+		return
+	}
+
+	head := rel_ptr_get(bucket.overflow, prc.mem.ptr)
+	if head == nil || len(head.elems) == cap(head.elems) {
+		next := bucket.overflow
+		head = rel_ptr_get(prc.interner.free_overflow, prc.mem.ptr)
+		if head == nil {
+			head = arna.snew(prc.mem, Interner_Overflow)
+		} else {
+			prc.interner.free_overflow = head.next
+		}
+		head.next = next
+		bucket.overflow = rel_ptr_init(prc.mem.ptr, head)
+	}
+
+	append(&head.elems, entry)
+}
+
+unintern :: proc(prc: ^Proc, id: Node_ID, precomputed_hash: u32 = 0) {
 	if !has_flag(prc, id, .Interned) || prc.dont_intern do return
 
-	idx, _, _ := interner_find(prc, id, precomputed_hash)
-	if idx < 0 do return
+	hash := precomputed_hash
+	if hash == 0 do hash = node_hash(prc, id)
 
-	iview := interner_zip(prc)
+	// NOTE: after an in-place edit an equal node can share the bucket, so
+	// match the identity, not the contents
+	hole_hash, hole_id := interner_find(prc, id, hash, true)
+	if hole_id == nil do return
 
-	if iview[idx].id != id do return
+	interner_remove(prc, interner_bucket_of(prc, hash), hole_hash, hole_id)
+	prc.interner.size -= 1
+	if id == prc.peeped.id do prc.peeped.hash = 0
+}
 
-	prc.interner.len -= 1
-	iview[idx] = iview[prc.interner.len]
+interner_remove :: proc(
+	prc: ^Proc,
+	bucket: ^Interner_Bucket,
+	hole_hash: ^u8,
+	hole_id: ^Node_ID,
+) {
+	removed := hole_id^
+	head := rel_ptr_get(bucket.overflow, prc.mem.ptr)
+	last: SS_Entry(Node_ID)
+	if head == nil {
+		last = take_last(&bucket.elems)
+	} else {
+		last = take_last(&head.elems)
+	}
 
-	// NOTE: there is probably a bug in the odin compiler that requires us
-	// to not set the value with a leteral
-	tmp: SS_Entry(Node_ID)
-	iview[prc.interner.len] = tmp
+	if last.id != removed {
+		hole_hash^, hole_id^ = last.hash, last.id
+	}
+
+	if head != nil && len(head.elems) == 0 {
+		bucket.overflow = head.next
+		mem.zero_item(head)
+		head.next = prc.interner.free_overflow
+		prc.interner.free_overflow = rel_ptr_init(prc.mem.ptr, head)
+	}
+
+	take_last :: proc(
+		elems: ^#soa[dynamic; $S]SS_Entry(Node_ID),
+	) -> (
+		last: SS_Entry(Node_ID),
+	) {
+		// NOTE: there is probably a bug in the odin compiler that requires us
+		// to not set the value with a leteral
+		empty: SS_Entry(Node_ID)
+		last = elems[len(elems) - 1]
+		elems[len(elems) - 1] = empty
+		_ = pop(elems)
+		return
+	}
 }
 
 node_approx_size :: proc(prc: ^Proc, node: ^Node) -> uint {
@@ -1887,7 +2110,7 @@ subsume :: proc(prc: ^Proc, with: Node_ID, target: Node_ID) {
 		return
 	}
 
-	wnode.stable_id = tnode.stable_id
+	//wnode.stable_id = tnode.stable_id
 
 	assert(with != target)
 
@@ -1925,6 +2148,8 @@ subsume :: proc(prc: ^Proc, with: Node_ID, target: Node_ID) {
 		if out == {} do continue
 		unintern(prc, out.id)
 		get_inputs(prc, out.id)[out.idx] = with
+		worklist_add(prc, prc.worklist, out.id)
+		peep_ctx_flush_triggers(prc, get_node(prc, out.id))
 	}
 
 	pin(prc, with)
@@ -1993,6 +2218,12 @@ set_input :: proc(
 	node.inps[idx] = prev
 
 	if node.rtype != DEAD_NODE_KIND {
+		// NOTE: an edit made by another node's peephole must still revisit the
+		// edited node, retry the nodes waiting on it, and the input that lost a user
+		worklist_add(prc, prc.worklist, id)
+		peep_ctx_flush_triggers(prc, node)
+		worklist_add(prc, prc.worklist, prev)
+
 		unintern(prc, id)
 		node.inps[idx] = value
 		nid := intern(prc, id)
@@ -2054,7 +2285,7 @@ remove_output_node :: proc(
 }
 
 @(tag = "node_proc")
-node_hash_node :: proc(prc: ^Proc, node: ^Node) -> u8 {
+node_hash_node :: proc(prc: ^Proc, node: ^Node) -> u32 {
 	if !has_flag(prc, node, .Interned) do return 0
 
 	assert(node.rtype != DEAD_NODE_KIND)
@@ -2083,9 +2314,7 @@ node_hash_node :: proc(prc: ^Proc, node: ^Node) -> u8 {
 
 	hash = hash_u32(hash)
 
-	res := u8(hash)
-	res = max(res, 1)
-	return res
+	return hash | u32(max(1, hash & 0xff))
 }
 
 get_node_id :: #force_inline proc(prc: ^Proc, node: ^Node) -> Node_ID {
@@ -2162,10 +2391,30 @@ get_node :: #force_inline proc(prc: ^Proc, id: Node_ID) -> ^Node {
 	return id == 0 ? &NIL_NODE : node
 }
 
+node_dt :: #force_inline proc(prc: ^Proc, id: Node_ID) -> Node_Datatype {
+	return get_node(prc, id).dt
+}
+
+node_gvn :: #force_inline proc(prc: ^Proc, id: Node_ID) -> u32 {
+	return get_node(prc, id).gvn
+}
+
 Expanded_Node :: struct {
 	using node: ^Node,
 	inps:       []Node_ID,
 	outs:       []Node_Output,
+}
+
+try_expand_node :: proc(
+	prc: ^Proc,
+	id: Node_ID,
+) -> (
+	Expanded_Node,
+	bool,
+) #optional_ok {
+	node := get_node(prc, id)
+	return {node, get_inputs(prc, node), get_outputs(prc, node)},
+		node.rtype != DEAD_NODE_KIND
 }
 
 @(tag = "api")
@@ -2258,6 +2507,11 @@ add_raw_2 :: #force_no_inline proc(
 	assert(mem.is_aligned(extra, PRECISION))
 	assert(prc.node_spec != nil, "call bac_ssa.start_proc first")
 
+	fmt.assertf(
+		prc.mem.pos / PRECISION <= uint(max(Node_ID)),
+		"the graph outgrew the %v node ids",
+		max(Node_ID),
+	)
 	id = Node_ID(prc.mem.pos / PRECISION)
 
 	size := compute_node_size(prc, type, meta.extra_dwords)
@@ -2377,7 +2631,12 @@ add_input_node :: proc(prc: ^Proc, node: ^Node, inp: Node_ID) -> int {
 	grow: if node.input_count == node.input_cap {
 		prc.waste += int(node.input_cap * size_of(Node_ID))
 		base := u32(prc.mem.pos / PRECISION)
-		new_cap := node.input_cap * 2 + 2
+		fmt.assertf(
+			node.input_count < max(u16),
+			"a node has more than %v inputs",
+			max(u16),
+		)
+		new_cap := min(int(node.input_cap) * 2 + 2, int(max(u16)))
 		slot := arna.alloc(
 			prc.mem,
 			uint(new_cap * PRECISION),
@@ -2385,7 +2644,7 @@ add_input_node :: proc(prc: ^Proc, node: ^Node, inp: Node_ID) -> int {
 			zeroed = true,
 		)
 		copy(mem.slice_data_cast([]Node_ID, slot), get_inputs(prc, node))
-		node.input_cap = new_cap
+		node.input_cap = u16(new_cap)
 		node.input_idx = base
 	}
 
@@ -2404,14 +2663,20 @@ ensure_available_output_cap :: proc(prc: ^Proc, node: ^Node, available: u16) {
 	if node.output_cap - node.output_count < available {
 		prc.waste += int(node.output_cap * size_of(Node_ID))
 		base := u32(prc.mem.pos / PRECISION)
-		new_cap := max(node.output_cap * 2 + 2, node.output_cap + available)
+		need := int(node.output_count) + int(available)
+		fmt.assertf(
+			need <= int(max(u16)),
+			"a node has more than %v uses",
+			max(u16),
+		)
+		new_cap := min(max(int(node.output_cap) * 2 + 2, need), int(max(u16)))
 		slot := arna.alloc(
 			prc.mem,
 			uint(new_cap * size_of(Node_Output)),
 			PRECISION,
 		)
 		copy(mem.slice_data_cast([]Node_Output, slot), get_outputs(prc, node))
-		node.output_cap = new_cap
+		node.output_cap = u16(new_cap)
 		node.output_idx = base
 	}
 }
@@ -2438,7 +2703,6 @@ add_output_node :: proc(
 	)
 
 	node.output_count += 1
-	assert(i < 256)
 	get_outputs(prc, node)[node.output_count - 1] = {
 		id  = out,
 		idx = i,

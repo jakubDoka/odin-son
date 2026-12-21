@@ -64,6 +64,18 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 main:
-    movz x0, #1
+    sub sp, sp, #16
+    movz x3, #1
+    add x2, sp, #0
+    movz x0, #0
+    movk x0, #16448, lsl #16
+    str w0, [x2]
+    movz x1, #0
+    ldr s1, [x2]
+    adr x0, 0xf80
+    ldr s0, [x0]
+    fcmp s1, s0
+    csel x0, x3, x1, eq
+    add sp, sp, #16
     ret
 =========== OPT LEVEL: aggresive ===========

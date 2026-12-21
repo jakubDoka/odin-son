@@ -483,7 +483,7 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 184)]
+    #[abi(size = 272)]
     pub struct Proc {
         #[abi(offset = 0)] pub r#node_spec: *mut Node_Spec,
         #[abi(offset = 8)] pub r#preserved: Proc_preserved,
@@ -494,10 +494,11 @@ crate::abi_struct! {
         #[abi(offset = 48)] pub r#curret_sloc: Sloc,
         #[abi(offset = 56)] pub r#nil_sloc_slot: Sloc,
         #[abi(offset = 64)] pub r#meta: Proc_Meta,
-        #[abi(offset = 160)] pub r#dont_intern: bool,
-        #[abi(offset = 161)] pub r#dont_delete: bool,
-        #[abi(offset = 162)] pub r#computed_passes: Proc_computed_passes,
-        #[abi(offset = 168)] pub r#lattices: Slice<Lattice>,
+        #[abi(offset = 240)] pub r#dont_intern: bool,
+        #[abi(offset = 241)] pub r#dont_delete: bool,
+        #[abi(offset = 242)] pub r#computed_passes: Proc_computed_passes,
+        #[abi(offset = 248)] pub r#lattices: Slice<Lattice>,
+        #[abi(offset = 264)] pub r#peeped: Peeped_Node,
     }
 }
 pub type arna_Temps = [arna_Allocator; 2];
@@ -562,7 +563,7 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 112)]
+    #[abi(size = 192)]
     pub struct Stencil {
         #[abi(offset = 0)] pub r#mem: Slice<u8>,
         #[abi(offset = 16)] pub r#meta: Proc_Meta,
@@ -597,13 +598,14 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 88)]
+    #[abi(size = 96)]
     pub struct Regalloc {
         #[abi(offset = 0)] pub r#spec: *mut Regalloc_Spec,
         #[abi(offset = 8)] pub r#cc: *mut Call_Conv,
         #[abi(offset = 16)] pub r#rms: RM_Interner,
         #[abi(offset = 56)] pub r#param_specs: Slice<Param_Spec>,
         #[abi(offset = 72)] pub r#cc_table: Slice<Call_Conv>,
+        #[abi(offset = 88)] pub r#min_mask_len: u32,
     }
 }
 crate::abi_enum! {
@@ -1091,20 +1093,20 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 96)]
+    #[abi(size = 176)]
     pub struct Proc_Meta {
         #[abi(offset = 0)] pub r#last_pass_spec: *mut Node_Spec,
         #[abi(offset = 8)] pub r#interner: Interner,
-        #[abi(offset = 40)] pub r#weight: isize,
-        #[abi(offset = 48)] pub r#waste: isize,
-        #[abi(offset = 56)] pub r#gvn: u32,
-        #[abi(offset = 60)] pub r#gdn: u32,
-        #[abi(offset = 64)] pub r#stable_id: u32,
-        #[abi(offset = 68)] pub r#min_idepth: u32,
-        #[abi(offset = 72)] pub r#max_idepth: u32,
-        #[abi(offset = 76)] pub r#config: Proc_Meta_config,
-        #[abi(offset = 80)] pub r#pinned: Proc_Meta_pinned,
-        #[abi(offset = 88)] pub r#cached: Proc_Meta_cached,
+        #[abi(offset = 120)] pub r#weight: isize,
+        #[abi(offset = 128)] pub r#waste: isize,
+        #[abi(offset = 136)] pub r#gvn: u32,
+        #[abi(offset = 140)] pub r#gdn: u32,
+        #[abi(offset = 144)] pub r#stable_id: u32,
+        #[abi(offset = 148)] pub r#min_idepth: u32,
+        #[abi(offset = 152)] pub r#max_idepth: u32,
+        #[abi(offset = 156)] pub r#config: Proc_Meta_config,
+        #[abi(offset = 160)] pub r#pinned: Proc_Meta_pinned,
+        #[abi(offset = 168)] pub r#cached: Proc_Meta_cached,
     }
 }
 pub type Proc_computed_passes = u8;
@@ -1118,6 +1120,15 @@ crate::abi_struct! {
         #[abi(offset = 0)] pub r#min: i64,
         #[abi(offset = 8)] pub r#max: i64,
         #[abi(offset = 16)] pub r#meta: Lattice_meta,
+    }
+}
+crate::abi_struct! {
+    #[derive(AbiStruct)]
+    #[repr(C, align(4))]
+    #[abi(size = 8)]
+    pub struct Peeped_Node {
+        #[abi(offset = 0)] pub r#id: Node_ID,
+        #[abi(offset = 4)] pub r#hash: u32,
     }
 }
 crate::abi_struct! {
@@ -1360,35 +1371,10 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(4))]
-    #[abi(size = 4)]
+    #[abi(size = 8)]
     pub struct Node_Output {
-        #[abi(offset = 0)] pub bytes: [u8; 4],
-    }
-}
-impl Node_Output {
-    pub fn r#id(self) -> u64 {
-        let mut b = [0; 8];
-        b[..4].copy_from_slice(&self.bytes);
-        (u64::from_le_bytes(b) >> 0) & 4194303
-    }
-    pub fn set_id(&mut self, value: u64) {
-        assert!(value <= 4194303);
-        let mut b = [0; 8];
-        b[..4].copy_from_slice(&self.bytes);
-        let bits = (u64::from_le_bytes(b) & !(4194303u64 << 0)) | (value << 0);
-        self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
-    }
-    pub fn r#idx(self) -> u64 {
-        let mut b = [0; 8];
-        b[..4].copy_from_slice(&self.bytes);
-        (u64::from_le_bytes(b) >> 22) & 1023
-    }
-    pub fn set_idx(&mut self, value: u64) {
-        assert!(value <= 1023);
-        let mut b = [0; 8];
-        b[..4].copy_from_slice(&self.bytes);
-        let bits = (u64::from_le_bytes(b) & !(1023u64 << 22)) | (value << 22);
-        self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
+        #[abi(offset = 0)] pub r#id: Node_ID,
+        #[abi(offset = 4)] pub r#field_1: Node_Output_field_1,
     }
 }
 crate::abi_enum! {
@@ -1463,12 +1449,12 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 32)]
+    #[abi(size = 112)]
     pub struct Interner {
-        #[abi(offset = 0)] pub r#hash_idx: usize,
-        #[abi(offset = 8)] pub r#node_idx: usize,
-        #[abi(offset = 16)] pub r#len: isize,
-        #[abi(offset = 24)] pub r#cap: isize,
+        #[abi(offset = 0)] pub r#size: isize,
+        #[abi(offset = 8)] pub r#capacity: isize,
+        #[abi(offset = 16)] pub r#free_overflow: Rel_Ptr__T_Interner_Overflow_,
+        #[abi(offset = 24)] pub r#buckets: [Rel_Ptr__T_Interner_Bucket_; 11],
     }
 }
 crate::abi_struct! {
@@ -1788,6 +1774,28 @@ impl Node_spec_meta {
         self.bytes.copy_from_slice(&bits.to_le_bytes()[..2]);
     }
 }
+crate::abi_struct! {
+    #[derive(AbiStruct)]
+    #[repr(C, align(4))]
+    #[abi(size = 4)]
+    pub struct Node_Output_field_1 {
+        #[abi(offset = 0)] pub bytes: [u8; 4],
+    }
+}
+impl Node_Output_field_1 {
+    pub fn r#idx(self) -> u64 {
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        (u64::from_le_bytes(b) >> 0) & 4294967295
+    }
+    pub fn set_idx(&mut self, value: u64) {
+        assert!(value <= 4294967295);
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        let bits = (u64::from_le_bytes(b) & !(4294967295u64 << 0)) | (value << 0);
+        self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
+    }
+}
 pub type Sccp_Compute_Fn = *mut core::ffi::c_void;
 const _: () = assert!(core::mem::size_of::<Sccp_Compute_Fn>() == 8);
 const _: () = assert!(core::mem::align_of::<Sccp_Compute_Fn>() == 8);
@@ -1800,6 +1808,22 @@ const _: () = assert!(core::mem::align_of::<PS_Peep_Fn>() == 8);
 pub type Pre_Regalloc_Hook = *mut core::ffi::c_void;
 const _: () = assert!(core::mem::size_of::<Pre_Regalloc_Hook>() == 8);
 const _: () = assert!(core::mem::align_of::<Pre_Regalloc_Hook>() == 8);
+crate::abi_struct! {
+    #[derive(AbiStruct)]
+    #[repr(C, align(8))]
+    #[abi(size = 8)]
+    pub struct Rel_Ptr__T_Interner_Overflow_ {
+        #[abi(offset = 0)] pub r#pos: usize,
+    }
+}
+crate::abi_struct! {
+    #[derive(AbiStruct)]
+    #[repr(C, align(8))]
+    #[abi(size = 8)]
+    pub struct Rel_Ptr__T_Interner_Bucket_ {
+        #[abi(offset = 0)] pub r#pos: usize,
+    }
+}
 pub type Proc_Meta_config_opt_flags = u8;
 const _: () = assert!(core::mem::size_of::<Proc_Meta_config_opt_flags>() == 1);
 const _: () = assert!(core::mem::align_of::<Proc_Meta_config_opt_flags>() == 1);

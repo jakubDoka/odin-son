@@ -112,18 +112,18 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 main:
+    mov.d [rsp - 0x18], 0x4030201
     mov.q [rsp - 0x14], 0
     mov.d [rsp - 0xc], 0
-    xor eax, eax
+    xor ecx, ecx
 1:
-    mov rcx, rax
-    imul ecx, ecx, 0x100
-    mov.d [rsp + rax*4 - 0x14], ecx
-    add rax, 1
-    cmp rax, 3
-    jl 1
-    mov.d [rsp - 0x18], 0x4030201
+    mov rax, rcx
+    imul eax, eax, 0x100
+    mov.d [rsp + rcx*4 - 0x14], eax
     movzx.b eax, [rsp - 0x15]
+    add rcx, 1
+    cmp rcx, 3
+    jl 1
     xor edx, edx
 2:
     movzx.b ecx, [rsp + rdx*4 - 0x13]

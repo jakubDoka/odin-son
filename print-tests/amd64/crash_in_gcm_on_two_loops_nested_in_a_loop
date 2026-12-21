@@ -15,7 +15,8 @@ main:
     jge 3
     mov rsi, rbp
     add rsi, 1
-    add rdx, rbp
+    add rbp, rdx
+    mov rdx, rbp
     mov rbx, rsi
     jmp 2
 3:
@@ -34,7 +35,8 @@ main:
     add rdx, rbx
     mov rbx, rcx
     add rbx, 1
-    add rax, rdx
+    add rdx, rax
+    mov rax, rdx
     mov rcx, rbx
     jmp 1
 6:
@@ -52,31 +54,33 @@ main:
 1:
     cmp rcx, 4
     jge 6
-    xor r8d, r8d
     xor edx, edx
+    xor esi, esi
 2:
-    cmp rdx, 4
+    cmp rsi, 4
     jge 3
-    mov rsi, rdx
-    add rsi, 1
-    add r8, rdx
+    mov rdi, rsi
+    add rdi, 1
+    add rsi, rdx
     mov rdx, rsi
+    mov rsi, rdi
     jmp 2
 3:
+    xor edi, edi
     xor esi, esi
-    xor edx, edx
 4:
-    cmp rdx, 4
+    cmp rsi, 4
     jge 5
-    mov rdi, rdx
-    add rdi, 1
-    lea rsi, [rsi + rdx*2]
-    mov rdx, rdi
+    mov r8, rsi
+    add r8, 1
+    lea rdi, [rdi + rsi*2]
+    mov rsi, r8
     jmp 4
 5:
-    add r8, rsi
+    add rdx, rdi
     add rcx, 1
-    add rax, r8
+    add rdx, rax
+    mov rax, rdx
     jmp 1
 6:
     mov rcx, 0xfb
@@ -101,7 +105,8 @@ main:
     jge 3
     mov rsi, rbp
     add rsi, 1
-    add rdx, rbp
+    add rbp, rdx
+    mov rdx, rbp
     mov rbx, rsi
     jmp 2
 3:
@@ -120,7 +125,8 @@ main:
     add rdx, rbx
     mov rbx, rcx
     add rbx, 1
-    add rax, rdx
+    add rdx, rax
+    mov rax, rdx
     mov rcx, rbx
     jmp 1
 6:
@@ -138,31 +144,33 @@ main:
 1:
     cmp rcx, 4
     jge 6
-    xor r8d, r8d
     xor edx, edx
+    xor esi, esi
 2:
-    cmp rdx, 4
+    cmp rsi, 4
     jge 3
-    mov rsi, rdx
-    add rsi, 1
-    add r8, rdx
+    mov rdi, rsi
+    add rdi, 1
+    add rsi, rdx
     mov rdx, rsi
+    mov rsi, rdi
     jmp 2
 3:
+    xor edi, edi
     xor esi, esi
-    xor edx, edx
 4:
-    cmp rdx, 4
+    cmp rsi, 4
     jge 5
-    mov rdi, rdx
-    add rdi, 1
-    lea rsi, [rsi + rdx*2]
-    mov rdx, rdi
+    mov r8, rsi
+    add r8, 1
+    lea rdi, [rdi + rsi*2]
+    mov rsi, r8
     jmp 4
 5:
-    add r8, rsi
+    add rdx, rdi
     add rcx, 1
-    add rax, r8
+    add rdx, rax
+    mov rax, rdx
     jmp 1
 6:
     mov rcx, 0xfb
@@ -175,31 +183,30 @@ main:
     xor edx, edx
     xor ecx, ecx
 1:
-    xor eax, eax
+    xor esi, esi
     xor edi, edi
 2:
-    mov rsi, rdi
+    mov rax, rdi
     mov rdi, rsi
     add rdi, rax
-    mov r8, rax
+    mov r8, rsi
     add r8, 1
-    cmp rax, 4
-    mov rax, r8
+    cmp rsi, 4
+    mov rsi, r8
     jl 2
-    xor eax, eax
+    xor esi, esi
     xor edi, edi
 3:
     mov r9, rdi
-    mov r8, rax
+    mov r8, rsi
     add r8, 1
-    lea rdi, [r9 + rax*2]
-    cmp rax, 4
-    mov rax, r8
+    lea rdi, [r9 + rsi*2]
+    cmp rsi, 4
+    mov rsi, r8
     jl 3
     add rcx, 1
-    add rsi, r9
-    mov rax, rdx
-    add rax, rsi
+    add rax, r9
+    add rax, rdx
     cmp rcx, 4
     mov rdx, rax
     jl 1

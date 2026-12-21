@@ -1005,37 +1005,37 @@ main:
     mov.q [rsp - 0x28], -1
     movabs rax, 0x123456789abcdef0
     mov.q [rsp - 0x20], rax
-    xor esi, esi
+    xor ecx, ecx
     xor eax, eax
 1:
-    xor ecx, ecx
+    xor esi, esi
     mov r11, rax
 2:
-    mov.q rax, [rsp + rsi*8 - 0x68]
-    mov.q [rsp - 0x8], rax
-    mov.q r10, [rsp + rcx*8 - 0x68]
-    mov.q rax, [rsp - 0x8]
+    mov.q rdx, [rsp + rcx*8 - 0x68]
+    mov.q [rsp - 0x8], rdx
+    mov.q r10, [rsp + rsi*8 - 0x68]
+    mov rax, rdx
     mov.q [rsp - 0x10], rax
-    mov.q rax, [rsp - 0x8]
+    mov rax, rdx
     mov.q [rsp - 0x18], rax
-    mov.q rax, [rsp - 0x8]
+    mov rax, rdx
     mov r15, rax
     mov.q rax, [rsp - 0x8]
     mul r10
     mov r14, rdx
-    mov rdi, r10
     mov r9, r10
     mov r8, r10
+    mov rdi, r10
     imul r11, r11, 0x1f
     mov rax, r15
-    mul r8d
+    mul edi
     mov r13, rdx
     mov rax, r14
     shl rax, 0x1b
     mov r12, rax
     mov.q rax, [rsp - 0x10]
     add al, 1
-    mul dil
+    mul r9b
     movzx edx, ah
     movzx eax, dl
     add r11, rax
@@ -1043,7 +1043,7 @@ main:
     mov rax, r13
     shl eax, 0x13
     mov rbp, rax
-    mov rax, r9
+    mov rax, r8
     add ax, 1
     mov.q rbx, [rsp - 0x18]
     mul bx
@@ -1056,40 +1056,38 @@ main:
     add rdx, r14
     imul r11, rdx, 0x1f
     mov.q rax, [rsp - 0x10]
-    mul dil
+    mul r9b
     movzx edx, ah
     movzx eax, dl
     add r11, rax
-    imul rdi, r11, 0x1f
+    imul r9, r11, 0x1f
     mov.q rax, [rsp - 0x18]
-    mul r9w
+    mul r8w
     movzx eax, dx
-    add rdi, rax
-    imul rdi, rdi, 0x1f
+    add r9, rax
+    imul r8, r9, 0x1f
     mov rdx, r15
-    imul edx, r8d
+    imul edx, edi
     shr edx, 0xd
     mov rax, rbp
     or eax, edx
     mov eax, eax
-    add rdi, rax
-    imul rdi, rdi, 0x1f
+    add r8, rax
+    imul rdi, r8, 0x1f
     mov.q rdx, [rsp - 0x8]
     imul rdx, r10
     shr rdx, 0x25
     mov rax, r12
     or rax, rdx
-    add rcx, 1
+    add rsi, 1
     mov rdx, rdi
     add rdx, rax
-    cmp rcx, 0xa
+    cmp rsi, 0xa
     mov r11, rdx
     jl 2
-    mov rcx, rsi
     add rcx, 1
     imul rax, rdx, 0x1f
     cmp rcx, 0xa
-    mov rsi, rcx
     jl 1
     imul rax, rdx, 0x3c1
     add rax, 0xc3

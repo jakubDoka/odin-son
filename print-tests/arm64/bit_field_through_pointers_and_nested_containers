@@ -1,5 +1,5 @@
 =========== OPT LEVEL: none-quick ===========
-Error{inst_idx = 496, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 480, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 poke:
     ldrh w3, [x0]
     uxth w3, w3
@@ -12,24 +12,23 @@ poke:
     movz x4, #7
     uxtb w1, w1
     uxth w1, w1
-    uxth w1, w1
-    uxth w1, w1
     and w1, w1, w4
     uxth w1, w1
     uxth w1, w1
     orr w1, w3, w1
     uxth w1, w1
     uxth w1, w1
-    movz x3, #3
-    lsl w2, w2, w3
-    uxth w2, w2
-    uxth w2, w2
     movz x3, #65031
     and w1, w1, w3
     uxth w1, w1
     uxth w1, w1
-    movz x3, #504
-    and w2, w2, w3
+    movz x3, #3
+    lsl w2, w2, w3
+    uxth w2, w2
+    uxth w2, w2
+    movz x3, #10
+    movz x5, #504
+    and w2, w2, w5
     uxth w2, w2
     uxth w2, w2
     orr w1, w1, w2
@@ -39,7 +38,6 @@ poke:
     and w2, w2, w1
     uxth w2, w2
     uxth w2, w2
-    movz x3, #10
     movz x5, #9
     lsr w1, w1, w3
     uxth w1, w1
@@ -54,9 +52,8 @@ poke:
     lsl w1, w1, w3
     uxth w1, w1
     uxth w1, w1
-    movz x3, #0
-    movz x4, #64512
-    and w1, w1, w4
+    movz x3, #64512
+    and w1, w1, w3
     uxth w1, w1
     uxth w1, w1
     orr w1, w2, w1
@@ -65,13 +62,17 @@ poke:
     lsr w2, w1, w5
     uxth w2, w2
     uxth w2, w2
-    movz x4, #1
-    and w2, w2, w4
+    movz x3, #1
+    and w2, w2, w3
     uxth w2, w2
     uxth w2, w2
-    cmp w2, w3
-    cset w2, ne
     uxtb w2, w2
+    uxtb w2, w2
+    movz x3, #65023
+    and w1, w3, w1
+    uxth w1, w1
+    uxth w1, w1
+    movz x3, #0
     cmp w2, w3
     cset w2, eq
     uxtb w2, w2
@@ -79,10 +80,6 @@ poke:
     lsl w2, w2, w5
     uxth w2, w2
     uxth w2, w2
-    movz x3, #65023
-    and w1, w3, w1
-    uxth w1, w1
-    uxth w1, w1
     movz x3, #512
     and w2, w2, w3
     uxth w2, w2
@@ -162,8 +159,6 @@ poke_device:
     uxtb w4, w4
     uxtb w4, w4
     uxth w4, w4
-    uxth w4, w4
-    uxth w4, w4
     and w4, w4, w7
     uxth w4, w4
     uxth w4, w4
@@ -182,7 +177,7 @@ poke_device:
     uxth w2, w2
     strh w2, [x9]
     movn x2, #3
-    bl 0xfffffe98
+    bl 0xfffffea4
     ldp x29, x30, [xzr]
     add sp, sp, #16
     ret
@@ -203,17 +198,17 @@ main:
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
     movz x19, #0
-    add x0, sp, #96
+    add x0, sp, #120
     strh w19, [x0]
     movz x1, #3
     movn x2, #30
-    add x0, sp, #96
-    bl 0xfffffd18
-    add x0, sp, #96
+    add x0, sp, #120
+    bl 0xfffffd2c
+    add x0, sp, #120
     ldrh w0, [x0]
     bl 0xfffffff8
     mov x20, x0
-    add x0, sp, #96
+    add x0, sp, #120
     ldrh w0, [x0]
     uxth w0, w0
     movz x1, #65031
@@ -228,10 +223,8 @@ main:
     and w1, w0, w21
     uxth w1, w1
     uxth w1, w1
-    uxth w0, w0
-    uxth w0, w0
     movz x2, #7
-    and w0, w0, w2
+    and w0, w2, w0
     uxth w0, w0
     uxtb w0, w0
     uxtb w0, w0
@@ -240,29 +233,27 @@ main:
     uxtb w0, w0
     uxtb w0, w0
     uxth w0, w0
-    uxth w0, w0
-    uxth w0, w0
     movz x2, #7
     and w0, w0, w2
     uxth w0, w0
     uxth w0, w0
     orr w0, w1, w0
     uxth w0, w0
-    add x1, sp, #96
+    add x1, sp, #120
     strh w0, [x1]
     bl 0xfffffff8
     mov x22, x0
-    add x0, sp, #106
+    add x0, sp, #96
     movz x1, #1
     add x0, x0, x1
     movz x23, #2
     movz x24, #4
-    add x1, sp, #106
+    add x1, sp, #96
     add x25, x1, x23
     movz x1, #12
-    add x2, sp, #106
+    add x2, sp, #96
     add x26, x1, x2
-    add x1, sp, #106
+    add x1, sp, #96
     add x27, x1, x24
     movz x1, #0
     strb w1, [x0]
@@ -270,7 +261,7 @@ main:
     movz x0, #0
     str x0, [x27]
     movz x0, #170
-    add x1, sp, #106
+    add x1, sp, #96
     strb w0, [x1]
     movz x0, #48879
     movk x0, #57005, lsl #16
@@ -280,15 +271,15 @@ main:
 4:
     mov x28, x2
     cmp x28, x19
-    b.ge 0x188
-    add x0, sp, #106
+    b.ge 0x178
+    add x0, sp, #96
     mov x1, x28
-    bl 0xfffffe80
+    bl 0xfffffe88
     mov x0, x28
     movz x1, #1
     add x0, x0, x1
     mov x2, x0
-    b 0x15c
+    b 0x14c
 5:
     ldrh w0, [x25]
     bl 0xfffffff8
@@ -301,7 +292,7 @@ main:
     mov x20, x2
     madd x22, x1, x19, xzr
     cmp x20, x19
-    b.ge 0x20c
+    b.ge 0x1fc
     madd x0, x20, x23, xzr
     add x25, x0, x27
     ldrh w0, [x25]
@@ -323,10 +314,10 @@ main:
     add x4, x4, x5
     add x1, x0, x3
     mov x2, x4
-    b 0x1a4
+    b 0x194
 7:
-    add x19, sp, #98
-    add x0, sp, #106
+    add x19, sp, #112
+    add x0, sp, #96
     ldrb w0, [x0]
     ldr w1, [x26]
     movz x2, #0
@@ -341,7 +332,7 @@ main:
 8:
     mov x5, x4
     cmp x5, x24
-    b.ge 0x300
+    b.ge 0x2f0
     madd x6, x5, x23, xzr
     add x6, x6, x19
     ldrh w7, [x6]
@@ -386,7 +377,7 @@ main:
     add x5, x5, x8
     strh w7, [x6]
     mov x4, x5
-    b 0x240
+    b 0x230
 9:
     add x2, x19, x24
     ldrh w3, [x2]
@@ -408,7 +399,7 @@ main:
 10:
     mov x29, x1
     cmp x29, x24
-    b.ge 0x37c
+    b.ge 0x36c
     madd x0, x29, x23, xzr
     add x0, x0, x19
     ldrh w0, [x0]
@@ -419,13 +410,13 @@ main:
     add x3, x3, x4
     add x22, x2, x0
     mov x1, x3
-    b 0x344
+    b 0x334
 11:
     movz x1, #1
-    adr x2, 0xc7c
+    adr x2, 0xc90
     ldrh w3, [x2]
-    adr x0, 0xc7c
-    adr x4, 0xc7c
+    adr x0, 0xc90
+    adr x4, 0xc90
     uxth w3, w3
     movz x5, #65031
     and w3, w3, w5
@@ -444,11 +435,11 @@ main:
     uxth w2, w2
     strh w2, [x4]
     movz x2, #31
-    bl 0xfffffd18
+    bl 0xfffffd2c
     movz x19, #6
-    adr x0, 0xc80
+    adr x0, 0xc94
     add x0, x0, x19
-    adr x1, 0xc80
+    adr x1, 0xc94
     add x1, x1, x23
     ldrh w2, [x0]
     uxth w2, w2
@@ -460,7 +451,7 @@ main:
     uxth w2, w2
     strh w2, [x0]
     ldrh w0, [x1]
-    adr x2, 0xc90
+    adr x2, 0xca4
     ldrh w2, [x2]
     uxth w0, w0
     and w0, w0, w25
@@ -489,22 +480,22 @@ main:
     orr w0, w0, w2
     uxth w0, w0
     strh w0, [x1]
-    adr x0, 0xc7c
+    adr x0, 0xc90
     ldrh w0, [x0]
     bl 0xfffffff8
     mov x24, x0
-    adr x0, 0xc80
+    adr x0, 0xc94
     add x0, x0, x19
     ldrh w0, [x0]
     bl 0xfffffff8
     mov x19, x0
-    adr x0, 0xc80
+    adr x0, 0xc94
     add x0, x0, x23
     ldrh w0, [x0]
     bl 0xfffffff8
     mov x23, x0
-    adr x1, 0xc92
-    adr x0, 0xc90
+    adr x1, 0xca6
+    adr x0, 0xca4
     ldrh w29, [x0]
     movz x2, #13
     movz x3, #9
@@ -513,7 +504,7 @@ main:
     mov x5, x4
     ldrh w0, [x1]
     cmp x5, x28
-    b.ge 0x5c4
+    b.ge 0x5b4
     uxth w6, w0
     and w7, w6, w25
     uxth w7, w7
@@ -567,7 +558,7 @@ main:
     add x5, x5, x7
     strh w6, [x1]
     mov x4, x5
-    b 0x4dc
+    b 0x4cc
 13:
     bl 0xfffffff8
     movz x1, #7
@@ -579,8 +570,6 @@ main:
     madd x2, x2, x1, xzr
     eor x2, x2, x23
     uxth w3, w29
-    uxth w3, w3
-    uxth w3, w3
     movz x4, #7
     and w3, w3, w4
     uxth w3, w3
@@ -603,12 +592,12 @@ main:
     add sp, sp, #128
     ret
 =========== OPT LEVEL: none ===========
-Error{inst_idx = 488, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 472, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 poke:
     ldrh w3, [x0]
     uxth w3, w3
     sxtb w2, w2
-    uxth w4, w2
+    uxth w5, w2
     movz x2, #65528
     and w2, w3, w2
     uxth w2, w2
@@ -616,36 +605,34 @@ poke:
     movz x2, #7
     uxtb w1, w1
     uxth w1, w1
-    uxth w1, w1
-    uxth w1, w1
     and w1, w1, w2
     uxth w1, w1
     uxth w1, w1
     orr w1, w3, w1
     uxth w1, w1
     uxth w3, w1
-    movz x1, #3
-    lsl w1, w4, w1
-    uxth w1, w1
-    uxth w4, w1
     movz x1, #65031
     and w1, w3, w1
     uxth w1, w1
+    uxth w4, w1
+    movz x1, #3
+    lsl w1, w5, w1
+    uxth w1, w1
     uxth w3, w1
+    movz x6, #10
     movz x1, #504
-    and w1, w4, w1
+    and w1, w3, w1
     uxth w1, w1
     uxth w1, w1
-    orr w1, w3, w1
+    orr w1, w4, w1
     uxth w1, w1
     uxth w3, w1
     movz x1, #1023
     and w1, w1, w3
     uxth w1, w1
-    uxth w6, w1
-    movz x5, #10
+    uxth w5, w1
     movz x1, #9
-    lsr w3, w3, w5
+    lsr w3, w3, w6
     uxth w3, w3
     uxth w4, w3
     movz x3, #63
@@ -655,43 +642,42 @@ poke:
     add w2, w3, w2
     uxth w2, w2
     uxth w2, w2
-    lsl w2, w2, w5
+    lsl w2, w2, w6
     uxth w2, w2
     uxth w3, w2
-    movz x5, #0
     movz x2, #64512
     and w2, w3, w2
     uxth w2, w2
     uxth w2, w2
-    orr w2, w6, w2
+    orr w2, w5, w2
     uxth w2, w2
-    uxth w4, w2
-    lsr w2, w4, w1
+    uxth w5, w2
+    lsr w2, w5, w1
     uxth w2, w2
     uxth w3, w2
     movz x2, #1
     and w2, w3, w2
     uxth w2, w2
     uxth w2, w2
-    cmp w2, w5
-    cset w2, ne
     uxtb w2, w2
-    cmp w2, w5
+    uxtb w4, w2
+    movz x2, #65023
+    and w2, w2, w5
+    uxth w2, w2
+    uxth w3, w2
+    movz x2, #0
+    cmp w4, w2
     cset w2, eq
     uxtb w2, w2
     uxth w2, w2
     lsl w1, w2, w1
     uxth w1, w1
-    uxth w3, w1
-    movz x1, #65023
-    and w1, w1, w4
-    uxth w1, w1
     uxth w2, w1
     movz x1, #512
-    and w1, w3, w1
+    and w1, w2, w1
     uxth w1, w1
     uxth w1, w1
-    orr w1, w2, w1
+    orr w1, w3, w1
     uxth w1, w1
     strh w1, [x0]
     ret
@@ -766,8 +752,6 @@ poke_device:
     uxtb w5, w5
     uxtb w5, w5
     uxth w5, w5
-    uxth w5, w5
-    uxth w5, w5
     and w4, w5, w4
     uxth w4, w4
     uxth w4, w4
@@ -786,7 +770,7 @@ poke_device:
     uxth w3, w3
     strh w3, [x2]
     movn x2, #3
-    bl 0xfffffe98
+    bl 0xfffffea4
     ldp x29, x30, [xzr]
     add sp, sp, #16
     ret
@@ -806,18 +790,18 @@ main:
     str x27, [xzr, #64]
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
-    movz x23, #0
-    add x0, sp, #104
-    strh w23, [x0]
+    movz x22, #0
+    add x0, sp, #136
+    strh w22, [x0]
     movz x1, #3
     movn x2, #30
-    add x0, sp, #104
-    bl 0xfffffd18
-    add x0, sp, #104
+    add x0, sp, #136
+    bl 0xfffffd2c
+    add x0, sp, #136
     ldrh w0, [x0]
     bl 0xfffffff8
-    mov x26, x0
-    add x0, sp, #104
+    mov x23, x0
+    add x0, sp, #136
     ldrh w0, [x0]
     uxth w1, w0
     movz x0, #65031
@@ -832,10 +816,8 @@ main:
     and w0, w1, w29
     uxth w0, w0
     uxth w2, w0
-    uxth w0, w1
-    uxth w1, w0
     movz x0, #7
-    and w0, w1, w0
+    and w0, w0, w1
     uxth w0, w0
     uxtb w0, w0
     uxtb w1, w0
@@ -843,8 +825,6 @@ main:
     orr w0, w1, w0
     uxtb w0, w0
     uxtb w0, w0
-    uxth w0, w0
-    uxth w0, w0
     uxth w1, w0
     movz x0, #7
     and w0, w1, w0
@@ -852,102 +832,102 @@ main:
     uxth w0, w0
     orr w0, w2, w0
     uxth w0, w0
-    add x1, sp, #104
+    add x1, sp, #136
     strh w0, [x1]
     bl 0xfffffff8
-    mov x27, x0
-    add x1, sp, #114
+    mov x25, x0
+    add x1, sp, #112
     movz x0, #1
     add x2, x1, x0
-    movz x22, #2
-    movz x20, #4
-    add x0, sp, #114
-    add x21, x0, x22
+    movz x28, #2
+    movz x27, #4
+    add x0, sp, #112
+    add x19, x0, x28
     movz x1, #12
-    add x0, sp, #114
-    add x24, x1, x0
-    add x0, sp, #114
-    add x19, x0, x20
+    add x0, sp, #112
+    add x20, x1, x0
+    add x0, sp, #112
+    add x21, x0, x27
     movz x0, #0
     strb w0, [x2]
-    strh w23, [x21]
+    strh w22, [x19]
     movz x0, #0
-    str x0, [x19]
+    str x0, [x21]
     movz x1, #170
-    add x0, sp, #114
+    add x0, sp, #112
     strb w1, [x0]
     movz x0, #48879
     movk x0, #57005, lsl #16
-    str w0, [x24]
-    movz x25, #3
-    movz x23, #0
+    str w0, [x20]
+    movz x22, #3
+    movz x24, #0
 4:
-    cmp x23, x25
-    b.ge 0x180
-    add x0, sp, #114
-    mov x1, x23
-    bl 0xfffffe80
-    mov x1, x23
+    cmp x24, x22
+    b.ge 0x170
+    add x0, sp, #112
+    mov x1, x24
+    bl 0xfffffe88
+    mov x1, x24
     movz x0, #1
-    add x23, x1, x0
-    b 0x15c
+    add x24, x1, x0
+    b 0x14c
 5:
-    ldrh w0, [x21]
+    ldrh w0, [x19]
     bl 0xfffffff8
-    madd x2, x26, x25, xzr
-    eor x1, x2, x27
-    madd x1, x1, x25, xzr
+    madd x2, x23, x22, xzr
+    eor x1, x2, x25
+    madd x1, x1, x22, xzr
     eor x0, x1, x0
-    movz x21, #10
+    movz x26, #10
     movz x1, #0
 6:
-    mov x27, x1
-    madd x23, x0, x25, xzr
-    cmp x27, x25
-    b.ge 0x200
-    madd x0, x27, x22, xzr
-    add x26, x0, x19
-    ldrh w0, [x26]
+    mov x24, x1
+    madd x19, x0, x22, xzr
+    cmp x24, x22
+    b.ge 0x1f0
+    madd x0, x24, x28, xzr
+    add x23, x0, x21
+    ldrh w0, [x23]
     bl 0xfffffff8
-    eor x3, x0, x23
-    ldrh w0, [x26]
+    eor x3, x0, x19
+    ldrh w0, [x23]
     uxth w1, w0
     movz x0, #7
     lsl w0, w1, w0
     uxth w0, w0
     sxth w0, w0
-    asr w0, w0, w21
+    asr w0, w0, w26
     uxth w0, w0
     uxtb w0, w0
     invalid
-    mov x1, x27
+    mov x1, x24
     movz x0, #1
     add x1, x1, x0
     add x0, x3, x2
-    b 0x1a0
+    b 0x190
 7:
-    add x19, sp, #106
-    add x0, sp, #114
+    add x25, sp, #128
+    add x0, sp, #112
     ldrb w1, [x0]
-    ldr w0, [x24]
+    ldr w0, [x20]
     movz x2, #0
-    str x2, [x19]
-    movz x26, #64512
-    movz x24, #1023
+    str x2, [x25]
+    movz x24, #64512
+    movz x23, #1023
     movz x4, #2
     movz x3, #48
-    movz x25, #504
-    movz x28, #3
+    movz x22, #504
+    movz x21, #3
     movz x5, #0
 8:
     mov x8, x5
-    cmp x8, x20
-    b.ge 0x2f0
-    madd x2, x8, x22, xzr
-    add x2, x2, x19
+    cmp x8, x27
+    b.ge 0x2e0
+    madd x2, x8, x28, xzr
+    add x2, x2, x25
     ldrh w5, [x2]
     uxth w5, w5
-    and w5, w5, w24
+    and w5, w5, w23
     uxth w5, w5
     uxth w6, w5
     uxth w5, w8
@@ -955,10 +935,10 @@ main:
     add w5, w5, w3
     uxth w5, w5
     uxth w5, w5
-    lsl w5, w5, w21
+    lsl w5, w5, w26
     uxth w5, w5
     uxth w5, w5
-    and w5, w5, w26
+    and w5, w5, w24
     uxth w5, w5
     uxth w5, w5
     orr w5, w6, w5
@@ -974,10 +954,10 @@ main:
     uxtb w5, w5
     sxtb w5, w5
     uxth w5, w5
-    lsl w5, w5, w28
+    lsl w5, w5, w21
     uxth w5, w5
     uxth w5, w5
-    and w5, w5, w25
+    and w5, w5, w22
     uxth w5, w5
     uxth w5, w5
     orr w5, w6, w5
@@ -986,16 +966,16 @@ main:
     movz x5, #1
     add x5, x6, x5
     strh w7, [x2]
-    b 0x234
+    b 0x224
 9:
-    add x3, x19, x20
+    add x3, x25, x27
     ldrh w2, [x3]
     uxth w2, w2
     uxtb w1, w1
-    eor x1, x1, x23
+    eor x1, x1, x19
     mov w0, w0
-    eor x27, x1, x0
-    movz x23, #5
+    eor x19, x1, x0
+    movz x20, #5
     movz x0, #65023
     and w0, w2, w0
     uxth w0, w0
@@ -1008,25 +988,25 @@ main:
 10:
     str x1, [xzr, #96]
     ldr x0, [xzr, #96]
-    cmp x0, x20
-    b.ge 0x370
+    cmp x0, x27
+    b.ge 0x360
     ldr x0, [xzr, #96]
-    madd x0, x0, x22, xzr
-    add x0, x0, x19
+    madd x0, x0, x28, xzr
+    add x0, x0, x25
     ldrh w0, [x0]
     bl 0xfffffff8
-    madd x3, x27, x23, xzr
+    madd x3, x19, x20, xzr
     ldr x2, [xzr, #96]
     movz x1, #1
     add x1, x2, x1
-    add x27, x3, x0
-    b 0x334
+    add x19, x3, x0
+    b 0x324
 11:
     movz x1, #1
-    adr x5, 0xc98
+    adr x5, 0xcac
     ldrh w3, [x5]
-    adr x0, 0xc98
-    adr x2, 0xc98
+    adr x0, 0xcac
+    adr x2, 0xcac
     uxth w4, w3
     movz x3, #65031
     and w3, w4, w3
@@ -1038,19 +1018,19 @@ main:
     strh w3, [x5]
     ldrh w3, [x2]
     uxth w3, w3
-    and w3, w3, w24
+    and w3, w3, w23
     uxth w3, w3
     uxth w3, w3
-    orr w3, w3, w26
+    orr w3, w3, w24
     uxth w3, w3
     strh w3, [x2]
     movz x2, #31
-    bl 0xfffffd18
-    movz x19, #6
-    adr x0, 0xc9c
-    add x3, x0, x19
-    adr x0, 0xc9c
-    add x0, x0, x22
+    bl 0xfffffd2c
+    movz x25, #6
+    adr x0, 0xcb0
+    add x3, x0, x25
+    adr x0, 0xcb0
+    add x0, x0, x28
     ldrh w1, [x3]
     uxth w1, w1
     and w1, w1, w29
@@ -1061,75 +1041,75 @@ main:
     uxth w1, w1
     strh w1, [x3]
     ldrh w3, [x0]
-    adr x1, 0xcac
+    adr x1, 0xcc0
     ldrh w2, [x1]
     uxth w1, w3
-    and w1, w1, w24
+    and w1, w1, w23
     uxth w1, w1
     uxth w3, w1
-    movz x20, #63
+    movz x27, #63
     uxth w1, w2
-    lsr w1, w1, w21
+    lsr w1, w1, w26
     uxth w1, w1
     uxth w1, w1
-    and w1, w1, w20
+    and w1, w1, w27
     uxth w1, w1
     uxth w2, w1
     movz x1, #1
     add w1, w2, w1
     uxth w1, w1
     uxth w1, w1
-    lsl w1, w1, w21
+    lsl w1, w1, w26
     uxth w1, w1
     uxth w1, w1
-    and w1, w1, w26
+    and w1, w1, w24
     uxth w1, w1
     uxth w1, w1
     orr w1, w3, w1
     uxth w1, w1
     strh w1, [x0]
-    adr x0, 0xc98
+    adr x0, 0xcac
     ldrh w0, [x0]
     bl 0xfffffff8
     str x0, [xzr, #96]
-    adr x0, 0xc9c
-    add x0, x0, x19
+    adr x0, 0xcb0
+    add x0, x0, x25
     ldrh w0, [x0]
     bl 0xfffffff8
     mov x29, x0
-    adr x0, 0xc9c
-    add x0, x0, x22
+    adr x0, 0xcb0
+    add x0, x0, x28
     ldrh w0, [x0]
     bl 0xfffffff8
-    mov x22, x0
-    adr x3, 0xcae
-    adr x0, 0xcac
-    ldrh w19, [x0]
+    mov x28, x0
+    adr x3, 0xcc2
+    adr x0, 0xcc0
+    ldrh w25, [x0]
     movz x2, #13
     movz x1, #9
     movz x0, #0
 12:
     mov x4, x0
     ldrh w0, [x3]
-    cmp x4, x23
-    b.ge 0x5a0
+    cmp x4, x20
+    b.ge 0x590
     uxth w5, w0
-    and w0, w5, w24
+    and w0, w5, w23
     uxth w0, w0
     uxth w0, w0
-    lsr w5, w5, w21
+    lsr w5, w5, w26
     uxth w5, w5
     uxth w5, w5
-    and w5, w5, w20
+    and w5, w5, w27
     uxth w5, w5
     uxth w5, w5
     add w5, w5, w2
     uxth w5, w5
     uxth w5, w5
-    lsl w5, w5, w21
+    lsl w5, w5, w26
     uxth w5, w5
     uxth w5, w5
-    and w5, w5, w26
+    and w5, w5, w24
     uxth w5, w5
     uxth w5, w5
     orr w0, w0, w5
@@ -1143,7 +1123,7 @@ main:
     lsl w5, w6, w5
     uxth w5, w5
     sxth w5, w5
-    asr w5, w5, w21
+    asr w5, w5, w26
     uxth w5, w5
     uxtb w5, w5
     uxtb w5, w5
@@ -1151,10 +1131,10 @@ main:
     uxtb w5, w5
     sxtb w5, w5
     uxth w5, w5
-    lsl w5, w5, w28
+    lsl w5, w5, w21
     uxth w5, w5
     uxth w5, w5
-    and w5, w5, w25
+    and w5, w5, w22
     uxth w5, w5
     uxth w5, w5
     orr w0, w0, w5
@@ -1162,21 +1142,19 @@ main:
     movz x0, #1
     add x0, x4, x0
     strh w5, [x3]
-    b 0x4c8
+    b 0x4b8
 13:
     bl 0xfffffff8
     movz x4, #7
-    madd x2, x27, x4, xzr
+    madd x2, x19, x4, xzr
     ldr x1, [xzr, #96]
     eor x3, x2, x1
     movz x2, #16
     lsl x1, x29, x2
     eor x1, x3, x1
     madd x2, x1, x4, xzr
-    eor x3, x2, x22
-    uxth w1, w19
-    uxth w1, w1
-    uxth w2, w1
+    eor x3, x2, x28
+    uxth w2, w25
     movz x1, #7
     and w1, w2, w1
     uxth w1, w1
@@ -1243,20 +1221,18 @@ poke:
     orr w1, w2, w1
     uxth w1, w1
     uxth w1, w1
-    movz x2, #0
-    lsr w3, w1, w5
-    uxth w3, w3
-    uxth w3, w3
-    movz x4, #65023
-    and w1, w4, w1
-    movz x4, #1
-    and w3, w3, w4
-    uxth w3, w3
-    uxth w3, w3
-    cmp w3, w2
-    cset w3, ne
-    uxtb w3, w3
-    cmp w3, w2
+    lsr w2, w1, w5
+    uxth w2, w2
+    uxth w2, w2
+    movz x3, #1
+    and w2, w2, w3
+    uxth w2, w2
+    uxtb w2, w2
+    uxtb w2, w2
+    movz x3, #65023
+    and w1, w3, w1
+    movz x3, #0
+    cmp w2, w3
     cset w2, eq
     uxtb w2, w2
     uxth w2, w2
@@ -1344,7 +1320,7 @@ poke_device:
     uxth w2, w2
     strh w2, [x9]
     movn x2, #3
-    bl 0xfffffef0
+    bl 0xfffffef8
     ldp x29, x30, [xzr]
     add sp, sp, #16
     ret
@@ -1365,17 +1341,17 @@ main:
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
     movz x19, #0
-    add x0, sp, #96
+    add x0, sp, #120
     strh w19, [x0]
     movz x1, #3
     movn x2, #30
-    add x0, sp, #96
-    bl 0xfffffdb0
-    add x0, sp, #96
+    add x0, sp, #120
+    bl 0xfffffdb8
+    add x0, sp, #120
     ldrh w0, [x0]
     bl 0xfffffff8
     mov x20, x0
-    add x0, sp, #96
+    add x0, sp, #120
     ldrh w0, [x0]
     uxth w0, w0
     movz x1, #65031
@@ -1398,21 +1374,21 @@ main:
     and w1, w1, w2
     orr w0, w0, w1
     uxth w0, w0
-    add x1, sp, #96
+    add x1, sp, #120
     strh w0, [x1]
     bl 0xfffffff8
     mov x22, x0
-    add x0, sp, #106
+    add x0, sp, #96
     movz x1, #1
     add x0, x0, x1
     movz x23, #2
     movz x24, #4
-    add x1, sp, #106
+    add x1, sp, #96
     add x25, x1, x23
     movz x1, #12
-    add x2, sp, #106
+    add x2, sp, #96
     add x26, x1, x2
-    add x1, sp, #106
+    add x1, sp, #96
     add x27, x1, x24
     movz x1, #0
     strb w1, [x0]
@@ -1420,7 +1396,7 @@ main:
     movz x0, #0
     str x0, [x27]
     movz x0, #170
-    add x1, sp, #106
+    add x1, sp, #96
     strb w0, [x1]
     movz x0, #48879
     movk x0, #57005, lsl #16
@@ -1431,7 +1407,7 @@ main:
     mov x28, x2
     cmp x28, x19
     b.ge 0x158
-    add x0, sp, #106
+    add x0, sp, #96
     mov x1, x28
     bl 0xfffffec0
     mov x0, x28
@@ -1475,8 +1451,8 @@ main:
     mov x2, x4
     b 0x174
 7:
-    add x19, sp, #98
-    add x0, sp, #106
+    add x19, sp, #112
+    add x0, sp, #96
     ldrb w0, [x0]
     ldr w1, [x26]
     movz x2, #0
@@ -1560,13 +1536,13 @@ main:
     b 0x2e4
 11:
     movz x1, #1
-    adr x2, 0xd14
+    adr x2, 0xd1c
     ldrh w3, [x2]
-    adr x0, 0xd14
+    adr x0, 0xd1c
     uxth w3, w3
     movz x4, #65031
     and w3, w3, w4
-    adr x4, 0xd14
+    adr x4, 0xd1c
     movz x5, #256
     orr w3, w3, w5
     uxth w3, w3
@@ -1578,11 +1554,11 @@ main:
     uxth w2, w2
     strh w2, [x4]
     movz x2, #31
-    bl 0xfffffdb0
+    bl 0xfffffdb8
     movz x19, #6
-    adr x0, 0xd18
+    adr x0, 0xd20
     add x0, x0, x19
-    adr x1, 0xd18
+    adr x1, 0xd20
     add x1, x1, x23
     ldrh w2, [x0]
     uxth w2, w2
@@ -1592,7 +1568,7 @@ main:
     uxth w2, w2
     strh w2, [x0]
     ldrh w0, [x1]
-    adr x2, 0xd28
+    adr x2, 0xd30
     ldrh w2, [x2]
     uxth w0, w0
     and w0, w0, w25
@@ -1615,22 +1591,22 @@ main:
     orr w0, w0, w2
     uxth w0, w0
     strh w0, [x1]
-    adr x0, 0xd14
+    adr x0, 0xd1c
     ldrh w0, [x0]
     bl 0xfffffff8
     mov x24, x0
-    adr x0, 0xd18
+    adr x0, 0xd20
     add x0, x0, x19
     ldrh w0, [x0]
     bl 0xfffffff8
     mov x19, x0
-    adr x0, 0xd18
+    adr x0, 0xd20
     add x0, x0, x23
     ldrh w0, [x0]
     bl 0xfffffff8
     mov x23, x0
-    adr x1, 0xd2a
-    adr x0, 0xd28
+    adr x1, 0xd32
+    adr x0, 0xd30
     ldrh w29, [x0]
     movz x2, #13
     movz x3, #9
@@ -1760,21 +1736,19 @@ poke:
     and w2, w3, w2
     orr w2, w6, w2
     uxth w2, w2
+    uxth w5, w2
+    lsr w2, w5, w1
+    uxth w2, w2
     uxth w3, w2
-    movz x5, #0
-    lsr w2, w3, w1
-    uxth w2, w2
-    uxth w4, w2
-    movz x2, #65023
-    and w3, w2, w3
     movz x2, #1
-    and w2, w4, w2
+    and w2, w3, w2
     uxth w2, w2
-    uxth w2, w2
-    cmp w2, w5
-    cset w2, ne
     uxtb w2, w2
-    cmp w2, w5
+    uxtb w4, w2
+    movz x2, #65023
+    and w3, w2, w5
+    movz x2, #0
+    cmp w4, w2
     cset w2, eq
     uxtb w2, w2
     uxth w2, w2
@@ -1862,7 +1836,7 @@ poke_device:
     uxth w3, w3
     strh w3, [x2]
     movn x2, #3
-    bl 0xfffffef0
+    bl 0xfffffef8
     ldp x29, x30, [xzr]
     add sp, sp, #16
     ret
@@ -1883,17 +1857,17 @@ main:
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
     movz x22, #0
-    add x0, sp, #104
+    add x0, sp, #136
     strh w22, [x0]
     movz x1, #3
     movn x2, #30
-    add x0, sp, #104
-    bl 0xfffffdb0
-    add x0, sp, #104
+    add x0, sp, #136
+    bl 0xfffffdb8
+    add x0, sp, #136
     ldrh w0, [x0]
     bl 0xfffffff8
-    mov x24, x0
-    add x0, sp, #104
+    mov x23, x0
+    add x0, sp, #136
     ldrh w0, [x0]
     uxth w1, w0
     movz x0, #65031
@@ -1916,142 +1890,142 @@ main:
     and w0, w1, w0
     orr w0, w2, w0
     uxth w0, w0
-    add x1, sp, #104
+    add x1, sp, #136
     strh w0, [x1]
     bl 0xfffffff8
-    mov x26, x0
-    add x1, sp, #114
+    mov x25, x0
+    add x1, sp, #112
     movz x0, #1
     add x2, x1, x0
-    movz x27, #2
-    movz x25, #4
-    add x0, sp, #114
-    add x21, x0, x27
+    movz x28, #2
+    movz x27, #4
+    add x0, sp, #112
+    add x19, x0, x28
     movz x1, #12
-    add x0, sp, #114
+    add x0, sp, #112
     add x20, x1, x0
-    add x0, sp, #114
-    add x19, x0, x25
+    add x0, sp, #112
+    add x21, x0, x27
     movz x0, #0
     strb w0, [x2]
-    strh w22, [x21]
+    strh w22, [x19]
     movz x0, #0
-    str x0, [x19]
+    str x0, [x21]
     movz x1, #170
-    add x0, sp, #114
+    add x0, sp, #112
     strb w1, [x0]
     movz x0, #48879
     movk x0, #57005, lsl #16
     str w0, [x20]
-    movz x23, #3
-    movz x22, #0
+    movz x22, #3
+    movz x24, #0
 4:
-    cmp x22, x23
+    cmp x24, x22
     b.ge 0x150
-    add x0, sp, #114
-    mov x1, x22
+    add x0, sp, #112
+    mov x1, x24
     bl 0xfffffec0
-    mov x1, x22
+    mov x1, x24
     movz x0, #1
-    add x22, x1, x0
+    add x24, x1, x0
     b 0x12c
 5:
-    ldrh w0, [x21]
+    ldrh w0, [x19]
     bl 0xfffffff8
-    madd x2, x24, x23, xzr
-    eor x1, x2, x26
-    madd x1, x1, x23, xzr
+    madd x2, x23, x22, xzr
+    eor x1, x2, x25
+    madd x1, x1, x22, xzr
     eor x0, x1, x0
-    movz x21, #10
+    movz x26, #10
     movz x1, #0
 6:
-    mov x26, x1
-    madd x22, x0, x23, xzr
-    cmp x26, x23
+    mov x24, x1
+    madd x19, x0, x22, xzr
+    cmp x24, x22
     b.ge 0x1d0
-    madd x0, x26, x27, xzr
-    add x24, x0, x19
-    ldrh w0, [x24]
+    madd x0, x24, x28, xzr
+    add x23, x0, x21
+    ldrh w0, [x23]
     bl 0xfffffff8
-    eor x3, x0, x22
-    ldrh w0, [x24]
+    eor x3, x0, x19
+    ldrh w0, [x23]
     uxth w1, w0
     movz x0, #7
     lsl w0, w1, w0
     uxth w0, w0
     sxth w0, w0
-    asr w0, w0, w21
+    asr w0, w0, w26
     uxth w0, w0
     uxtb w0, w0
     invalid
-    mov x1, x26
+    mov x1, x24
     movz x0, #1
     add x1, x1, x0
     add x0, x3, x2
     b 0x170
 7:
-    add x19, sp, #106
-    add x0, sp, #114
+    add x25, sp, #128
+    add x0, sp, #112
     ldrb w1, [x0]
     ldr w0, [x20]
     movz x2, #0
-    str x2, [x19]
-    movz x23, #64512
-    movz x28, #1023
-    movz x26, #504
-    movz x3, #2
-    movz x2, #48
-    movz x20, #3
+    str x2, [x25]
+    movz x24, #64512
+    movz x23, #1023
+    movz x22, #504
+    movz x4, #2
+    movz x3, #48
+    movz x21, #3
     movz x5, #0
 8:
     mov x8, x5
-    cmp x8, x25
+    cmp x8, x27
     b.ge 0x298
-    madd x4, x8, x27, xzr
-    add x4, x4, x19
-    ldrh w5, [x4]
+    madd x2, x8, x28, xzr
+    add x2, x2, x25
+    ldrh w5, [x2]
     uxth w5, w5
-    and w6, w5, w28
+    and w6, w5, w23
     uxth w5, w8
     uxth w5, w5
-    add w5, w5, w2
+    add w5, w5, w3
     uxth w5, w5
     uxth w5, w5
-    lsl w5, w5, w21
+    lsl w5, w5, w26
     uxth w5, w5
     uxth w5, w5
-    and w5, w5, w23
+    and w5, w5, w24
     orr w6, w6, w5
     movz x5, #65031
     and w6, w6, w5
     uxtb w5, w8
     uxtb w5, w5
-    sub w5, w5, w3
+    sub w5, w5, w4
     uxtb w5, w5
     sxtb w5, w5
     uxth w5, w5
-    lsl w5, w5, w20
+    lsl w5, w5, w21
     uxth w5, w5
     uxth w5, w5
-    and w5, w5, w26
+    and w5, w5, w22
     orr w5, w6, w5
     uxth w7, w5
     mov x6, x8
     movz x5, #1
     add x5, x6, x5
-    strh w7, [x4]
+    strh w7, [x2]
     b 0x204
 9:
-    add x3, x19, x25
+    add x3, x25, x27
     ldrh w2, [x3]
     uxth w2, w2
     uxtb w1, w1
-    eor x1, x1, x22
+    eor x1, x1, x19
     mov w0, w0
-    eor x24, x1, x0
+    eor x19, x1, x0
     movz x0, #65023
     and w1, w2, w0
-    movz x22, #5
+    movz x20, #5
     movz x0, #512
     orr w0, w1, w0
     uxth w0, w0
@@ -2060,45 +2034,45 @@ main:
 10:
     str x1, [xzr, #96]
     ldr x0, [xzr, #96]
-    cmp x0, x25
+    cmp x0, x27
     b.ge 0x310
     ldr x0, [xzr, #96]
-    madd x0, x0, x27, xzr
-    add x0, x0, x19
+    madd x0, x0, x28, xzr
+    add x0, x0, x25
     ldrh w0, [x0]
     bl 0xfffffff8
-    madd x3, x24, x22, xzr
+    madd x3, x19, x20, xzr
     ldr x2, [xzr, #96]
     movz x1, #1
     add x1, x2, x1
-    add x24, x3, x0
+    add x19, x3, x0
     b 0x2d4
 11:
     movz x1, #1
-    adr x5, 0xd30
+    adr x5, 0xd38
     ldrh w2, [x5]
-    adr x0, 0xd30
+    adr x0, 0xd38
     uxth w3, w2
     movz x2, #65031
     and w4, w3, w2
-    adr x3, 0xd30
+    adr x3, 0xd38
     movz x2, #256
     orr w2, w4, w2
     uxth w2, w2
     strh w2, [x5]
     ldrh w2, [x3]
     uxth w2, w2
-    and w2, w2, w28
-    orr w2, w2, w23
+    and w2, w2, w23
+    orr w2, w2, w24
     uxth w2, w2
     strh w2, [x3]
     movz x2, #31
-    bl 0xfffffdb0
-    movz x19, #6
-    adr x0, 0xd34
-    add x3, x0, x19
-    adr x0, 0xd34
-    add x0, x0, x27
+    bl 0xfffffdb8
+    movz x25, #6
+    adr x0, 0xd3c
+    add x3, x0, x25
+    adr x0, 0xd3c
+    add x0, x0, x28
     ldrh w1, [x3]
     uxth w1, w1
     and w2, w1, w29
@@ -2107,65 +2081,65 @@ main:
     uxth w1, w1
     strh w1, [x3]
     ldrh w3, [x0]
-    adr x1, 0xd44
+    adr x1, 0xd4c
     ldrh w2, [x1]
     uxth w1, w3
-    and w3, w1, w28
-    movz x25, #63
+    and w3, w1, w23
+    movz x27, #63
     uxth w1, w2
-    lsr w1, w1, w21
+    lsr w1, w1, w26
     uxth w1, w1
     uxth w1, w1
-    and w2, w1, w25
+    and w2, w1, w27
     movz x1, #1
     add w1, w2, w1
     uxth w1, w1
     uxth w1, w1
-    lsl w1, w1, w21
+    lsl w1, w1, w26
     uxth w1, w1
     uxth w1, w1
-    and w1, w1, w23
+    and w1, w1, w24
     orr w1, w3, w1
     uxth w1, w1
     strh w1, [x0]
-    adr x0, 0xd30
+    adr x0, 0xd38
     ldrh w0, [x0]
     bl 0xfffffff8
     str x0, [xzr, #96]
-    adr x0, 0xd34
-    add x0, x0, x19
+    adr x0, 0xd3c
+    add x0, x0, x25
     ldrh w0, [x0]
     bl 0xfffffff8
     mov x29, x0
-    adr x0, 0xd34
-    add x0, x0, x27
+    adr x0, 0xd3c
+    add x0, x0, x28
     ldrh w0, [x0]
     bl 0xfffffff8
-    mov x27, x0
-    adr x3, 0xd46
-    adr x0, 0xd44
-    ldrh w19, [x0]
+    mov x28, x0
+    adr x3, 0xd4e
+    adr x0, 0xd4c
+    ldrh w25, [x0]
     movz x2, #13
     movz x1, #9
     movz x0, #0
 12:
     mov x6, x0
     ldrh w0, [x3]
-    cmp x6, x22
+    cmp x6, x20
     b.ge 0x4ec
     uxth w0, w0
-    and w4, w0, w28
-    lsr w0, w0, w21
+    and w4, w0, w23
+    lsr w0, w0, w26
     uxth w0, w0
     uxth w0, w0
-    and w0, w0, w25
+    and w0, w0, w27
     add w0, w0, w2
     uxth w0, w0
     uxth w0, w0
-    lsl w0, w0, w21
+    lsl w0, w0, w26
     uxth w0, w0
     uxth w0, w0
-    and w0, w0, w23
+    and w0, w0, w24
     orr w0, w4, w0
     uxth w0, w0
     uxth w5, w0
@@ -2175,7 +2149,7 @@ main:
     lsl w4, w5, w4
     uxth w4, w4
     sxth w4, w4
-    asr w4, w4, w21
+    asr w4, w4, w26
     uxth w4, w4
     uxtb w4, w4
     uxtb w4, w4
@@ -2183,10 +2157,10 @@ main:
     uxtb w4, w4
     sxtb w4, w4
     uxth w4, w4
-    lsl w4, w4, w20
+    lsl w4, w4, w21
     uxth w4, w4
     uxth w4, w4
-    and w4, w4, w26
+    and w4, w4, w22
     orr w0, w0, w4
     uxth w5, w0
     mov x4, x6
@@ -2197,15 +2171,15 @@ main:
 13:
     bl 0xfffffff8
     movz x4, #7
-    madd x2, x24, x4, xzr
+    madd x2, x19, x4, xzr
     ldr x1, [xzr, #96]
     eor x3, x2, x1
     movz x2, #16
     lsl x1, x29, x2
     eor x1, x3, x1
     madd x2, x1, x4, xzr
-    eor x3, x2, x27
-    uxth w2, w19
+    eor x3, x2, x28
+    uxth w2, w25
     movz x1, #7
     and w1, w2, w1
     uxth w1, w1
@@ -2271,21 +2245,19 @@ poke:
     and w2, w3, w2
     orr w2, w6, w2
     uxth w2, w2
+    uxth w5, w2
+    lsr w2, w5, w1
+    uxth w2, w2
     uxth w3, w2
-    movz x5, #0
-    lsr w2, w3, w1
-    uxth w2, w2
-    uxth w4, w2
-    movz x2, #65023
-    and w3, w2, w3
     movz x2, #1
-    and w2, w4, w2
+    and w2, w3, w2
     uxth w2, w2
-    uxth w2, w2
-    cmp w2, w5
-    cset w2, ne
     uxtb w2, w2
-    cmp w2, w5
+    uxtb w4, w2
+    movz x2, #65023
+    and w3, w2, w5
+    movz x2, #0
+    cmp w4, w2
     cset w2, eq
     uxtb w2, w2
     uxth w2, w2
@@ -2373,7 +2345,7 @@ poke_device:
     uxth w3, w3
     strh w3, [x2]
     movn x2, #3
-    bl 0xfffffef0
+    bl 0xfffffef8
     ldp x29, x30, [xzr]
     add sp, sp, #16
     ret
@@ -2394,17 +2366,17 @@ main:
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
     movz x22, #0
-    add x0, sp, #104
+    add x0, sp, #136
     strh w22, [x0]
     movz x1, #3
     movn x2, #30
-    add x0, sp, #104
-    bl 0xfffffdb0
-    add x0, sp, #104
+    add x0, sp, #136
+    bl 0xfffffdb8
+    add x0, sp, #136
     ldrh w0, [x0]
     bl 0xfffffff8
-    mov x25, x0
-    add x0, sp, #104
+    mov x23, x0
+    add x0, sp, #136
     ldrh w0, [x0]
     uxth w1, w0
     movz x0, #65031
@@ -2427,29 +2399,29 @@ main:
     and w0, w1, w0
     orr w0, w2, w0
     uxth w0, w0
-    add x1, sp, #104
+    add x1, sp, #136
     strh w0, [x1]
     bl 0xfffffff8
     mov x27, x0
-    add x1, sp, #114
+    add x1, sp, #112
     movz x0, #1
     add x2, x1, x0
-    movz x24, #2
-    movz x23, #4
-    add x0, sp, #114
-    add x19, x0, x24
+    movz x25, #2
+    movz x24, #4
+    add x0, sp, #112
+    add x19, x0, x25
     movz x1, #12
-    add x0, sp, #114
+    add x0, sp, #112
     add x21, x1, x0
-    add x0, sp, #114
-    add x20, x0, x23
+    add x0, sp, #112
+    add x20, x0, x24
     movz x0, #0
     strb w0, [x2]
     strh w22, [x19]
     movz x0, #0
     str x0, [x20]
     movz x1, #170
-    add x0, sp, #114
+    add x0, sp, #112
     strb w1, [x0]
     movz x0, #48879
     movk x0, #57005, lsl #16
@@ -2458,7 +2430,7 @@ main:
     movz x2, #0
 4:
     mov x22, x2
-    add x0, sp, #114
+    add x0, sp, #112
     mov x1, x22
     bl 0xfffffec0
     ldrh w0, [x19]
@@ -2468,7 +2440,7 @@ main:
     cmp x2, x28
     b.lt 0x12c
     bl 0xfffffff8
-    madd x2, x25, x28, xzr
+    madd x2, x23, x28, xzr
     eor x1, x2, x27
     madd x1, x1, x28, xzr
     eor x27, x1, x0
@@ -2476,11 +2448,11 @@ main:
     movz x5, #0
 5:
     mov x22, x5
-    madd x0, x22, x24, xzr
+    madd x0, x22, x25, xzr
     add x19, x0, x20
     ldrh w0, [x19]
     bl 0xfffffff8
-    add x1, sp, #114
+    add x1, sp, #112
     ldrb w2, [x1]
     ldr w1, [x21]
     mov x4, x22
@@ -2501,25 +2473,25 @@ main:
     add x27, x4, x0
     cmp x5, x28
     b.lt 0x170
-    add x22, sp, #106
+    add x23, sp, #128
     movz x0, #0
-    str x0, [x22]
-    movz x20, #64512
-    movz x19, #1023
-    movz x21, #504
+    str x0, [x23]
+    movz x22, #64512
+    movz x21, #1023
+    movz x20, #504
     movz x4, #2
     movz x3, #48
-    movz x25, #3
+    movz x19, #3
     movz x5, #0
 6:
     mov x8, x5
-    cmp x8, x23
+    cmp x8, x24
     b.ge 0x294
-    madd x0, x8, x24, xzr
-    add x0, x0, x22
+    madd x0, x8, x25, xzr
+    add x0, x0, x23
     ldrh w5, [x0]
     uxth w5, w5
-    and w6, w5, w19
+    and w6, w5, w21
     uxth w5, w8
     uxth w5, w5
     add w5, w5, w3
@@ -2528,7 +2500,7 @@ main:
     lsl w5, w5, w29
     uxth w5, w5
     uxth w5, w5
-    and w5, w5, w20
+    and w5, w5, w22
     orr w6, w6, w5
     movz x5, #65031
     and w6, w6, w5
@@ -2538,10 +2510,10 @@ main:
     uxtb w5, w5
     sxtb w5, w5
     uxth w5, w5
-    lsl w5, w5, w25
+    lsl w5, w5, w19
     uxth w5, w5
     uxth w5, w5
-    and w5, w5, w21
+    and w5, w5, w20
     orr w5, w6, w5
     uxth w7, w5
     mov x6, x8
@@ -2550,17 +2522,17 @@ main:
     strh w7, [x0]
     b 0x200
 7:
-    add x5, x22, x23
+    add x5, x23, x24
     ldrh w0, [x5]
     uxth w4, w0
     madd x3, x27, x28, xzr
     uxtb w0, w2
     eor x2, x3, x0
     mov w0, w1
-    eor x28, x2, x0
+    eor x27, x2, x0
     movz x0, #65023
     and w1, w4, w0
-    movz x27, #5
+    movz x28, #5
     movz x0, #512
     orr w0, w1, w0
     uxth w0, w0
@@ -2569,45 +2541,45 @@ main:
 8:
     str x1, [xzr, #96]
     ldr x0, [xzr, #96]
-    cmp x0, x23
+    cmp x0, x24
     b.ge 0x310
     ldr x0, [xzr, #96]
-    madd x0, x0, x24, xzr
-    add x0, x0, x22
+    madd x0, x0, x25, xzr
+    add x0, x0, x23
     ldrh w0, [x0]
     bl 0xfffffff8
-    madd x3, x28, x27, xzr
+    madd x3, x27, x28, xzr
     ldr x2, [xzr, #96]
     movz x1, #1
     add x1, x2, x1
-    add x28, x3, x0
+    add x27, x3, x0
     b 0x2d4
 9:
     movz x1, #1
-    adr x5, 0xd30
+    adr x5, 0xd38
     ldrh w2, [x5]
-    adr x0, 0xd30
+    adr x0, 0xd38
     uxth w3, w2
     movz x2, #65031
     and w4, w3, w2
-    adr x3, 0xd30
+    adr x3, 0xd38
     movz x2, #256
     orr w2, w4, w2
     uxth w2, w2
     strh w2, [x5]
     ldrh w2, [x3]
     uxth w2, w2
-    and w2, w2, w19
-    orr w2, w2, w20
+    and w2, w2, w21
+    orr w2, w2, w22
     uxth w2, w2
     strh w2, [x3]
     movz x2, #31
-    bl 0xfffffdb0
-    movz x22, #6
-    adr x0, 0xd34
-    add x3, x0, x22
-    adr x0, 0xd34
-    add x0, x0, x24
+    bl 0xfffffdb8
+    movz x23, #6
+    adr x0, 0xd3c
+    add x3, x0, x23
+    adr x0, 0xd3c
+    add x0, x0, x25
     ldrh w1, [x3]
     uxth w1, w1
     and w2, w1, w26
@@ -2616,16 +2588,16 @@ main:
     uxth w1, w1
     strh w1, [x3]
     ldrh w3, [x0]
-    adr x1, 0xd44
+    adr x1, 0xd4c
     ldrh w2, [x1]
     uxth w1, w3
-    and w3, w1, w19
-    movz x23, #63
+    and w3, w1, w21
+    movz x24, #63
     uxth w1, w2
     lsr w1, w1, w29
     uxth w1, w1
     uxth w1, w1
-    and w2, w1, w23
+    and w2, w1, w24
     movz x1, #1
     add w1, w2, w1
     uxth w1, w1
@@ -2633,27 +2605,27 @@ main:
     lsl w1, w1, w29
     uxth w1, w1
     uxth w1, w1
-    and w1, w1, w20
+    and w1, w1, w22
     orr w1, w3, w1
     uxth w1, w1
     strh w1, [x0]
-    adr x0, 0xd30
+    adr x0, 0xd38
     ldrh w0, [x0]
     bl 0xfffffff8
     str x0, [xzr, #96]
-    adr x0, 0xd34
-    add x0, x0, x22
+    adr x0, 0xd3c
+    add x0, x0, x23
     ldrh w0, [x0]
     bl 0xfffffff8
     mov x26, x0
-    adr x0, 0xd34
-    add x0, x0, x24
+    adr x0, 0xd3c
+    add x0, x0, x25
     ldrh w0, [x0]
     bl 0xfffffff8
-    mov x24, x0
-    adr x3, 0xd46
-    adr x0, 0xd44
-    ldrh w22, [x0]
+    mov x25, x0
+    adr x3, 0xd4e
+    adr x0, 0xd4c
+    ldrh w23, [x0]
     movz x2, #13
     movz x1, #9
     movz x4, #0
@@ -2661,18 +2633,18 @@ main:
     mov x7, x4
     ldrh w0, [x3]
     uxth w5, w0
-    and w4, w5, w19
+    and w4, w5, w21
     lsr w5, w5, w29
     uxth w5, w5
     uxth w5, w5
-    and w5, w5, w23
+    and w5, w5, w24
     add w5, w5, w2
     uxth w5, w5
     uxth w5, w5
     lsl w5, w5, w29
     uxth w5, w5
     uxth w5, w5
-    and w5, w5, w20
+    and w5, w5, w22
     orr w4, w4, w5
     uxth w4, w4
     uxth w6, w4
@@ -2690,29 +2662,29 @@ main:
     uxtb w5, w5
     sxtb w5, w5
     uxth w5, w5
-    lsl w5, w5, w25
+    lsl w5, w5, w19
     uxth w5, w5
     uxth w5, w5
-    and w5, w5, w21
+    and w5, w5, w20
     orr w4, w4, w5
     uxth w4, w4
     strh w4, [x3]
-    cmp x7, x27
+    cmp x7, x28
     mov x5, x7
     movz x4, #1
     add x4, x5, x4
     b.lt 0x438
     bl 0xfffffff8
     movz x4, #7
-    madd x2, x28, x4, xzr
+    madd x2, x27, x4, xzr
     ldr x1, [xzr, #96]
     eor x3, x2, x1
     movz x2, #16
     lsl x1, x26, x2
     eor x1, x3, x1
     madd x2, x1, x4, xzr
-    eor x3, x2, x24
-    uxth w2, w22
+    eor x3, x2, x25
+    uxth w2, w23
     movz x1, #7
     and w1, w2, w1
     uxth w1, w1
@@ -2778,21 +2750,19 @@ poke:
     and w2, w3, w2
     orr w2, w6, w2
     uxth w2, w2
+    uxth w5, w2
+    lsr w2, w5, w1
+    uxth w2, w2
     uxth w3, w2
-    movz x5, #0
-    lsr w2, w3, w1
-    uxth w2, w2
-    uxth w4, w2
-    movz x2, #65023
-    and w3, w2, w3
     movz x2, #1
-    and w2, w4, w2
+    and w2, w3, w2
     uxth w2, w2
-    uxth w2, w2
-    cmp w2, w5
-    cset w2, ne
     uxtb w2, w2
-    cmp w2, w5
+    uxtb w4, w2
+    movz x2, #65023
+    and w3, w2, w5
+    movz x2, #0
+    cmp w4, w2
     cset w2, eq
     uxtb w2, w2
     uxth w2, w2
@@ -2818,15 +2788,15 @@ main:
     str x27, [xzr, #64]
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
+    add x0, sp, #120
     movz x22, #0
-    add x0, sp, #96
     strh w22, [x0]
     movz x1, #3
     movn x2, #30
-    add x0, sp, #96
-    bl 0xfffffef0
-    add x29, sp, #106
-    add x0, sp, #96
+    add x0, sp, #120
+    bl 0xfffffef8
+    add x29, sp, #96
+    add x0, sp, #120
     ldrh w28, [x0]
     uxth w1, w28
     movz x0, #65031
@@ -2860,7 +2830,7 @@ main:
     and w1, w2, w1
     orr w1, w3, w1
     uxth w24, w1
-    add x1, sp, #96
+    add x1, sp, #120
     strh w24, [x1]
     movz x1, #0
     strb w1, [x0]
@@ -2942,7 +2912,7 @@ main:
     add x0, x0, x27
     movz x1, #6
     movn x2, #3
-    bl 0xfffffef0
+    bl 0xfffffef8
     ldrb w2, [x29]
     ldr w1, [x26]
     ldrh w4, [x25]
@@ -2980,14 +2950,14 @@ main:
     cmp x0, x19
     add x3, x5, x4
     b.lt 0x258
-    add x0, sp, #98
+    add x0, sp, #112
     str x21, [x0]
     movz x5, #48
     movz x6, #0
 4:
     movz x4, #4
     cmp x6, x4
-    b.ge 3
+    b.ge 0x368
     movz x4, #2
     madd x4, x4, x6, xzr
     add x4, x4, x0
@@ -3059,13 +3029,13 @@ main:
     add x19, x4, x3
     b.lt 0x3ac
     movz x1, #1
-    adr x5, 0xe70
+    adr x5, 0xe78
     ldrh w2, [x5]
-    adr x0, 0xe70
+    adr x0, 0xe78
     uxth w3, w2
     movz x2, #65031
     and w3, w3, w2
-    adr x4, 0xe70
+    adr x4, 0xe78
     movz x2, #256
     orr w2, w3, w2
     uxth w2, w2
@@ -3079,15 +3049,15 @@ main:
     uxth w2, w2
     strh w2, [x4]
     movz x2, #31
-    bl 0xfffffef0
+    bl 0xfffffef8
     movz x0, #6
-    adr x1, 0xe74
+    adr x1, 0xe7c
     add x4, x1, x0
     ldrh w3, [x4]
-    adr x2, 0xe74
+    adr x2, 0xe7c
     movz x1, #2
     add x1, x2, x1
-    adr x6, 0xe86
+    adr x6, 0xe8e
     uxth w3, w3
     movz x2, #65528
     and w3, w3, w2
@@ -3099,7 +3069,7 @@ main:
     uxth w3, w2
     movz x2, #1023
     and w4, w3, w2
-    adr x2, 0xe84
+    adr x2, 0xe8c
     ldrh w2, [x2]
     movz x5, #63
     uxth w3, w2
@@ -3121,15 +3091,15 @@ main:
     orr w2, w4, w2
     uxth w2, w2
     strh w2, [x1]
-    adr x1, 0xe70
+    adr x1, 0xe78
     ldrh w3, [x1]
-    adr x1, 0xe74
+    adr x1, 0xe7c
     add x0, x1, x0
     ldrh w4, [x0]
-    adr x0, 0xe84
+    adr x0, 0xe8c
     ldrh w1, [x0]
     movz x8, #13
-    adr x2, 0xe74
+    adr x2, 0xe7c
     movz x0, #2
     add x0, x2, x0
     ldrh w2, [x0]

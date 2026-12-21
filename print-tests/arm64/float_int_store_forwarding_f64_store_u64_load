@@ -76,14 +76,18 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 bits:
-    fmov x0, d0
+    sub sp, sp, #16
+    add x0, sp, #0
+    str d0, [x0]
+    ldr x0, [x0]
+    add sp, sp, #16
     ret
 main:
     sub sp, sp, #16
     stp x29, x30, [xzr]
-    adr x0, 0xf78
+    adr x0, 0xf68
     ldr d0, [x0]
-    bl 0xfffffff8
+    bl 0xffffffe8
     movz x1, #52
     lsr x0, x0, x1
     ldp x29, x30, [xzr]
@@ -91,5 +95,13 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    movz x0, #1024
+    sub sp, sp, #16
+    add x1, sp, #0
+    adr x0, 0xf80
+    ldr d0, [x0]
+    str d0, [x1]
+    ldr x1, [x1]
+    movz x0, #52
+    lsr x0, x1, x0
+    add sp, sp, #16
     ret

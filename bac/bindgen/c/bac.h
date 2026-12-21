@@ -112,6 +112,7 @@ typedef struct bac_PS_Peep_Ctx bac_PS_Peep_Ctx;
 typedef struct bac_Param_Spec bac_Param_Spec;
 typedef bac_int bac_Pass;
 typedef struct bac_Peep_Ctx bac_Peep_Ctx;
+typedef struct bac_Peeped_Node bac_Peeped_Node;
 typedef struct bac_Proc bac_Proc;
 typedef struct bac_Proc_Meta bac_Proc_Meta;
 typedef struct bac_RM_Intern_Idx bac_RM_Intern_Idx;
@@ -123,6 +124,8 @@ typedef bac_int bac_Regalloc_Mode;
 typedef struct bac_Regalloc_Node_Meta bac_Regalloc_Node_Meta;
 typedef struct bac_Regalloc_Output bac_Regalloc_Output;
 typedef struct bac_Regalloc_Spec bac_Regalloc_Spec;
+typedef struct bac_Rel_Ptr_T_Interner_Bucket bac_Rel_Ptr_T_Interner_Bucket;
+typedef struct bac_Rel_Ptr_T_Interner_Overflow bac_Rel_Ptr_T_Interner_Overflow;
 typedef struct bac_Reloc bac_Reloc;
 typedef bac_u32 bac_Reloc_Kind;
 typedef bac_u32 bac_Reloc_Size;
@@ -284,12 +287,6 @@ enum {
 	bac_Efficiency_Stat_Kind_sroad_locals = 18,
 	bac_Efficiency_Stat_Kind_sroa_slot_mismatch = 19,
 };
-struct bac_Interner {
-	bac_uintptr hash_idx;
-	bac_uintptr node_idx;
-	bac_int len;
-	bac_int cap;
-};
 enum {
 	bac_Lane_Type_I8 = 0,
 	bac_Lane_Type_I16 = 1,
@@ -427,6 +424,12 @@ enum {
 	bac_Regalloc_Mode_with_scan = 0,
 	bac_Regalloc_Mode_with_coloring = 1,
 };
+struct bac_Rel_Ptr_T_Interner_Bucket {
+	bac_uintptr pos;
+};
+struct bac_Rel_Ptr_T_Interner_Overflow {
+	bac_uintptr pos;
+};
 enum {
 	bac_Reloc_Kind_Text = 0,
 	bac_Reloc_Kind_Got = 1,
@@ -506,8 +509,14 @@ struct bac_Dbg_Data_Def {
 	bac_Node_ID node;
 };
 struct bac_Node_Output {
-	bac_u32 id : 22;
-	bac_u32 idx : 10;
+	bac_Node_ID id;
+	struct {
+		bac_u32 idx : 32;
+	} _0;
+};
+struct bac_Peeped_Node {
+	bac_Node_ID id;
+	bac_u32 hash;
 };
 struct bac_RM_Intern_Idx {
 	bac_u16 index : 12;
@@ -651,7 +660,7 @@ struct Slice_Of_bac_Param_Spec {
 	bac_int len;
 };
 struct bac_Call {
-	bac_Cfg _0;
+	bac_Cfg _1;
 	struct {
 		bac_u32 ccid : 26;
 		bac_u32 ret_count : 4;
@@ -668,6 +677,12 @@ struct bac_Dbg_Location {
 	bac_i32 offset;
 	bac_Reg reg;
 	bac_Dbg_Location_Kind kind;
+};
+struct bac_Interner {
+	bac_int size;
+	bac_int capacity;
+	bac_Rel_Ptr_T_Interner_Overflow free_overflow;
+	bac_Rel_Ptr_T_Interner_Bucket buckets[11];
 };
 struct bac_Lattice {
 	bac_i64 min;
@@ -697,7 +712,7 @@ struct bac_Reloc {
 		bac_u32 size : 2;
 		bac_u32 scale_pow : 2;
 		bac_u32 id : 26;
-	} _1;
+	} _2;
 };
 struct bac_Stats {
 	bac_Efficiency_Stat efficiency[20];
@@ -772,8 +787,8 @@ struct bac_Regalloc_Node_Meta {
 	Slice_Of_bac_RM_Intern_Idx masks;
 	Slice_Of_bac_i64 clobbers;
 	bac_RM_Intern_Idx out;
-	bac_i8 in_place_slot;
-	bac_u8 input_start;
+	bac_i32 in_place_slot;
+	bac_u16 input_start;
 	bac_u8 width;
 };
 struct bac_Regalloc_Output {
@@ -865,6 +880,7 @@ struct bac_Regalloc {
 	bac_RM_Interner rms;
 	Slice_Of_bac_Param_Spec param_specs;
 	Slice_Of_bac_Call_Conv cc_table;
+	bac_u32 min_mask_len;
 };
 struct bac_Basic_Block {
 	bac_Node_ID head;
@@ -986,6 +1002,7 @@ struct bac_Proc {
 	_Bool dont_delete;
 	bac_Bs_Pass computed_passes;
 	Slice_Of_bac_Lattice lattices;
+	bac_Peeped_Node peeped;
 };
 struct bac_Stencil {
 	Slice_Of_bac_u8 mem;

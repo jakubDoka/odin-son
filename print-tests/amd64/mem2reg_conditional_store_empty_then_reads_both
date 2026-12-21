@@ -111,34 +111,27 @@ opaque:
     mov rax, rdi
     ret
 main:
-    push rbx
-    push rbp
     sub rsp, 0x18
-    mov rdi, 5
-    call opaque
-    mov rbp, rax
-    mov rdi, 7
-    call opaque
-    mov rbx, rax
-    mov rdi, 1
-    call opaque
     pxor xmm0, xmm0
     movups.x [rsp], xmm0
-    mov.q [rsp], rbp
-    mov.q [rsp + 0x8], rbx
+    mov rdi, 5
+    call opaque
+    mov.q [rsp], rax
+    mov rdi, 7
+    call opaque
+    mov.q [rsp + 0x8], rax
+    mov rdi, 1
+    call opaque
     cmp rax, 0
     jg 2
     mov rdi, 0xa
     call opaque
     mov.q [rsp], rax
 2:
-    mov.q rcx, [rsp + 0x8]
     mov.q rax, [rsp]
     imul rax, rax, 0x64
-    add rax, rcx
+    add.q rax, [rsp + 0x8]
     add rsp, 0x18
-    pop rbp
-    pop rbx
     ret
 =========== OPT LEVEL: aggresive ===========
 main:

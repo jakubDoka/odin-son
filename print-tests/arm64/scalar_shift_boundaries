@@ -1398,10 +1398,10 @@ shifts i64:
     eor x0, x0, x1
     ret
 =========== OPT LEVEL: aggresive ===========
-Error{inst_idx = 456, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 500, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 592, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 664, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 448, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 492, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 588, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 668, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 main:
     sub sp, sp, #176
     str x19, [xzr]
@@ -1427,15 +1427,18 @@ main:
     movz x17, #64
     add x0, sp, #80
     add x1, x0, x4
-    movz x16, #11
-    movz x15, #165
-    movz x14, #31
-    movz x13, #42405
+    movz x16, #165
+    movz x15, #31
+    movz x14, #42405
     add x0, sp, #80
     add x3, x0, x18
-    movn x12, #21844
-    movk x12, #43690, lsl #16
-    movz x11, #3
+    movz x13, #42405
+    movk x13, #42405, lsl #16
+    movz x12, #63
+    movn x11, #23130
+    movk x11, #42405, lsl #16
+    movk x11, #42405, lsl #32
+    movk x11, #42405, lsl #48
     movz x0, #7
     str x0, [x1]
     movz x1, #80
@@ -1455,15 +1458,14 @@ main:
     movz x2, #48
     add x1, sp, #80
     add x1, x2, x1
-    str x14, [x1]
+    str x15, [x1]
     movz x2, #56
     add x1, sp, #80
     add x1, x2, x1
     str x18, [x1]
     add x1, sp, #80
-    add x2, x1, x17
-    movz x1, #63
-    str x1, [x2]
+    add x1, x1, x17
+    str x12, [x1]
     movz x2, #72
     add x1, sp, #80
     add x1, x2, x1
@@ -1484,20 +1486,17 @@ main:
     movz x1, #0
     movz x19, #0
 1:
-    madd x26, x19, x11, xzr
+    movz x0, #3
+    madd x26, x19, x0, xzr
     movz x0, #8
     madd x19, x0, x1, xzr
     add x0, sp, #80
     add x0, x19, x0
     ldr x19, [x0]
     cmp x19, x18
-    csel x23, x19, x14, cc
-    movn x0, #23130
-    movk x0, #42405, lsl #16
-    movk x0, #42405, lsl #32
-    movk x0, #42405, lsl #48
-    lsl x20, x0, x19
+    csel x23, x19, x15, cc
     cmp x19, x17
+    lsl x20, x11, x19
     movz x0, #0
     csel x22, x20, x0, cc
     movn x0, #21844
@@ -1505,10 +1504,9 @@ main:
     movk x0, #43690, lsl #32
     movk x0, #43690, lsl #48
     lsl x20, x0, x19
-    cmp x19, x17
     movz x0, #0
     csel x0, x20, x0, cc
-    lsl w20, w15, w19
+    lsl w20, w16, w19
     cmp x19, x18
     csel w20, w20, w9, cc
     uxtb w20, w20
@@ -1519,7 +1517,7 @@ main:
     csel w20, w20, w9, cc
     uxtb w20, w20
     invalid
-    lsl w20, w13, w19
+    lsl w20, w14, w19
     cmp x19, x18
     csel w20, w20, w9, cc
     uxth w20, w20
@@ -1530,17 +1528,17 @@ main:
     csel w20, w20, w9, cc
     uxth w20, w20
     invalid
-    movz x20, #42405
-    movk x20, #42405, lsl #16
+    lsl w20, w13, w19
+    cmp x19, x18
+    csel w20, w20, w9, cc
+    mov w21, w20
+    movn x20, #21844
+    movk x20, #43690, lsl #16
     lsl w20, w20, w19
     cmp x19, x18
     csel w20, w20, w9, cc
-    mov w20, w20
-    lsl w21, w12, w19
-    cmp x19, x18
-    csel w21, w21, w9, cc
-    sxtw x21, w21
-    lsr w29, w15, w19
+    sxtw x20, w20
+    lsr w29, w16, w19
     cmp x19, x18
     csel w29, w29, w9, cc
     uxtb w29, w29
@@ -1548,17 +1546,19 @@ main:
     eor x28, x28, x29
     eor x28, x28, x10
     eor x28, x28, x19
-    add x26, x26, x28
-    madd x26, x26, x11, xzr
+    add x28, x26, x28
+    movz x26, #3
+    madd x26, x28, x26, xzr
     asr w28, w7, w23
     uxtb w28, w28
     invalid
     eor x27, x27, x28
     eor x27, x27, x8
     eor x27, x27, x19
-    add x26, x26, x27
-    madd x26, x26, x11, xzr
-    lsr w27, w13, w19
+    add x27, x26, x27
+    movz x26, #3
+    madd x26, x27, x26, xzr
+    lsr w27, w14, w19
     cmp x19, x18
     csel w27, w27, w9, cc
     uxth w27, w27
@@ -1566,54 +1566,50 @@ main:
     eor x25, x25, x27
     eor x25, x25, x5
     eor x25, x25, x19
-    add x25, x26, x25
-    madd x25, x25, x11, xzr
+    add x26, x26, x25
+    movz x25, #3
+    madd x25, x26, x25, xzr
     asr w26, w6, w23
     uxth w26, w26
     invalid
     eor x24, x24, x26
     eor x24, x24, x4
     eor x24, x24, x19
-    add x24, x25, x24
-    madd x24, x24, x11, xzr
-    movz x25, #42405
-    movk x25, #42405, lsl #16
-    lsr w25, w25, w19
+    add x25, x25, x24
+    movz x24, #3
+    madd x24, x25, x24, xzr
+    lsr w25, w13, w19
     cmp x19, x18
     csel w25, w25, w9, cc
     mov w25, w25
-    eor x20, x20, x25
-    eor x20, x20, x3
-    eor x20, x20, x19
-    add x20, x24, x20
-    madd x24, x20, x11, xzr
-    asr w20, w12, w23
-    sxtw x20, w20
-    eor x20, x21, x20
+    eor x21, x21, x25
+    eor x21, x21, x3
+    eor x21, x21, x19
+    add x24, x24, x21
+    movz x21, #3
+    madd x24, x24, x21, xzr
+    movn x21, #21844
+    movk x21, #43690, lsl #16
+    asr w21, w21, w23
+    sxtw x21, w21
+    eor x20, x20, x21
     eor x20, x20, x2
     eor x20, x20, x19
-    add x20, x24, x20
-    madd x23, x20, x11, xzr
-    movn x20, #23130
-    movk x20, #42405, lsl #16
-    movk x20, #42405, lsl #32
-    movk x20, #42405, lsl #48
-    lsr x21, x20, x19
+    add x21, x24, x20
+    movz x20, #3
+    madd x23, x21, x20, xzr
+    lsr x21, x11, x19
     cmp x19, x17
     movz x20, #0
     csel x20, x21, x20, cc
-    eor x21, x22, x20
-    movn x20, #23130
-    movk x20, #42405, lsl #16
-    movk x20, #42405, lsl #32
-    movk x20, #42405, lsl #48
-    eor x20, x21, x20
+    eor x20, x22, x20
+    eor x20, x20, x11
     eor x20, x20, x19
-    add x20, x23, x20
-    madd x20, x20, x11, xzr
+    add x21, x23, x20
+    movz x20, #3
+    madd x20, x21, x20, xzr
     cmp x19, x17
-    movz x21, #63
-    csel x22, x19, x21, cc
+    csel x22, x19, x12, cc
     movn x21, #21844
     movk x21, #43690, lsl #16
     movk x21, #43690, lsl #32
@@ -1628,7 +1624,8 @@ main:
     eor x19, x0, x19
     movz x0, #1
     add x1, x0, x1
-    cmp x1, x16
+    movz x0, #11
+    cmp x1, x0
     add x0, x20, x19
     mov x19, x0
     b.lt 1

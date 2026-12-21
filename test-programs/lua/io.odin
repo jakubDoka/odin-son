@@ -12,12 +12,7 @@ SYS_WRITE :: 1
 
 // write_bytes writes the first `n` bytes of `buf` to stdout (fd 1).
 write_bytes :: proc(buf: [^]u8, n: int) {
-	intrinsics.syscall(
-		uintptr(SYS_WRITE),
-		uintptr(1),
-		uintptr(buf),
-		uintptr(n),
-	)
+	intrinsics.syscall(uintptr(SYS_WRITE), uintptr(1), uintptr(buf), uintptr(n))
 }
 
 // print writes a raw string to stdout.

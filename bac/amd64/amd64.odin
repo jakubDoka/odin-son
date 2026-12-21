@@ -407,6 +407,20 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 		bac.worklist_add(ctx, ctx.worklist, guard)
 		return guard
 	case .Simd_Extract_Lsbs:
+		// NOTE: every byte of a comparison mask is all ones or all zeros
+		inp := expand_node(ctx, node.inps[0])
+		is_mask :=
+			.Eq <= inp.itype && inp.itype <= .U_Ge || atype(inp) == .AMD64_Pcmpeq
+		if is_mask && inp.dt == .V128 {
+			return bac.add_un_op(
+				ctx,
+				"msbs",
+				.Simd_Extract_Msbs,
+				node.dt,
+				node.inps[0],
+				lane = node.lane,
+			)
+		}
 		return bac.lsbs_to_msbs(ctx, node)
 	case .Conv, .U_Conv:
 		inp := expand_node(ctx, node.inps[0])
@@ -507,10 +521,13 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 		}
 	case .Splat:
 		inp := expand_node(ctx, node.inps[0])
-		assert(inp.dt == .I8 || inp.dt == .I16)
+		assert(inp.dt == .I8 || inp.dt == .I16 || inp.dt == .I32)
 
 		vec := bac.add_un_op(ctx, "elem", .Cast, .V128, node.inps[0])
 		#partial switch inp.dt {
+		case .I32:
+			_, splat := add_node(ctx, "pshufd", .AMD64_Pshufd, node.dt, {vec})
+			return splat
 		case .I8:
 			zero := bac.add_c_int(ctx, "zro", node.dt, 0)
 
@@ -532,7 +549,7 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 		}
 	case .Simd_Reduce_Add_Bisect:
 		inp := expand_node(ctx, node.inps[0])
-		assert(inp.dt == .V128)
+		fmt.assertf(inp.dt == .V128, "%v %v", node, inp)
 
 		#partial switch node.lane {
 		case .I8:
@@ -788,22 +805,27 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 		changed |= node.inps[2] != base
 		bac.set_input(ctx, id, 2, base)
 
-		widen_load: if atype(node) == .AMD64_Load && node.dt < .I64 {
+		widen_load: if atype(node) == .AMD64_Load &&
+		   node.dt < .I64 &&
+		   mem_op.dt == node.dt {
 			dominant: bac.Node_Type
+			wide: bac.Node_Datatype
 			for out in node.outs {
 				onode := get_node(ctx, out.id)
 				if onode.dt not_in bac.INT_DTS do break widen_load
 				if bac.DT_SIZE[onode.dt] <= bac.DT_SIZE[node.dt] do break widen_load
 				if dominant != {} {
-					if dominant != onode.itype do break widen_load
+					if dominant != onode.itype || wide != onode.dt do break widen_load
 				}
 				dominant = onode.itype
+				wide = onode.dt
 			}
+
 			if dominant == .Conv || dominant == .U_Conv {
 				context.allocator, _ = arna.scrath(ctx.temps)
 				outs := slice.clone(node.outs)
 				mem_op.dt = node.dt
-				node.dt = .I64
+				node.dt = wide
 				mem_op.signed = dominant == .Conv
 				for out in outs {
 					bac.peep_subsume(ctx, id, out.id)
@@ -1285,8 +1307,8 @@ meta_of_raw :: proc(
 			nmasks = masks[ra.datatype_to_reg_kind[dt]]
 		}
 
-		start: u8 = 0
-		in_place_slot: i8 = 0
+		start: u16 = 0
+		in_place_slot: i32 = 0
 		masks: [dynamic; 4]bac.RM_Intern_Idx
 		append(&masks, nmasks[0])
 
@@ -1326,7 +1348,7 @@ meta_of_raw :: proc(
 		case .AMD64_Neg, .AMD64_Not:
 			masks = {}
 		case .AMD64_Fma_213:
-			in_place_slot = 1 + i8(is_cload)
+			in_place_slot = 1 + i32(is_cload)
 			append(&masks, out)
 		}
 
@@ -1340,8 +1362,8 @@ meta_of_raw :: proc(
 			} else {
 				start = 2
 				extra_start := get_node(prc, node.inps[start]).dt == .Void
-				start += u8(extra_start)
-				in_place_slot -= i8(extra_start)
+				start += u16(extra_start)
+				in_place_slot -= i32(extra_start)
 				if start == 2 {
 					inject_at(&masks, 0, GPA_MASK_IDX)
 				}
@@ -1361,13 +1383,13 @@ meta_of_raw :: proc(
 		return {
 			out = out,
 			masks = nmasks[:1 + int(mem_op.scale != 0) - int(inp.dt == .Void)],
-			input_start = u8(inp.dt == .Void),
+			input_start = u16(inp.dt == .Void),
 		}
 	case .AMD64_Load:
 		return {
 			out = out,
 			masks = GPA_MASKS[:1 + int(mem_op.scale != 0)],
-			input_start = 2 + u8(get_node(prc, node.inps[2]).dt == .Void),
+			input_start = 2 + u16(get_node(prc, node.inps[2]).dt == .Void),
 		}
 	case .AMD64_Mul8:
 		rax := single(ra, RAX)
@@ -2604,7 +2626,23 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: Node_ID, is_consecutive: bool) {
 
 		if dst.kind == RK_VECTOR && node.dt == .V128 {
 			if d_spill && s_spill {
-				fmt.panicf("no")
+				TMP :: XMM15
+
+				// movups [rsp + $temp_slot_offset], $TMP
+				emit(ctx.code, {rex(TMP, RSP, RAX, false), 0x0f, 0x11})
+				spill_indirect_addr(ctx, TMP, ctx.temp_slot_offset)
+
+				// movups $TMP, [rsp + $src_off]
+				emit(ctx.code, {rex(TMP, RSP, RAX, false), 0x0f, 0x10})
+				spill_indirect_addr(ctx, TMP, src_off)
+
+				// movups [rsp + $dst_off], $TMP
+				emit(ctx.code, {rex(TMP, RSP, RAX, false), 0x0f, 0x11})
+				spill_indirect_addr(ctx, TMP, dst_off)
+
+				// movups $TMP, [rsp + $temp_slot_offset]
+				emit(ctx.code, {rex(TMP, RSP, RAX, false), 0x0f, 0x10})
+				spill_indirect_addr(ctx, TMP, ctx.temp_slot_offset)
 			} else if d_spill {
 				// movups [rsp + $dst_off], $src
 				emit(ctx.code, {rex(src, RSP, RAX, false), 0x0f, 0x11})

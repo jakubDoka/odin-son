@@ -5,7 +5,7 @@ main:
     sub sp, sp, #48
     str x19, [xzr]
     stp x29, x30, [xzr, #8]
-    add x19, sp, #24
+    add x19, sp, #32
     eor v0.16b, v0.16b, v0.16b
     str q0, [x19]
     movz x0, #3
@@ -33,7 +33,7 @@ main:
     sub sp, sp, #48
     str x19, [xzr]
     stp x29, x30, [xzr, #8]
-    add x19, sp, #24
+    add x19, sp, #32
     eor v0.16b, v0.16b, v0.16b
     str q0, [x19]
     movz x0, #3
@@ -61,7 +61,7 @@ main:
     sub sp, sp, #48
     str x19, [xzr]
     stp x29, x30, [xzr, #8]
-    add x19, sp, #24
+    add x19, sp, #32
     eor v0.16b, v0.16b, v0.16b
     str q0, [x19]
     movz x0, #3
@@ -89,7 +89,7 @@ main:
     sub sp, sp, #48
     str x19, [xzr]
     stp x29, x30, [xzr, #8]
-    add x19, sp, #24
+    add x19, sp, #32
     eor v0.16b, v0.16b, v0.16b
     str q0, [x19]
     movz x0, #3
@@ -114,20 +114,29 @@ main:
 opaque:
     ret
 main:
-    sub sp, sp, #32
+    sub sp, sp, #48
     str x19, [xzr]
     stp x29, x30, [xzr, #8]
+    add x19, sp, #32
+    eor v0.16b, v0.16b, v0.16b
+    str q0, [x19]
     movz x0, #3
     bl 0xfffffffc
-    mov x19, x0
+    str x0, [x19]
     movz x0, #8
     bl 0xfffffffc
+    movz x1, #8
+    add x1, x1, x19
+    str x0, [x1]
+    ldr x2, [x19]
+    str x0, [x19]
+    str x2, [x1]
     movz x1, #100
-    madd x0, x0, x1, xzr
-    add x0, x0, x19
+    madd x0, x1, x0, xzr
+    add x0, x0, x2
     ldr x19, [xzr]
     ldp x29, x30, [xzr, #8]
-    add sp, sp, #32
+    add sp, sp, #48
     ret
 =========== OPT LEVEL: aggresive ===========
 main:

@@ -3,12 +3,7 @@ package bac_ssa
 import bac ".."
 import "../../utils/arna"
 import "../../utils/fmt"
-import "core:mem"
 import "core:slice"
-
-Local :: bac.Local
-Node_ID :: bac.Node_ID
-expand_node :: bac.expand_node
 
 /// Pass will rename scalar local variables to registers and also pull
 /// non-escaping local variables that are too big to a separate memory threads.
@@ -26,114 +21,87 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 
 	bac.verify(prc)
 
-	Edit_Slot :: struct {
-		prev: u32,
-		node: Node_ID,
-	}
+	Block_ID :: distinct u32
+	Var_ID :: distinct u32
 
-	Value_Entry :: bit_field u32 {
-		node:    Node_ID | 31,
-		is_loop: bool    | 1,
-	}
-
-	Merge :: struct {
-		seen_cnt: int,
+	Cache_Key :: bit_field u64 {
+		var: Var_ID  | 32,
+		on:  Node_ID | 32,
 	}
 
 	Ctx :: struct {
-		using prc:         ^bac.Proc,
-		deleted_lazy_phys: [dynamic]Node_ID,
-		joins:             [dynamic]Join,
-		loops:             [dynamic]Loop,
-		merges:            [dynamic]Merge,
-		threads_start:     u32,
-		scope:             []Value_Entry,
-		slot_idx:          []u32,
-		split_slot:        ^Split_Slot,
+		using prc:     ^bac.Proc,
+		cache:         map[Cache_Key]Node_ID,
+		// NOTE: this is a cache, if we are full we loose entries, but that only
+		// causes us to rebuild the entry
+		reverse_cache: map[Node_ID][3]Cache_Key,
+		nodes:         []Meta,
 	}
 
-	Split_Slot :: struct {
-		prev:  ^Split_Slot,
-		scope: []Value_Entry,
-	}
-
-	Loop :: struct {
-		scope:     []Value_Entry,
-		loop_node: Node_ID,
-		done:      bool,
-	}
-
-	Join :: struct {
-		entries: [][]Value_Entry,
-		filled:  int,
+	Meta :: bit_field u32 {
+		id:        Var_ID | 31,
+		is_thread: bool   | 1,
 	}
 
 	ctx: Ctx
 	ctx.prc = prc
-	ctx.slot_idx = make([]u32, prc.gvn)
-	ctx.prc.dont_delete = true
+	ctx.nodes = make([]Meta, prc.gvn)
 
-	threads: [dynamic]Node_ID
+	rename_loads: [dynamic]Node_ID
 
 	emem := bac.find_node(prc, .Mem)
+	var_count: Var_ID
 
 	sroad := 0
 	total := 0
 	mismatches := 0
-	rename_slot_count: u32
 	sroa: for mout in bac.get_outputs(prc, emem) {
-		mnode := expand_node(prc, mout.id)
-		if mnode.itype != .Local do continue
+		mnode, slot, addr_id, addr := expand_local(prc, mout.id) or_continue
 
 		total += 1
 
-		slot_size := bac.get_extra(prc, mnode, Local).size
-
-		assert(len(mnode.outs) == 1)
-		local_addr := expand_node(prc, mnode.outs[0].id)
-
-		assert(local_addr.itype == .Local_Addr)
-
 		Slot :: struct {
-			start: i32,
-			end:   i32,
-			local: Node_ID,
+			start, end: int,
+			dt:         bac.Node_Datatype,
 		}
 
 		slots: [dynamic; 8]Slot
+		failed_sroa, failed_parallel: bool
 
-		failed_sroa := false
-		failed_split := false
-
-		iter: bac.Offset_Iter
-		iter.curr = mnode.outs[0].id
-		collect_slot: for out in bac.offset_iter_next(prc, &iter) {
-			onode := get_node(prc, out.id)
-			//fmt.println(onode)
-			size, ok := bac.mem_op_size(prc, out.id)
+		iter := bac.offset_iter(addr_id)
+		collect_slot: for op in bac.offset_iter_next(prc, &iter) {
+			op_node := expand_node(prc, op.id)
+			size, ok := bac.mem_op_size(prc, op.id)
 			if !ok {
-				failed_sroa = true
-				failed_split = true
+				failed_sroa, failed_parallel = true, true
 				break
 			}
-			if onode.itype == .Copy {
-				failed_split = true
+
+			if op.idx != 2 {
+				continue sroa
 			}
-			if i32(iter.offset + size) > slot_size {
+
+			if op_node.itype == .Copy {
+				failed_parallel = true
+			}
+
+			if iter.offset + size > int(slot.size) {
 				failed_sroa = true
 				continue
 			}
-			if out.idx != 2 {
-				continue sroa
-			}
-			if onode.itype == .Copy || onode.itype == .Set {
+
+			if op_node.itype == .Copy || op_node.itype == .Set {
 				failed_sroa = true
 				continue
 			}
 
 			new_slot := Slot {
-				start = i32(iter.offset),
-				end   = i32(iter.offset + size),
+				start = iter.offset,
+				end   = iter.offset + size,
+				dt    = op_node.dt,
+			}
+			if op_node.itype == .Store {
+				new_slot.dt = bac.node_dt(prc, op_node.inps[3])
 			}
 
 			for slot in slots {
@@ -154,500 +122,325 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 			}
 		}
 
-		if !failed_split && failed_sroa {
-			append(&threads, mnode.outs[0].id)
-		}
+		if !failed_sroa {
+			// NOTE: the dead code elimination should ensure we always have some slots
+			// or fail sroa
+			assert(len(slots) > 0)
 
-		if failed_sroa do continue
+			sroad += 1
 
-		sroad += 1
-		if len(slots) != 1 {
-			for &slot in slots {
-				local := bac.add_local(prc, "sroal", emem)
-				bac.get_extra(prc, local, Local).size = slot.end - slot.start
-				slot.local = bac.add_local_addr(prc, "sroadr", local)
+			locals := make([]Node_ID, len(slots))
+			if len(slots) > 1 {
+				for slot, i in slots {
+					local := bac.add_local(prc, "sroal", emem)
+					bac.get_extra(prc, local, Local).size = i32(slot.end - slot.start)
+					locals[i] = bac.add_local_addr(prc, "sroadr", local)
+				}
+
+				Op :: struct {
+					local: Node_ID,
+					id:    Node_ID,
+				}
+
+				ops: [dynamic]Op
+
+				iter := bac.offset_iter(addr_id)
+				for out in bac.offset_iter_next(prc, &iter) {
+					for slt, i in slots {
+						if slt.start == iter.offset {
+							append(&ops, Op{locals[i], out.id})
+							break
+						}
+					}
+				}
+
+				for op in ops {
+					bac.set_input(prc, op.id, 2, op.local)
+				}
+			} else {
+				locals[0] = addr_id
 			}
 
-			Op :: struct {
-				local: Node_ID,
-				id:    Node_ID,
-			}
-
-			ops: [dynamic]Op
-
-			iter = {}
-			iter.curr = mnode.outs[0].id
-			for out in bac.offset_iter_next(prc, &iter) {
-				for &slt in slots {
-					if int(slt.start) == iter.offset {
-						append(&ops, Op{slt.local, out.id})
-						break
+			for slot, i in slots {
+				iter := bac.offset_iter(locals[i])
+				var_count += 1
+				for out in bac.offset_iter_next(prc, &iter) {
+					out_node := get_node(prc, out.id)
+					ctx.nodes[out_node.gvn] = {
+						id = var_count,
+					}
+					if out_node.itype == .Load {
+						append(&rename_loads, out.id)
 					}
 				}
 			}
 
-			for op in ops {
-				bac.set_input(prc, op.id, 2, op.local)
-			}
-		} else {
-			slots[0].local = mnode.outs[0].id
-		}
+		} else if !failed_parallel {
+			var_count += 1
 
-		for slot in slots {
-			iter = {}
-			iter.curr = slot.local
+			iter := bac.offset_iter(addr_id)
 			for op in bac.offset_iter_next(prc, &iter) {
-				edit_node_id(&ctx, op.id, rename_slot_count)
-			}
-			rename_slot_count += 1
-		}
-	}
-
-	ctx.threads_start = rename_slot_count
-
-	iter: bac.Offset_Iter
-	for thread in threads {
-		iter = {}
-		iter.curr = thread
-		for op in bac.offset_iter_next(prc, &iter) {
-			edit_node_id(&ctx, op.id, rename_slot_count)
-		}
-
-		already_loose := true
-
-		// NOTE: walk the related nodes and check if we have the highest
-		// freedom already, in which case we revert
-		iter = {}
-		iter.curr = thread
-		for op in bac.offset_iter_next(prc, &iter) {
-			opnode := expand_node(prc, op.id)
-			#partial switch opnode.itype {
-			case .Load, .Store, .Set:
-				outs := opnode.outs
-				if opnode.itype == .Load do outs = {}
-
-				for opout in outs {
-					oponode := expand_node(prc, opout.id)
-					if id, ok := get_edited_node_idx(&ctx, oponode);
-					   ok && id == rename_slot_count {
-						continue
-					}
-
-					if oponode.itype == .Merge_Mem && len(oponode.outs) == 1 {
-						oponode = expand_node(ctx, oponode.outs[0].id)
-					}
-
-					if oponode.itype == .Always ||
-					   oponode.itype == .Trap ||
-					   oponode.itype == .Return ||
-					   oponode.itype == .Phi {
-						continue
-					}
-
-					already_loose = false
+				ctx.nodes[bac.node_gvn(prc, op.id)] = {
+					id        = var_count,
+					is_thread = true,
 				}
+			}
 
-				inp_restricted: {
-					opinode := expand_node(prc, opnode.inps[1])
-					if id, ok := get_edited_node_idx(&ctx, opinode);
-					   ok && id == rename_slot_count {
-						break inp_restricted
+			already_loose := true
+
+			iter = bac.offset_iter(addr_id)
+			for op in bac.offset_iter_next(prc, &iter) {
+				op_node := expand_node(prc, op.id)
+
+				outs := op_node.outs
+				if op_node.itype == .Load do outs = {}
+
+				#partial switch op_node.itype {
+				case .Load, .Store, .Set:
+					for op_use in outs {
+						use_node := expand_node(prc, op_use.id)
+
+						if ctx.nodes[use_node.gvn].id == var_count {
+							continue
+						}
+
+						if use_node.itype == .Merge_Mem && len(use_node.outs) == 1 {
+							use_node = expand_node(ctx, use_node.outs[0].id)
+						}
+
+						ALLOWED :: bit_set[bac.Node_Type]{.Always, .Trap, .Return, .Phi}
+						if use_node.itype in ALLOWED do continue
+
+						already_loose = false
 					}
 
-					if opinode.itype == .Mem {
-						opinode = expand_node(prc, opinode.inps[0])
-						if opinode.itype == .Split_Mem {
-							opinode = expand_node(prc, opinode.inps[0])
-						}
+					inp_restricted: {
+						pred_node := expand_node(prc, op_node.inps[1])
 
-						if opinode.itype == .Mem {
-							opinode = expand_node(prc, opinode.inps[0])
-						}
-
-						if opinode.itype == .Entry {
+						if ctx.nodes[pred_node.gvn].id == var_count {
 							break inp_restricted
 						}
-					}
 
-					if opinode.itype == .Phi {
-						break inp_restricted
-					}
+						if pred_node.itype == .Mem {
+							pred_node = expand_node(prc, pred_node.inps[0])
 
-					already_loose = false
+							if pred_node.itype == .Split_Mem {
+								pred_node = expand_node(prc, pred_node.inps[0])
+							}
+
+							if pred_node.itype == .Mem {
+								pred_node = expand_node(prc, pred_node.inps[0])
+							}
+
+							if pred_node.itype == .Entry {
+								break inp_restricted
+							}
+						}
+
+						if pred_node.itype == .Phi {
+							break inp_restricted
+						}
+
+						already_loose = false
+					}
+				case:
+					fmt.panicf("%v", op_node)
 				}
-			case:
-				fmt.panicf("%v", opnode)
 			}
-		}
 
-		if already_loose {
-			iter = {}
-			iter.curr = thread
-			for op in bac.offset_iter_next(prc, &iter) {
-				edit_node_id(&ctx, op.id, max(u32))
+			if already_loose {
+				iter := bac.offset_iter(addr_id)
+				for op in bac.offset_iter_next(prc, &iter) {
+					ctx.nodes[bac.node_gvn(prc, op.id)] = {}
+				}
+				var_count -= 1
 			}
-		} else {
-			rename_slot_count += 1
 		}
 	}
 
 	bac.add_efficiency_stat(prc, .sroa_slot_mismatch, mismatches, 0)
 	bac.add_efficiency_stat(prc, .sroad_locals, total, sroad)
 
-	edit_node_id :: proc(ctx: ^Ctx, id: Node_ID, new: u32) {
-		node := get_node(ctx, id)
-		ctx.slot_idx[node.gvn] = new + 1
+	Sub_Frame :: struct {
+		phi:     Node_ID,
+		new_phy: Node_ID,
 	}
 
-	get_edited_node_idx :: proc(ctx: ^Ctx, node: ^bac.Node) -> (u32, bool) {
-		return ctx.slot_idx[node.gvn] - 1, ctx.slot_idx[node.gvn] != 0
+	optimized = len(rename_loads) != 0
+
+	sub_frounter: [dynamic]Sub_Frame
+	trivial_phy_frontier: [dynamic]Node_ID
+
+	// NOTE: removing a trivial phi can merge `value` into a twin recursively,
+	// the scope input follows the merge where a pinned id would go stale
+	hold: Node_ID
+	if optimized {
+		hold = add_scope(prc, "m2hold", prc.entry)
+		bac.pin(prc, hold)
+		bac.connect(prc, hold, 0)
 	}
 
-	ctx.scope = make([]Value_Entry, rename_slot_count)
+	for load in rename_loads {
+		out_node := expand_node(prc, load)
+		var, _ := slice.get(ctx.nodes, int(out_node.gvn))
 
-	if len(ctx.scope) > int(ctx.threads_start) {
-		emem = bac.find_or_create_node(ctx, .Mem)
-	}
-
-	split: Node_ID
-	if len(ctx.scope) > int(ctx.threads_start) {
-		split = bac.find_node(ctx, .Split_Mem, emem)
-		if split == 0 {
-			split = bac.add_split_mem(ctx, "ptspl", emem)
-			split_mem := bac.add_mem(ctx, "mscm", split)
-			for out in bac.get_outputs(ctx, emem) {
-				if out.id != split && get_node(prc, out.id).itype != .Local {
-					bac.set_input(ctx, out.id, out.idx, split_mem)
-				}
-			}
-		}
-
-		for &slot in ctx.scope[ctx.threads_start:] {
-			slot.node = bac.add_mem(ctx, "slcm", split)
-		}
-	}
-
-	if rename_slot_count != 0 {
-		walk_thread(&ctx, emem, emem)
-	}
-
-	ctx.dont_delete = false
-
-	if len(ctx.scope) > int(ctx.threads_start) {
-		for einp in bac.get_inputs(ctx, ctx.end) {
-			if bac.is_end_ctrl(prc, einp) {
-				node := expand_node(ctx, einp)
-				connect_to := einp
-				if node.itype == .Return {
-					connect_to = node.inps[1]
-					if get_node(ctx, connect_to).itype != .Merge_Mem {
-						connect_to = bac.add_merge_mem(ctx, "mmrg", {connect_to})
-						bac.set_input(ctx, einp, 1, connect_to)
-					}
-				}
-				for i in int(ctx.threads_start) ..< len(ctx.scope) {
-					value := get_scope_value(&ctx, ctx.scope, i)
-					bac.connect(ctx, connect_to, value)
-				}
-			}
-		}
-	}
-
-	for phi in ctx.deleted_lazy_phys {
-		if get_node(prc, phi).rtype == bac.DEAD_NODE_KIND do continue
-		bac.subsume(prc, bac.get_inputs(prc, phi)[1], phi)
-	}
-
-	if !ODIN_DISABLE_ASSERT {
-		wl: bac.Worklist
-		bac.worklist_init(&wl, int(prc.gvn))
-		bac.collect_nodes(prc, &wl)
-
-		for n in wl.data[:wl.len] {
-			expand_node(prc, n)
-		}
-	}
-
-	return rename_slot_count != 0
-
-	walk_thread :: proc(ctx: ^Ctx, thread: Node_ID, root: Node_ID) {
-
-		slot: Split_Slot
-		slot.prev = ctx.split_slot
-
-		cursor := thread
-		limita := 1000
+		fmt.assertf(var.id != 0 && !var.is_thread, "%v", out_node)
+		sub_node := expand_node(prc, out_node.inps[1])
 		for {
-			assert(limita > 0)
-			limita -= 1
-			cnode := expand_node(ctx, cursor)
-			pcursor := cursor
-			cursor = 0
-
-			outs := slice.clone(cnode.outs)
-			if cnode.itype == .Split_Mem && cnode.inps[0] == root {
-				outs = outs[:len(outs) - (len(ctx.scope) - int(ctx.threads_start))]
+			sub_var := ctx.nodes[sub_node.gvn]
+			sub_id := bac.get_node_id(prc, sub_node)
+			key := Cache_Key {
+				var = var.id,
+				on  = sub_id,
 			}
-			prev: Node_ID
 
-			#partial switch cnode.itype {
-			case .Store, .Set, .Copy:
-				id := get_edited_node_idx(ctx, cnode) or_break
-				slot := &ctx.scope[id]
-				if id < ctx.threads_start {
-					slot^ = Value_Entry(cnode.inps[3])
-				} else {
-					prev = cnode.inps[1]
-					value := get_scope_value(ctx, ctx.scope, id)
-					bac.set_input(ctx, pcursor, 1, value)
-					slot^ = {
-						node = pcursor,
-					}
+			value: Node_ID
+			#partial switch sub_node.itype {
+			case .Store:
+				if sub_var == var {
+					value = sub_node.inps[3]
 				}
-				assert(slot^ != {})
-			case .Call:
-				assert(len(cnode.outs) == 1)
-				cursor = cnode.outs[0].id
-				cursor = bac.find_node(ctx, .Mem, cursor) or_else fmt.panicf("")
-				continue
-			case .Mem, .Phi, .Return, .Split_Mem, .Merge_Mem:
+				fallthrough
+			case .Set, .Copy:
+				sub_node = expand_node(prc, sub_node.inps[1])
+			case .Phi:
+				value = ctx.cache[key]
+				// NOTE: subsume can merge nodes recursively, so a cached phi can be gone
+				// into its twin; building it again interns into that same twin
+				if value != 0 && get_node(prc, value).rtype == bac.DEAD_NODE_KIND {
+					value = 0
+				}
+				if value == 0 {
+					phi := bac.add_raw(
+						prc,
+						"m2rph",
+						u16(Node_Type.Lazy_Phi),
+						out_node.dt,
+						sub_node.inps[:1],
+					)
+					ctx.cache[key] = phi
+					ctx.reverse_cache[phi] = {
+						0 = key,
+					}
+					append(&sub_frounter, Sub_Frame{phi = sub_id, new_phy = phi})
+
+					sub_node = expand_node(prc, sub_node.inps[1])
+				}
+			case .Mem:
+				sub_node = expand_node(prc, sub_node.inps[0])
+			case .Call_End:
+				sub_node = expand_node(prc, sub_node.inps[0])
+				sub_node = expand_node(prc, sub_node.inps[1])
+			case .Entry:
+				value = bac.add_poison(prc, "m2rpsn")
 			case:
-				fmt.panicf("%v", cnode.node)
+				fmt.panicf("\n%v\n%v", sub_node)
 			}
 
-			if !ODIN_DISABLE_ASSERT {
-				for slot in ctx.scope {
-					if !slot.is_loop {
-						assert(get_node(ctx, slot.node).rtype != bac.DEAD_NODE_KIND)
+			if value != 0 {
+				for frame in pop_safe(&sub_frounter) {
+					frame := frame
+					bac.connect(prc, frame.new_phy, value)
+
+					cur := expand_node(prc, frame.phi)
+					new := expand_node(prc, frame.new_phy)
+					reg := expand_node(prc, cur.inps[0])
+
+					if len(new.inps) < len(cur.inps) {
+						sub_node = expand_node(prc, cur.inps[len(new.inps)])
+						append(&sub_frounter, frame)
+						break
+					}
+
+					new.itype = .Phi
+					value = bac.intern(prc, frame.new_phy, subsume_on_hit = true)
+
+					append(&trivial_phy_frontier, value)
+
+					if value != frame.new_phy {
+						move_cache_entries(&ctx, frame.new_phy, value)
 					}
 				}
 			}
 
-			fin_outs: [dynamic]bac.Node_Output
-			for cout in outs {
-				conode := expand_node(ctx, cout.id)
+			bac.add_output(prc, value, hold, 1)
+			bac.get_inputs(prc, hold)[1] = value
 
-				#partial switch conode.itype {
-				case .Load:
-					if id, ok := get_edited_node_idx(ctx, conode); ok {
-						value := get_scope_value(ctx, ctx.scope, id)
-						if id < ctx.threads_start {
-							if get_node(ctx, value).dt != conode.dt {
-								value = bac.add_un_op(ctx, "mcst", .Cast, conode.dt, value)
-							}
-							bac.subsume(ctx, value, cout.id)
-						} else {
-							bac.set_input(ctx, cout.id, 1, value, subsume_on_intern = true)
-						}
-					} else {
-						if prev != 0 {
-							bac.set_input(ctx, cout.id, 1, prev, subsume_on_intern = true)
+			for trivia in pop_safe(&trivial_phy_frontier) {
+				tri_node := bac.try_expand_node(prc, trivia) or_continue
+				reg := expand_node(prc, tri_node.inps[0])
+
+				if (tri_node.inps[2] == trivia && reg.itype == .Loop) ||
+				   slice.all_of(tri_node.inps[2:], tri_node.inps[1]) {
+
+					for tri_out in tri_node.outs {
+						out_node := expand_node(prc, tri_out.id)
+						if out_node.itype == .Phi {
+							append(&trivial_phy_frontier, tri_out.id)
 						}
 					}
-				case .Store,
-				     .Call,
-				     .Set,
-				     .Copy,
-				     .Return,
-				     .Phi,
-				     .Split_Mem,
-				     .Merge_Mem,
-				     .Mem:
-					if prev != 0 {
-						bac.set_input(ctx, cout.id, cout.idx, prev)
-					}
-					append(&fin_outs, cout)
+
+					rep := tri_node.inps[1]
+					move_cache_entries(&ctx, trivia, rep)
+					bac.subsume(prc, rep, trivia)
 				}
 			}
 
-			slot.scope = ctx.scope
+			value = bac.get_inputs(prc, hold)[1]
+			bac.remove_output(prc, value, {id = hold, idx = 1}, no_delete = true)
+			bac.get_inputs(prc, hold)[1] = 0
 
-			if cnode.itype == .Split_Mem {
-				ctx.split_slot = &slot
+			if value != 0 && len(sub_frounter) == 0 {
+				bac.subsume(prc, value, load)
+				break
 			}
-
-			for cout, i in fin_outs {
-				last := i == len(fin_outs) - 1
-
-				if last || cnode.itype == .Split_Mem {
-					cursor = cout.id
-					ctx.scope = slot.scope
-				} else {
-					ctx.scope = slice.clone(slot.scope)
-				}
-
-				conode := expand_node(ctx, cout.id)
-				#partial switch conode.itype {
-				case .Local:
-				case .Load:
-				case .Merge_Mem:
-					id, ok := get_edited_node_idx(ctx, conode)
-					if !ok {
-						id = u32(len(ctx.merges))
-						edit_node_id(ctx, cout.id, id)
-						append(&ctx.merges, Merge{})
-					}
-
-					ctx.merges[id].seen_cnt += 1
-					fmt.assertf(ctx.split_slot != nil, "%v")
-					ctx.split_slot.scope = ctx.scope
-					if ctx.merges[id].seen_cnt < len(conode.inps) {
-						cursor = 0
-					}
-				case .Phi:
-					reg := get_node(ctx, conode.inps[0])
-
-					if reg.itype == .Region {
-						id, ok := get_edited_node_idx(ctx, conode)
-						if !ok {
-							id = u32(len(ctx.joins))
-							edit_node_id(ctx, cout.id, id)
-							entries := make([][]Value_Entry, len(conode.inps) - 1)
-							append(&ctx.joins, Join{entries, 0})
-						}
-
-						join := &ctx.joins[id]
-
-						join.entries[cout.idx - 1] = ctx.scope
-
-						join.filled += 1
-						if join.filled < len(join.entries) {
-							cursor = 0
-							break
-						}
-
-						sloter := make([]Value_Entry, len(join.entries) + 1)
-						sloter[0] = Value_Entry(conode.inps[0])
-						next_scope := join.entries[0]
-						for k in 0 ..< len(ctx.scope) {
-							res, dirty := Value_Entry{}, false
-							for &v, j in sloter[1:] {
-								vl := join.entries[j][k]
-								v = vl
-								if res == {} do res = vl
-								dirty |= vl != res
-							}
-
-							if dirty {
-								res, dirty = {}, false
-								for &v, j in sloter[1:] {
-									v = Value_Entry(get_scope_value(ctx, join.entries[j], k))
-									if res == {} do res = v
-									dirty |= v != res
-								}
-							}
-
-							if dirty {
-								res = Value_Entry(
-									bac.add_raw(
-										ctx,
-										"srphi",
-										u16(bac.Node_Type.Phi),
-										get_node(ctx, res.node).dt,
-										mem.slice_data_cast([]Node_ID, sloter),
-									),
-								)
-							}
-
-							next_scope[k] = res
-						}
-						ctx.scope = next_scope
-					} else if reg.itype == .Loop {
-						id, ok := get_edited_node_idx(ctx, conode)
-						if !ok {
-							id = u32(len(ctx.loops))
-							edit_node_id(ctx, cout.id, id)
-
-							loop_scope := slice.clone(ctx.scope)
-							scope := make([]Value_Entry, len(ctx.scope))
-							for &s, j in scope {
-								if loop_scope[j] != {} {
-									s = Value_Entry {
-										node    = Node_ID(id),
-										is_loop = true,
-									}
-								}
-							}
-
-							append(&ctx.loops, Loop{loop_scope, conode.inps[0], false})
-
-							ctx.scope = scope
-						} else {
-							loop := &ctx.loops[id]
-							backedge := ctx.scope
-
-							for j in 0 ..< len(ctx.scope) {
-								init := loop.scope[j]
-								bnode := &backedge[j]
-								if init.is_loop do continue
-
-								inode := expand_node(ctx, init.node)
-								// Resolving an inherited slot can expose a phi owned by an outer loop.
-								if btype(inode) != .Lazy_Phi || inode.inps[0] != loop.loop_node do continue
-
-								for bnode.is_loop {
-									loop := ctx.loops[bnode.node]
-									if !loop.done || id == u32(bnode.node) {
-										break
-									}
-									bnode^ = loop.scope[j]
-								}
-
-								if bnode.is_loop || init == bnode^ {
-									append(&ctx.deleted_lazy_phys, init.node)
-									bac.subsume(ctx, inode.inps[1], init.node)
-								} else {
-									bac.connect(ctx, init.node, bnode.node)
-									inode.itype = .Phi
-									vl := bac.intern(ctx, init.node)
-									assert(vl == init.node)
-								}
-							}
-
-							loop.done = true
-
-							ctx.scope = {}
-							cursor = 0
-
-							break
-						}
-					} else do fmt.panicf("")
-
-					fallthrough
-				case .Store, .Call, .Set, .Copy, .Return, .Mem, .Split_Mem:
-					if !last {
-						walk_thread(ctx, cout.id, root)
-					}
-				case:
-					fmt.panicf("%v", conode.node)
-				}
-			}
-
-			if cursor == 0 do break
 		}
-
-		ctx.split_slot = slot.prev
 	}
 
-	get_scope_value :: proc(
-		ctx: ^Ctx,
-		scope: []Value_Entry,
-		#any_int idx: int,
-	) -> Node_ID {
-		val := scope[idx].node
-		if scope[idx].is_loop {
-			loop := &ctx.loops[val]
-			val = get_scope_value(ctx, loop.scope, idx)
-			vnode := expand_node(ctx, val)
-			if (btype(vnode) != .Lazy_Phi || vnode.inps[0] != loop.loop_node) &&
-			   !loop.done {
-				assert(vnode.itype != .Phi || vnode.inps[0] != loop.loop_node)
-				val = add_lazy_phi(ctx, "srlphi", vnode.dt, loop.loop_node, val)
-				loop.scope[idx] = Value_Entry(val)
-			}
+	bac.unpin(prc, hold)
 
-			scope[idx] = Value_Entry(val)
+	return
+
+	move_cache_entries :: proc(ctx: ^Ctx, from, to: Node_ID) {
+		_, vls := delete_key(&ctx.reverse_cache, from)
+
+		rvls := vls[:cnt(vls[:])]
+		if len(rvls) == 0 do return
+
+		for vl in rvls {
+			ctx.cache[vl] = to
 		}
-		return val
+
+		_, slc, _, _ := map_entry(&ctx.reverse_cache, to)
+		copy(slc[cnt(slc[:]):], rvls)
+
+		cnt :: proc(vls: []Cache_Key) -> (cnt: int) {
+			for vl in vls do cnt += int(vl != {})
+			return
+		}
+	}
+
+	// TODO: actually use this elsewhere, brah
+	expand_local :: proc(
+		prc: ^bac.Proc,
+		node: Node_ID,
+	) -> (
+		local: bac.Expanded_Node,
+		slot: ^bac.Local,
+		addr_id: Node_ID,
+		addr: bac.Expanded_Node,
+		ok: bool,
+	) {
+		local = expand_node(prc, node)
+		if local.itype != .Local do return
+
+		slot = bac.get_extra(prc, local, Local)
+
+		assert(len(local.outs) == 1)
+		addr_id = local.outs[0].id
+		addr = expand_node(prc, addr_id)
+		ok = true
+
+		return
 	}
 }

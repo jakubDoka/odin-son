@@ -9,7 +9,7 @@ main:
     call from_bits
     mov rcx, 1
     xor eax, eax
-    ucomisd.q xmm0, [rip + 0xf12]
+    ucomisd.q xmm0, [rip + 0xf0f]
     jp 2
     cmove rax, rcx
 2:
@@ -26,7 +26,7 @@ main:
     call from_bits
     mov rcx, 1
     xor eax, eax
-    ucomisd.q xmm0, [rip + 0xf2f]
+    ucomisd.q xmm0, [rip + 0xf32]
     jp 2
     cmove rax, rcx
 2:
@@ -43,7 +43,7 @@ main:
     call from_bits
     mov rcx, 1
     xor eax, eax
-    ucomisd.q xmm0, [rip + 0xf12]
+    ucomisd.q xmm0, [rip + 0xf0f]
     jp 2
     cmove rax, rcx
 2:
@@ -60,7 +60,7 @@ main:
     call from_bits
     mov rcx, 1
     xor eax, eax
-    ucomisd.q xmm0, [rip + 0xf2f]
+    ucomisd.q xmm0, [rip + 0xf32]
     jp 2
     cmove rax, rcx
 2:
@@ -68,7 +68,8 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 from_bits:
-    movq xmm0, rdi
+    mov.q [rsp - 0x8], rdi
+    movsd.q xmm0, [rsp - 0x8]
     ret
 main:
     sub rsp, 8
@@ -76,7 +77,7 @@ main:
     call from_bits
     mov rcx, 1
     xor eax, eax
-    ucomisd.q xmm0, [rip + 0xf36]
+    ucomisd.q xmm0, [rip + 0xf32]
     jp 2
     cmove rax, rcx
 2:
@@ -84,5 +85,13 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    mov rax, 1
+    mov rcx, 1
+    movabs rax, -0x4000000000000000
+    mov.q [rsp - 0x8], rax
+    movsd.q xmm0, [rsp - 0x8]
+    xor eax, eax
+    ucomisd.q xmm0, [rip + 0xf3c]
+    jp 1
+    cmove rax, rcx
+1:
     ret

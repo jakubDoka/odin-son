@@ -6,14 +6,14 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    movsd.q xmm0, [rip + 0xf2c]
+    movsd.q xmm0, [rip + 0xf29]
     call run f64
     mov rbx, rax
-    movsd.q xmm0, [rip + 0xf1b]
+    movsd.q xmm0, [rip + 0xf18]
     cvtsd2ss xmm0, xmm0
     call run f32
     mov rbp, rax
-    movsd.q xmm0, [rip + 0xf05]
+    movsd.q xmm0, [rip + 0xf02]
     pxor xmm1, xmm1
     ucomisd xmm0, xmm1
     sete dil
@@ -40,7 +40,7 @@ run f64:
     push r12
     sub rsp, 0x20
     movsd.q [rsp], xmm0
-    movsd.q xmm0, [rip + 0xeb4]
+    movsd.q xmm0, [rip + 0xeb1]
     movsd.q [rsp + 0x10], xmm0
     movsd.q xmm1, [rsp + 0x10]
     movsd.q xmm0, [rsp + 0x10]
@@ -52,10 +52,10 @@ run f64:
     movsd.q xmm1, [rsp + 0x10]
     call check f64
     mov rbp, rax
-    movsd.q xmm0, [rsp + 0x10]
-    movsd.q xmm1, [rsp]
-    divsd xmm0, xmm1
-    movsd.q [rsp], xmm0
+    movsd.q xmm0, [rsp]
+    movsd.q xmm1, [rsp + 0x10]
+    divsd xmm1, xmm0
+    movsd.q [rsp], xmm1
     pxor xmm1, xmm1
     movsd.q xmm0, [rsp]
     subsd xmm1, xmm0
@@ -85,7 +85,7 @@ run f32:
     push r12
     sub rsp, 0x20
     movss.d [rsp], xmm0
-    movss.d xmm0, [rip + 0xdec]
+    movss.d xmm0, [rip + 0xde9]
     movss.d [rsp + 0x10], xmm0
     movss.d xmm1, [rsp + 0x10]
     movss.d xmm0, [rsp + 0x10]
@@ -97,10 +97,10 @@ run f32:
     movss.d xmm1, [rsp + 0x10]
     call check f32
     mov rbp, rax
-    movss.d xmm0, [rsp + 0x10]
-    movss.d xmm1, [rsp]
-    divss xmm0, xmm1
-    movss.d [rsp], xmm0
+    movss.d xmm0, [rsp]
+    movss.d xmm1, [rsp + 0x10]
+    divss xmm1, xmm0
+    movss.d [rsp], xmm1
     pxor xmm1, xmm1
     movss.d xmm0, [rsp]
     subss xmm1, xmm0
@@ -170,14 +170,14 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    movsd.q xmm0, [rip + 0xf49]
+    movsd.q xmm0, [rip + 0xf4c]
     call run f64
     mov rbx, rax
-    movsd.q xmm0, [rip + 0xf38]
+    movsd.q xmm0, [rip + 0xf3b]
     cvtsd2ss xmm0, xmm0
     call run f32
     mov rbp, rax
-    movsd.q xmm1, [rip + 0xf22]
+    movsd.q xmm1, [rip + 0xf25]
     pxor xmm0, xmm0
     ucomisd xmm1, xmm0
     sete dil
@@ -203,22 +203,23 @@ run f64:
     push r12
     sub rsp, 0x20
     movsd.q [rsp], xmm0
-    movsd.q xmm0, [rip + 0xed4]
+    movsd.q xmm0, [rip + 0xed7]
     movsd.q [rsp + 0x10], xmm0
     movsd.q xmm1, [rsp + 0x10]
     movsd.q xmm0, [rsp + 0x10]
     call check f64
     mov r12, rax
-    movsd.q xmm0, [rsp]
     movsd.q xmm1, [rsp]
-    divsd xmm0, xmm1
+    movsd.q xmm0, [rsp]
+    divsd xmm1, xmm0
+    movsd xmm0, xmm1
     movsd.q xmm1, [rsp + 0x10]
     call check f64
     mov rbx, rax
-    movsd.q xmm1, [rsp + 0x10]
-    movsd.q xmm0, [rsp]
-    divsd xmm1, xmm0
-    movsd.q [rsp], xmm1
+    movsd.q xmm1, [rsp]
+    movsd.q xmm0, [rsp + 0x10]
+    divsd xmm0, xmm1
+    movsd.q [rsp], xmm0
     pxor xmm1, xmm1
     movsd.q xmm0, [rsp]
     subsd xmm1, xmm0
@@ -247,22 +248,23 @@ run f32:
     push r12
     sub rsp, 0x20
     movss.d [rsp], xmm0
-    movss.d xmm0, [rip + 0xe0f]
+    movss.d xmm0, [rip + 0xe0d]
     movss.d [rsp + 0x10], xmm0
     movss.d xmm1, [rsp + 0x10]
     movss.d xmm0, [rsp + 0x10]
     call check f32
     mov r12, rax
-    movss.d xmm0, [rsp]
     movss.d xmm1, [rsp]
-    divss xmm0, xmm1
+    movss.d xmm0, [rsp]
+    divss xmm1, xmm0
+    movss xmm0, xmm1
     movss.d xmm1, [rsp + 0x10]
     call check f32
     mov rbx, rax
-    movss.d xmm1, [rsp + 0x10]
-    movss.d xmm0, [rsp]
-    divss xmm1, xmm0
-    movss.d [rsp], xmm1
+    movss.d xmm1, [rsp]
+    movss.d xmm0, [rsp + 0x10]
+    divss xmm0, xmm1
+    movss.d [rsp], xmm0
     pxor xmm1, xmm1
     movss.d xmm0, [rsp]
     subss xmm1, xmm0
@@ -329,14 +331,14 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    movsd.q xmm0, [rip + 0xf2c]
+    movsd.q xmm0, [rip + 0xf29]
     call run f64
     mov rbx, rax
-    movsd.q xmm0, [rip + 0xf1b]
+    movsd.q xmm0, [rip + 0xf18]
     cvtsd2ss xmm0, xmm0
     call run f32
     mov rbp, rax
-    movsd.q xmm0, [rip + 0xf05]
+    movsd.q xmm0, [rip + 0xf02]
     pxor xmm1, xmm1
     ucomisd xmm0, xmm1
     sete dil
@@ -363,7 +365,7 @@ run f64:
     push r12
     sub rsp, 0x20
     movsd.q [rsp], xmm0
-    movsd.q xmm0, [rip + 0xeb4]
+    movsd.q xmm0, [rip + 0xeb1]
     movsd.q [rsp + 0x10], xmm0
     movsd.q xmm1, [rsp + 0x10]
     movsd.q xmm0, [rsp + 0x10]
@@ -375,10 +377,10 @@ run f64:
     movsd.q xmm1, [rsp + 0x10]
     call check f64
     mov rbp, rax
-    movsd.q xmm0, [rsp + 0x10]
-    movsd.q xmm1, [rsp]
-    divsd xmm0, xmm1
-    movsd.q [rsp], xmm0
+    movsd.q xmm0, [rsp]
+    movsd.q xmm1, [rsp + 0x10]
+    divsd xmm1, xmm0
+    movsd.q [rsp], xmm1
     pxor xmm1, xmm1
     movsd.q xmm0, [rsp]
     subsd xmm1, xmm0
@@ -408,7 +410,7 @@ run f32:
     push r12
     sub rsp, 0x20
     movss.d [rsp], xmm0
-    movss.d xmm0, [rip + 0xdec]
+    movss.d xmm0, [rip + 0xde9]
     movss.d [rsp + 0x10], xmm0
     movss.d xmm1, [rsp + 0x10]
     movss.d xmm0, [rsp + 0x10]
@@ -420,10 +422,10 @@ run f32:
     movss.d xmm1, [rsp + 0x10]
     call check f32
     mov rbp, rax
-    movss.d xmm0, [rsp + 0x10]
-    movss.d xmm1, [rsp]
-    divss xmm0, xmm1
-    movss.d [rsp], xmm0
+    movss.d xmm0, [rsp]
+    movss.d xmm1, [rsp + 0x10]
+    divss xmm1, xmm0
+    movss.d [rsp], xmm1
     pxor xmm1, xmm1
     movss.d xmm0, [rsp]
     subss xmm1, xmm0
@@ -493,14 +495,14 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    movsd.q xmm0, [rip + 0xf49]
+    movsd.q xmm0, [rip + 0xf4c]
     call run f64
     mov rbx, rax
-    movsd.q xmm0, [rip + 0xf38]
+    movsd.q xmm0, [rip + 0xf3b]
     cvtsd2ss xmm0, xmm0
     call run f32
     mov rbp, rax
-    movsd.q xmm1, [rip + 0xf22]
+    movsd.q xmm1, [rip + 0xf25]
     pxor xmm0, xmm0
     ucomisd xmm1, xmm0
     sete dil
@@ -526,22 +528,23 @@ run f64:
     push r12
     sub rsp, 0x20
     movsd.q [rsp], xmm0
-    movsd.q xmm0, [rip + 0xed4]
+    movsd.q xmm0, [rip + 0xed7]
     movsd.q [rsp + 0x10], xmm0
     movsd.q xmm1, [rsp + 0x10]
     movsd.q xmm0, [rsp + 0x10]
     call check f64
     mov r12, rax
-    movsd.q xmm0, [rsp]
     movsd.q xmm1, [rsp]
-    divsd xmm0, xmm1
+    movsd.q xmm0, [rsp]
+    divsd xmm1, xmm0
+    movsd xmm0, xmm1
     movsd.q xmm1, [rsp + 0x10]
     call check f64
     mov rbx, rax
-    movsd.q xmm1, [rsp + 0x10]
-    movsd.q xmm0, [rsp]
-    divsd xmm1, xmm0
-    movsd.q [rsp], xmm1
+    movsd.q xmm1, [rsp]
+    movsd.q xmm0, [rsp + 0x10]
+    divsd xmm0, xmm1
+    movsd.q [rsp], xmm0
     pxor xmm1, xmm1
     movsd.q xmm0, [rsp]
     subsd xmm1, xmm0
@@ -570,22 +573,23 @@ run f32:
     push r12
     sub rsp, 0x20
     movss.d [rsp], xmm0
-    movss.d xmm0, [rip + 0xe0f]
+    movss.d xmm0, [rip + 0xe0d]
     movss.d [rsp + 0x10], xmm0
     movss.d xmm1, [rsp + 0x10]
     movss.d xmm0, [rsp + 0x10]
     call check f32
     mov r12, rax
-    movss.d xmm0, [rsp]
     movss.d xmm1, [rsp]
-    divss xmm0, xmm1
+    movss.d xmm0, [rsp]
+    divss xmm1, xmm0
+    movss xmm0, xmm1
     movss.d xmm1, [rsp + 0x10]
     call check f32
     mov rbx, rax
-    movss.d xmm1, [rsp + 0x10]
-    movss.d xmm0, [rsp]
-    divss xmm1, xmm0
-    movss.d [rsp], xmm1
+    movss.d xmm1, [rsp]
+    movss.d xmm0, [rsp + 0x10]
+    divss xmm0, xmm1
+    movss.d [rsp], xmm0
     pxor xmm1, xmm1
     movss.d xmm0, [rsp]
     subss xmm1, xmm0
@@ -652,14 +656,14 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    movsd.q xmm0, [rip + 0xf49]
+    movsd.q xmm0, [rip + 0xf4c]
     call run f64
     mov rbx, rax
-    movsd.q xmm0, [rip + 0xf38]
+    movsd.q xmm0, [rip + 0xf3b]
     cvtsd2ss xmm0, xmm0
     call run f32
     mov rbp, rax
-    movsd.q xmm1, [rip + 0xf22]
+    movsd.q xmm1, [rip + 0xf25]
     pxor xmm0, xmm0
     ucomisd xmm1, xmm0
     sete dil
@@ -685,22 +689,23 @@ run f64:
     push r12
     sub rsp, 0x20
     movsd.q [rsp], xmm0
-    movsd.q xmm0, [rip + 0xed4]
+    movsd.q xmm0, [rip + 0xed7]
     movsd.q [rsp + 0x10], xmm0
     movsd.q xmm1, [rsp + 0x10]
     movsd.q xmm0, [rsp + 0x10]
     call check f64
     mov r12, rax
-    movsd.q xmm0, [rsp]
     movsd.q xmm1, [rsp]
-    divsd xmm0, xmm1
+    movsd.q xmm0, [rsp]
+    divsd xmm1, xmm0
+    movsd xmm0, xmm1
     movsd.q xmm1, [rsp + 0x10]
     call check f64
     mov rbx, rax
-    movsd.q xmm1, [rsp + 0x10]
-    movsd.q xmm0, [rsp]
-    divsd xmm1, xmm0
-    movsd.q [rsp], xmm1
+    movsd.q xmm1, [rsp]
+    movsd.q xmm0, [rsp + 0x10]
+    divsd xmm0, xmm1
+    movsd.q [rsp], xmm0
     pxor xmm1, xmm1
     movsd.q xmm0, [rsp]
     subsd xmm1, xmm0
@@ -729,22 +734,23 @@ run f32:
     push r12
     sub rsp, 0x20
     movss.d [rsp], xmm0
-    movss.d xmm0, [rip + 0xe0f]
+    movss.d xmm0, [rip + 0xe0d]
     movss.d [rsp + 0x10], xmm0
     movss.d xmm1, [rsp + 0x10]
     movss.d xmm0, [rsp + 0x10]
     call check f32
     mov r12, rax
-    movss.d xmm0, [rsp]
     movss.d xmm1, [rsp]
-    divss xmm0, xmm1
+    movss.d xmm0, [rsp]
+    divss xmm1, xmm0
+    movss xmm0, xmm1
     movss.d xmm1, [rsp + 0x10]
     call check f32
     mov rbx, rax
-    movss.d xmm1, [rsp + 0x10]
-    movss.d xmm0, [rsp]
-    divss xmm1, xmm0
-    movss.d [rsp], xmm1
+    movss.d xmm1, [rsp]
+    movss.d xmm0, [rsp + 0x10]
+    divss xmm0, xmm1
+    movss.d [rsp], xmm0
     pxor xmm1, xmm1
     movss.d xmm0, [rsp]
     subss xmm1, xmm0
@@ -812,9 +818,9 @@ main:
     push r14
     push r15
     sub rsp, 0x28
-    movsd.q xmm0, [rip + 0xf51]
+    movsd.q xmm0, [rip + 0xf54]
     movsd.q [rsp + 0x18], xmm0
-    movsd.q xmm0, [rip + 0xf39]
+    movsd.q xmm0, [rip + 0xf3c]
     movsd.q [rsp + 0x8], xmm0
     movsd.q xmm0, [rsp + 0x18]
     movsd.q xmm1, [rsp + 0x18]
@@ -840,9 +846,9 @@ main:
     movsd.q xmm0, [rsp + 0x8]
     call check f64
     mov r13, rax
-    movss.d xmm0, [rip + 0xeb0]
+    movss.d xmm0, [rip + 0xeb3]
     movss.d [rsp + 0x18], xmm0
-    movsd.q xmm0, [rip + 0xe90]
+    movsd.q xmm0, [rip + 0xe93]
     movsd.q [rsp + 0x8], xmm0
     movss.d xmm0, [rsp + 0x18]
     movss.d xmm1, [rsp + 0x18]

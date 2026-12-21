@@ -23,7 +23,7 @@ main:
     push rbx
     push rbp
     push r12
-    mov.q rax, [rip + 0xed8]
+    mov.q rax, [rip + 0xed5]
     sub rax, 1
     mov rcx, rax
     xor ebx, ebx
@@ -78,7 +78,7 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    mov.q rax, [rip + 0xef7]
+    mov.q rax, [rip + 0xefa]
     sub rax, 1
     xor ecx, ecx
 2:
@@ -132,7 +132,7 @@ main:
     push rbx
     push rbp
     push r12
-    mov.q rax, [rip + 0xed8]
+    mov.q rax, [rip + 0xed5]
     sub rax, 1
     mov rcx, rax
     xor ebx, ebx
@@ -187,7 +187,7 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    mov.q rax, [rip + 0xef7]
+    mov.q rax, [rip + 0xefa]
     sub rax, 1
     xor ecx, ecx
 2:
@@ -239,7 +239,7 @@ main:
     push rbx
     push rbp
     push r12
-    mov.q rdx, [rip + 0xef9]
+    mov.q rdx, [rip + 0xefc]
     sub rdx, 1
     mov rax, rdx
     add rax, 1
@@ -281,43 +281,47 @@ main:
 =========== OPT LEVEL: aggresive ===========
 main:
     push rbx
-    mov.q rcx, [rip + 0xf59]
-    sub rcx, 1
+    push rbp
+    mov.q rdx, [rip + 0xf5a]
+    sub rdx, 1
     xor eax, eax
-    mov rdx, rcx
-    add rdx, 1
-    cmp rdx, 8
+    mov rcx, rdx
+    add rcx, 1
+    cmp rcx, 8
     jge 2
-    mov rbx, 0x35
-    mov r11, 0x11
+    mov rbp, 0x35
+    mov rbx, 0x11
+    mov rcx, rdx
 1:
-    mov r10, rcx
-    add r10, 1
-    mov r9, r10
-    and r9, 2
-    mov r8, r10
-    and r8, 4
+    mov r11, rcx
+    add r11, 1
+    mov r10, r11
+    and r10, 2
+    mov r9, r11
+    and r9, 4
+    cmp r10, 0
+    mov r8, 0x23
+    cmovne r8, rbx
+    add r8, 0x40
+    mov rdi, r11
+    and rdi, 1
     cmp r9, 0
-    mov rdi, 0x23
-    cmovne rdi, r11
-    add rdi, 0x40
-    mov rsi, r10
-    and rsi, 1
-    cmp r8, 0
     mov rdx, 0x47
-    cmovne rdx, rbx
+    cmovne rdx, rbp
     add rdx, 0x80
-    cmp rsi, 0
-    cmovne rdx, rdi
+    mov rsi, rdi
+    test sil, sil
+    cmovne rdx, r8
     imul rdx, rdx, 3
-    add rdx, rsi
+    add rdx, rdi
+    add rdx, r10
     add rdx, r9
-    add rdx, r8
     add rcx, 2
     add rax, rdx
     cmp rcx, 8
-    mov rcx, r10
+    mov rcx, r11
     jl 1
 2:
+    pop rbp
     pop rbx
     ret

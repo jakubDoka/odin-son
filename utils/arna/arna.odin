@@ -245,7 +245,7 @@ alloc :: proc(
 		commit_chunk: uint = 1024 * 1024
 		commit_chunk = max(
 			min(commit_chunk, arena.reserved - arena.commited),
-			size,
+			end - arena.commited,
 		)
 		commit_chunk = mem.align_forward_uint(commit_chunk, uint(mem.PAGE_SIZE))
 		commit_pos := uintptr(arena.ptr) + uintptr(arena.commited)
@@ -273,6 +273,10 @@ smake :: proc(
 		[]E,
 		alloc(arena, uint(size_of(E) * len), align_of(E), zeroed),
 	)
+}
+
+snew :: proc(arena: ^Allocator, $T: typeid, zeroed := true) -> ^T {
+	return auto_cast raw_data(alloc(arena, size_of(T), align_of(T), zeroed))
 }
 
 clone :: proc(arena: ^Allocator, slc: []$T) -> []T {
@@ -395,4 +399,9 @@ simd_search :: proc "contextless" (haistack: []$T, needle: T) -> (int, bool) {
 	)
 	if idx < 0 do return -1, false
 	return len(haistack) / LANES * LANES + idx, true
+}
+
+simd_containt :: proc(haystack: []$T, needle: T) -> bool {
+	_, ok := simd_search(haystack, needle)
+	return ok
 }

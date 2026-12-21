@@ -1,0 +1,1026 @@
+=========== OPT LEVEL: none-quick ===========
+bits:
+    movups.x xmm0, [rdi]
+    movd xmm1, esi
+    pxor xmm2, xmm2
+    pshufb xmm1, xmm2
+    pcmpeqb xmm0, xmm1
+    pmovmskb eax, xmm0
+    movzx eax, ax
+    ret
+first_lanes:
+    push rbx
+    push rbp
+    movd xmm0, edx
+    pxor xmm1, xmm1
+    pshufb xmm0, xmm1
+    xor ecx, ecx
+    xor eax, eax
+    xor edx, edx
+2:
+    cmp dx, 0
+    jne 4
+    cmp rcx, rsi
+    jl 3
+    pop rbp
+    pop rbx
+    ret
+3:
+    mov rbx, rcx
+    add rbx, 1
+    imul rbp, rcx, 0x10
+    mov r8, rdi
+    add r8, rbp
+    movups.x xmm1, [r8]
+    pcmpeqb xmm1, xmm0
+    pmovmskb ebp, xmm1
+    mov r8, rax
+    jmp 5
+4:
+    imul r9, rax, 0x1f
+    mov r10, rdx
+    sub r10w, 1
+    and r10w, dx
+    mov r11, rcx
+    sub r11, 1
+    imul r11, r11, 0x10
+    add r9, r11
+    mov r11, rdx
+    tzcnt r11w, r11w
+    movzx r11d, r11w
+    add r9, r11
+    mov rbx, rcx
+    mov r8, r9
+    mov rbp, r10
+5:
+    mov rcx, rbx
+    mov rax, r8
+    mov rdx, rbp
+    jmp 2
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 0x98
+    movabs rax, 0x706050403020107
+    mov.q [rsp], rax
+    mov.b [rsp + 0x8], 8
+    pxor xmm0, xmm0
+    movabs rax, 0xf0e0d0c0b0a09
+    mov.q [rsp + 0x9], rax
+    mov.w [rsp + 0x11], 0x201
+    mov.b [rsp + 0x13], 3
+    mov.d [rsp + 0x14], 0x7060504
+    movabs rax, 0x70e0d0c0b0a0908
+    mov.q [rsp + 0x18], rax
+    movabs rax, 0x70607ff07800707
+    mov.q [rsp + 0x20], rax
+    mov.b [rsp + 0x28], -0x79
+    movabs rax, 0x70e070c0b0709
+    mov.q [rsp + 0x29], rax
+    mov.w [rsp + 0x31], 0x201
+    mov.b [rsp + 0x33], 3
+    movabs rax, 0x80060504
+    mov.d [rsp + 0x34], eax
+    movabs rax, -0xf1f2f3f4f5f6f8
+    mov.q [rsp + 0x38], rax
+    movups.x [rsp + 0x50], xmm0
+    movups.x [rsp + 0x40], xmm0
+    movups.x [rsp + 0x70], xmm0
+    movups.x [rsp + 0x60], xmm0
+    xor ecx, ecx
+7:
+    mov rbx, rcx
+    cmp rbx, 4
+    jl 10
+    mov.d [rsp + 0x80], 0xff8007
+    mov.b [rsp + 0x84], -0x38
+    mov rbp, 5
+    xor r8d, r8d
+    xor r9d, r9d
+8:
+    mov r12, r9
+    imul r13, r8, 5
+    cmp r12, 0x14
+    jl 9
+    mov dl, 7
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov r14, rax
+    mov dl, -0x80
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov r15, rax
+    mov dl, -1
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov.q [rsp + 0x85], rax
+    xor edx, edx
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov.q [rsp + 0x8d], rax
+    mov dl, -0x38
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov rdx, rax
+    mov rax, r14
+    add rax, r13
+    imul rax, rax, 5
+    add rax, r15
+    imul rax, rax, 5
+    mov.q rsi, [rsp + 0x85]
+    add rax, rsi
+    imul rax, rax, 5
+    mov.q rsi, [rsp + 0x8d]
+    add rax, rsi
+    imul rax, rax, 5
+    add rax, rdx
+    add rsp, 0x98
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+9:
+    mov rax, r12
+    cqo
+    idiv rbp
+    imul rdi, rax, 0x10
+    lea rax, [rsp + 0x40]
+    add rdi, rax
+    mov rax, r12
+    cqo
+    idiv rbp
+    movzx.b esi, [rsp + rdx + 0x80]
+    call bits
+    add rax, r13
+    mov rdx, r12
+    add rdx, 1
+    mov r8, rax
+    mov r9, rdx
+    jmp 8
+10:
+    imul rax, rbx, 0x10
+    lea rdx, [rsp]
+    add rdx, rax
+    movups.x xmm0, [rdx]
+    lea rdx, [rsp + 0x40]
+    add rdx, rax
+    mov rax, rdx
+    mov rdx, rbx
+    add rdx, 1
+    movups.x [rax], xmm0
+    mov rcx, rdx
+    jmp 7
+=========== OPT LEVEL: none ===========
+bits:
+    movups.x xmm2, [rdi]
+    movd xmm1, esi
+    pxor xmm0, xmm0
+    pshufb xmm1, xmm0
+    pcmpeqb xmm2, xmm1
+    pmovmskb eax, xmm2
+    movzx eax, ax
+    ret
+first_lanes:
+    movd xmm1, edx
+    pxor xmm0, xmm0
+    pshufb xmm1, xmm0
+    xor edx, edx
+    xor eax, eax
+    xor ecx, ecx
+2:
+    cmp cx, 0
+    jne 4
+    cmp rdx, rsi
+    jl 3
+    ret
+3:
+    mov r8, rdx
+    add r8, 1
+    imul rdx, rdx, 0x10
+    mov rcx, rdi
+    add rcx, rdx
+    movups.x xmm0, [rcx]
+    pcmpeqb xmm0, xmm1
+    pmovmskb ecx, xmm0
+    jmp 5
+4:
+    imul rax, rax, 0x1f
+    mov r9, rcx
+    sub r9w, 1
+    and r9w, cx
+    mov r8, rdx
+    sub r8, 1
+    imul r8, r8, 0x10
+    add rax, r8
+    tzcnt cx, cx
+    movzx ecx, cx
+    add rax, rcx
+    mov r8, rdx
+    mov rcx, r9
+5:
+    mov rdx, r8
+    jmp 2
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    sub rsp, 0x90
+    movabs rax, 0x706050403020107
+    mov.q [rsp], rax
+    mov.b [rsp + 0x8], 8
+    pxor xmm0, xmm0
+    movabs rax, 0xf0e0d0c0b0a09
+    mov.q [rsp + 0x9], rax
+    mov.w [rsp + 0x11], 0x201
+    mov.b [rsp + 0x13], 3
+    mov.d [rsp + 0x14], 0x7060504
+    movabs rax, 0x70e0d0c0b0a0908
+    mov.q [rsp + 0x18], rax
+    movabs rax, 0x70607ff07800707
+    mov.q [rsp + 0x20], rax
+    mov.b [rsp + 0x28], -0x79
+    movabs rax, 0x70e070c0b0709
+    mov.q [rsp + 0x29], rax
+    mov.w [rsp + 0x31], 0x201
+    mov.b [rsp + 0x33], 3
+    movabs rax, 0x80060504
+    mov.d [rsp + 0x34], eax
+    movabs rax, -0xf1f2f3f4f5f6f8
+    mov.q [rsp + 0x38], rax
+    movups.x [rsp + 0x50], xmm0
+    movups.x [rsp + 0x40], xmm0
+    movups.x [rsp + 0x70], xmm0
+    movups.x [rsp + 0x60], xmm0
+    xor eax, eax
+7:
+    cmp rax, 4
+    jl 10
+    mov.d [rsp + 0x80], 0xff8007
+    mov.b [rsp + 0x84], -0x38
+    mov rbp, 5
+    xor ecx, ecx
+    xor eax, eax
+8:
+    mov r12, rax
+    imul rbx, rcx, 5
+    cmp r12, 0x14
+    jl 9
+    mov dl, 7
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov r14, rax
+    mov dl, -0x80
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov r13, rax
+    mov dl, -1
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov r12, rax
+    xor edx, edx
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov rbp, rax
+    mov dl, -0x38
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov rdx, rax
+    mov rax, r14
+    add rax, rbx
+    imul rcx, rax, 5
+    add rcx, r13
+    imul rcx, rcx, 5
+    add rcx, r12
+    imul rcx, rcx, 5
+    add rcx, rbp
+    imul rax, rcx, 5
+    add rax, rdx
+    add rsp, 0x90
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+9:
+    mov rax, r12
+    cqo
+    idiv rbp
+    imul rdi, rax, 0x10
+    lea rax, [rsp + 0x40]
+    add rdi, rax
+    mov rax, r12
+    cqo
+    idiv rbp
+    movzx.b esi, [rsp + rdx + 0x80]
+    call bits
+    add rax, rbx
+    mov rcx, rax
+    mov rax, r12
+    add rax, 1
+    jmp 8
+10:
+    imul rdx, rax, 0x10
+    lea rcx, [rsp]
+    add rcx, rdx
+    movups.x xmm0, [rcx]
+    lea rcx, [rsp + 0x40]
+    add rcx, rdx
+    add rax, 1
+    movups.x [rcx], xmm0
+    jmp 7
+=========== OPT LEVEL: moderate-quick ===========
+bits:
+    movups.x xmm0, [rdi]
+    movd xmm1, esi
+    pxor xmm2, xmm2
+    pshufb xmm1, xmm2
+    pcmpeqb xmm0, xmm1
+    pmovmskb eax, xmm0
+    movzx eax, ax
+    ret
+first_lanes:
+    push rbx
+    push rbp
+    movd xmm0, edx
+    pxor xmm1, xmm1
+    pshufb xmm0, xmm1
+    xor ecx, ecx
+    xor eax, eax
+    xor edx, edx
+2:
+    cmp dx, 0
+    jne 4
+    cmp rcx, rsi
+    jl 3
+    pop rbp
+    pop rbx
+    ret
+3:
+    mov rbx, rcx
+    add rbx, 1
+    imul rbp, rcx, 0x10
+    mov r8, rdi
+    add r8, rbp
+    movups.x xmm1, [r8]
+    pcmpeqb xmm1, xmm0
+    pmovmskb ebp, xmm1
+    mov r8, rax
+    jmp 5
+4:
+    imul r9, rax, 0x1f
+    mov r10, rdx
+    sub r10w, 1
+    and r10w, dx
+    mov r11, rcx
+    sub r11, 1
+    imul r11, r11, 0x10
+    add r9, r11
+    mov r11, rdx
+    tzcnt r11w, r11w
+    movzx r11d, r11w
+    add r9, r11
+    mov rbx, rcx
+    mov r8, r9
+    mov rbp, r10
+5:
+    mov rcx, rbx
+    mov rax, r8
+    mov rdx, rbp
+    jmp 2
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 0x98
+    movabs rax, 0x706050403020107
+    mov.q [rsp], rax
+    mov.b [rsp + 0x8], 8
+    pxor xmm0, xmm0
+    movabs rax, 0xf0e0d0c0b0a09
+    mov.q [rsp + 0x9], rax
+    mov.w [rsp + 0x11], 0x201
+    mov.b [rsp + 0x13], 3
+    mov.d [rsp + 0x14], 0x7060504
+    movabs rax, 0x70e0d0c0b0a0908
+    mov.q [rsp + 0x18], rax
+    movabs rax, 0x70607ff07800707
+    mov.q [rsp + 0x20], rax
+    mov.b [rsp + 0x28], -0x79
+    movabs rax, 0x70e070c0b0709
+    mov.q [rsp + 0x29], rax
+    mov.w [rsp + 0x31], 0x201
+    mov.b [rsp + 0x33], 3
+    movabs rax, 0x80060504
+    mov.d [rsp + 0x34], eax
+    movabs rax, -0xf1f2f3f4f5f6f8
+    mov.q [rsp + 0x38], rax
+    movups.x [rsp + 0x50], xmm0
+    movups.x [rsp + 0x40], xmm0
+    movups.x [rsp + 0x70], xmm0
+    movups.x [rsp + 0x60], xmm0
+    xor ecx, ecx
+7:
+    mov rbx, rcx
+    cmp rbx, 4
+    jl 10
+    mov.d [rsp + 0x80], 0xff8007
+    mov.b [rsp + 0x84], -0x38
+    mov rbp, 5
+    xor r8d, r8d
+    xor r9d, r9d
+8:
+    mov r12, r9
+    imul r13, r8, 5
+    cmp r12, 0x14
+    jl 9
+    mov dl, 7
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov r14, rax
+    mov dl, -0x80
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov r15, rax
+    mov dl, -1
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov.q [rsp + 0x85], rax
+    xor edx, edx
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov.q [rsp + 0x8d], rax
+    mov dl, -0x38
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov rdx, rax
+    mov rax, r14
+    add rax, r13
+    imul rax, rax, 5
+    add rax, r15
+    imul rax, rax, 5
+    mov.q rsi, [rsp + 0x85]
+    add rax, rsi
+    imul rax, rax, 5
+    mov.q rsi, [rsp + 0x8d]
+    add rax, rsi
+    imul rax, rax, 5
+    add rax, rdx
+    add rsp, 0x98
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+9:
+    mov rax, r12
+    cqo
+    idiv rbp
+    imul rdi, rax, 0x10
+    lea rax, [rsp + 0x40]
+    add rdi, rax
+    mov rax, r12
+    cqo
+    idiv rbp
+    movzx.b esi, [rsp + rdx + 0x80]
+    call bits
+    add rax, r13
+    mov rdx, r12
+    add rdx, 1
+    mov r8, rax
+    mov r9, rdx
+    jmp 8
+10:
+    imul rax, rbx, 0x10
+    lea rdx, [rsp]
+    add rdx, rax
+    movups.x xmm0, [rdx]
+    lea rdx, [rsp + 0x40]
+    add rdx, rax
+    mov rax, rdx
+    mov rdx, rbx
+    add rdx, 1
+    movups.x [rax], xmm0
+    mov rcx, rdx
+    jmp 7
+=========== OPT LEVEL: moderate ===========
+bits:
+    movups.x xmm2, [rdi]
+    movd xmm1, esi
+    pxor xmm0, xmm0
+    pshufb xmm1, xmm0
+    pcmpeqb xmm2, xmm1
+    pmovmskb eax, xmm2
+    movzx eax, ax
+    ret
+first_lanes:
+    movd xmm1, edx
+    pxor xmm0, xmm0
+    pshufb xmm1, xmm0
+    xor edx, edx
+    xor eax, eax
+    xor ecx, ecx
+2:
+    cmp cx, 0
+    jne 4
+    cmp rdx, rsi
+    jl 3
+    ret
+3:
+    mov r8, rdx
+    add r8, 1
+    imul rdx, rdx, 0x10
+    mov rcx, rdi
+    add rcx, rdx
+    movups.x xmm0, [rcx]
+    pcmpeqb xmm0, xmm1
+    pmovmskb ecx, xmm0
+    jmp 5
+4:
+    imul rax, rax, 0x1f
+    mov r9, rcx
+    sub r9w, 1
+    and r9w, cx
+    mov r8, rdx
+    sub r8, 1
+    imul r8, r8, 0x10
+    add rax, r8
+    tzcnt cx, cx
+    movzx ecx, cx
+    add rax, rcx
+    mov r8, rdx
+    mov rcx, r9
+5:
+    mov rdx, r8
+    jmp 2
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    sub rsp, 0x90
+    movabs rax, 0x706050403020107
+    mov.q [rsp], rax
+    mov.b [rsp + 0x8], 8
+    pxor xmm0, xmm0
+    movabs rax, 0xf0e0d0c0b0a09
+    mov.q [rsp + 0x9], rax
+    mov.w [rsp + 0x11], 0x201
+    mov.b [rsp + 0x13], 3
+    mov.d [rsp + 0x14], 0x7060504
+    movabs rax, 0x70e0d0c0b0a0908
+    mov.q [rsp + 0x18], rax
+    movabs rax, 0x70607ff07800707
+    mov.q [rsp + 0x20], rax
+    mov.b [rsp + 0x28], -0x79
+    movabs rax, 0x70e070c0b0709
+    mov.q [rsp + 0x29], rax
+    mov.w [rsp + 0x31], 0x201
+    mov.b [rsp + 0x33], 3
+    movabs rax, 0x80060504
+    mov.d [rsp + 0x34], eax
+    movabs rax, -0xf1f2f3f4f5f6f8
+    mov.q [rsp + 0x38], rax
+    movups.x [rsp + 0x50], xmm0
+    movups.x [rsp + 0x40], xmm0
+    movups.x [rsp + 0x70], xmm0
+    movups.x [rsp + 0x60], xmm0
+    xor eax, eax
+7:
+    cmp rax, 4
+    jl 10
+    mov.d [rsp + 0x80], 0xff8007
+    mov.b [rsp + 0x84], -0x38
+    mov rbp, 5
+    xor ecx, ecx
+    xor eax, eax
+8:
+    mov r12, rax
+    imul rbx, rcx, 5
+    cmp r12, 0x14
+    jl 9
+    mov dl, 7
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov r14, rax
+    mov dl, -0x80
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov r13, rax
+    mov dl, -1
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov r12, rax
+    xor edx, edx
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov rbp, rax
+    mov dl, -0x38
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov rdx, rax
+    mov rax, r14
+    add rax, rbx
+    imul rcx, rax, 5
+    add rcx, r13
+    imul rcx, rcx, 5
+    add rcx, r12
+    imul rcx, rcx, 5
+    add rcx, rbp
+    imul rax, rcx, 5
+    add rax, rdx
+    add rsp, 0x90
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+9:
+    mov rax, r12
+    cqo
+    idiv rbp
+    imul rdi, rax, 0x10
+    lea rax, [rsp + 0x40]
+    add rdi, rax
+    mov rax, r12
+    cqo
+    idiv rbp
+    movzx.b esi, [rsp + rdx + 0x80]
+    call bits
+    add rax, rbx
+    mov rcx, rax
+    mov rax, r12
+    add rax, 1
+    jmp 8
+10:
+    imul rdx, rax, 0x10
+    lea rcx, [rsp]
+    add rcx, rdx
+    movups.x xmm0, [rcx]
+    lea rcx, [rsp + 0x40]
+    add rcx, rdx
+    add rax, 1
+    movups.x [rcx], xmm0
+    jmp 7
+=========== OPT LEVEL: all ===========
+bits:
+    movups.x xmm2, [rdi]
+    movd xmm1, esi
+    pxor xmm0, xmm0
+    pshufb xmm1, xmm0
+    pcmpeqb xmm2, xmm1
+    pmovmskb eax, xmm2
+    movzx eax, ax
+    ret
+first_lanes:
+    movd xmm1, edx
+    pxor xmm0, xmm0
+    pshufb xmm1, xmm0
+    xor edx, edx
+    xor eax, eax
+    xor ecx, ecx
+2:
+    cmp cx, 0
+    jne 4
+    cmp rdx, rsi
+    jl 3
+    ret
+3:
+    mov r8, rdx
+    add r8, 1
+    imul rdx, rdx, 0x10
+    mov rcx, rdi
+    add rcx, rdx
+    movups.x xmm0, [rcx]
+    pcmpeqb xmm0, xmm1
+    pmovmskb ecx, xmm0
+    jmp 5
+4:
+    imul rax, rax, 0x1f
+    mov r9, rcx
+    sub r9w, 1
+    and r9w, cx
+    mov r8, rdx
+    sub r8, 1
+    imul r8, r8, 0x10
+    add rax, r8
+    tzcnt cx, cx
+    movzx ecx, cx
+    add rax, rcx
+    mov r8, rdx
+    mov rcx, r9
+5:
+    mov rdx, r8
+    jmp 2
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    sub rsp, 0x90
+    movabs rax, 0x706050403020107
+    mov.q [rsp], rax
+    mov.b [rsp + 0x8], 8
+    pxor xmm0, xmm0
+    movabs rax, 0xf0e0d0c0b0a09
+    mov.q [rsp + 0x9], rax
+    mov.w [rsp + 0x11], 0x201
+    mov.b [rsp + 0x13], 3
+    mov.d [rsp + 0x14], 0x7060504
+    movabs rax, 0x70e0d0c0b0a0908
+    mov.q [rsp + 0x18], rax
+    movabs rax, 0x70607ff07800707
+    mov.q [rsp + 0x20], rax
+    mov.b [rsp + 0x28], -0x79
+    movabs rax, 0x70e070c0b0709
+    mov.q [rsp + 0x29], rax
+    mov.w [rsp + 0x31], 0x201
+    mov.b [rsp + 0x33], 3
+    movabs rax, 0x80060504
+    mov.d [rsp + 0x34], eax
+    movabs rax, -0xf1f2f3f4f5f6f8
+    mov.q [rsp + 0x38], rax
+    movups.x [rsp + 0x50], xmm0
+    movups.x [rsp + 0x40], xmm0
+    movups.x [rsp + 0x70], xmm0
+    movups.x [rsp + 0x60], xmm0
+    xor eax, eax
+7:
+    cmp rax, 4
+    jl 9
+    mov.d [rsp + 0x80], 0xff8007
+    mov.b [rsp + 0x84], -0x38
+    mov rbx, 5
+    xor ecx, ecx
+    xor eax, eax
+8:
+    mov r12, rcx
+    mov rbp, rax
+    mov rax, r12
+    cqo
+    idiv rbx
+    imul rdi, rax, 0x10
+    lea rax, [rsp + 0x40]
+    add rdi, rax
+    mov rax, r12
+    cqo
+    idiv rbx
+    movzx.b esi, [rsp + rdx + 0x80]
+    call bits
+    mov rcx, r12
+    add rcx, 1
+    imul rdx, rbp, 5
+    add rdx, rax
+    mov r14, rdx
+    cmp rcx, 0x14
+    mov rax, r14
+    jl 8
+    mov dl, 7
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov r13, rax
+    mov dl, -0x80
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov r12, rax
+    mov dl, -1
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov rbp, rax
+    xor edx, edx
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov rbx, rax
+    mov dl, -0x38
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov rdx, rax
+    imul rcx, r14, 5
+    add rcx, r13
+    imul rcx, rcx, 5
+    add rcx, r12
+    imul rcx, rcx, 5
+    add rcx, rbp
+    imul rcx, rcx, 5
+    add rcx, rbx
+    imul rax, rcx, 5
+    add rax, rdx
+    add rsp, 0x90
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+9:
+    imul rdx, rax, 0x10
+    lea rcx, [rsp]
+    add rcx, rdx
+    movups.x xmm0, [rcx]
+    lea rcx, [rsp + 0x40]
+    add rcx, rdx
+    add rax, 1
+    movups.x [rcx], xmm0
+    jmp 7
+=========== OPT LEVEL: aggresive ===========
+first_lanes:
+    movd xmm1, edx
+    pxor xmm0, xmm0
+    pshufb xmm1, xmm0
+    xor edx, edx
+    xor eax, eax
+    xor ecx, ecx
+1:
+    cmp cx, 0
+    jne 3
+    cmp rdx, rsi
+    jl 2
+    ret
+2:
+    mov r8, rdx
+    add r8, 1
+    imul rdx, rdx, 0x10
+    mov rcx, rdi
+    add rcx, rdx
+    movups.x xmm0, [rcx]
+    pcmpeqb xmm0, xmm1
+    pmovmskb ecx, xmm0
+    jmp 4
+3:
+    imul rax, rax, 0x1f
+    mov r9, rcx
+    sub r9w, 1
+    and r9w, cx
+    mov r8, rdx
+    sub r8, 1
+    imul r8, r8, 0x10
+    add rax, r8
+    tzcnt cx, cx
+    movzx ecx, cx
+    add rax, rcx
+    mov r8, rdx
+    mov rcx, r9
+4:
+    mov rdx, r8
+    jmp 1
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    sub rsp, 0x90
+    movabs rax, 0x706050403020107
+    mov.q [rsp], rax
+    mov.b [rsp + 0x8], 8
+    pxor xmm2, xmm2
+    movabs rax, 0xf0e0d0c0b0a09
+    mov.q [rsp + 0x9], rax
+    mov.w [rsp + 0x11], 0x201
+    mov.b [rsp + 0x13], 3
+    mov.d [rsp + 0x14], 0x7060504
+    movabs rax, 0x70e0d0c0b0a0908
+    mov.q [rsp + 0x18], rax
+    movabs rax, 0x70607ff07800707
+    mov.q [rsp + 0x20], rax
+    mov.b [rsp + 0x28], -0x79
+    movabs rax, 0x70e070c0b0709
+    mov.q [rsp + 0x29], rax
+    mov.w [rsp + 0x31], 0x201
+    mov.b [rsp + 0x33], 3
+    movabs rax, 0x80060504
+    mov.d [rsp + 0x34], eax
+    movabs rax, -0xf1f2f3f4f5f6f8
+    mov.q [rsp + 0x38], rax
+    movups.x [rsp + 0x50], xmm2
+    movups.x [rsp + 0x40], xmm2
+    movups.x [rsp + 0x70], xmm2
+    movups.x [rsp + 0x60], xmm2
+    xor eax, eax
+6:
+    cmp rax, 4
+    jl 8
+    mov.d [rsp + 0x80], 0xff8007
+    mov.b [rsp + 0x84], -0x38
+    mov rdi, 5
+    xor ecx, ecx
+    xor esi, esi
+7:
+    mov rax, rcx
+    cqo
+    idiv rdi
+    imul rdx, rax, 0x10
+    lea rax, [rsp + 0x40]
+    add rdx, rax
+    movups.x xmm1, [rdx]
+    imul rsi, rsi, 5
+    mov rax, rcx
+    cqo
+    idiv rdi
+    movzx.b eax, [rsp + rdx + 0x80]
+    movd xmm0, eax
+    pshufb xmm0, xmm2
+    pcmpeqb xmm1, xmm0
+    pmovmskb eax, xmm1
+    movzx edx, ax
+    add rcx, 1
+    mov rax, rcx
+    add rsi, rdx
+    mov r14, rsi
+    mov rsi, r14
+    cmp rax, 0x14
+    jl 7
+    mov dl, 7
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov r13, rax
+    mov dl, -0x80
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov r12, rax
+    mov dl, -1
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov rbp, rax
+    xor edx, edx
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov rbx, rax
+    mov dl, -0x38
+    lea rdi, [rsp + 0x40]
+    mov rsi, 4
+    call first_lanes
+    mov rdx, rax
+    imul rcx, r14, 5
+    add rcx, r13
+    imul rcx, rcx, 5
+    add rcx, r12
+    imul rcx, rcx, 5
+    add rcx, rbp
+    imul rcx, rcx, 5
+    add rcx, rbx
+    imul rax, rcx, 5
+    add rax, rdx
+    add rsp, 0x90
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+8:
+    imul rdx, rax, 0x10
+    lea rcx, [rsp]
+    add rcx, rdx
+    movups.x xmm0, [rcx]
+    lea rcx, [rsp + 0x40]
+    add rcx, rdx
+    add rax, 1
+    movups.x [rcx], xmm0
+    jmp 6

@@ -6,55 +6,55 @@ main:
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     stp x29, x30, [xzr, #24]
-    movz x2, #33
-    add x0, sp, #40
+    add x0, sp, #158
     movz x1, #0
+    movz x2, #33
     bl 0xffffffd8
+    add x0, sp, #158
     movz x1, #33
-    add x0, sp, #40
     bl init_inc u8
     movz x2, #34
     movz x1, #0
-    add x0, sp, #73
+    add x0, sp, #124
     bl 0xffffffd8
-    add x0, sp, #73
+    add x0, sp, #124
     movz x1, #17
     bl init_inc u16
     movz x2, #36
     movz x1, #0
-    add x0, sp, #107
+    add x0, sp, #88
     bl 0xffffffd8
-    add x0, sp, #107
+    add x0, sp, #88
     movz x1, #9
     bl init_inc u32
     eor v0.16b, v0.16b, v0.16b
-    add x0, sp, #143
+    add x0, sp, #48
     str q0, [x0]
     movz x0, #32
-    add x1, sp, #143
+    add x1, sp, #48
     add x0, x0, x1
     movz x1, #16
-    add x2, sp, #143
+    add x2, sp, #48
     add x1, x1, x2
     str q0, [x1]
     movz x1, #0
     str x1, [x0]
-    add x0, sp, #143
+    add x0, sp, #48
     movz x1, #5
     bl init_inc u64
+    add x0, sp, #158
     movz x1, #33
-    add x0, sp, #40
     bl simd_fold u8
     mov x19, x0
-    add x0, sp, #73
+    add x0, sp, #124
     movz x1, #17
     bl simd_fold u16
     mov x20, x0
-    add x0, sp, #107
+    add x0, sp, #88
     movz x1, #9
     bl simd_fold u32
     mov x21, x0
-    add x0, sp, #143
+    add x0, sp, #48
     movz x1, #5
     bl simd_fold u64
     uxtb w1, w19
@@ -128,7 +128,7 @@ init_inc u64:
 12:
     ret
 simd_fold u8:
-    sub sp, sp, #112
+    sub sp, sp, #128
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -137,8 +137,8 @@ simd_fold u8:
     str x24, [xzr, #40]
     str x25, [xzr, #48]
     stp x29, x30, [xzr, #56]
-    add x19, sp, #73
-    add x20, sp, #89
+    add x19, sp, #80
+    add x20, sp, #96
     movz x2, #8
     add x21, x2, x19
     str x0, [x19]
@@ -188,7 +188,7 @@ simd_fold u8:
     mov x23, x24
     b 0x4c
 15:
-    add x0, sp, #72
+    add x0, sp, #112
     movz x1, #0
     strb w1, [x0]
     ldr x1, [x21]
@@ -249,7 +249,7 @@ simd_fold u8:
     ldr x24, [xzr, #40]
     ldr x25, [xzr, #48]
     ldp x29, x30, [xzr, #56]
-    add sp, sp, #112
+    add sp, sp, #128
     ret
 simd_fold u16:
     sub sp, sp, #128
@@ -262,8 +262,8 @@ simd_fold u16:
     str x25, [xzr, #48]
     str x26, [xzr, #56]
     stp x29, x30, [xzr, #64]
-    add x19, sp, #82
-    add x20, sp, #98
+    add x19, sp, #80
+    add x20, sp, #96
     movz x21, #8
     add x22, x19, x21
     str x0, [x19]
@@ -314,7 +314,7 @@ simd_fold u16:
     mov x2, x25
     b 0x50
 20:
-    add x0, sp, #80
+    add x0, sp, #112
     movz x1, #0
     strh w1, [x0]
     ldr x1, [x22]
@@ -380,7 +380,7 @@ simd_fold u16:
     add sp, sp, #128
     ret
 simd_fold u32:
-    sub sp, sp, #112
+    sub sp, sp, #128
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -389,8 +389,8 @@ simd_fold u32:
     str x24, [xzr, #40]
     str x25, [xzr, #48]
     stp x29, x30, [xzr, #56]
-    add x19, sp, #76
-    add x20, sp, #92
+    add x19, sp, #80
+    add x20, sp, #96
     movz x2, #8
     add x21, x2, x19
     str x0, [x19]
@@ -441,7 +441,7 @@ simd_fold u32:
     mov x2, x24
     b 0x4c
 25:
-    add x0, sp, #72
+    add x0, sp, #112
     movz x1, #0
     str w1, [x0]
     ldr x1, [x21]
@@ -484,10 +484,10 @@ simd_fold u32:
     ldr x24, [xzr, #40]
     ldr x25, [xzr, #48]
     ldp x29, x30, [xzr, #56]
-    add sp, sp, #112
+    add sp, sp, #128
     ret
 simd_fold u64:
-    sub sp, sp, #128
+    sub sp, sp, #144
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -551,7 +551,7 @@ simd_fold u64:
     mov x2, x26
     b 0x58
 28:
-    add x0, sp, #88
+    add x0, sp, #128
     str x23, [x0]
     ldr x1, [x22]
     sub x1, x1, x2
@@ -597,7 +597,7 @@ simd_fold u64:
     ldr x26, [xzr, #56]
     ldr x27, [xzr, #64]
     ldp x29, x30, [xzr, #72]
-    add sp, sp, #128
+    add sp, sp, #144
     ret
 from_slice =16 u8:
     sub sp, sp, #32
@@ -718,55 +718,55 @@ main:
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     stp x29, x30, [xzr, #24]
-    movz x2, #33
-    add x0, sp, #40
+    add x0, sp, #158
     movz x1, #0
+    movz x2, #33
     bl 0xffffffe0
+    add x0, sp, #158
     movz x1, #33
-    add x0, sp, #40
     bl init_inc u8
     movz x2, #34
     movz x1, #0
-    add x0, sp, #73
+    add x0, sp, #124
     bl 0xffffffe0
-    add x0, sp, #73
+    add x0, sp, #124
     movz x1, #17
     bl init_inc u16
     movz x2, #36
     movz x1, #0
-    add x0, sp, #107
+    add x0, sp, #88
     bl 0xffffffe0
-    add x0, sp, #107
+    add x0, sp, #88
     movz x1, #9
     bl init_inc u32
     eor v0.16b, v0.16b, v0.16b
-    add x0, sp, #143
+    add x0, sp, #48
     str q0, [x0]
     movz x1, #32
-    add x0, sp, #143
+    add x0, sp, #48
     add x2, x1, x0
     movz x1, #16
-    add x0, sp, #143
+    add x0, sp, #48
     add x0, x1, x0
     str q0, [x0]
     movz x0, #0
     str x0, [x2]
-    add x0, sp, #143
+    add x0, sp, #48
     movz x1, #5
     bl init_inc u64
+    add x0, sp, #158
     movz x1, #33
-    add x0, sp, #40
     bl simd_fold u8
     mov x21, x0
-    add x0, sp, #73
+    add x0, sp, #124
     movz x1, #17
     bl simd_fold u16
     mov x20, x0
-    add x0, sp, #107
+    add x0, sp, #88
     movz x1, #9
     bl simd_fold u32
     mov x19, x0
-    add x0, sp, #143
+    add x0, sp, #48
     movz x1, #5
     bl simd_fold u64
     uxtb w2, w21
@@ -840,7 +840,7 @@ init_inc u64:
 12:
     ret
 simd_fold u8:
-    sub sp, sp, #112
+    sub sp, sp, #128
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -849,8 +849,8 @@ simd_fold u8:
     str x24, [xzr, #40]
     str x25, [xzr, #48]
     stp x29, x30, [xzr, #56]
-    add x22, sp, #73
-    add x19, sp, #89
+    add x22, sp, #80
+    add x19, sp, #96
     movz x2, #8
     add x21, x2, x22
     str x0, [x22]
@@ -900,7 +900,7 @@ simd_fold u8:
     mov x20, x23
     b 0x4c
 15:
-    add x0, sp, #72
+    add x0, sp, #112
     movz x1, #0
     strb w1, [x0]
     ldr x1, [x21]
@@ -961,7 +961,7 @@ simd_fold u8:
     ldr x24, [xzr, #40]
     ldr x25, [xzr, #48]
     ldp x29, x30, [xzr, #56]
-    add sp, sp, #112
+    add sp, sp, #128
     ret
 simd_fold u16:
     sub sp, sp, #128
@@ -974,50 +974,50 @@ simd_fold u16:
     str x25, [xzr, #48]
     str x26, [xzr, #56]
     stp x29, x30, [xzr, #64]
-    add x22, sp, #82
-    add x20, sp, #98
+    add x23, sp, #80
+    add x20, sp, #96
     movz x24, #8
-    add x23, x22, x24
-    str x0, [x22]
-    str x1, [x23]
+    add x22, x23, x24
+    str x0, [x23]
+    str x1, [x22]
     eor v0.16b, v0.16b, v0.16b
     str q0, [x20]
     movz x19, #2
     movz x2, #0
 19:
     madd x21, x2, x19, xzr
-    ldr x0, [x23]
+    ldr x0, [x22]
     add x25, x2, x24
     cmp x25, x0
     b.ge 0xf0
     sub x0, x25, x2
     mov x26, x0
     ldr q8, [x20]
-    ldr x0, [x22]
+    ldr x0, [x23]
     add x0, x0, x21
     mov x1, x26
     bl 0x5a0
     add v8.8h, v8.8h, v0.8h
     str q8, [x20]
-    ldr x0, [x22]
+    ldr x0, [x23]
     add x0, x0, x21
     mov x1, x26
     bl 0x5a0
     and v8.16b, v0.16b, v8.16b
     str q8, [x20]
-    ldr x0, [x22]
+    ldr x0, [x23]
     add x0, x0, x21
     mov x1, x26
     bl 0x5a0
     eor v8.16b, v0.16b, v8.16b
     str q8, [x20]
-    ldr x0, [x22]
+    ldr x0, [x23]
     add x0, x0, x21
     mov x1, x26
     bl 0x5a0
     orr v8.16b, v0.16b, v8.16b
     str q8, [x20]
-    ldr x0, [x22]
+    ldr x0, [x23]
     add x0, x0, x21
     mov x1, x26
     bl 0x5a0
@@ -1026,12 +1026,12 @@ simd_fold u16:
     mov x2, x25
     b 0x50
 20:
-    add x0, sp, #80
+    add x0, sp, #112
     movz x1, #0
     strh w1, [x0]
-    ldr x1, [x23]
+    ldr x1, [x22]
     sub x1, x1, x2
-    ldr x2, [x22]
+    ldr x2, [x23]
     add x4, x2, x21
     movz x3, #1
     movz x2, #0
@@ -1092,7 +1092,7 @@ simd_fold u16:
     add sp, sp, #128
     ret
 simd_fold u32:
-    sub sp, sp, #112
+    sub sp, sp, #128
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -1101,8 +1101,8 @@ simd_fold u32:
     str x24, [xzr, #40]
     str x25, [xzr, #48]
     stp x29, x30, [xzr, #56]
-    add x23, sp, #76
-    add x20, sp, #92
+    add x23, sp, #80
+    add x20, sp, #96
     movz x2, #8
     add x22, x2, x23
     str x0, [x23]
@@ -1153,7 +1153,7 @@ simd_fold u32:
     mov x1, x24
     b 0x4c
 25:
-    add x7, sp, #72
+    add x7, sp, #112
     movz x0, #0
     str w0, [x7]
     ldr x0, [x22]
@@ -1196,10 +1196,10 @@ simd_fold u32:
     ldr x24, [xzr, #40]
     ldr x25, [xzr, #48]
     ldp x29, x30, [xzr, #56]
-    add sp, sp, #112
+    add sp, sp, #128
     ret
 simd_fold u64:
-    sub sp, sp, #128
+    sub sp, sp, #144
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -1263,7 +1263,7 @@ simd_fold u64:
     mov x1, x25
     b 0x58
 28:
-    add x7, sp, #88
+    add x7, sp, #128
     str x24, [x7]
     ldr x0, [x23]
     sub x6, x0, x1
@@ -1309,7 +1309,7 @@ simd_fold u64:
     ldr x26, [xzr, #56]
     ldr x27, [xzr, #64]
     ldp x29, x30, [xzr, #72]
-    add sp, sp, #128
+    add sp, sp, #144
     ret
 from_slice =16 u8:
     sub sp, sp, #32
@@ -1430,55 +1430,55 @@ main:
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     stp x29, x30, [xzr, #24]
-    movz x2, #33
-    add x0, sp, #40
+    add x0, sp, #158
     movz x1, #0
+    movz x2, #33
     bl 0xffffffd8
+    add x0, sp, #158
     movz x1, #33
-    add x0, sp, #40
     bl init_inc u8
     movz x2, #34
     movz x1, #0
-    add x0, sp, #73
+    add x0, sp, #124
     bl 0xffffffd8
-    add x0, sp, #73
+    add x0, sp, #124
     movz x1, #17
     bl init_inc u16
     movz x2, #36
     movz x1, #0
-    add x0, sp, #107
+    add x0, sp, #88
     bl 0xffffffd8
-    add x0, sp, #107
+    add x0, sp, #88
     movz x1, #9
     bl init_inc u32
     eor v0.16b, v0.16b, v0.16b
-    add x0, sp, #143
+    add x0, sp, #48
     str q0, [x0]
     movz x0, #32
-    add x1, sp, #143
+    add x1, sp, #48
     add x0, x0, x1
     movz x1, #16
-    add x2, sp, #143
+    add x2, sp, #48
     add x1, x1, x2
     str q0, [x1]
     movz x1, #0
     str x1, [x0]
-    add x0, sp, #143
+    add x0, sp, #48
     movz x1, #5
     bl init_inc u64
+    add x0, sp, #158
     movz x1, #33
-    add x0, sp, #40
     bl simd_fold u8
     mov x19, x0
-    add x0, sp, #73
+    add x0, sp, #124
     movz x1, #17
     bl simd_fold u16
     mov x20, x0
-    add x0, sp, #107
+    add x0, sp, #88
     movz x1, #9
     bl simd_fold u32
     mov x21, x0
-    add x0, sp, #143
+    add x0, sp, #48
     movz x1, #5
     bl simd_fold u64
     uxtb w1, w19
@@ -1552,7 +1552,7 @@ init_inc u64:
 12:
     ret
 simd_fold u8:
-    sub sp, sp, #112
+    sub sp, sp, #128
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -1561,8 +1561,8 @@ simd_fold u8:
     str x24, [xzr, #40]
     str x25, [xzr, #48]
     stp x29, x30, [xzr, #56]
-    add x19, sp, #73
-    add x20, sp, #89
+    add x19, sp, #80
+    add x20, sp, #96
     movz x2, #8
     add x21, x2, x19
     str x0, [x19]
@@ -1612,7 +1612,7 @@ simd_fold u8:
     mov x23, x24
     b 0x4c
 15:
-    add x0, sp, #72
+    add x0, sp, #112
     movz x1, #0
     strb w1, [x0]
     ldr x1, [x21]
@@ -1669,7 +1669,7 @@ simd_fold u8:
     ldr x24, [xzr, #40]
     ldr x25, [xzr, #48]
     ldp x29, x30, [xzr, #56]
-    add sp, sp, #112
+    add sp, sp, #128
     ret
 simd_fold u16:
     sub sp, sp, #128
@@ -1682,8 +1682,8 @@ simd_fold u16:
     str x25, [xzr, #48]
     str x26, [xzr, #56]
     stp x29, x30, [xzr, #64]
-    add x19, sp, #82
-    add x20, sp, #98
+    add x19, sp, #80
+    add x20, sp, #96
     movz x21, #8
     add x22, x19, x21
     str x0, [x19]
@@ -1734,7 +1734,7 @@ simd_fold u16:
     mov x2, x25
     b 0x50
 20:
-    add x0, sp, #80
+    add x0, sp, #112
     movz x1, #0
     strh w1, [x0]
     ldr x1, [x22]
@@ -1795,7 +1795,7 @@ simd_fold u16:
     add sp, sp, #128
     ret
 simd_fold u32:
-    sub sp, sp, #112
+    sub sp, sp, #128
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -1804,8 +1804,8 @@ simd_fold u32:
     str x24, [xzr, #40]
     str x25, [xzr, #48]
     stp x29, x30, [xzr, #56]
-    add x19, sp, #76
-    add x20, sp, #92
+    add x19, sp, #80
+    add x20, sp, #96
     movz x2, #8
     add x21, x2, x19
     str x0, [x19]
@@ -1856,7 +1856,7 @@ simd_fold u32:
     mov x2, x24
     b 0x4c
 24:
-    add x0, sp, #72
+    add x0, sp, #112
     movz x1, #0
     str w1, [x0]
     ldr x1, [x21]
@@ -1899,10 +1899,10 @@ simd_fold u32:
     ldr x24, [xzr, #40]
     ldr x25, [xzr, #48]
     ldp x29, x30, [xzr, #56]
-    add sp, sp, #112
+    add sp, sp, #128
     ret
 simd_fold u64:
-    sub sp, sp, #128
+    sub sp, sp, #144
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -1966,7 +1966,7 @@ simd_fold u64:
     mov x2, x26
     b 0x58
 27:
-    add x0, sp, #88
+    add x0, sp, #128
     str x23, [x0]
     ldr x1, [x22]
     sub x1, x1, x2
@@ -2012,7 +2012,7 @@ simd_fold u64:
     ldr x26, [xzr, #56]
     ldr x27, [xzr, #64]
     ldp x29, x30, [xzr, #72]
-    add sp, sp, #128
+    add sp, sp, #144
     ret
 from_slice =16 u8:
     sub sp, sp, #32
@@ -2133,55 +2133,55 @@ main:
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     stp x29, x30, [xzr, #24]
-    movz x2, #33
-    add x0, sp, #40
+    add x0, sp, #158
     movz x1, #0
+    movz x2, #33
     bl 0xffffffe0
+    add x0, sp, #158
     movz x1, #33
-    add x0, sp, #40
     bl init_inc u8
     movz x2, #34
     movz x1, #0
-    add x0, sp, #73
+    add x0, sp, #124
     bl 0xffffffe0
-    add x0, sp, #73
+    add x0, sp, #124
     movz x1, #17
     bl init_inc u16
     movz x2, #36
     movz x1, #0
-    add x0, sp, #107
+    add x0, sp, #88
     bl 0xffffffe0
-    add x0, sp, #107
+    add x0, sp, #88
     movz x1, #9
     bl init_inc u32
     eor v0.16b, v0.16b, v0.16b
-    add x0, sp, #143
+    add x0, sp, #48
     str q0, [x0]
     movz x1, #32
-    add x0, sp, #143
+    add x0, sp, #48
     add x2, x1, x0
     movz x1, #16
-    add x0, sp, #143
+    add x0, sp, #48
     add x0, x1, x0
     str q0, [x0]
     movz x0, #0
     str x0, [x2]
-    add x0, sp, #143
+    add x0, sp, #48
     movz x1, #5
     bl init_inc u64
+    add x0, sp, #158
     movz x1, #33
-    add x0, sp, #40
     bl simd_fold u8
     mov x21, x0
-    add x0, sp, #73
+    add x0, sp, #124
     movz x1, #17
     bl simd_fold u16
     mov x20, x0
-    add x0, sp, #107
+    add x0, sp, #88
     movz x1, #9
     bl simd_fold u32
     mov x19, x0
-    add x0, sp, #143
+    add x0, sp, #48
     movz x1, #5
     bl simd_fold u64
     uxtb w2, w21
@@ -2255,7 +2255,7 @@ init_inc u64:
 12:
     ret
 simd_fold u8:
-    sub sp, sp, #112
+    sub sp, sp, #128
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -2264,8 +2264,8 @@ simd_fold u8:
     str x24, [xzr, #40]
     str x25, [xzr, #48]
     stp x29, x30, [xzr, #56]
-    add x22, sp, #73
-    add x19, sp, #89
+    add x22, sp, #80
+    add x19, sp, #96
     movz x2, #8
     add x21, x2, x22
     str x0, [x22]
@@ -2315,7 +2315,7 @@ simd_fold u8:
     mov x20, x23
     b 0x4c
 15:
-    add x0, sp, #72
+    add x0, sp, #112
     movz x1, #0
     strb w1, [x0]
     ldr x1, [x21]
@@ -2372,7 +2372,7 @@ simd_fold u8:
     ldr x24, [xzr, #40]
     ldr x25, [xzr, #48]
     ldp x29, x30, [xzr, #56]
-    add sp, sp, #112
+    add sp, sp, #128
     ret
 simd_fold u16:
     sub sp, sp, #128
@@ -2385,50 +2385,50 @@ simd_fold u16:
     str x25, [xzr, #48]
     str x26, [xzr, #56]
     stp x29, x30, [xzr, #64]
-    add x22, sp, #82
-    add x20, sp, #98
+    add x23, sp, #80
+    add x20, sp, #96
     movz x24, #8
-    add x23, x22, x24
-    str x0, [x22]
-    str x1, [x23]
+    add x22, x23, x24
+    str x0, [x23]
+    str x1, [x22]
     eor v0.16b, v0.16b, v0.16b
     str q0, [x20]
     movz x19, #2
     movz x2, #0
 19:
     madd x21, x2, x19, xzr
-    ldr x0, [x23]
+    ldr x0, [x22]
     add x25, x2, x24
     cmp x25, x0
     b.ge 0xf0
     sub x0, x25, x2
     mov x26, x0
     ldr q8, [x20]
-    ldr x0, [x22]
+    ldr x0, [x23]
     add x0, x0, x21
     mov x1, x26
     bl 0x590
     add v8.8h, v8.8h, v0.8h
     str q8, [x20]
-    ldr x0, [x22]
+    ldr x0, [x23]
     add x0, x0, x21
     mov x1, x26
     bl 0x590
     and v8.16b, v0.16b, v8.16b
     str q8, [x20]
-    ldr x0, [x22]
+    ldr x0, [x23]
     add x0, x0, x21
     mov x1, x26
     bl 0x590
     eor v8.16b, v0.16b, v8.16b
     str q8, [x20]
-    ldr x0, [x22]
+    ldr x0, [x23]
     add x0, x0, x21
     mov x1, x26
     bl 0x590
     orr v8.16b, v0.16b, v8.16b
     str q8, [x20]
-    ldr x0, [x22]
+    ldr x0, [x23]
     add x0, x0, x21
     mov x1, x26
     bl 0x590
@@ -2437,12 +2437,12 @@ simd_fold u16:
     mov x2, x25
     b 0x50
 20:
-    add x0, sp, #80
+    add x0, sp, #112
     movz x1, #0
     strh w1, [x0]
-    ldr x1, [x23]
+    ldr x1, [x22]
     sub x1, x1, x2
-    ldr x2, [x22]
+    ldr x2, [x23]
     add x4, x2, x21
     movz x3, #1
     movz x2, #0
@@ -2498,7 +2498,7 @@ simd_fold u16:
     add sp, sp, #128
     ret
 simd_fold u32:
-    sub sp, sp, #112
+    sub sp, sp, #128
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -2507,8 +2507,8 @@ simd_fold u32:
     str x24, [xzr, #40]
     str x25, [xzr, #48]
     stp x29, x30, [xzr, #56]
-    add x23, sp, #76
-    add x20, sp, #92
+    add x23, sp, #80
+    add x20, sp, #96
     movz x2, #8
     add x22, x2, x23
     str x0, [x23]
@@ -2559,7 +2559,7 @@ simd_fold u32:
     mov x1, x24
     b 0x4c
 24:
-    add x7, sp, #72
+    add x7, sp, #112
     movz x0, #0
     str w0, [x7]
     ldr x0, [x22]
@@ -2602,10 +2602,10 @@ simd_fold u32:
     ldr x24, [xzr, #40]
     ldr x25, [xzr, #48]
     ldp x29, x30, [xzr, #56]
-    add sp, sp, #112
+    add sp, sp, #128
     ret
 simd_fold u64:
-    sub sp, sp, #128
+    sub sp, sp, #144
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -2669,7 +2669,7 @@ simd_fold u64:
     mov x1, x25
     b 0x58
 27:
-    add x7, sp, #88
+    add x7, sp, #128
     str x24, [x7]
     ldr x0, [x23]
     sub x6, x0, x1
@@ -2715,7 +2715,7 @@ simd_fold u64:
     ldr x26, [xzr, #56]
     ldr x27, [xzr, #64]
     ldp x29, x30, [xzr, #72]
-    add sp, sp, #128
+    add sp, sp, #144
     ret
 from_slice =16 u8:
     sub sp, sp, #32
@@ -2837,55 +2837,55 @@ main:
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     stp x29, x30, [xzr, #24]
-    movz x2, #33
-    add x0, sp, #40
+    add x0, sp, #158
     movz x1, #0
+    movz x2, #33
     bl 0xffffffe0
+    add x0, sp, #158
     movz x1, #33
-    add x0, sp, #40
     bl init_inc u8
     movz x2, #34
     movz x1, #0
-    add x0, sp, #73
+    add x0, sp, #124
     bl 0xffffffe0
-    add x0, sp, #73
+    add x0, sp, #124
     movz x1, #17
     bl init_inc u16
     movz x2, #36
     movz x1, #0
-    add x0, sp, #107
+    add x0, sp, #88
     bl 0xffffffe0
-    add x0, sp, #107
+    add x0, sp, #88
     movz x1, #9
     bl init_inc u32
     eor v0.16b, v0.16b, v0.16b
-    add x0, sp, #143
+    add x0, sp, #48
     str q0, [x0]
     movz x1, #32
-    add x0, sp, #143
+    add x0, sp, #48
     add x2, x1, x0
     movz x1, #16
-    add x0, sp, #143
+    add x0, sp, #48
     add x0, x1, x0
     str q0, [x0]
     movz x0, #0
     str x0, [x2]
-    add x0, sp, #143
+    add x0, sp, #48
     movz x1, #5
     bl init_inc u64
+    add x0, sp, #158
     movz x1, #33
-    add x0, sp, #40
     bl simd_fold u8
     mov x21, x0
-    add x0, sp, #73
+    add x0, sp, #124
     movz x1, #17
     bl simd_fold u16
     mov x20, x0
-    add x0, sp, #107
+    add x0, sp, #88
     movz x1, #9
     bl simd_fold u32
     mov x19, x0
-    add x0, sp, #143
+    add x0, sp, #48
     movz x1, #5
     bl simd_fold u64
     uxtb w2, w21
@@ -3042,7 +3042,7 @@ simd_fold u8:
     eor w0, w0, w2
     orr w0, w0, w2
     sub w2, w0, w2
-    add x1, x3, x1
+    add x1, x1, x3
     cmp x1, x4
     uxtb w0, w2
     b.lt 0x10c
@@ -3149,7 +3149,7 @@ simd_fold u16:
     eor w0, w0, w2
     orr w0, w0, w2
     sub w2, w0, w2
-    add x1, x4, x1
+    add x1, x1, x4
     cmp x1, x5
     uxth w0, w2
     b.lt 0x11c
@@ -3251,7 +3251,7 @@ simd_fold u32:
     and w1, w1, w4
     eor w1, w1, w4
     orr w3, w1, w4
-    add x2, x5, x2
+    add x2, x2, x5
     cmp x2, x6
     sub w1, w3, w4
     b.lt 0x10c
@@ -3383,7 +3383,7 @@ from_slice =2 u64:
     ldr q0, [x0]
     ret
 =========== OPT LEVEL: aggresive ===========
-Error{inst_idx = 864, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 848, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 main:
     sub sp, sp, #192
     str x19, [xzr]
@@ -3391,7 +3391,7 @@ main:
     str x21, [xzr, #16]
     str x22, [xzr, #24]
     stp x29, x30, [xzr, #32]
-    add x0, sp, #48
+    add x0, sp, #158
     movz x2, #33
     movz x1, #0
     bl 0xffffffe0
@@ -3399,7 +3399,7 @@ main:
     movz x20, #1
     movz x0, #0
 1:
-    add x1, sp, #48
+    add x1, sp, #158
     add x2, x1, x0
     uxtb w1, w0
     strb w1, [x2]
@@ -3408,7 +3408,7 @@ main:
     cmp x0, x1
     b.lt 1
     movz x2, #34
-    add x0, sp, #81
+    add x0, sp, #124
     movz x1, #0
     bl 0xffffffe0
     movz x19, #2
@@ -3416,7 +3416,7 @@ main:
     movz x0, #0
 2:
     madd x2, x0, x19, xzr
-    add x1, sp, #81
+    add x1, sp, #124
     add x2, x2, x1
     uxth w1, w0
     strh w1, [x2]
@@ -3424,7 +3424,7 @@ main:
     cmp x0, x22
     b.lt 2
     movz x2, #36
-    add x0, sp, #115
+    add x0, sp, #88
     movz x1, #0
     bl 0xffffffe0
     movz x6, #4
@@ -3432,14 +3432,14 @@ main:
     movz x1, #0
 3:
     madd x3, x1, x6, xzr
-    add x2, sp, #115
+    add x2, sp, #88
     add x3, x3, x2
     mov w2, w1
     str w2, [x3]
     add x1, x1, x20
     cmp x1, x0
     b.lt 3
-    add x4, sp, #151
+    add x4, sp, #48
     movz x9, #32
     eor v0.16b, v0.16b, v0.16b
     movz x3, #16
@@ -3461,7 +3461,7 @@ main:
     movz x1, #0
     eor v0.16b, v0.16b, v0.16b
 5:
-    add x7, sp, #48
+    add x7, sp, #158
     add x7, x7, x1
     ldr q1, [x7]
     add v0.16b, v0.16b, v1.16b
@@ -3471,47 +3471,44 @@ main:
     add x8, x1, x9
     movz x7, #33
     cmp x8, x7
-    add x7, x1, x3
+    add x8, x1, x3
     sub v1.16b, v0.16b, v1.16b
-    mov x1, x7
+    mov x1, x8
     orr v0.16b, v1.16b, v1.16b
     b.lt 5
     movz x1, #33
-    sub x12, x1, x7
+    sub x12, x1, x8
     addv b0, v1.16b
     fmov x1, d0
-    uxtb w11, w1
     cmp x12, x21
     b.le 7
-    add x1, sp, #48
-    add x10, x1, x7
-    movz x8, #0
-    movz x1, #0
+    add x7, sp, #158
+    add x11, x7, x8
+    movz x9, #0
+    movz x7, #0
 6:
-    add x7, x10, x1
-    ldrb w7, [x7]
-    uxtb w9, w7
-    uxtb w7, w8
-    add w7, w7, w9
-    and w7, w7, w9
-    eor w7, w7, w9
-    orr w7, w7, w9
-    sub w7, w7, w9
-    add x1, x1, x20
-    cmp x1, x12
-    uxtb w8, w7
+    add x8, x11, x7
+    ldrb w8, [x8]
+    uxtb w10, w8
+    uxtb w8, w9
+    add w8, w8, w10
+    and w8, w8, w10
+    eor w8, w8, w10
+    orr w8, w8, w10
+    sub w8, w8, w10
+    add x7, x7, x20
+    cmp x7, x12
+    uxtb w9, w8
     b.lt 6
-    add w1, w11, w7
     uxtb w1, w1
-    b 8
+    add w1, w1, w8
+    uxtb w1, w1
 7:
-    uxtb w1, w11
-8:
     movz x7, #0
     eor v0.16b, v0.16b, v0.16b
-9:
+8:
     madd x9, x7, x19, xzr
-    add x8, sp, #81
+    add x8, sp, #124
     add x8, x9, x8
     ldr q1, [x8]
     add v0.8h, v0.8h, v1.8h
@@ -3524,44 +3521,41 @@ main:
     sub v1.8h, v0.8h, v1.8h
     mov x7, x8
     orr v0.16b, v1.16b, v1.16b
-    b.lt 9
+    b.lt 8
     sub x11, x22, x8
     addv h0, v1.8h
     fmov x3, d0
-    uxth w10, w3
     cmp x11, x21
-    b.le 11
-    madd x7, x8, x19, xzr
-    add x3, sp, #81
-    add x9, x7, x3
+    b.le 10
+    madd x8, x8, x19, xzr
+    add x7, sp, #124
+    add x10, x8, x7
+    movz x8, #0
     movz x7, #0
-    movz x3, #0
-10:
-    madd x8, x3, x19, xzr
-    add x8, x9, x8
-    ldrh w8, [x8]
+9:
+    madd x9, x7, x19, xzr
+    add x9, x10, x9
+    ldrh w9, [x9]
+    uxth w9, w9
     uxth w8, w8
-    uxth w7, w7
-    add w7, w7, w8
-    and w7, w7, w8
-    eor w7, w7, w8
-    orr w7, w7, w8
-    sub w8, w7, w8
-    add x3, x3, x20
-    cmp x3, x11
-    uxth w7, w8
-    b.lt 10
-    add w3, w10, w8
+    add w8, w8, w9
+    and w8, w8, w9
+    eor w8, w8, w9
+    orr w8, w8, w9
+    sub w9, w8, w9
+    add x7, x7, x20
+    cmp x7, x11
+    uxth w8, w9
+    b.lt 9
     uxth w3, w3
-    b 12
-11:
-    uxth w3, w10
-12:
+    add w3, w3, w9
+    uxth w3, w3
+10:
     movz x7, #0
     eor v0.16b, v0.16b, v0.16b
-13:
+11:
     madd x9, x7, x6, xzr
-    add x8, sp, #115
+    add x8, sp, #88
     add x8, x9, x8
     ldr q1, [x8]
     add v0.4s, v0.4s, v1.4s
@@ -3574,18 +3568,18 @@ main:
     sub v1.4s, v0.4s, v1.4s
     mov x7, x8
     orr v0.16b, v1.16b, v1.16b
-    b.lt 13
+    b.lt 11
     sub x11, x0, x8
     addv s0, v1.4s
     fmov x0, d0
     cmp x11, x21
-    b.le 15
+    b.le 13
     madd x8, x8, x6, xzr
-    add x7, sp, #115
+    add x7, sp, #88
     add x10, x8, x7
     movz x8, #0
     movz x7, #0
-14:
+12:
     madd x9, x7, x6, xzr
     add x9, x10, x9
     ldr w9, [x9]
@@ -3596,12 +3590,12 @@ main:
     add x7, x7, x20
     cmp x7, x11
     sub w8, w8, w9
-    b.lt 14
+    b.lt 12
     add w0, w0, w8
-15:
+13:
     movz x7, #0
     eor v0.16b, v0.16b, v0.16b
-16:
+14:
     madd x8, x7, x2, xzr
     add x8, x8, x4
     ldr q1, [x8]
@@ -3614,18 +3608,18 @@ main:
     add x10, x7, x19
     sub v0.2d, v0.2d, v1.2d
     mov x7, x10
-    b.lt 16
+    b.lt 14
     sub x9, x5, x10
     mov x6[0]
     invalid
     add x8, x6, x5
     cmp x9, x21
-    b.le 18
+    b.le 16
     madd x5, x10, x2, xzr
     add x7, x5, x4
     movz x5, #0
     movz x4, #0
-17:
+15:
     madd x6, x5, x2, xzr
     add x6, x7, x6
     ldr x6, [x6]
@@ -3637,9 +3631,9 @@ main:
     cmp x5, x9
     sub x6, x4, x6
     mov x4, x6
-    b.lt 17
+    b.lt 15
     add x8, x8, x6
-18:
+16:
     uxtb w2, w1
     uxth w1, w3
     add x1, x2, x1

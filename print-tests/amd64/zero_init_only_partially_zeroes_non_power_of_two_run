@@ -183,15 +183,12 @@ main:
     mov.q [rsp + 0x10], 0
     movups.x [rsp + 0x20], xmm0
     mov.q [rsp + 0x18], 5
-    mov.q r8, [rsp]
-    mov.q rdi, [rsp + 0x8]
-    mov.q rsi, [rsp + 0x20]
-    mov.q rax, [rsp + 0x10]
-    mov.q rdx, [rsp + 0x28]
-    add r8, rdi
-    add r8, rax
-    lea rax, [r8 + rsi + 0x5]
-    add rax, rdx
+    mov.q rdx, [rsp]
+    add.q rdx, [rsp + 0x8]
+    add.q rdx, [rsp + 0x10]
+    mov.q rax, [rsp + 0x20]
+    lea rax, [rdx + rax + 0x5]
+    add.q rax, [rsp + 0x28]
     add rax, rcx
     mov rcx, 0xfb
     cqo
@@ -202,32 +199,29 @@ main:
 =========== OPT LEVEL: aggresive ===========
 main:
     sub rsp, 0x238
-    lea rdi, [rsp + 0x30]
+    lea rdi, [rsp]
     xor esi, esi
     mov rdx, 0x200
-    call -0x3e
+    call -0x3d
     xor eax, eax
 1:
-    mov.q [rsp + rax*8 + 0x30], 0x55
-    mov.q r8, [rsp + 0x48]
+    mov.q [rsp + rax*8], 0x55
+    mov.q rdx, [rsp + 0x18]
     add rax, 1
     cmp rax, 0x40
     jl 1
     pxor xmm0, xmm0
-    movups.x [rsp], xmm0
-    mov.q [rsp + 0x10], 0
-    movups.x [rsp + 0x20], xmm0
-    mov.q [rsp + 0x18], 5
-    mov.q rdi, [rsp]
-    mov.q rsi, [rsp + 0x20]
-    mov.q rdx, [rsp + 0x8]
-    mov.q rax, [rsp + 0x10]
-    mov.q rcx, [rsp + 0x28]
-    add rdi, rdx
-    add rdi, rax
-    lea rax, [rdi + rsi + 0x5]
-    add rax, rcx
-    add rax, r8
+    movups.x [rsp + 0x200], xmm0
+    mov.q [rsp + 0x210], 0
+    movups.x [rsp + 0x220], xmm0
+    mov.q [rsp + 0x218], 5
+    mov.q rcx, [rsp + 0x200]
+    add.q rcx, [rsp + 0x208]
+    add.q rcx, [rsp + 0x210]
+    mov.q rax, [rsp + 0x220]
+    lea rax, [rcx + rax + 0x5]
+    add.q rax, [rsp + 0x228]
+    add rax, rdx
     mov rcx, 0xfb
     cqo
     idiv rcx

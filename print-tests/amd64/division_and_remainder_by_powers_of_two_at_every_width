@@ -1,0 +1,2208 @@
+=========== OPT LEVEL: none-quick ===========
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 0x88
+    mov.q [rsp], 0
+    mov.q [rsp + 0x8], 1
+    mov.q [rsp + 0x10], -1
+    mov.q [rsp + 0x18], 7
+    mov.q [rsp + 0x20], -7
+    mov.q [rsp + 0x28], 8
+    mov.q [rsp + 0x30], -8
+    mov.q [rsp + 0x38], 0x7f
+    mov.q [rsp + 0x40], -0x80
+    mov.q [rsp + 0x48], 0x7fff
+    mov.q [rsp + 0x50], -0x8000
+    mov.q [rsp + 0x58], 0x7fffffff
+    mov.q [rsp + 0x60], -0x80000000
+    movabs rax, -0x8000000000000000
+    mov.q [rsp + 0x68], rax
+    xor ecx, ecx
+    xor edx, edx
+1:
+    mov rbx, rdx
+    mov rbp, rcx
+    cmp rbx, 0xe
+    jge 2
+    mov.q rax, [rsp + rbx*8]
+    mov rdi, rax
+    call signed i8
+    mov r12, rax
+    mov.q rax, [rsp + rbx*8]
+    mov rdi, rax
+    call signed i16
+    mov r13, rax
+    mov.q rax, [rsp + rbx*8]
+    mov rdi, rax
+    call signed i32
+    mov r14, rax
+    mov.q rdi, [rsp + rbx*8]
+    call signed i64
+    mov r15, rax
+    mov.q rax, [rsp + rbx*8]
+    mov rdi, rax
+    call unsigned u8
+    mov.q [rsp + 0x70], rax
+    mov.q rax, [rsp + rbx*8]
+    mov rdi, rax
+    call unsigned u16
+    mov.q [rsp + 0x78], rax
+    mov.q rax, [rsp + rbx*8]
+    mov rdi, rax
+    call unsigned u32
+    mov.q [rsp + 0x80], rax
+    mov.q rdi, [rsp + rbx*8]
+    call unsigned u64
+    imul rsi, rbp, 3
+    add rsi, r12
+    imul rsi, rsi, 3
+    add rsi, r13
+    imul rsi, rsi, 3
+    add rsi, r14
+    imul rsi, rsi, 3
+    add rsi, r15
+    imul rsi, rsi, 3
+    mov.q rdi, [rsp + 0x70]
+    add rsi, rdi
+    imul rsi, rsi, 3
+    mov.q rdi, [rsp + 0x78]
+    add rsi, rdi
+    imul rsi, rsi, 3
+    mov.q rdi, [rsp + 0x80]
+    add rsi, rdi
+    imul rsi, rsi, 3
+    add rbx, 1
+    add rsi, rax
+    mov rcx, rsi
+    mov rdx, rbx
+    jmp 1
+2:
+    mov rax, rbp
+    add rsp, 0x88
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+signed i8:
+    push rbx
+    push rbp
+    mov rax, rdi
+    sar al, 7
+    mov rcx, rax
+    shr cl, 7
+    add cl, dil
+    mov rdx, rax
+    shr dl, 5
+    add dl, dil
+    shr al, 6
+    mov rbx, rax
+    add bl, dil
+    mov rax, rcx
+    sar al, 1
+    movsx rax, al
+    imul rax, rax, 3
+    and cl, -2
+    mov rbp, rdi
+    sub bpl, cl
+    movsx rcx, bpl
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdx
+    sar cl, 3
+    movsx rcx, cl
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdx
+    and cl, -8
+    mov rdx, rdi
+    sub dl, cl
+    movsx rcx, dl
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    mov rcx, rbx
+    sar cl, 2
+    neg cl
+    movsx rcx, cl
+    imul rcx, rcx, 0xd
+    add rax, rcx
+    mov rcx, rbx
+    and cl, -4
+    mov rdx, rdi
+    sub dl, cl
+    movsx rcx, dl
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    pop rbp
+    pop rbx
+    ret
+signed i16:
+    push rbx
+    push rbp
+    mov rax, rdi
+    sar ax, 0xf
+    mov rcx, rax
+    shr cx, 0xf
+    add cx, di
+    mov rdx, rax
+    shr dx, 0xd
+    add dx, di
+    shr ax, 0xe
+    mov rbx, rax
+    add bx, di
+    mov rax, rcx
+    sar ax, 1
+    movsx rax, ax
+    imul rax, rax, 3
+    and cx, -2
+    mov rbp, rdi
+    sub bp, cx
+    movsx rcx, bp
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdx
+    sar cx, 3
+    movsx rcx, cx
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdx
+    and cx, -8
+    mov rdx, rdi
+    sub dx, cx
+    movsx rcx, dx
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    mov rcx, rbx
+    sar cx, 2
+    neg cx
+    movsx rcx, cx
+    imul rcx, rcx, 0xd
+    add rax, rcx
+    mov rcx, rbx
+    and cx, -4
+    mov rdx, rdi
+    sub dx, cx
+    movsx rcx, dx
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    pop rbp
+    pop rbx
+    ret
+signed i32:
+    push rbx
+    push rbp
+    mov rax, rdi
+    sar eax, 0x1f
+    mov rcx, rax
+    shr ecx, 0x1f
+    add ecx, edi
+    mov rdx, rax
+    shr edx, 0x1d
+    add edx, edi
+    shr eax, 0x1e
+    mov rbx, rax
+    add ebx, edi
+    mov rax, rcx
+    sar eax, 1
+    movsxd rax, eax
+    imul rax, rax, 3
+    and ecx, -2
+    mov rbp, rdi
+    sub ebp, ecx
+    movsxd rcx, ebp
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdx
+    sar ecx, 3
+    movsxd rcx, ecx
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdx
+    and ecx, -8
+    mov rdx, rdi
+    sub edx, ecx
+    movsxd rcx, edx
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    mov rcx, rbx
+    sar ecx, 2
+    neg ecx
+    movsxd rcx, ecx
+    imul rcx, rcx, 0xd
+    add rax, rcx
+    mov rcx, rbx
+    and ecx, -4
+    mov rdx, rdi
+    sub edx, ecx
+    movsxd rcx, edx
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    pop rbp
+    pop rbx
+    ret
+signed i64:
+    push rbx
+    push rbp
+    mov rax, rdi
+    sar rax, 0x3f
+    mov rcx, rax
+    shr rcx, 0x3f
+    add rcx, rdi
+    mov rdx, rax
+    shr rdx, 0x3d
+    add rdx, rdi
+    shr rax, 0x3e
+    mov rbx, rax
+    add rbx, rdi
+    mov rax, rcx
+    sar rax, 1
+    imul rax, rax, 3
+    and rcx, -2
+    mov rbp, rdi
+    sub rbp, rcx
+    imul rcx, rbp, 5
+    add rax, rcx
+    mov rcx, rdx
+    sar rcx, 3
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdx
+    and rcx, -8
+    mov rdx, rdi
+    sub rdx, rcx
+    imul rcx, rdx, 0xb
+    add rax, rcx
+    mov rcx, rbx
+    sar rcx, 2
+    neg rcx
+    imul rcx, rcx, 0xd
+    add rax, rcx
+    mov rcx, rbx
+    and rcx, -4
+    mov rdx, rdi
+    sub rdx, rcx
+    imul rcx, rdx, 0x11
+    add rax, rcx
+    pop rbp
+    pop rbx
+    ret
+unsigned u8:
+    mov rax, rdi
+    shr al, 1
+    movzx eax, al
+    imul rax, rax, 3
+    mov rcx, rdi
+    and cl, 1
+    movzx ecx, cl
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr cl, 4
+    movzx ecx, cl
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and cl, 0xf
+    movzx ecx, cl
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+unsigned u16:
+    mov rax, rdi
+    shr ax, 1
+    movzx eax, ax
+    imul rax, rax, 3
+    mov rcx, rdi
+    and cx, 1
+    movzx ecx, cx
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr cx, 4
+    movzx ecx, cx
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and cx, 0xf
+    movzx ecx, cx
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+unsigned u32:
+    mov rax, rdi
+    shr eax, 1
+    mov eax, eax
+    imul rax, rax, 3
+    mov rcx, rdi
+    and ecx, 1
+    mov ecx, ecx
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr ecx, 4
+    mov ecx, ecx
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and ecx, 0xf
+    mov ecx, ecx
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+unsigned u64:
+    mov rax, rdi
+    shr rax, 1
+    imul rax, rax, 3
+    mov rcx, rdi
+    and rcx, 1
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr rcx, 4
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and rcx, 0xf
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+=========== OPT LEVEL: none ===========
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 0x88
+    mov.q [rsp], 0
+    mov.q [rsp + 0x8], 1
+    mov.q [rsp + 0x10], -1
+    mov.q [rsp + 0x18], 7
+    mov.q [rsp + 0x20], -7
+    mov.q [rsp + 0x28], 8
+    mov.q [rsp + 0x30], -8
+    mov.q [rsp + 0x38], 0x7f
+    mov.q [rsp + 0x40], -0x80
+    mov.q [rsp + 0x48], 0x7fff
+    mov.q [rsp + 0x50], -0x8000
+    mov.q [rsp + 0x58], 0x7fffffff
+    mov.q [rsp + 0x60], -0x80000000
+    movabs rax, -0x8000000000000000
+    mov.q [rsp + 0x68], rax
+    xor ecx, ecx
+    xor eax, eax
+1:
+    mov.q [rsp + 0x80], rax
+    mov.q [rsp + 0x78], rcx
+    mov.q rax, [rsp + 0x80]
+    cmp rax, 0xe
+    jge 2
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call signed i8
+    mov.q [rsp + 0x70], rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call signed i16
+    mov r15, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call signed i32
+    mov r14, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rdi, [rsp + rax*8]
+    call signed i64
+    mov r13, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call unsigned u8
+    mov r12, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call unsigned u16
+    mov rbp, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call unsigned u32
+    mov rbx, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rdi, [rsp + rax*8]
+    call unsigned u64
+    mov rdx, rax
+    mov.q rax, [rsp + 0x78]
+    imul rcx, rax, 3
+    mov.q rax, [rsp + 0x70]
+    add rcx, rax
+    imul rcx, rcx, 3
+    add rcx, r15
+    imul rcx, rcx, 3
+    add rcx, r14
+    imul rcx, rcx, 3
+    add rcx, r13
+    imul rcx, rcx, 3
+    add rcx, r12
+    imul rcx, rcx, 3
+    add rcx, rbp
+    imul rcx, rcx, 3
+    add rcx, rbx
+    imul rcx, rcx, 3
+    mov.q rax, [rsp + 0x80]
+    add rax, 1
+    add rcx, rdx
+    jmp 1
+2:
+    mov.q rax, [rsp + 0x78]
+    add rsp, 0x88
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+signed i8:
+    mov rax, rdi
+    sar al, 7
+    mov r8, rax
+    shr r8b, 7
+    add r8b, dil
+    mov rcx, rax
+    shr cl, 5
+    mov rdx, rcx
+    add dl, dil
+    shr al, 6
+    mov rcx, rax
+    add cl, dil
+    mov rax, r8
+    sar al, 1
+    movsx rax, al
+    imul rax, rax, 3
+    and r8b, -2
+    mov rsi, rdi
+    sub sil, r8b
+    movsx rsi, sil
+    imul rsi, rsi, 5
+    add rax, rsi
+    mov rsi, rdx
+    sar sil, 3
+    movsx rsi, sil
+    imul rsi, rsi, 7
+    add rax, rsi
+    mov rsi, rdx
+    and sil, -8
+    mov rdx, rdi
+    sub dl, sil
+    movsx rdx, dl
+    imul rdx, rdx, 0xb
+    add rax, rdx
+    mov rdx, rcx
+    sar dl, 2
+    neg dl
+    movsx rdx, dl
+    imul rdx, rdx, 0xd
+    add rax, rdx
+    mov rdx, rcx
+    and dl, -4
+    mov rcx, rdi
+    sub cl, dl
+    movsx rcx, cl
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    ret
+signed i16:
+    mov rax, rdi
+    sar ax, 0xf
+    mov r8, rax
+    shr r8w, 0xf
+    add r8w, di
+    mov rcx, rax
+    shr cx, 0xd
+    mov rdx, rcx
+    add dx, di
+    shr ax, 0xe
+    mov rcx, rax
+    add cx, di
+    mov rax, r8
+    sar ax, 1
+    movsx rax, ax
+    imul rax, rax, 3
+    and r8w, -2
+    mov rsi, rdi
+    sub si, r8w
+    movsx rsi, si
+    imul rsi, rsi, 5
+    add rax, rsi
+    mov rsi, rdx
+    sar si, 3
+    movsx rsi, si
+    imul rsi, rsi, 7
+    add rax, rsi
+    mov rsi, rdx
+    and si, -8
+    mov rdx, rdi
+    sub dx, si
+    movsx rdx, dx
+    imul rdx, rdx, 0xb
+    add rax, rdx
+    mov rdx, rcx
+    sar dx, 2
+    neg dx
+    movsx rdx, dx
+    imul rdx, rdx, 0xd
+    add rax, rdx
+    mov rdx, rcx
+    and dx, -4
+    mov rcx, rdi
+    sub cx, dx
+    movsx rcx, cx
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    ret
+signed i32:
+    mov rax, rdi
+    sar eax, 0x1f
+    mov r8, rax
+    shr r8d, 0x1f
+    add r8d, edi
+    mov rcx, rax
+    shr ecx, 0x1d
+    mov rdx, rcx
+    add edx, edi
+    shr eax, 0x1e
+    mov rcx, rax
+    add ecx, edi
+    mov rax, r8
+    sar eax, 1
+    movsxd rax, eax
+    imul rax, rax, 3
+    and r8d, -2
+    mov rsi, rdi
+    sub esi, r8d
+    movsxd rsi, esi
+    imul rsi, rsi, 5
+    add rax, rsi
+    mov rsi, rdx
+    sar esi, 3
+    movsxd rsi, esi
+    imul rsi, rsi, 7
+    add rax, rsi
+    mov rsi, rdx
+    and esi, -8
+    mov rdx, rdi
+    sub edx, esi
+    movsxd rdx, edx
+    imul rdx, rdx, 0xb
+    add rax, rdx
+    mov rdx, rcx
+    sar edx, 2
+    neg edx
+    movsxd rdx, edx
+    imul rdx, rdx, 0xd
+    add rax, rdx
+    mov rdx, rcx
+    and edx, -4
+    mov rcx, rdi
+    sub ecx, edx
+    movsxd rcx, ecx
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    ret
+signed i64:
+    mov rax, rdi
+    sar rax, 0x3f
+    mov rsi, rax
+    shr rsi, 0x3f
+    add rsi, rdi
+    mov r8, rax
+    shr r8, 0x3d
+    add r8, rdi
+    shr rax, 0x3e
+    mov rcx, rax
+    add rcx, rdi
+    mov rax, rsi
+    sar rax, 1
+    imul rax, rax, 3
+    and rsi, -2
+    mov rdx, rdi
+    sub rdx, rsi
+    imul rdx, rdx, 5
+    add rax, rdx
+    mov rdx, r8
+    sar rdx, 3
+    imul rdx, rdx, 7
+    add rax, rdx
+    mov rsi, r8
+    and rsi, -8
+    mov rdx, rdi
+    sub rdx, rsi
+    imul rdx, rdx, 0xb
+    add rax, rdx
+    mov rdx, rcx
+    sar rdx, 2
+    neg rdx
+    imul rdx, rdx, 0xd
+    add rax, rdx
+    mov rdx, rcx
+    and rdx, -4
+    mov rcx, rdi
+    sub rcx, rdx
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    ret
+unsigned u8:
+    mov rax, rdi
+    shr al, 1
+    movzx eax, al
+    imul rax, rax, 3
+    mov rcx, rdi
+    and cl, 1
+    movzx ecx, cl
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr cl, 4
+    movzx ecx, cl
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and cl, 0xf
+    movzx ecx, cl
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+unsigned u16:
+    mov rax, rdi
+    shr ax, 1
+    movzx eax, ax
+    imul rax, rax, 3
+    mov rcx, rdi
+    and cx, 1
+    movzx ecx, cx
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr cx, 4
+    movzx ecx, cx
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and cx, 0xf
+    movzx ecx, cx
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+unsigned u32:
+    mov rax, rdi
+    shr eax, 1
+    mov eax, eax
+    imul rax, rax, 3
+    mov rcx, rdi
+    and ecx, 1
+    mov ecx, ecx
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr ecx, 4
+    mov ecx, ecx
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and ecx, 0xf
+    mov ecx, ecx
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+unsigned u64:
+    mov rax, rdi
+    shr rax, 1
+    imul rax, rax, 3
+    mov rcx, rdi
+    and rcx, 1
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr rcx, 4
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and rcx, 0xf
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+=========== OPT LEVEL: moderate-quick ===========
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 0x88
+    mov.q [rsp], 0
+    mov.q [rsp + 0x8], 1
+    mov.q [rsp + 0x10], -1
+    mov.q [rsp + 0x18], 7
+    mov.q [rsp + 0x20], -7
+    mov.q [rsp + 0x28], 8
+    mov.q [rsp + 0x30], -8
+    mov.q [rsp + 0x38], 0x7f
+    mov.q [rsp + 0x40], -0x80
+    mov.q [rsp + 0x48], 0x7fff
+    mov.q [rsp + 0x50], -0x8000
+    mov.q [rsp + 0x58], 0x7fffffff
+    mov.q [rsp + 0x60], -0x80000000
+    movabs rax, -0x8000000000000000
+    mov.q [rsp + 0x68], rax
+    xor ecx, ecx
+    xor edx, edx
+1:
+    mov rbx, rdx
+    mov rbp, rcx
+    cmp rbx, 0xe
+    jge 2
+    mov.q rax, [rsp + rbx*8]
+    mov rdi, rax
+    call signed i8
+    mov r12, rax
+    mov.q rax, [rsp + rbx*8]
+    mov rdi, rax
+    call signed i16
+    mov r13, rax
+    mov.q rax, [rsp + rbx*8]
+    mov rdi, rax
+    call signed i32
+    mov r14, rax
+    mov.q rdi, [rsp + rbx*8]
+    call signed i64
+    mov r15, rax
+    mov.q rax, [rsp + rbx*8]
+    mov rdi, rax
+    call unsigned u8
+    mov.q [rsp + 0x70], rax
+    mov.q rax, [rsp + rbx*8]
+    mov rdi, rax
+    call unsigned u16
+    mov.q [rsp + 0x78], rax
+    mov.q rax, [rsp + rbx*8]
+    mov rdi, rax
+    call unsigned u32
+    mov.q [rsp + 0x80], rax
+    mov.q rdi, [rsp + rbx*8]
+    call unsigned u64
+    imul rsi, rbp, 3
+    add rsi, r12
+    imul rsi, rsi, 3
+    add rsi, r13
+    imul rsi, rsi, 3
+    add rsi, r14
+    imul rsi, rsi, 3
+    add rsi, r15
+    imul rsi, rsi, 3
+    mov.q rdi, [rsp + 0x70]
+    add rsi, rdi
+    imul rsi, rsi, 3
+    mov.q rdi, [rsp + 0x78]
+    add rsi, rdi
+    imul rsi, rsi, 3
+    mov.q rdi, [rsp + 0x80]
+    add rsi, rdi
+    imul rsi, rsi, 3
+    add rbx, 1
+    add rsi, rax
+    mov rcx, rsi
+    mov rdx, rbx
+    jmp 1
+2:
+    mov rax, rbp
+    add rsp, 0x88
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+signed i8:
+    push rbx
+    push rbp
+    mov rax, rdi
+    sar al, 7
+    mov rcx, rax
+    shr cl, 7
+    add cl, dil
+    mov rdx, rax
+    shr dl, 5
+    add dl, dil
+    shr al, 6
+    mov rbx, rax
+    add bl, dil
+    mov rax, rcx
+    sar al, 1
+    movsx rax, al
+    imul rax, rax, 3
+    and cl, -2
+    mov rbp, rdi
+    sub bpl, cl
+    movsx rcx, bpl
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdx
+    sar cl, 3
+    movsx rcx, cl
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdx
+    and cl, -8
+    mov rdx, rdi
+    sub dl, cl
+    movsx rcx, dl
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    mov rcx, rbx
+    sar cl, 2
+    neg cl
+    movsx rcx, cl
+    imul rcx, rcx, 0xd
+    add rax, rcx
+    mov rcx, rbx
+    and cl, -4
+    mov rdx, rdi
+    sub dl, cl
+    movsx rcx, dl
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    pop rbp
+    pop rbx
+    ret
+signed i16:
+    push rbx
+    push rbp
+    mov rax, rdi
+    sar ax, 0xf
+    mov rcx, rax
+    shr cx, 0xf
+    add cx, di
+    mov rdx, rax
+    shr dx, 0xd
+    add dx, di
+    shr ax, 0xe
+    mov rbx, rax
+    add bx, di
+    mov rax, rcx
+    sar ax, 1
+    movsx rax, ax
+    imul rax, rax, 3
+    and cx, -2
+    mov rbp, rdi
+    sub bp, cx
+    movsx rcx, bp
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdx
+    sar cx, 3
+    movsx rcx, cx
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdx
+    and cx, -8
+    mov rdx, rdi
+    sub dx, cx
+    movsx rcx, dx
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    mov rcx, rbx
+    sar cx, 2
+    neg cx
+    movsx rcx, cx
+    imul rcx, rcx, 0xd
+    add rax, rcx
+    mov rcx, rbx
+    and cx, -4
+    mov rdx, rdi
+    sub dx, cx
+    movsx rcx, dx
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    pop rbp
+    pop rbx
+    ret
+signed i32:
+    push rbx
+    push rbp
+    mov rax, rdi
+    sar eax, 0x1f
+    mov rcx, rax
+    shr ecx, 0x1f
+    add ecx, edi
+    mov rdx, rax
+    shr edx, 0x1d
+    add edx, edi
+    shr eax, 0x1e
+    mov rbx, rax
+    add ebx, edi
+    mov rax, rcx
+    sar eax, 1
+    movsxd rax, eax
+    imul rax, rax, 3
+    and ecx, -2
+    mov rbp, rdi
+    sub ebp, ecx
+    movsxd rcx, ebp
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdx
+    sar ecx, 3
+    movsxd rcx, ecx
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdx
+    and ecx, -8
+    mov rdx, rdi
+    sub edx, ecx
+    movsxd rcx, edx
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    mov rcx, rbx
+    sar ecx, 2
+    neg ecx
+    movsxd rcx, ecx
+    imul rcx, rcx, 0xd
+    add rax, rcx
+    mov rcx, rbx
+    and ecx, -4
+    mov rdx, rdi
+    sub edx, ecx
+    movsxd rcx, edx
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    pop rbp
+    pop rbx
+    ret
+signed i64:
+    push rbx
+    push rbp
+    mov rax, rdi
+    sar rax, 0x3f
+    mov rcx, rax
+    shr rcx, 0x3f
+    add rcx, rdi
+    mov rdx, rax
+    shr rdx, 0x3d
+    add rdx, rdi
+    shr rax, 0x3e
+    mov rbx, rax
+    add rbx, rdi
+    mov rax, rcx
+    sar rax, 1
+    imul rax, rax, 3
+    and rcx, -2
+    mov rbp, rdi
+    sub rbp, rcx
+    imul rcx, rbp, 5
+    add rax, rcx
+    mov rcx, rdx
+    sar rcx, 3
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdx
+    and rcx, -8
+    mov rdx, rdi
+    sub rdx, rcx
+    imul rcx, rdx, 0xb
+    add rax, rcx
+    mov rcx, rbx
+    sar rcx, 2
+    neg rcx
+    imul rcx, rcx, 0xd
+    add rax, rcx
+    mov rcx, rbx
+    and rcx, -4
+    mov rdx, rdi
+    sub rdx, rcx
+    imul rcx, rdx, 0x11
+    add rax, rcx
+    pop rbp
+    pop rbx
+    ret
+unsigned u8:
+    mov rax, rdi
+    shr al, 1
+    movzx eax, al
+    imul rax, rax, 3
+    mov rcx, rdi
+    and cl, 1
+    movzx ecx, cl
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr cl, 4
+    movzx ecx, cl
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and cl, 0xf
+    movzx ecx, cl
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+unsigned u16:
+    mov rax, rdi
+    shr ax, 1
+    movzx eax, ax
+    imul rax, rax, 3
+    mov rcx, rdi
+    and cx, 1
+    movzx ecx, cx
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr cx, 4
+    movzx ecx, cx
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and cx, 0xf
+    movzx ecx, cx
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+unsigned u32:
+    mov rax, rdi
+    shr eax, 1
+    mov eax, eax
+    imul rax, rax, 3
+    mov rcx, rdi
+    and ecx, 1
+    mov ecx, ecx
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr ecx, 4
+    mov ecx, ecx
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and ecx, 0xf
+    mov ecx, ecx
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+unsigned u64:
+    mov rax, rdi
+    shr rax, 1
+    imul rax, rax, 3
+    mov rcx, rdi
+    and rcx, 1
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr rcx, 4
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and rcx, 0xf
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+=========== OPT LEVEL: moderate ===========
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 0x88
+    mov.q [rsp], 0
+    mov.q [rsp + 0x8], 1
+    mov.q [rsp + 0x10], -1
+    mov.q [rsp + 0x18], 7
+    mov.q [rsp + 0x20], -7
+    mov.q [rsp + 0x28], 8
+    mov.q [rsp + 0x30], -8
+    mov.q [rsp + 0x38], 0x7f
+    mov.q [rsp + 0x40], -0x80
+    mov.q [rsp + 0x48], 0x7fff
+    mov.q [rsp + 0x50], -0x8000
+    mov.q [rsp + 0x58], 0x7fffffff
+    mov.q [rsp + 0x60], -0x80000000
+    movabs rax, -0x8000000000000000
+    mov.q [rsp + 0x68], rax
+    xor ecx, ecx
+    xor eax, eax
+1:
+    mov.q [rsp + 0x80], rax
+    mov.q [rsp + 0x78], rcx
+    mov.q rax, [rsp + 0x80]
+    cmp rax, 0xe
+    jge 2
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call signed i8
+    mov.q [rsp + 0x70], rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call signed i16
+    mov r15, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call signed i32
+    mov r14, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rdi, [rsp + rax*8]
+    call signed i64
+    mov r13, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call unsigned u8
+    mov r12, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call unsigned u16
+    mov rbp, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call unsigned u32
+    mov rbx, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rdi, [rsp + rax*8]
+    call unsigned u64
+    mov rdx, rax
+    mov.q rax, [rsp + 0x78]
+    imul rcx, rax, 3
+    mov.q rax, [rsp + 0x70]
+    add rcx, rax
+    imul rcx, rcx, 3
+    add rcx, r15
+    imul rcx, rcx, 3
+    add rcx, r14
+    imul rcx, rcx, 3
+    add rcx, r13
+    imul rcx, rcx, 3
+    add rcx, r12
+    imul rcx, rcx, 3
+    add rcx, rbp
+    imul rcx, rcx, 3
+    add rcx, rbx
+    imul rcx, rcx, 3
+    mov.q rax, [rsp + 0x80]
+    add rax, 1
+    add rcx, rdx
+    jmp 1
+2:
+    mov.q rax, [rsp + 0x78]
+    add rsp, 0x88
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+signed i8:
+    mov rax, rdi
+    sar al, 7
+    mov r8, rax
+    shr r8b, 7
+    add r8b, dil
+    mov rcx, rax
+    shr cl, 5
+    mov rdx, rcx
+    add dl, dil
+    shr al, 6
+    mov rcx, rax
+    add cl, dil
+    mov rax, r8
+    sar al, 1
+    movsx rax, al
+    imul rax, rax, 3
+    and r8b, -2
+    mov rsi, rdi
+    sub sil, r8b
+    movsx rsi, sil
+    imul rsi, rsi, 5
+    add rax, rsi
+    mov rsi, rdx
+    sar sil, 3
+    movsx rsi, sil
+    imul rsi, rsi, 7
+    add rax, rsi
+    mov rsi, rdx
+    and sil, -8
+    mov rdx, rdi
+    sub dl, sil
+    movsx rdx, dl
+    imul rdx, rdx, 0xb
+    add rax, rdx
+    mov rdx, rcx
+    sar dl, 2
+    neg dl
+    movsx rdx, dl
+    imul rdx, rdx, 0xd
+    add rax, rdx
+    mov rdx, rcx
+    and dl, -4
+    mov rcx, rdi
+    sub cl, dl
+    movsx rcx, cl
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    ret
+signed i16:
+    mov rax, rdi
+    sar ax, 0xf
+    mov r8, rax
+    shr r8w, 0xf
+    add r8w, di
+    mov rcx, rax
+    shr cx, 0xd
+    mov rdx, rcx
+    add dx, di
+    shr ax, 0xe
+    mov rcx, rax
+    add cx, di
+    mov rax, r8
+    sar ax, 1
+    movsx rax, ax
+    imul rax, rax, 3
+    and r8w, -2
+    mov rsi, rdi
+    sub si, r8w
+    movsx rsi, si
+    imul rsi, rsi, 5
+    add rax, rsi
+    mov rsi, rdx
+    sar si, 3
+    movsx rsi, si
+    imul rsi, rsi, 7
+    add rax, rsi
+    mov rsi, rdx
+    and si, -8
+    mov rdx, rdi
+    sub dx, si
+    movsx rdx, dx
+    imul rdx, rdx, 0xb
+    add rax, rdx
+    mov rdx, rcx
+    sar dx, 2
+    neg dx
+    movsx rdx, dx
+    imul rdx, rdx, 0xd
+    add rax, rdx
+    mov rdx, rcx
+    and dx, -4
+    mov rcx, rdi
+    sub cx, dx
+    movsx rcx, cx
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    ret
+signed i32:
+    mov rax, rdi
+    sar eax, 0x1f
+    mov r8, rax
+    shr r8d, 0x1f
+    add r8d, edi
+    mov rcx, rax
+    shr ecx, 0x1d
+    mov rdx, rcx
+    add edx, edi
+    shr eax, 0x1e
+    mov rcx, rax
+    add ecx, edi
+    mov rax, r8
+    sar eax, 1
+    movsxd rax, eax
+    imul rax, rax, 3
+    and r8d, -2
+    mov rsi, rdi
+    sub esi, r8d
+    movsxd rsi, esi
+    imul rsi, rsi, 5
+    add rax, rsi
+    mov rsi, rdx
+    sar esi, 3
+    movsxd rsi, esi
+    imul rsi, rsi, 7
+    add rax, rsi
+    mov rsi, rdx
+    and esi, -8
+    mov rdx, rdi
+    sub edx, esi
+    movsxd rdx, edx
+    imul rdx, rdx, 0xb
+    add rax, rdx
+    mov rdx, rcx
+    sar edx, 2
+    neg edx
+    movsxd rdx, edx
+    imul rdx, rdx, 0xd
+    add rax, rdx
+    mov rdx, rcx
+    and edx, -4
+    mov rcx, rdi
+    sub ecx, edx
+    movsxd rcx, ecx
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    ret
+signed i64:
+    mov rax, rdi
+    sar rax, 0x3f
+    mov rsi, rax
+    shr rsi, 0x3f
+    add rsi, rdi
+    mov r8, rax
+    shr r8, 0x3d
+    add r8, rdi
+    shr rax, 0x3e
+    mov rcx, rax
+    add rcx, rdi
+    mov rax, rsi
+    sar rax, 1
+    imul rax, rax, 3
+    and rsi, -2
+    mov rdx, rdi
+    sub rdx, rsi
+    imul rdx, rdx, 5
+    add rax, rdx
+    mov rdx, r8
+    sar rdx, 3
+    imul rdx, rdx, 7
+    add rax, rdx
+    mov rsi, r8
+    and rsi, -8
+    mov rdx, rdi
+    sub rdx, rsi
+    imul rdx, rdx, 0xb
+    add rax, rdx
+    mov rdx, rcx
+    sar rdx, 2
+    neg rdx
+    imul rdx, rdx, 0xd
+    add rax, rdx
+    mov rdx, rcx
+    and rdx, -4
+    mov rcx, rdi
+    sub rcx, rdx
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    ret
+unsigned u8:
+    mov rax, rdi
+    shr al, 1
+    movzx eax, al
+    imul rax, rax, 3
+    mov rcx, rdi
+    and cl, 1
+    movzx ecx, cl
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr cl, 4
+    movzx ecx, cl
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and cl, 0xf
+    movzx ecx, cl
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+unsigned u16:
+    mov rax, rdi
+    shr ax, 1
+    movzx eax, ax
+    imul rax, rax, 3
+    mov rcx, rdi
+    and cx, 1
+    movzx ecx, cx
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr cx, 4
+    movzx ecx, cx
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and cx, 0xf
+    movzx ecx, cx
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+unsigned u32:
+    mov rax, rdi
+    shr eax, 1
+    mov eax, eax
+    imul rax, rax, 3
+    mov rcx, rdi
+    and ecx, 1
+    mov ecx, ecx
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr ecx, 4
+    mov ecx, ecx
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and ecx, 0xf
+    mov ecx, ecx
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+unsigned u64:
+    mov rax, rdi
+    shr rax, 1
+    imul rax, rax, 3
+    mov rcx, rdi
+    and rcx, 1
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr rcx, 4
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and rcx, 0xf
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+=========== OPT LEVEL: all ===========
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 0x88
+    mov.q [rsp], 0
+    mov.q [rsp + 0x8], 1
+    mov.q [rsp + 0x10], -1
+    mov.q [rsp + 0x18], 7
+    mov.q [rsp + 0x20], -7
+    mov.q [rsp + 0x28], 8
+    mov.q [rsp + 0x30], -8
+    mov.q [rsp + 0x38], 0x7f
+    mov.q [rsp + 0x40], -0x80
+    mov.q [rsp + 0x48], 0x7fff
+    mov.q [rsp + 0x50], -0x8000
+    mov.q [rsp + 0x58], 0x7fffffff
+    mov.q [rsp + 0x60], -0x80000000
+    movabs rax, -0x8000000000000000
+    mov.q [rsp + 0x68], rax
+    xor ecx, ecx
+    xor eax, eax
+1:
+    mov.q [rsp + 0x80], rax
+    mov.q [rsp + 0x78], rcx
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call signed i8
+    mov.q [rsp + 0x70], rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call signed i16
+    mov r15, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call signed i32
+    mov r14, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rdi, [rsp + rax*8]
+    call signed i64
+    mov r13, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call unsigned u8
+    mov r12, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call unsigned u16
+    mov rbp, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rax, [rsp + rax*8]
+    mov rdi, rax
+    call unsigned u32
+    mov rbx, rax
+    mov.q rax, [rsp + 0x80]
+    mov.q rdi, [rsp + rax*8]
+    call unsigned u64
+    mov rdi, rax
+    mov.q rax, [rsp + 0x80]
+    add rax, 1
+    mov rsi, rax
+    mov.q rax, [rsp + 0x78]
+    imul rcx, rax, 3
+    mov.q rax, [rsp + 0x70]
+    add rcx, rax
+    imul rcx, rcx, 3
+    add rcx, r15
+    imul rcx, rcx, 3
+    add rcx, r14
+    imul rcx, rcx, 3
+    add rcx, r13
+    imul rcx, rcx, 3
+    add rcx, r12
+    imul rcx, rcx, 3
+    add rcx, rbp
+    imul rcx, rcx, 3
+    add rcx, rbx
+    imul rdx, rcx, 3
+    add rdx, rdi
+    cmp rsi, 0xe
+    mov rcx, rdx
+    mov rax, rsi
+    jl 1
+    mov rax, rdx
+    add rsp, 0x88
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+signed i8:
+    mov rax, rdi
+    sar al, 7
+    mov r8, rax
+    shr r8b, 7
+    add r8b, dil
+    mov rcx, rax
+    shr cl, 5
+    mov rdx, rcx
+    add dl, dil
+    shr al, 6
+    mov rcx, rax
+    add cl, dil
+    mov rax, r8
+    sar al, 1
+    movsx rax, al
+    imul rax, rax, 3
+    and r8b, -2
+    mov rsi, rdi
+    sub sil, r8b
+    movsx rsi, sil
+    imul rsi, rsi, 5
+    add rax, rsi
+    mov rsi, rdx
+    sar sil, 3
+    movsx rsi, sil
+    imul rsi, rsi, 7
+    add rax, rsi
+    mov rsi, rdx
+    and sil, -8
+    mov rdx, rdi
+    sub dl, sil
+    movsx rdx, dl
+    imul rdx, rdx, 0xb
+    add rax, rdx
+    mov rdx, rcx
+    sar dl, 2
+    neg dl
+    movsx rdx, dl
+    imul rdx, rdx, 0xd
+    add rax, rdx
+    mov rdx, rcx
+    and dl, -4
+    mov rcx, rdi
+    sub cl, dl
+    movsx rcx, cl
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    ret
+signed i16:
+    mov rax, rdi
+    sar ax, 0xf
+    mov r8, rax
+    shr r8w, 0xf
+    add r8w, di
+    mov rcx, rax
+    shr cx, 0xd
+    mov rdx, rcx
+    add dx, di
+    shr ax, 0xe
+    mov rcx, rax
+    add cx, di
+    mov rax, r8
+    sar ax, 1
+    movsx rax, ax
+    imul rax, rax, 3
+    and r8w, -2
+    mov rsi, rdi
+    sub si, r8w
+    movsx rsi, si
+    imul rsi, rsi, 5
+    add rax, rsi
+    mov rsi, rdx
+    sar si, 3
+    movsx rsi, si
+    imul rsi, rsi, 7
+    add rax, rsi
+    mov rsi, rdx
+    and si, -8
+    mov rdx, rdi
+    sub dx, si
+    movsx rdx, dx
+    imul rdx, rdx, 0xb
+    add rax, rdx
+    mov rdx, rcx
+    sar dx, 2
+    neg dx
+    movsx rdx, dx
+    imul rdx, rdx, 0xd
+    add rax, rdx
+    mov rdx, rcx
+    and dx, -4
+    mov rcx, rdi
+    sub cx, dx
+    movsx rcx, cx
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    ret
+signed i32:
+    mov rax, rdi
+    sar eax, 0x1f
+    mov r8, rax
+    shr r8d, 0x1f
+    add r8d, edi
+    mov rcx, rax
+    shr ecx, 0x1d
+    mov rdx, rcx
+    add edx, edi
+    shr eax, 0x1e
+    mov rcx, rax
+    add ecx, edi
+    mov rax, r8
+    sar eax, 1
+    movsxd rax, eax
+    imul rax, rax, 3
+    and r8d, -2
+    mov rsi, rdi
+    sub esi, r8d
+    movsxd rsi, esi
+    imul rsi, rsi, 5
+    add rax, rsi
+    mov rsi, rdx
+    sar esi, 3
+    movsxd rsi, esi
+    imul rsi, rsi, 7
+    add rax, rsi
+    mov rsi, rdx
+    and esi, -8
+    mov rdx, rdi
+    sub edx, esi
+    movsxd rdx, edx
+    imul rdx, rdx, 0xb
+    add rax, rdx
+    mov rdx, rcx
+    sar edx, 2
+    neg edx
+    movsxd rdx, edx
+    imul rdx, rdx, 0xd
+    add rax, rdx
+    mov rdx, rcx
+    and edx, -4
+    mov rcx, rdi
+    sub ecx, edx
+    movsxd rcx, ecx
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    ret
+signed i64:
+    mov rax, rdi
+    sar rax, 0x3f
+    mov rsi, rax
+    shr rsi, 0x3f
+    add rsi, rdi
+    mov r8, rax
+    shr r8, 0x3d
+    add r8, rdi
+    shr rax, 0x3e
+    mov rcx, rax
+    add rcx, rdi
+    mov rax, rsi
+    sar rax, 1
+    imul rax, rax, 3
+    and rsi, -2
+    mov rdx, rdi
+    sub rdx, rsi
+    imul rdx, rdx, 5
+    add rax, rdx
+    mov rdx, r8
+    sar rdx, 3
+    imul rdx, rdx, 7
+    add rax, rdx
+    mov rsi, r8
+    and rsi, -8
+    mov rdx, rdi
+    sub rdx, rsi
+    imul rdx, rdx, 0xb
+    add rax, rdx
+    mov rdx, rcx
+    sar rdx, 2
+    neg rdx
+    imul rdx, rdx, 0xd
+    add rax, rdx
+    mov rdx, rcx
+    and rdx, -4
+    mov rcx, rdi
+    sub rcx, rdx
+    imul rcx, rcx, 0x11
+    add rax, rcx
+    ret
+unsigned u8:
+    mov rax, rdi
+    shr al, 1
+    movzx eax, al
+    imul rax, rax, 3
+    mov rcx, rdi
+    and cl, 1
+    movzx ecx, cl
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr cl, 4
+    movzx ecx, cl
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and cl, 0xf
+    movzx ecx, cl
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+unsigned u16:
+    mov rax, rdi
+    shr ax, 1
+    movzx eax, ax
+    imul rax, rax, 3
+    mov rcx, rdi
+    and cx, 1
+    movzx ecx, cx
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr cx, 4
+    movzx ecx, cx
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and cx, 0xf
+    movzx ecx, cx
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+unsigned u32:
+    mov rax, rdi
+    shr eax, 1
+    mov eax, eax
+    imul rax, rax, 3
+    mov rcx, rdi
+    and ecx, 1
+    mov ecx, ecx
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr ecx, 4
+    mov ecx, ecx
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and ecx, 0xf
+    mov ecx, ecx
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+unsigned u64:
+    mov rax, rdi
+    shr rax, 1
+    imul rax, rax, 3
+    mov rcx, rdi
+    and rcx, 1
+    imul rcx, rcx, 5
+    add rax, rcx
+    mov rcx, rdi
+    shr rcx, 4
+    imul rcx, rcx, 7
+    add rax, rcx
+    mov rcx, rdi
+    and rcx, 0xf
+    imul rcx, rcx, 0xb
+    add rax, rcx
+    ret
+=========== OPT LEVEL: aggresive ===========
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    push r14
+    push r15
+    sub rsp, 0x28
+    mov.q [rsp - 0x80], 0
+    mov.q [rsp - 0x78], 1
+    mov.q [rsp - 0x70], -1
+    mov.q [rsp - 0x68], 7
+    mov.q [rsp - 0x60], -7
+    mov.q [rsp - 0x58], 8
+    mov.q [rsp - 0x50], -8
+    mov.q [rsp - 0x48], 0x7f
+    mov.q [rsp - 0x40], -0x80
+    mov.q [rsp - 0x38], 0x7fff
+    mov.q [rsp - 0x30], -0x8000
+    mov.q [rsp - 0x28], 0x7fffffff
+    mov.q [rsp - 0x20], -0x80000000
+    movabs rax, -0x8000000000000000
+    mov.q [rsp - 0x18], rax
+    xor ecx, ecx
+    xor edx, edx
+1:
+    mov.q [rsp + 0x18], rcx
+    mov.q rax, [rsp + 0x18]
+    mov.q rax, [rsp + rax*8 - 0x80]
+    mov.q [rsp + 0x8], rax
+    imul rax, rdx, 3
+    mov.q rcx, [rsp + 0x8]
+    mov.q [rsp], rcx
+    mov.q rcx, [rsp + 0x8]
+    mov.q [rsp + 0x10], rcx
+    mov.q rcx, [rsp + 0x8]
+    mov.q [rsp - 0x8], rcx
+    mov.q rcx, [rsp + 0x8]
+    sar rcx, 0x3f
+    mov rdx, rcx
+    shr rdx, 0x3f
+    mov r14, rdx
+    mov.q rdx, [rsp + 0x8]
+    add r14, rdx
+    mov rdx, rcx
+    shr rdx, 0x3d
+    mov r13, rdx
+    mov.q rdx, [rsp + 0x8]
+    add r13, rdx
+    shr rcx, 0x3e
+    mov.q rdx, [rsp + 0x8]
+    add rcx, rdx
+    mov.q [rsp - 0x10], rcx
+    mov.q rcx, [rsp]
+    sar cl, 7
+    mov.q rdx, [rsp + 0x8]
+    shr rdx, 1
+    imul rdx, rdx, 3
+    mov r15, rdx
+    mov rdx, rcx
+    shr dl, 7
+    mov rbp, rdx
+    mov.q rdx, [rsp]
+    add bpl, dl
+    mov rdx, rcx
+    shr dl, 5
+    mov r12, rdx
+    mov.q rdx, [rsp]
+    add r12b, dl
+    shr cl, 6
+    mov rbx, rcx
+    mov.q rcx, [rsp]
+    add bl, cl
+    mov.q rdx, [rsp + 0x10]
+    sar dx, 0xf
+    mov rcx, rdx
+    shr cx, 0xf
+    mov r11, rcx
+    mov.q rcx, [rsp + 0x10]
+    add r11w, cx
+    mov rcx, rdx
+    shr cx, 0xd
+    mov r10, rcx
+    mov.q rcx, [rsp + 0x10]
+    add r10w, cx
+    mov rcx, rdx
+    shr cx, 0xe
+    mov r9, rcx
+    mov.q rcx, [rsp + 0x10]
+    add r9w, cx
+    mov.q rdx, [rsp - 0x8]
+    sar edx, 0x1f
+    mov rcx, rdx
+    shr ecx, 0x1f
+    mov r8, rcx
+    mov.q rcx, [rsp - 0x8]
+    add r8d, ecx
+    mov rcx, rdx
+    shr ecx, 0x1d
+    mov rdi, rcx
+    mov.q rcx, [rsp - 0x8]
+    add edi, ecx
+    mov rcx, rdx
+    shr ecx, 0x1e
+    mov rsi, rcx
+    mov.q rcx, [rsp - 0x8]
+    add esi, ecx
+    mov.q rcx, [rsp + 0x8]
+    and rcx, 1
+    imul rdx, rcx, 5
+    mov rcx, r15
+    add rcx, rdx
+    mov.q [rsp + 0x20], rcx
+    mov rcx, rbp
+    sar cl, 1
+    movsx rcx, cl
+    imul rdx, rcx, 3
+    mov.q rcx, [rsp + 0x8]
+    shr rcx, 4
+    imul r15, rcx, 7
+    mov.q rcx, [rsp + 0x20]
+    add rcx, r15
+    mov.q [rsp + 0x20], rcx
+    mov rcx, r14
+    sar rcx, 1
+    imul rcx, rcx, 3
+    mov r15, r14
+    and r15, -2
+    mov.q r14, [rsp + 0x8]
+    sub r14, r15
+    imul r14, r14, 5
+    add rcx, r14
+    mov r14, r13
+    sar r14, 3
+    imul r14, r14, 7
+    add rcx, r14
+    mov r14, r13
+    and r14, -8
+    mov.q r13, [rsp + 0x8]
+    sub r13, r14
+    imul r13, r13, 0xb
+    add rcx, r13
+    mov r13, rbp
+    and r13b, -2
+    mov.q rbp, [rsp]
+    sub bpl, r13b
+    movsx rbp, bpl
+    imul rbp, rbp, 5
+    add rdx, rbp
+    mov.q rbp, [rsp - 0x8]
+    shr ebp, 1
+    mov ebp, ebp
+    imul rbp, rbp, 3
+    mov r13, r12
+    sar r13b, 3
+    movsx r13, r13b
+    imul r13, r13, 7
+    add rdx, r13
+    mov r13, r12
+    and r13b, -8
+    mov.q r12, [rsp]
+    sub r12b, r13b
+    movsx r12, r12b
+    imul r12, r12, 0xb
+    add rdx, r12
+    mov.q r12, [rsp]
+    shr r12b, 1
+    movzx r12d, r12b
+    imul r14, r12, 3
+    mov.q r12, [rsp + 0x10]
+    shr r12w, 1
+    movzx r12d, r12w
+    imul r13, r12, 3
+    mov.q r12, [rsp - 0x8]
+    and r12d, 1
+    mov r12d, r12d
+    imul r12, r12, 5
+    add rbp, r12
+    mov r12, rbx
+    sar r12b, 2
+    neg r12b
+    movsx r12, r12b
+    imul r12, r12, 0xd
+    add rdx, r12
+    mov.q r12, [rsp - 0x10]
+    sar r12, 2
+    neg r12
+    imul r12, r12, 0xd
+    add rcx, r12
+    mov r12, r11
+    sar r12w, 1
+    movsx r12, r12w
+    imul r12, r12, 3
+    mov.q r15, [rsp - 0x8]
+    shr r15d, 4
+    mov r15d, r15d
+    imul r15, r15, 7
+    add rbp, r15
+    mov r15, rbx
+    and r15b, -4
+    mov.q rbx, [rsp]
+    sub bl, r15b
+    movsx rbx, bl
+    imul rbx, rbx, 0x11
+    add rdx, rbx
+    add rax, rdx
+    imul rax, rax, 3
+    and r11w, -2
+    mov.q rdx, [rsp + 0x10]
+    sub dx, r11w
+    movsx rdx, dx
+    imul rdx, rdx, 5
+    add r12, rdx
+    mov rdx, r8
+    sar edx, 1
+    movsxd rdx, edx
+    imul rdx, rdx, 3
+    mov r11, r10
+    sar r11w, 3
+    movsx r11, r11w
+    imul r11, r11, 7
+    add r12, r11
+    mov.q r11, [rsp]
+    and r11b, 1
+    movzx r11d, r11b
+    imul r11, r11, 5
+    add r14, r11
+    mov.q r11, [rsp]
+    shr r11b, 4
+    movzx r11d, r11b
+    imul r11, r11, 7
+    add r14, r11
+    mov r11, r10
+    and r11w, -8
+    mov.q r10, [rsp + 0x10]
+    sub r10w, r11w
+    movsx r10, r10w
+    imul r10, r10, 0xb
+    add r12, r10
+    mov r10, r9
+    sar r10w, 2
+    neg r10w
+    movsx r10, r10w
+    imul r10, r10, 0xd
+    add r12, r10
+    mov.q r10, [rsp + 0x10]
+    and r10w, 1
+    movzx r10d, r10w
+    imul r10, r10, 5
+    add r13, r10
+    mov.q r10, [rsp + 0x10]
+    shr r10w, 4
+    movzx r10d, r10w
+    imul r10, r10, 7
+    add r13, r10
+    mov r10, r8
+    and r10d, -2
+    mov.q r8, [rsp - 0x8]
+    sub r8d, r10d
+    movsxd r8, r8d
+    imul r8, r8, 5
+    add rdx, r8
+    mov r8, rdi
+    sar r8d, 3
+    movsxd r8, r8d
+    imul r8, r8, 7
+    add rdx, r8
+    mov r8, rdi
+    and r8d, -8
+    mov.q rdi, [rsp - 0x8]
+    sub edi, r8d
+    movsxd rdi, edi
+    imul rdi, rdi, 0xb
+    add rdx, rdi
+    mov r8, r9
+    and r8w, -4
+    mov.q rdi, [rsp + 0x10]
+    sub di, r8w
+    movsx rdi, di
+    imul rdi, rdi, 0x11
+    add r12, rdi
+    add rax, r12
+    imul rax, rax, 3
+    mov rdi, rsi
+    sar edi, 2
+    neg edi
+    movsxd rdi, edi
+    imul rdi, rdi, 0xd
+    add rdx, rdi
+    mov rdi, rsi
+    and edi, -4
+    mov.q rsi, [rsp - 0x8]
+    sub esi, edi
+    movsxd rsi, esi
+    imul rsi, rsi, 0x11
+    add rdx, rsi
+    add rax, rdx
+    imul rsi, rax, 3
+    mov.q rdx, [rsp - 0x10]
+    and rdx, -4
+    mov.q rax, [rsp + 0x8]
+    sub rax, rdx
+    imul rax, rax, 0x11
+    add rcx, rax
+    add rsi, rcx
+    imul rcx, rsi, 3
+    mov.q rax, [rsp]
+    and al, 0xf
+    movzx eax, al
+    imul rax, rax, 0xb
+    add r14, rax
+    add rcx, r14
+    imul rcx, rcx, 3
+    mov.q rax, [rsp + 0x10]
+    and ax, 0xf
+    movzx eax, ax
+    imul rax, rax, 0xb
+    add r13, rax
+    add rcx, r13
+    imul rcx, rcx, 3
+    mov.q rax, [rsp - 0x8]
+    and eax, 0xf
+    mov eax, eax
+    imul rax, rax, 0xb
+    add rbp, rax
+    add rcx, rbp
+    imul rsi, rcx, 3
+    mov.q rax, [rsp + 0x8]
+    and rax, 0xf
+    imul rax, rax, 0xb
+    mov.q rdx, [rsp + 0x20]
+    add rdx, rax
+    mov.q rcx, [rsp + 0x18]
+    add rcx, 1
+    mov rax, rsi
+    add rax, rdx
+    cmp rcx, 0xe
+    mov rdx, rax
+    jl 1
+    add rsp, 0x28
+    pop r15
+    pop r14
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret

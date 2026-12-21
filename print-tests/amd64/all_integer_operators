@@ -802,10 +802,10 @@ batch int:
     mov rcx, r9
     xor rcx, rsi
     add rax, rcx
-    mov rcx, rsi
-    not rcx
-    and rcx, r9
-    add rax, rcx
+    mov rdx, rsi
+    not rdx
+    and rdx, r9
+    add rax, rdx
     mov rcx, r9
     shl rcx, 2
     add rax, rcx
@@ -969,39 +969,40 @@ batch u16:
     mov rax, r8
     and ax, si
     movzx eax, ax
-    mov rdx, rcx
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     or ax, si
     movzx eax, ax
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     xor ax, si
     movzx eax, ax
-    add rdx, rax
-    mov rax, rsi
-    not ax
-    and ax, r8w
-    movzx eax, ax
-    add rdx, rax
-    mov rax, r8
-    shl ax, 2
-    movzx eax, ax
-    add rdx, rax
-    mov rax, r8
-    shr ax, 2
-    movzx eax, ax
-    add rdx, rax
-    mov rax, rdi
-    shr ax, 2
-    movzx eax, ax
-    add rdx, rax
+    add rcx, rax
+    mov rax, rcx
+    mov rdx, rsi
+    not dx
+    and dx, r8w
+    movzx ecx, dx
+    add rax, rcx
+    mov rcx, r8
+    shl cx, 2
+    movzx ecx, cx
+    add rax, rcx
+    mov rcx, r8
+    shr cx, 2
+    movzx ecx, cx
+    add rax, rcx
+    mov rcx, rdi
+    shr cx, 2
+    movzx ecx, cx
+    add rax, rcx
     cmp r8w, si
     ja 8
     jmp 9
 8:
-    add rdx, 1
+    add rax, 1
 9:
+    mov rdx, rax
     mov rax, rdx
     add rax, 2
     cmp si, r8w
@@ -1055,39 +1056,40 @@ batch u32:
     mov rax, r8
     and eax, esi
     mov eax, eax
-    mov rdx, rcx
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     or eax, esi
     mov eax, eax
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     xor eax, esi
     mov eax, eax
-    add rdx, rax
-    mov rax, rsi
-    not eax
-    and eax, r8d
-    mov eax, eax
-    add rdx, rax
-    mov rax, r8
-    shl eax, 2
-    mov eax, eax
-    add rdx, rax
-    mov rax, r8
-    shr eax, 2
-    mov eax, eax
-    add rdx, rax
-    mov rax, rdi
-    shr eax, 2
-    mov eax, eax
-    add rdx, rax
+    add rcx, rax
+    mov rax, rcx
+    mov rdx, rsi
+    not edx
+    and edx, r8d
+    mov ecx, edx
+    add rax, rcx
+    mov rcx, r8
+    shl ecx, 2
+    mov ecx, ecx
+    add rax, rcx
+    mov rcx, r8
+    shr ecx, 2
+    mov ecx, ecx
+    add rax, rcx
+    mov rcx, rdi
+    shr ecx, 2
+    mov ecx, ecx
+    add rax, rcx
     cmp r8d, esi
     ja 11
     jmp 12
 11:
-    add rdx, 1
+    add rax, 1
 12:
+    mov rdx, rax
     mov rax, rdx
     add rax, 2
     cmp esi, r8d
@@ -1235,39 +1237,40 @@ batch i16:
     mov rax, r8
     and ax, si
     movsx rax, ax
-    mov rdx, rcx
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     or ax, si
     movsx rax, ax
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     xor ax, si
     movsx rax, ax
-    add rdx, rax
-    mov rax, rsi
-    not ax
-    and ax, r8w
-    movsx rax, ax
-    add rdx, rax
-    mov rax, r8
-    shl ax, 2
-    movsx rax, ax
-    add rdx, rax
-    mov rax, r8
-    sar ax, 2
-    movsx rax, ax
-    add rdx, rax
-    mov rax, rdi
-    sar ax, 2
-    movsx rax, ax
-    add rdx, rax
+    add rcx, rax
+    mov rax, rcx
+    mov rdx, rsi
+    not dx
+    and dx, r8w
+    movsx rcx, dx
+    add rax, rcx
+    mov rcx, r8
+    shl cx, 2
+    movsx rcx, cx
+    add rax, rcx
+    mov rcx, r8
+    sar cx, 2
+    movsx rcx, cx
+    add rax, rcx
+    mov rcx, rdi
+    sar cx, 2
+    movsx rcx, cx
+    add rax, rcx
     cmp r8w, si
     jg 17
     jmp 18
 17:
-    add rdx, 1
+    add rax, 1
 18:
+    mov rdx, rax
     mov rax, rdx
     add rax, 2
     cmp si, r8w
@@ -1321,39 +1324,40 @@ batch i32:
     mov rax, r8
     and eax, esi
     movsxd rax, eax
-    mov rdx, rcx
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     or eax, esi
     movsxd rax, eax
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     xor eax, esi
     movsxd rax, eax
-    add rdx, rax
-    mov rax, rsi
-    not eax
-    and eax, r8d
-    movsxd rax, eax
-    add rdx, rax
-    mov rax, r8
-    shl eax, 2
-    movsxd rax, eax
-    add rdx, rax
-    mov rax, r8
-    sar eax, 2
-    movsxd rax, eax
-    add rdx, rax
-    mov rax, rdi
-    sar eax, 2
-    movsxd rax, eax
-    add rdx, rax
+    add rcx, rax
+    mov rax, rcx
+    mov rdx, rsi
+    not edx
+    and edx, r8d
+    movsxd rcx, edx
+    add rax, rcx
+    mov rcx, r8
+    shl ecx, 2
+    movsxd rcx, ecx
+    add rax, rcx
+    mov rcx, r8
+    sar ecx, 2
+    movsxd rcx, ecx
+    add rax, rcx
+    mov rcx, rdi
+    sar ecx, 2
+    movsxd rcx, ecx
+    add rax, rcx
     cmp r8d, esi
     jg 20
     jmp 21
 20:
-    add rdx, 1
+    add rax, 1
 21:
+    mov rdx, rax
     mov rax, rdx
     add rax, 2
     cmp esi, r8d
@@ -2182,10 +2186,10 @@ batch int:
     mov rcx, r9
     xor rcx, rsi
     add rax, rcx
-    mov rcx, rsi
-    not rcx
-    and rcx, r9
-    add rax, rcx
+    mov rdx, rsi
+    not rdx
+    and rdx, r9
+    add rax, rdx
     mov rcx, r9
     shl rcx, 2
     add rax, rcx
@@ -2349,39 +2353,40 @@ batch u16:
     mov rax, r8
     and ax, si
     movzx eax, ax
-    mov rdx, rcx
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     or ax, si
     movzx eax, ax
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     xor ax, si
     movzx eax, ax
-    add rdx, rax
-    mov rax, rsi
-    not ax
-    and ax, r8w
-    movzx eax, ax
-    add rdx, rax
-    mov rax, r8
-    shl ax, 2
-    movzx eax, ax
-    add rdx, rax
-    mov rax, r8
-    shr ax, 2
-    movzx eax, ax
-    add rdx, rax
-    mov rax, rdi
-    shr ax, 2
-    movzx eax, ax
-    add rdx, rax
+    add rcx, rax
+    mov rax, rcx
+    mov rdx, rsi
+    not dx
+    and dx, r8w
+    movzx ecx, dx
+    add rax, rcx
+    mov rcx, r8
+    shl cx, 2
+    movzx ecx, cx
+    add rax, rcx
+    mov rcx, r8
+    shr cx, 2
+    movzx ecx, cx
+    add rax, rcx
+    mov rcx, rdi
+    shr cx, 2
+    movzx ecx, cx
+    add rax, rcx
     cmp r8w, si
     ja 8
     jmp 9
 8:
-    add rdx, 1
+    add rax, 1
 9:
+    mov rdx, rax
     mov rax, rdx
     add rax, 2
     cmp si, r8w
@@ -2435,39 +2440,40 @@ batch u32:
     mov rax, r8
     and eax, esi
     mov eax, eax
-    mov rdx, rcx
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     or eax, esi
     mov eax, eax
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     xor eax, esi
     mov eax, eax
-    add rdx, rax
-    mov rax, rsi
-    not eax
-    and eax, r8d
-    mov eax, eax
-    add rdx, rax
-    mov rax, r8
-    shl eax, 2
-    mov eax, eax
-    add rdx, rax
-    mov rax, r8
-    shr eax, 2
-    mov eax, eax
-    add rdx, rax
-    mov rax, rdi
-    shr eax, 2
-    mov eax, eax
-    add rdx, rax
+    add rcx, rax
+    mov rax, rcx
+    mov rdx, rsi
+    not edx
+    and edx, r8d
+    mov ecx, edx
+    add rax, rcx
+    mov rcx, r8
+    shl ecx, 2
+    mov ecx, ecx
+    add rax, rcx
+    mov rcx, r8
+    shr ecx, 2
+    mov ecx, ecx
+    add rax, rcx
+    mov rcx, rdi
+    shr ecx, 2
+    mov ecx, ecx
+    add rax, rcx
     cmp r8d, esi
     ja 11
     jmp 12
 11:
-    add rdx, 1
+    add rax, 1
 12:
+    mov rdx, rax
     mov rax, rdx
     add rax, 2
     cmp esi, r8d
@@ -2615,39 +2621,40 @@ batch i16:
     mov rax, r8
     and ax, si
     movsx rax, ax
-    mov rdx, rcx
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     or ax, si
     movsx rax, ax
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     xor ax, si
     movsx rax, ax
-    add rdx, rax
-    mov rax, rsi
-    not ax
-    and ax, r8w
-    movsx rax, ax
-    add rdx, rax
-    mov rax, r8
-    shl ax, 2
-    movsx rax, ax
-    add rdx, rax
-    mov rax, r8
-    sar ax, 2
-    movsx rax, ax
-    add rdx, rax
-    mov rax, rdi
-    sar ax, 2
-    movsx rax, ax
-    add rdx, rax
+    add rcx, rax
+    mov rax, rcx
+    mov rdx, rsi
+    not dx
+    and dx, r8w
+    movsx rcx, dx
+    add rax, rcx
+    mov rcx, r8
+    shl cx, 2
+    movsx rcx, cx
+    add rax, rcx
+    mov rcx, r8
+    sar cx, 2
+    movsx rcx, cx
+    add rax, rcx
+    mov rcx, rdi
+    sar cx, 2
+    movsx rcx, cx
+    add rax, rcx
     cmp r8w, si
     jg 17
     jmp 18
 17:
-    add rdx, 1
+    add rax, 1
 18:
+    mov rdx, rax
     mov rax, rdx
     add rax, 2
     cmp si, r8w
@@ -2701,39 +2708,40 @@ batch i32:
     mov rax, r8
     and eax, esi
     movsxd rax, eax
-    mov rdx, rcx
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     or eax, esi
     movsxd rax, eax
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     xor eax, esi
     movsxd rax, eax
-    add rdx, rax
-    mov rax, rsi
-    not eax
-    and eax, r8d
-    movsxd rax, eax
-    add rdx, rax
-    mov rax, r8
-    shl eax, 2
-    movsxd rax, eax
-    add rdx, rax
-    mov rax, r8
-    sar eax, 2
-    movsxd rax, eax
-    add rdx, rax
-    mov rax, rdi
-    sar eax, 2
-    movsxd rax, eax
-    add rdx, rax
+    add rcx, rax
+    mov rax, rcx
+    mov rdx, rsi
+    not edx
+    and edx, r8d
+    movsxd rcx, edx
+    add rax, rcx
+    mov rcx, r8
+    shl ecx, 2
+    movsxd rcx, ecx
+    add rax, rcx
+    mov rcx, r8
+    sar ecx, 2
+    movsxd rcx, ecx
+    add rax, rcx
+    mov rcx, rdi
+    sar ecx, 2
+    movsxd rcx, ecx
+    add rax, rcx
     cmp r8d, esi
     jg 20
     jmp 21
 20:
-    add rdx, 1
+    add rax, 1
 21:
+    mov rdx, rax
     mov rax, rdx
     add rax, 2
     cmp esi, r8d
@@ -2849,10 +2857,10 @@ batch int:
     mov rcx, r9
     xor rcx, rsi
     add rax, rcx
-    mov rcx, rsi
-    not rcx
-    and rcx, r9
-    add rax, rcx
+    mov rdx, rsi
+    not rdx
+    and rdx, r9
+    add rax, rdx
     mov rcx, r9
     shl rcx, 2
     add rax, rcx
@@ -3016,39 +3024,40 @@ batch u16:
     mov rax, r8
     and ax, si
     movzx eax, ax
-    mov rdx, rcx
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     or ax, si
     movzx eax, ax
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     xor ax, si
     movzx eax, ax
-    add rdx, rax
-    mov rax, rsi
-    not ax
-    and ax, r8w
-    movzx eax, ax
-    add rdx, rax
-    mov rax, r8
-    shl ax, 2
-    movzx eax, ax
-    add rdx, rax
-    mov rax, r8
-    shr ax, 2
-    movzx eax, ax
-    add rdx, rax
-    mov rax, rdi
-    shr ax, 2
-    movzx eax, ax
-    add rdx, rax
+    add rcx, rax
+    mov rax, rcx
+    mov rdx, rsi
+    not dx
+    and dx, r8w
+    movzx ecx, dx
+    add rax, rcx
+    mov rcx, r8
+    shl cx, 2
+    movzx ecx, cx
+    add rax, rcx
+    mov rcx, r8
+    shr cx, 2
+    movzx ecx, cx
+    add rax, rcx
+    mov rcx, rdi
+    shr cx, 2
+    movzx ecx, cx
+    add rax, rcx
     cmp r8w, si
     ja 8
     jmp 9
 8:
-    add rdx, 1
+    add rax, 1
 9:
+    mov rdx, rax
     mov rax, rdx
     add rax, 2
     cmp si, r8w
@@ -3102,39 +3111,40 @@ batch u32:
     mov rax, r8
     and eax, esi
     mov eax, eax
-    mov rdx, rcx
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     or eax, esi
     mov eax, eax
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     xor eax, esi
     mov eax, eax
-    add rdx, rax
-    mov rax, rsi
-    not eax
-    and eax, r8d
-    mov eax, eax
-    add rdx, rax
-    mov rax, r8
-    shl eax, 2
-    mov eax, eax
-    add rdx, rax
-    mov rax, r8
-    shr eax, 2
-    mov eax, eax
-    add rdx, rax
-    mov rax, rdi
-    shr eax, 2
-    mov eax, eax
-    add rdx, rax
+    add rcx, rax
+    mov rax, rcx
+    mov rdx, rsi
+    not edx
+    and edx, r8d
+    mov ecx, edx
+    add rax, rcx
+    mov rcx, r8
+    shl ecx, 2
+    mov ecx, ecx
+    add rax, rcx
+    mov rcx, r8
+    shr ecx, 2
+    mov ecx, ecx
+    add rax, rcx
+    mov rcx, rdi
+    shr ecx, 2
+    mov ecx, ecx
+    add rax, rcx
     cmp r8d, esi
     ja 11
     jmp 12
 11:
-    add rdx, 1
+    add rax, 1
 12:
+    mov rdx, rax
     mov rax, rdx
     add rax, 2
     cmp esi, r8d
@@ -3282,39 +3292,40 @@ batch i16:
     mov rax, r8
     and ax, si
     movsx rax, ax
-    mov rdx, rcx
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     or ax, si
     movsx rax, ax
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     xor ax, si
     movsx rax, ax
-    add rdx, rax
-    mov rax, rsi
-    not ax
-    and ax, r8w
-    movsx rax, ax
-    add rdx, rax
-    mov rax, r8
-    shl ax, 2
-    movsx rax, ax
-    add rdx, rax
-    mov rax, r8
-    sar ax, 2
-    movsx rax, ax
-    add rdx, rax
-    mov rax, rdi
-    sar ax, 2
-    movsx rax, ax
-    add rdx, rax
+    add rcx, rax
+    mov rax, rcx
+    mov rdx, rsi
+    not dx
+    and dx, r8w
+    movsx rcx, dx
+    add rax, rcx
+    mov rcx, r8
+    shl cx, 2
+    movsx rcx, cx
+    add rax, rcx
+    mov rcx, r8
+    sar cx, 2
+    movsx rcx, cx
+    add rax, rcx
+    mov rcx, rdi
+    sar cx, 2
+    movsx rcx, cx
+    add rax, rcx
     cmp r8w, si
     jg 17
     jmp 18
 17:
-    add rdx, 1
+    add rax, 1
 18:
+    mov rdx, rax
     mov rax, rdx
     add rax, 2
     cmp si, r8w
@@ -3368,39 +3379,40 @@ batch i32:
     mov rax, r8
     and eax, esi
     movsxd rax, eax
-    mov rdx, rcx
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     or eax, esi
     movsxd rax, eax
-    add rdx, rax
+    add rcx, rax
     mov rax, r8
     xor eax, esi
     movsxd rax, eax
-    add rdx, rax
-    mov rax, rsi
-    not eax
-    and eax, r8d
-    movsxd rax, eax
-    add rdx, rax
-    mov rax, r8
-    shl eax, 2
-    movsxd rax, eax
-    add rdx, rax
-    mov rax, r8
-    sar eax, 2
-    movsxd rax, eax
-    add rdx, rax
-    mov rax, rdi
-    sar eax, 2
-    movsxd rax, eax
-    add rdx, rax
+    add rcx, rax
+    mov rax, rcx
+    mov rdx, rsi
+    not edx
+    and edx, r8d
+    movsxd rcx, edx
+    add rax, rcx
+    mov rcx, r8
+    shl ecx, 2
+    movsxd rcx, ecx
+    add rax, rcx
+    mov rcx, r8
+    sar ecx, 2
+    movsxd rcx, ecx
+    add rax, rcx
+    mov rcx, rdi
+    sar ecx, 2
+    movsxd rcx, ecx
+    add rax, rcx
     cmp r8d, esi
     jg 20
     jmp 21
 20:
-    add rdx, 1
+    add rax, 1
 21:
+    mov rdx, rax
     mov rax, rdx
     add rax, 2
     cmp esi, r8d

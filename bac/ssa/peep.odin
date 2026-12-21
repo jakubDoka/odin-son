@@ -341,6 +341,10 @@ peep :: proc(
 			break
 		}
 
+		// an extension narrowed back to its source width is the source
+		src := get_node(ctx, inp.inps[0])
+		if src.dt == node.dt && node.dt < inp.dt do return inp.inps[0]
+
 		cnt := expand_node(ctx, inp.inps[0])
 		if cnt.itype != .Ctz do break
 
@@ -412,7 +416,9 @@ peep :: proc(
 
 			#reverse for out in node.outs {
 				onode := expand_node(ctx, out.id)
-				if onode.itype == .Merge_Mem {
+				// NOTE: an untouched thread adds nothing to a merge, but the last input
+				// still carries the memory from before the split
+				if onode.itype == .Merge_Mem && len(onode.inps) > 1 {
 					ordered_remove(ctx, &onode, out.idx)
 					bac.worklist_add(ctx, ctx.worklist, out.id)
 				}
@@ -490,6 +496,14 @@ peep :: proc(
 			rev_forward_candidate: Node_ID
 			load_base: Node_ID
 			op_count := 0
+			forward_offset, rev_offset: int
+
+			Write :: struct {
+				id:         Node_ID,
+				start, end: int,
+			}
+			writes: [dynamic; 16]Write
+			too_many_writes := false
 
 			iter: bac.Offset_Iter
 			iter.curr = id
@@ -497,10 +511,17 @@ peep :: proc(
 				unode := expand_node(ctx, user.id)
 				op_count += 1
 
+				if unode.itype in STORES && user.idx == 2 {
+					size, _ := bac.mem_op_size(ctx, user.id)
+					write := Write{user.id, iter.offset, iter.offset + size}
+					too_many_writes ||= append(&writes, write) == 0
+				}
+
 				if unode.itype == .Copy &&
 				   user.idx == 2 &&
 				   rev_forward_candidate == 0 {
 					rev_forward_candidate = user.id
+					rev_offset = iter.offset
 					continue
 				}
 
@@ -510,6 +531,7 @@ peep :: proc(
 
 				if unode.itype == .Copy && user.idx == 3 && forward_candidate == 0 {
 					forward_candidate = user.id
+					forward_offset = iter.offset
 					continue
 				}
 
@@ -525,11 +547,24 @@ peep :: proc(
 			if load_base != 0 &&
 			   (((load_base != rev_forward_candidate) && forward_candidate == 0) ||
 					   forward_candidate != 0) {
+				// NOTE: the memory between the copy and the load can fold away later,
+				// which makes the load read the copy directly
+				bac.peep_ctx_add_trigger(ctx, load_base, id)
 				break forward
 			}
 
 			if forward_candidate != 0 {
 				fnode := expand_node(ctx, forward_candidate)
+
+				// NOTE: the slot is replaced by the copy destination, so a write into
+				// the slot outside of the copied window would clobber whatever lives
+				// past the (possibly smaller) destination
+				copy_size := bac.get_extra(ctx, fnode.inps[4], CInt)
+				if forward_offset != 0 || copy_size == nil || too_many_writes do break forward
+				window := int(copy_size.value)
+				for w in writes {
+					if w.start < 0 || (w.start < window && w.end > window) do break forward
+				}
 
 				bse, _ := bac.base_and_offset(ctx, fnode.inps[2])
 				subs := get_node(ctx, bse)
@@ -538,24 +573,50 @@ peep :: proc(
 				if subs.itype not_in VALID {break forward}
 
 				cursor := fnode.inps[1]
+				later := forward_candidate
 				op_count -= 1
 				for op_count > 0 {
 					cnode := expand_node(ctx, cursor)
-					if cnode.itype not_in STORES do break forward
+					if cnode.itype not_in STORES {
+						bac.peep_ctx_add_trigger(ctx, cursor, id)
+						break forward
+					}
 					base, _ := bac.base_and_offset(ctx, cnode.inps[2])
 					if base != id && !bac.is_noalias(ctx, cursor, forward_candidate) {
 						bac.peep_ctx_add_trigger(ctx, cursor, id)
 						break forward
 					}
+
+					// NOTE: the writes move to the destination, so anything that reads
+					// the memory in between would observe them before the copy
+					for out in cnode.outs {
+						if out.id == later do continue
+						if get_node(ctx, out.id).itype == .Load &&
+						   bac.is_noalias(ctx, out.id, forward_candidate) {
+							continue
+						}
+						bac.peep_ctx_add_trigger(ctx, out.id, id)
+						break forward
+					}
+
+					later = cursor
 					cursor = cnode.inps[1]
 					op_count -= int(base == id)
+				}
+
+				// NOTE: the forwarded copy is the only reader of the slot, so writes
+				// past its window are dead
+				for w in writes {
+					if w.start >= window {
+						bac.peep_subsume(ctx, bac.get_inputs(ctx, w.id)[1], w.id)
+					}
 				}
 
 				return fnode.inps[2]
 			}
 
 			fnode := expand_node(ctx, rev_forward_candidate)
-			if op_count == 2 {
+			if op_count == 2 && rev_offset == 0 {
 				return fnode.inps[3]
 			}
 		}
@@ -611,6 +672,9 @@ peep :: proc(
 			return node.inps[0]
 		}
 	case .Region:
+		// NOTE: regions are not interned, so an in-place edit must be reported
+		// (returning the node itself) for its users and triggers to be requeued
+		edited := false
 		if !ODIN_DISABLE_ASSERT {
 			for o in node.outs {
 				n := get_node(ctx, o.id)
@@ -623,19 +687,31 @@ peep :: proc(
 		#reverse for inp, i in node.inps {
 			if inp != 0 do continue
 			ordered_remove(ctx, &node, i)
+			edited = true
+			// NOTE: dropping an input of a dead cycle can delete this region
+			if get_node(ctx, id).rtype == bac.DEAD_NODE_KIND do return
 
-			for out in node.outs {
-				onode := expand_node(ctx, out.id)
-				if onode.itype == .Phi {
+			// NOTE: trimming a phi can delete or merge its siblings (phi cycles),
+			// which reorders the outputs, so rescan after each trim
+			trim: for {
+				for out in bac.get_outputs(ctx, id) {
+					onode := expand_node(ctx, out.id)
+					if onode.itype != .Phi || len(onode.inps) == len(node.inps) + 1 do continue
 					ordered_remove(ctx, &onode, i + 1)
 					bac.worklist_add(ctx, ctx.worklist, out.id)
+					if get_node(ctx, id).rtype == bac.DEAD_NODE_KIND do return
+					continue trim
 				}
+				break
 			}
 		}
 
 		cursor := 0
 		collapse: for {
 			d := diamond_next(ctx, id, id, &cursor) or_break
+			// NOTE: a dead If is about to take its heads with it, which requeues
+			// this region; collapsing it now would leave its nil control here
+			if bac.get_inputs(ctx, d.if_)[0] == 0 do break
 			node = expand_node(ctx, id)
 
 			for out in node.outs {
@@ -657,6 +733,7 @@ peep :: proc(
 
 			node = expand_node(ctx, id)
 			ordered_remove(ctx, &node, hi)
+			edited = true
 			for out in node.outs {
 				onode := expand_node(ctx, out.id)
 				if onode.itype == .Phi {
@@ -704,6 +781,8 @@ peep :: proc(
 						continue merge
 					}
 					if len(onode.outs) != 1 {
+						// NOTE: an unused phi is waiting to be deleted, which must retry this merge
+						bac.peep_ctx_add_trigger(ctx, out.id, id)
 						for o in onode.outs {
 							if o.id != id {
 								bac.peep_ctx_add_trigger(ctx, o.id, id)
@@ -712,6 +791,7 @@ peep :: proc(
 						continue merge
 					}
 					if bac.get_inputs(ctx, onode.outs[0].id)[0] != id {
+						bac.peep_ctx_add_trigger(ctx, onode.outs[0].id, id)
 						continue merge
 					}
 				}
@@ -745,6 +825,7 @@ peep :: proc(
 
 				node = expand_node(ctx, id)
 				changed = true
+				edited = true
 			}
 
 			if !changed do break
@@ -758,6 +839,7 @@ peep :: proc(
 				}
 			}
 		}
+		if edited do return id
 	case .Phi:
 		if node.inps[0] == 0 && 2 < len(node.inps) {
 			ordered_remove(ctx, &node, 2)
@@ -846,6 +928,10 @@ peep :: proc(
 		    cursor != 0 && fuel > 0;
 		    cursor, prev_cursor = bac.get_idom(ctx, cursor), cursor {
 			fuel -= 1
+
+			// NOTE: collapsing any node of the walked chain can bring a dominating If
+			// within the fuel or past a Region, the condition trigger alone misses that
+			bac.peep_ctx_add_trigger(ctx, cursor, id)
 
 			pcnode := expand_node(ctx, prev_cursor)
 			cnode := expand_node(ctx, cursor)
@@ -954,9 +1040,75 @@ peep :: proc(
 			if op == .U_Mul_Hi && (crhs.value == 0 || crhs.value == 1) {
 				return bac.add_c_int(ctx, "umhz", node.dt, 0)
 			}
+
+			keeps_bool :=
+				(op == .Ne && crhs.value == 0) ||
+				(op == .Eq && crhs.value == 1) ||
+				(op == .And && crhs.value & 1 == 1)
+			// NOTE: anything but an integer comparison is better tested against zero
+			// as is, and float comparisons do not invert because of NaN
+			invertible :=
+				.Eq <= lhs.itype &&
+				lhs.itype <= .U_Ge &&
+				bac.operation_datatype(ctx, lhs) in bac.INT_DTS
+			flips_bool :=
+				invertible &&
+				((op == .Eq && crhs.value == 0) || (op == .Ne && crhs.value == 1))
+			if (keeps_bool || flips_bool) &&
+			   node.dt not_in bac.VECTOR_DTS &&
+			   is_zero_or_one(ctx, node.inps[0], id) {
+				value := node.inps[0]
+				if flips_bool {
+					@(static, rodata)
+					INVERTED := #partial [Bin_Op]Bin_Op {
+						.Eq   = .Ne,
+						.Ne   = .Eq,
+						.Lt   = .Ge,
+						.Ge   = .Lt,
+						.Le   = .Gt,
+						.Gt   = .Le,
+						.U_Lt = .U_Ge,
+						.U_Ge = .U_Lt,
+						.U_Le = .U_Gt,
+						.U_Gt = .U_Le,
+					}
+
+					value = bac.add_bin_op(
+						ctx,
+						"binv",
+						INVERTED[Bin_Op(lhs.itype)],
+						lhs.dt,
+						lhs.inps[0],
+						lhs.inps[1],
+					)
+					bac.worklist_add(ctx, ctx.worklist, value)
+				}
+				if get_node(ctx, value).dt == node.dt do return value
+				wide := bac.add_un_op(ctx, "bwid", .U_Conv, node.dt, value)
+				bac.worklist_add(ctx, ctx.worklist, wide)
+				return wide
+			}
+
+			// NOTE: Mul is kept, the targets fold it into scaled addressing
+			BY_POWER_OF_TWO :: bit_set[Bin_Op]{.Div, .U_Div, .Rem, .U_Rem}
+			if op in BY_POWER_OF_TWO && node.dt not_in bac.VECTOR_DTS {
+				res, ok := fold_by_power_of_two(
+					ctx,
+					node.inps[0],
+					node.dt,
+					op,
+					op_ty,
+					crhs.value,
+				)
+				if ok {
+					bac.worklist_add(ctx, ctx.worklist, res)
+					return res
+				}
+			}
 		}
 
-		if is_integer && lhs.node == rhs.node {
+		// NOTE: vector lanes compare per lane, the scalar result would be wrong
+		if is_integer && lhs.node == rhs.node && node.dt not_in bac.VECTOR_DTS {
 			SYMETRI_IS_ZERO := bit_set[Bin_Op] {
 				.Sub,
 				.Xor,
@@ -1103,6 +1255,10 @@ peep :: proc(
 			}
 		}
 	case .Store:
+		// NOTE: memopt2 forwards poison for memory nothing stored to, such as the
+		// padding a struct copy reads; keeping the old contents is as good a value
+		if get_node(ctx, node.inps[3]).itype == .Poison do return node.inps[1]
+
 		coalesce_stores: {
 			SIZE_LIMIT :: 8
 			fuel := SIZE_LIMIT
@@ -1197,7 +1353,7 @@ peep :: proc(
 
 					if base == obase && ooff <= off && off + size <= ooff + osize {
 						clobbered = false
-						return node.inps[1]
+						continue
 					}
 
 					for inp in bac.get_inputs(ctx, onode.inps[2]) {
@@ -1207,7 +1363,8 @@ peep :: proc(
 					break eliminate
 				}
 
-				if cursor == 0 do break
+				// NOTE: the value is dead only once every memory successor overwrote it
+				if cursor == 0 do return node.inps[1]
 			}
 		}
 	case .Set:
@@ -1221,285 +1378,322 @@ peep :: proc(
 		sze := expand_node(ctx, node.inps[4])
 		sze_const := bac.get_extra(ctx, sze, CInt)
 
-		if dst.itype != .Local_Addr do break
 		if sze_const == nil do break
 
-		if len(node.outs) == 1 {
+		if len(node.outs) == 1 && dst.itype == .Local_Addr {
 			out := expand_node(ctx, node.outs[0].id)
+			// NOTE: a copy that reads the zeroed local (a self copy left by
+			// forwarding) does not overwrite it with anything else
 			if out.itype == .Copy &&
 			   out.inps[0] == ctrl &&
 			   out.inps[2] == node.inps[2] &&
 			   out.inps[4] == node.inps[4] {
-				return mm
+				src, _ := bac.base_and_offset(ctx, out.inps[3])
+				if src != node.inps[2] do return mm
 			}
 		}
 
-		if val_const == nil do break
-		if val_const.value != 0 do break
+		eliminate_set: {
+			if dst.itype != .Local_Addr do break eliminate_set
+			if val_const == nil do break eliminate_set
+			if val_const.value != 0 do break eliminate_set
 
-		dst_slot := expand_node(ctx, dst.inps[0])
+			dst_slot := expand_node(ctx, dst.inps[0])
 
-		Slot :: bit_field u64 {
-			size:   int | 30,
-			state:  enum uint {
-				Uninit,
-				Needs_Init,
-				Inited,
-			}    | 2,
-			offset: int | 32,
-		}
-
-		Slots :: [dynamic; 16]Slot
-
-		slots: Slots
-		dst_size := int(bac.get_extra(ctx, dst_slot, Local).size)
-
-		members: [dynamic; 32]Node_ID
-
-		iter: bac.Offset_Iter
-		iter.curr = node.inps[2]
-		corrupt := false
-		scan: for out in bac.offset_iter_next(ctx, &iter) {
-			onode := expand_node(ctx, out.id)
-
-			if out.id == id do continue
-			if out.idx != 2 do continue
-
-			size := bac.mem_op_size(ctx, out.id) or_continue
-			assert(size != 0)
-
-			end := iter.offset + size
-			offset := iter.offset
-
-			if size > dst_size || end > dst_size {
-				bac.peep_ctx_add_trigger(ctx, out.id, id)
-				break match
+			Slot :: bit_field u64 {
+				size:   int | 30,
+				state:  enum uint {
+					Uninit,
+					Needs_Init,
+					Inited,
+				}    | 2,
+				offset: int | 32,
 			}
 
-			AUX :: bit_set[bac.Node_Type]{.Load}
+			Slots :: [dynamic; 16]Slot
 
-			#reverse for &slot in slots {
-				send := slot.offset + slot.size
-				if end <= slot.offset || send <= offset {
-					continue
+			slots: Slots
+			dst_size := int(bac.get_extra(ctx, dst_slot, Local).size)
+			// NOTE: the slot layout below assumes the whole local is being zeroed
+			if sze_const.value != i64(dst_size) do break eliminate_set
+
+			members: [dynamic; 32]Node_ID
+
+			iter: bac.Offset_Iter
+			iter.curr = node.inps[2]
+			corrupt := false
+			scan: for out in bac.offset_iter_next(ctx, &iter) {
+				onode := expand_node(ctx, out.id)
+
+				if out.id == id do continue
+				if out.idx != 2 do continue
+
+				size := bac.mem_op_size(ctx, out.id) or_continue
+				assert(size != 0)
+
+				end := iter.offset + size
+				offset := iter.offset
+
+				if size > dst_size || end > dst_size {
+					bac.peep_ctx_add_trigger(ctx, out.id, id)
+					break match
 				}
 
-				iter_is_inside := slot.offset <= offset && end <= send
-				slot_is_inside := offset <= slot.offset && send <= end
-				start_matches := offset == slot.offset
-				end_matches := send == end
+				AUX :: bit_set[bac.Node_Type]{.Load}
 
-				corrupt |= !iter_is_inside && !slot_is_inside
-				corrupt |= !start_matches && !end_matches
+				#reverse for &slot in slots {
+					send := slot.offset + slot.size
+					if end <= slot.offset || send <= offset {
+						continue
+					}
+
+					iter_is_inside := slot.offset <= offset && end <= send
+					slot_is_inside := offset <= slot.offset && send <= end
+					start_matches := offset == slot.offset
+					end_matches := send == end
+
+					corrupt |= !iter_is_inside && !slot_is_inside
+					corrupt |= !start_matches && !end_matches
+
+					if onode.itype not_in AUX {
+						corrupt |= append(&members, out.id) == 0
+					}
+
+					if iter_is_inside && slot_is_inside {
+					} else if slot_is_inside {
+						if start_matches do offset = send
+						size -= slot.size
+						continue
+					} else if iter_is_inside {
+						if start_matches do slot.offset = end
+						slot.size -= size
+						continue
+					}
+
+					continue scan
+				}
 
 				if onode.itype not_in AUX {
 					corrupt |= append(&members, out.id) == 0
 				}
 
-				if iter_is_inside && slot_is_inside {
-				} else if slot_is_inside {
-					if start_matches do offset = send
-					size -= slot.size
-					continue
-				} else if iter_is_inside {
-					if start_matches do slot.offset = end
-					slot.size -= size
-					continue
+				slot := Slot {
+					offset = offset,
+					size   = size,
 				}
-
-				continue scan
+				corrupt |= append(&slots, slot) == 0
 			}
 
-			if onode.itype not_in AUX {
-				corrupt |= append(&members, out.id) == 0
+			if corrupt {
+				for m in members {
+					bac.peep_ctx_add_trigger(ctx, m, id)
+				}
+				break match
 			}
 
-			slot := Slot {
-				offset = offset,
-				size   = size,
-			}
-			corrupt |= append(&slots, slot) == 0
-		}
+			blocker: Node_ID
+			cursor := id
+			traverse: for {
+				cnode := expand_node(ctx, cursor)
 
-		if corrupt {
-			for m in members {
-				bac.peep_ctx_add_trigger(ctx, m, id)
-			}
-			break match
-		}
+				cursor = 0
+				offset: int
 
-		blocker: Node_ID
-		cursor := id
-		traverse: for {
-			cnode := expand_node(ctx, cursor)
+				for out in cnode.outs {
+					onode := expand_node(ctx, out.id)
 
-			cursor = 0
-			offset: int
+					ALLOWED := bit_set[bac.Node_Type]{.Store, .Load, .Set, .Copy}
 
-			for out in cnode.outs {
-				onode := expand_node(ctx, out.id)
+					blocker = out.id
 
-				ALLOWED := bit_set[bac.Node_Type]{.Store, .Load, .Set, .Copy}
+					if onode.itype not_in ALLOWED do break traverse
 
-				blocker = out.id
+					base, off := bac.base_and_offset(ctx, onode.inps[2])
+					if base != node.inps[2] do break traverse
 
-				if onode.itype not_in ALLOWED do break traverse
+					// NOTE: a copy out of the local reads it, so it covers nothing
+					if onode.itype == .Copy {
+						src, _ := bac.base_and_offset(ctx, onode.inps[3])
+						if src == node.inps[2] do break traverse
+					}
 
-				base, off := bac.base_and_offset(ctx, onode.inps[2])
-				if base != node.inps[2] do break traverse
-
-				#partial switch onode.itype {
-				case .Store, .Set, .Copy:
-					if cursor != 0 do break traverse
-					cursor = out.id
-					offset = off
-				case .Load:
-					for &slot in slots {
-						if slot.offset >= off &&
-						   off + bac.DT_SIZE[onode.dt] >= slot.offset + slot.size {
-							if slot.state == .Uninit {
-								slot.state = .Needs_Init
+					#partial switch onode.itype {
+					case .Store, .Set, .Copy:
+						if cursor != 0 do break traverse
+						cursor = out.id
+						offset = off
+					case .Load:
+						for &slot in slots {
+							if slot.offset >= off &&
+							   off + bac.DT_SIZE[onode.dt] >= slot.offset + slot.size {
+								if slot.state == .Uninit {
+									slot.state = .Needs_Init
+								}
 							}
 						}
+					case:
+						fmt.panicf("%v", onode.itype)
 					}
-				case:
-					fmt.panicf("%v", onode.itype)
+
+					blocker = 0
 				}
 
-				blocker = 0
-			}
-
-			if cursor == 0 do break
-			size := bac.mem_op_size(ctx, cursor) or_else fmt.panicf("")
-			end := offset + size
-			for &slot in slots {
-				send := slot.offset + slot.size
-				if offset <= slot.offset && send <= end {
-					if slot.state == .Uninit {
-						slot.state = .Inited
+				if cursor == 0 do break
+				size := bac.mem_op_size(ctx, cursor) or_else fmt.panicf("")
+				end := offset + size
+				for &slot in slots {
+					send := slot.offset + slot.size
+					if offset <= slot.offset && send <= end {
+						if slot.state == .Uninit {
+							slot.state = .Inited
+						}
 					}
 				}
 			}
-		}
 
-		sort.quick_sort(slots[:])
+			sort.quick_sort(slots[:])
 
-		align_of :: proc(offset: int) -> int {
-			if offset == 0 do return MAX_STORE_UNIT
-			return 1 << uint(intrinsics.count_trailing_zeros(offset))
-		}
-
-		MAX_STORE_UNIT :: 16
-
-		align := min(align_of(dst_size), MAX_STORE_UNIT)
-		assert(align != 0)
-
-		offset := dst_size
-		prev_len := len(slots)
-		for i in 0 ..= prev_len {
-			slot := i == prev_len ? Slot{} : slots[prev_len - i - 1]
-
-			fmt.assertf(offset >= slot.offset, "%v, %v, %#v", offset, slot, slots)
-			rev_offset := slot.offset + slot.size
-			inserts := 0
-			for rev_offset < offset {
-				gap := offset - rev_offset
-				current_align := min(align, align_of(rev_offset))
-				assert(current_align != 0)
-				fill := Slot {
-					size   = min(current_align, gap),
-					offset = rev_offset,
-				}
-				assert(math.is_power_of_two(fill.size))
-				rev_offset += fill.size
-				if len(slots) >= cap(slots) {
-					break match
-				}
-				inject_at(&slots, prev_len - i + inserts, fill)
-				inserts += 1
+			align_of :: proc(offset: int) -> int {
+				if offset == 0 do return MAX_STORE_UNIT
+				return 1 << uint(intrinsics.count_trailing_zeros(offset))
 			}
-			offset = slot.offset
-		}
 
-		keep := 0
-		for slot in slots {
-			if slot.state != .Inited {
-				slots[keep] = slot
-				keep += 1
-			}
-		}
-		resize(&slots, keep)
+			MAX_STORE_UNIT :: 16
 
-		if len(slots) > 0 {
-			keep = 0
-			for &slot in slots[1:] {
-				curr := &slots[keep]
+			align := min(align_of(dst_size), MAX_STORE_UNIT)
+			assert(align != 0)
 
-				if slot.offset == curr.offset + curr.size &&
-				   math.is_power_of_two(curr.size + slot.size) {
-					curr.size += slot.size
-				} else {
-					keep += 1
-					slots[keep] = slot
-				}
-			}
-			resize(&slots, keep + 1)
+			offset := dst_size
+			prev_len := len(slots)
+			for i in 0 ..= prev_len {
+				slot := i == prev_len ? Slot{} : slots[prev_len - i - 1]
 
-			for i in 0 ..< len(slots) {
-				for {
-					curr := &slots[i]
-					if curr.size <= MAX_STORE_UNIT do break
-					new_slot := Slot {
-						size   = curr.size - MAX_STORE_UNIT,
-						state  = .Needs_Init,
-						offset = curr.offset + MAX_STORE_UNIT,
+				fmt.assertf(offset >= slot.offset, "%v, %v, %#v", offset, slot, slots)
+				rev_offset := slot.offset + slot.size
+				inserts := 0
+				for rev_offset < offset {
+					gap := offset - rev_offset
+					current_align := min(align, align_of(rev_offset))
+					assert(current_align != 0)
+					fill := Slot {
+						size   = min(current_align, gap),
+						offset = rev_offset,
 					}
-					//fmt.assertf(
-					//	math.is_power_of_two(new_slot.size),
-					//	"%v",
-					//	new_slot,
-					//)
-					curr.size = MAX_STORE_UNIT
-					if !inject_at(&slots, i, new_slot) {
+					assert(math.is_power_of_two(fill.size))
+					rev_offset += fill.size
+					if len(slots) >= cap(slots) {
 						break match
 					}
+					inject_at(&slots, prev_len - i + inserts, fill)
+					inserts += 1
+				}
+				offset = slot.offset
+			}
+
+			keep := 0
+			for slot in slots {
+				if slot.state != .Inited {
+					slots[keep] = slot
+					keep += 1
+				}
+			}
+			resize(&slots, keep)
+
+			if len(slots) > 0 {
+				keep = 0
+				for &slot in slots[1:] {
+					curr := &slots[keep]
+
+					if slot.offset == curr.offset + curr.size &&
+					   math.is_power_of_two(curr.size + slot.size) {
+						curr.size += slot.size
+					} else {
+						keep += 1
+						slots[keep] = slot
+					}
+				}
+				resize(&slots, keep + 1)
+
+				for i in 0 ..< len(slots) {
+					for {
+						curr := &slots[i]
+						if curr.size <= MAX_STORE_UNIT do break
+						new_slot := Slot {
+							size   = curr.size - MAX_STORE_UNIT,
+							state  = .Needs_Init,
+							offset = curr.offset + MAX_STORE_UNIT,
+						}
+						//fmt.assertf(
+						//	math.is_power_of_two(new_slot.size),
+						//	"%v",
+						//	new_slot,
+						//)
+						curr.size = MAX_STORE_UNIT
+						if !inject_at(&slots, i, new_slot) {
+							break match
+						}
+					}
+				}
+
+				for i := 0; i < len(slots); i += 1 {
+					slot := &slots[i]
+					for !math.is_power_of_two(slot.size) {
+						chip := min(align_of(slot.offset), slot.size)
+						inject_at(
+							&slots,
+							i + 1,
+							Slot{offset = slot.offset + chip, size = slot.size - chip},
+						)
+						slot.size = chip
+					}
 				}
 			}
 
-			for i := 0; i < len(slots); i += 1 {
-				slot := &slots[i]
-				for !math.is_power_of_two(slot.size) {
-					chip := min(align_of(slot.offset), slot.size)
-					inject_at(
-						&slots,
-						i + 1,
-						Slot{offset = slot.offset + chip, size = slot.size - chip},
-					)
-					slot.size = chip
-				}
+			if len(slots) >= 5 {
+				bac.peep_ctx_add_trigger(ctx, blocker, id)
+				break match
 			}
+
+			mem_thread := mm
+			for slot in slots {
+				fmt.assertf(
+					math.is_power_of_two(slot.size),
+					"%v %#v",
+					slot.size,
+					slots,
+				)
+				idx := intrinsics.count_trailing_zeros(slot.size)
+				table := [?]bac.Node_Datatype{.I8, .I16, .I32, .I64, .V128}
+				dt := table[idx]
+				vl := bac.add_c_int(ctx, "zrsp", dt, 0)
+				off := bac.add_c_int(ctx, "zroffv", .I64, i64(slot.offset))
+				dst := bac.add_bin_op(ctx, "zroff", .Add, .I64, node.inps[2], off)
+				bac.worklist_add(ctx, ctx.worklist, dst)
+				mem_thread = bac.add_store(ctx, "zrst", ctrl, mem_thread, dst, vl)
+				bac.worklist_add(ctx, ctx.worklist, mem_thread)
+			}
+
+			return mem_thread
 		}
 
-		if len(slots) >= 5 {
-			bac.peep_ctx_add_trigger(ctx, blocker, id)
-			break match
-		}
+		turn_to_stores: {
+			if sze_const.value > 8 do break turn_to_stores
+			if !math.is_power_of_two(int(sze_const.value)) do break turn_to_stores
+			if val_const == nil do break turn_to_stores
 
-		mem_thread := mm
-		for slot in slots {
-			fmt.assertf(math.is_power_of_two(slot.size), "%v %#v", slot.size, slots)
-			idx := intrinsics.count_trailing_zeros(slot.size)
-			table := [?]bac.Node_Datatype{.I8, .I16, .I32, .I64, .V128}
-			dt := table[idx]
-			vl := bac.add_c_int(ctx, "zrsp", dt, 0)
-			off := bac.add_c_int(ctx, "zroffv", .I64, i64(slot.offset))
-			dst := bac.add_bin_op(ctx, "zroff", .Add, .I64, node.inps[2], off)
-			bac.worklist_add(ctx, ctx.worklist, dst)
-			mem_thread = bac.add_store(ctx, "zrst", ctrl, mem_thread, dst, vl)
-			bac.worklist_add(ctx, ctx.worklist, mem_thread)
-		}
+			load_dt := bac.Node_Datatype(
+				i64(bac.Node_Datatype.I8) +
+				intrinsics.count_trailing_zeros(sze_const.value),
+			)
 
-		return mem_thread
+			cnst :=
+				transmute(u64)([8]u8)(val_const.value) >> u64(sze_const.value * 8)
+
+			vl := bac.add_c_int(ctx, "sze", load_dt, i64(cnst))
+			str := bac.add_store(ctx, "smst", ctrl, mm, node.inps[2], vl)
+			bac.worklist_add(ctx, ctx.worklist, str)
+			return str
+		}
 	case .Copy:
 		if node.inps[2] == node.inps[3] {
 			return node.inps[1]
@@ -1563,6 +1757,124 @@ diamond_next :: proc(
 
 	cursor^ = len(rnode.inps)
 	return
+}
+
+fold_by_power_of_two :: proc(
+	ctx: bac.Peep_Ctx,
+	x: Node_ID,
+	dt: bac.Node_Datatype,
+	op: Bin_Op,
+	op_ty: bac.Node_Datatype,
+	divisor: i64,
+) -> (
+	res: Node_ID,
+	ok: bool,
+) {
+	bits := i64(bac.DT_SIZE[op_ty] * 8)
+
+	#partial switch op {
+	case .U_Div, .U_Rem:
+		value := u64(uext(divisor, op_ty))
+		if value < 2 || value & (value - 1) != 0 do return
+		shift := i64(intrinsics.count_trailing_zeros(value))
+
+		#partial switch op {
+		case .U_Div:
+			sh := bac.add_c_int(ctx, "p2k", dt, shift)
+			return bac.add_bin_op(ctx, "p2dv", .U_Shr, dt, x, sh), true
+		case .U_Rem:
+			mk := bac.add_c_int(ctx, "p2m", dt, i64(value - 1))
+			return bac.add_bin_op(ctx, "p2rm", .And, dt, x, mk), true
+		}
+	case .Div, .Rem:
+		value := sext(divisor, op_ty)
+		// NOTE: the minimum has no positive magnitude, and -1/1 are left to the
+		// overflow handling and the neutral element rule
+		if value == -1 << u64(bits - 1) || -1 <= value && value <= 1 do return
+		magnitude := abs(value)
+		if !math.is_power_of_two(int(magnitude)) do return
+		shift := i64(intrinsics.count_trailing_zeros(magnitude))
+
+		//   d = +/-2^k
+		//   bias = (x >> (bits - 1)) >>> (bits - k)
+		//   y = x + bias
+		//
+		//   x /  2^k =  y >> k
+		//   x / -2^k = -(y >> k)
+		//   x % +/-2^k = x - (y & -2^k)
+		sh := bac.add_c_int(ctx, "p2b", dt, bits - 1)
+		sign := bac.add_bin_op(ctx, "p2sg", .Shr, dt, x, sh)
+		bac.worklist_add(ctx, ctx.worklist, sign)
+
+		sh = bac.add_c_int(ctx, "p2b", dt, bits - shift)
+		bias := bac.add_bin_op(ctx, "p2bs", .U_Shr, dt, sign, sh)
+		bac.worklist_add(ctx, ctx.worklist, bias)
+
+		biased := bac.add_bin_op(ctx, "p2ad", .Add, dt, x, bias)
+		bac.worklist_add(ctx, ctx.worklist, biased)
+
+		if op == .Div {
+			// x / d = ((x + bias) >> k) * sign(d)
+			sh := bac.add_c_int(ctx, "p2k", dt, shift)
+			quot := bac.add_bin_op(ctx, "p2qt", .Shr, dt, biased, sh)
+			if value > 0 do return quot, true
+
+			bac.worklist_add(ctx, ctx.worklist, quot)
+			return bac.add_un_op(ctx, "p2ng", .Neg, dt, quot), true
+		}
+
+		// x % d = x - (x / d) * d
+		//       = x - (((x + bias) >> k) << k)
+		//       = x - ((x + bias) & -2^k)
+		//
+		mk := bac.add_c_int(ctx, "p2m", dt, -magnitude)
+		rounded := bac.add_bin_op(ctx, "p2rd", .And, dt, biased, mk)
+		bac.worklist_add(ctx, ctx.worklist, rounded)
+		return bac.add_bin_op(ctx, "p2rm", .Sub, dt, x, rounded), true
+	}
+	return
+}
+
+// The answer depends on nodes below the root, so whatever it rejects
+// requeues the root once it changes.
+is_zero_or_one :: proc(
+	ctx: bac.Peep_Ctx,
+	id: Node_ID,
+	root: Node_ID,
+	depth := 3,
+) -> (
+	yes: bool,
+) {
+	defer if !yes do bac.peep_ctx_add_trigger(ctx, id, root)
+
+	node := expand_node(ctx, id)
+	if node.dt not_in bac.INT_DTS do return false
+	if .Eq <= node.itype && node.itype <= .U_Ge do return true
+
+	lat := get_lattice(ctx, id)
+	if lat.type == .Int && lat.min >= 0 && lat.max <= 1 do return true
+	if depth == 0 do return false
+
+	#partial switch node.itype {
+	case .CInt:
+		value := bac.get_extra(ctx, node, CInt).value
+		return value == 0 || value == 1
+	case .And:
+		one := bac.get_extra(ctx, node.inps[1], CInt)
+		if one != nil && one.value == 1 do return true
+		return(
+			is_zero_or_one(ctx, node.inps[0], root, depth - 1) ||
+			is_zero_or_one(ctx, node.inps[1], root, depth - 1) \
+		)
+	case .Or, .Xor:
+		return(
+			is_zero_or_one(ctx, node.inps[0], root, depth - 1) &&
+			is_zero_or_one(ctx, node.inps[1], root, depth - 1) \
+		)
+	case .Conv, .U_Conv:
+		return is_zero_or_one(ctx, node.inps[0], root, depth - 1)
+	}
+	return false
 }
 
 can_speculate_select_value :: proc(

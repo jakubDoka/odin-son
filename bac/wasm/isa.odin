@@ -270,6 +270,14 @@ when !SPEC_NOT_PRESENT {
 			.F32 = .F32_Load,
 			.F64 = .F64_Load,
 		},
+		.WASM_Read = #partial{
+			.I8 = .I32_Load8_U,
+			.I16 = .I32_Load16_U,
+			.I32 = .I32_Load,
+			.I64 = .I64_Load,
+			.F32 = .F32_Load,
+			.F64 = .F64_Load,
+		},
 		.Store = #partial{
 			.I8 = .I32_Store8,
 			.I16 = .I32_Store16,

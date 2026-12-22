@@ -27,6 +27,8 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 		0b100, // WASM_Shl
 		0b100, // WASM_Shr
 		0b100, // WASM_U_Shr
+		0b10000000000, // WASM_Read
+		0b10000000000, // WASM_Write
 		0b10000000000, // WASM_Atomic_Load
 		0b10000000000, // WASM_Atomic_Store
 		0b10000000000, // WASM_Atomic_Rmw
@@ -44,6 +46,8 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 		0, // WASM_Shl -> No_Extra
 		0, // WASM_Shr -> No_Extra
 		0, // WASM_U_Shr -> No_Extra
+		2, // WASM_Read -> Mem_Op
+		2, // WASM_Write -> Mem_Op
 		2, // WASM_Atomic_Load -> Mem_Op
 		2, // WASM_Atomic_Store -> Mem_Op
 		2, // WASM_Atomic_Rmw -> Mem_Op
@@ -61,6 +65,8 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 		{}, // WASM_Shl
 		{}, // WASM_Shr
 		{}, // WASM_U_Shr
+		{Class_Flag.Store}, // WASM_Read
+		{Class_Flag.Store}, // WASM_Write
 		{Class_Flag.Store}, // WASM_Atomic_Load
 		{Class_Flag.Store}, // WASM_Atomic_Store
 		{Class_Flag.Store}, // WASM_Atomic_Rmw
@@ -78,6 +84,8 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 		bac.No_Extra,
 		bac.No_Extra,
 		bac.No_Extra,
+		Mem_Op,
+		Mem_Op,
 		Mem_Op,
 		Mem_Op,
 		Mem_Op,
@@ -147,6 +155,8 @@ Node_Type :: enum u16 {
 	Set,
 	Store,
 	Load,
+	Read,
+	Write,
 	Atomic_Load,
 	Atomic_Store,
 	Atomic_Rmw,
@@ -178,6 +188,8 @@ Node_Type :: enum u16 {
 	WASM_Shl,
 	WASM_Shr,
 	WASM_U_Shr,
+	WASM_Read,
+	WASM_Write,
 	WASM_Atomic_Load,
 	WASM_Atomic_Store,
 	WASM_Atomic_Rmw,

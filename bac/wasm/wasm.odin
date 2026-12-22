@@ -93,6 +93,8 @@ when SPEC_NOT_PRESENT {
 		WASM_Shl,
 		WASM_Shr,
 		WASM_U_Shr,
+		WASM_Read,
+		WASM_Write,
 		WASM_Atomic_Load,
 		WASM_Atomic_Store,
 		WASM_Atomic_Rmw,
@@ -279,8 +281,9 @@ peep :: proc(
 				extra = &Mem_Op{source = node.dt, offset = i64(off)},
 			)
 		}
-	case .Atomic_Load ..= .Atomic_Cas:
-		op := bac.get_extra(ctx, node, bac.Atomic).op
+	case .Read ..= .Atomic_Cas:
+		op: bac.Atomic_Op
+		if kind >= .Atomic_Load do op = bac.get_extra(ctx, node, bac.Atomic).op
 		fmt.assertf(kind != .Atomic_Rmw || op != .Nand, "%v", node)
 
 		inps: [5]bac.Node_ID
@@ -298,7 +301,11 @@ peep :: proc(
 			u16(lowered),
 			node.dt,
 			inps[:len(node.inps)],
-			extra = &Mem_Op{offset = off > 0 ? i64(off) : 0, op = op},
+			extra = &Mem_Op {
+				source = node.dt,
+				offset = off > 0 ? i64(off) : 0,
+				op = op,
+			},
 		)
 	case .Neg:
 		if node.dt <= .I64 {
@@ -415,7 +422,7 @@ meta_of :: #force_inline proc(
 	     .Simd_Reduce_Add_Bisect,
 	     .Simd_Extract_Lsbs,
 	     .U_Mul_Hi,
-	     .Atomic_Load ..=
+	     .Read ..=
 	     .Atomic_Cas:
 		fmt.panicf("should not reach these: %v", node)
 	case .Poison ..=
@@ -454,7 +461,7 @@ meta_of :: #force_inline proc(
 	     .Select,
 	     .WASM_Load,
 	     .WASM_Store,
-	     .WASM_Atomic_Load ..=
+	     .WASM_Read ..=
 	     .WASM_Atomic_Cas,
 	     .Fence:
 		return {out = out}
@@ -540,7 +547,7 @@ pre_regalloc_hook :: proc(
 			}
 
 			#partial switch Node_Type(inode.rtype) {
-			case .WASM_Atomic_Load, .WASM_Atomic_Rmw, .WASM_Atomic_Cas:
+			case .WASM_Read, .WASM_Atomic_Load, .WASM_Atomic_Rmw, .WASM_Atomic_Cas:
 				used := false
 				for out in inode.outs do used ||= get_node(ctx, out.id).itype != .Mem
 				if !used {
@@ -619,14 +626,14 @@ pre_regalloc_hook :: proc(
 		     .Set_Local,
 		     .Tee_Local,
 		     .Stub,
-		     .Atomic_Load ..=
+		     .Read ..=
 		     .Atomic_Cas:
 			fmt.panicf("should not reach these: %v", node)
 		case .Poison ..= .Global, .Jump, .Drop, .Always, .Trap:
 			return {}
 		case .Fence:
 			return {is_mem = true}
-		case .WASM_Atomic_Load ..= .WASM_Atomic_Cas:
+		case .WASM_Read ..= .WASM_Atomic_Cas:
 			return {
 				def = true,
 				is_mem = true,
@@ -1075,7 +1082,7 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: bac.Node_ID, block_idx: int) {
 	     .Simd_Extract_Lsbs,
 	     .Neg,
 	     .U_Mul_Hi,
-	     .Atomic_Load ..=
+	     .Read ..=
 	     .Atomic_Cas:
 		fmt.panicf("Should not reach this: %v", node)
 	case .Poison ..= .Phi, .Stub:
@@ -1288,7 +1295,7 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: bac.Node_ID, block_idx: int) {
 			id     = id,
 		}
 		emit(ctx.code, {0, 0, 0, 0})
-	case .Store, .WASM_Store:
+	case .Store, .WASM_Store, .WASM_Write:
 		vl := get_node(ctx, node.inps[3])
 		if vl.dt == .V128 {
 			emit_op_fd(ctx.code, .V128_Store)
@@ -1297,7 +1304,7 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: bac.Node_ID, block_idx: int) {
 		}
 		emit_leb(ctx.code, 0)
 		emit_leb(ctx.code, u64(mem_op.offset))
-	case .Load, .WASM_Load:
+	case .Load, .WASM_Load, .WASM_Read:
 		base := bac.get_extra(ctx, node.inps[2], bac.Local)
 		extra_offset: i32
 		if base != nil {

@@ -232,6 +232,14 @@ unsafe extern "C" {
     ) -> Node_ID;
     pub fn bac_add_poison(r#prc: *mut Proc, r#name: String) -> Node_ID;
     pub fn bac_add_proc_addr(r#prc: *mut Proc, r#name: String, r#idx: u32) -> Node_ID;
+    pub fn bac_add_read(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#dt: Node_Datatype,
+        r#ctrl: Node_ID,
+        r#mem: Node_ID,
+        r#addr: Node_ID,
+    ) -> Node_ID;
     pub fn bac_add_region(r#prc: *mut Proc, r#name: String, r#inputs: Slice<Node_ID>) -> Node_ID;
     pub fn bac_add_ret(
         r#prc: *mut Proc,
@@ -284,6 +292,14 @@ unsafe extern "C" {
         r#oprnd: Node_ID,
         r#lane: Lane_Type,
     ) -> Node_ID;
+    pub fn bac_add_write(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#ctrl: Node_ID,
+        r#mem: Node_ID,
+        r#addr: Node_ID,
+        r#value: Node_ID,
+    ) -> Node_ID;
     pub fn bac_apply_peep(r#prc: *mut Proc, r#id: Node_ID) -> Node_ID;
     pub fn bac_buf_checkpoint(r#buf: *mut Codegen_Emit_Buf) -> Codegen_Emit_Buf_Checkpoint;
     pub fn bac_buf_output(
@@ -309,7 +325,6 @@ unsafe extern "C" {
     pub fn bac_lane_from_dt(r#ty: Node_Datatype, out0: *mut Lane_Type) -> bool;
     pub fn bac_pin(r#prc: *mut Proc, r#id: Node_ID);
     pub fn bac_schedule_peeps(r#prc: *mut Proc, r#schedule: *mut Schedule);
-    pub fn bac_set_global_thread_local(r#prc: *mut Proc, r#global: Node_ID, r#thread_local: bool);
     pub fn bac_set_input(
         r#prc: *mut Proc,
         r#id: Node_ID,
@@ -449,6 +464,15 @@ unsafe extern "C" {
         r#extra: Call,
         out0: *mut Node_ID,
     ) -> Node_ID;
+    pub fn bac_make_read(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#dt: Node_Datatype,
+        r#ctrl: Node_ID,
+        r#mem: Node_ID,
+        r#addr: Node_ID,
+        out0: *mut Node_ID,
+    ) -> Node_ID;
     pub fn bac_start_block(r#state: *mut ssa_Block_State);
     pub fn bac_start_else(r#prc: *mut Proc, r#then_scope: *mut Node_ID, r#state: *mut ssa_If_State);
     pub fn bac_start_if(
@@ -532,6 +556,8 @@ crate::abi_enum! {
         Set,
         Store,
         Load,
+        Read,
+        Write,
         Atomic_Load,
         Atomic_Store,
         Atomic_Rmw,
@@ -898,7 +924,7 @@ crate::abi_enum! {
     #[repr(u16)]
     #[abi(raw = Un_Op_Raw, counter = Un_Op_Counter, size = 2, align = 2)]
     pub enum Un_Op {
-        Neg = 65,
+        Neg = 67,
         Not,
         Cast,
         Conv,
@@ -1029,6 +1055,8 @@ crate::abi_enum! {
         Set,
         Store,
         Load,
+        Read,
+        Write,
         Atomic_Load,
         Atomic_Store,
         Atomic_Rmw,

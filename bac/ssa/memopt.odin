@@ -301,7 +301,7 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 					value = sub_node.inps[3]
 				}
 				fallthrough
-			case .Set, .Copy, .Atomic_Load ..= .Fence:
+			case .Set, .Copy, .Read ..= .Fence:
 				sub_node = expand_node(prc, sub_node.inps[1])
 			case .Phi:
 				value = ctx.cache[key]

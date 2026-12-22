@@ -171,7 +171,7 @@ main :: proc() {
 				pass_lane = true,
 			},
 			.WASM_Shl ..= .WASM_U_Shr = {no_ctor = true},
-			.WASM_Atomic_Load ..= .WASM_Atomic_Cas = {id = wasm.Mem_Op, no_ctor = true, flags = {.Store}},
+			.WASM_Read ..= .WASM_Atomic_Cas = {id = wasm.Mem_Op, no_ctor = true, flags = {.Store}},
 		}
 
 		meta.generate_spec(

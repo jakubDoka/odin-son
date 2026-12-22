@@ -1741,6 +1741,8 @@ Intrinsic :: enum int {
 	count_trailing_zeros,
 	count_ones,
 	fixed_point_mul,
+	volatile_load,
+	volatile_store,
 	atomic_thread_fence,
 	atomic_signal_fence,
 	atomic_load,
@@ -4149,6 +4151,40 @@ typecheck :: proc(
 					&ty,
 				) or_break match
 				ty = tmeta(ctx, sd.elem)
+				break match
+			case .volatile_load, .volatile_store:
+				is_store := callee.lit.intrinsic == .volatile_store
+				args := expect_args(
+					ctx,
+					node,
+					d.args,
+					1 + int(is_store),
+					&ty,
+				) or_break match
+				p := typecheck(ctx, {}, args[0])
+				ptr := unwrap_type(
+					ctx,
+					args[0],
+					p.type,
+					Pointer,
+					"expected a pointer, found %v",
+					&ty,
+				) or_break match
+				elem := ptr^
+
+				dt := type_to_dt(elem)
+				if (dt not_in bac.INT_DTS && dt not_in bac.FLOAT_DTS) ||
+				   is_wide(elem) {
+					ty = error(ctx, args[0], "TODO: volatile access of %v", elem)
+					break match
+				}
+
+				if is_store {
+					typecheck_as(ctx, elem, args[1])
+					ty = &VOID
+				} else {
+					ty = tmeta(ctx, elem)
+				}
 				break match
 			case .atomic_thread_fence ..= .atomic_compare_exchange_weak_explicit:
 				info := ATOMIC_INTRINSICS[callee.lit.intrinsic]

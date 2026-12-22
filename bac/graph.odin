@@ -184,6 +184,9 @@ when SPEC_NOT_PRESENT {
 		Set,
 		Store,
 		Load,
+		// volatile ops
+		Read,
+		Write,
 		// atomic ops
 		Atomic_Load,
 		Atomic_Store,

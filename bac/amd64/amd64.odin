@@ -760,7 +760,9 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 				{scale = u8(ascale), dis = displacement},
 			)
 		}
-	case .Load, .Atomic_Load:
+	// NOTE: a volatile access is the plain mov of a relaxed atomic, the atomic
+	// nodes keep it on the memory thread and out of the folded memory operands
+	case .Load, .Read, .Atomic_Load:
 		kind := node.itype == .Load ? Node_Type.AMD64_Load : .AMD64_Atomic_Load
 		load_inps := [4]Node_ID{node.inps[0], node.inps[1], base, index}
 		res := make_node(
@@ -773,13 +775,14 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 
 		bac.worklist_add(ctx, ctx.worklist, res)
 		return res
-	case .Store, .Atomic_Store:
+	case .Store, .Write, .Atomic_Store:
 		immediate: i32
 		inps := [5]Node_ID{node.inps[0], node.inps[1], base, node.inps[3], index}
 		count := 4
 		vl := get_node(ctx, node.inps[3])
 
 		kind := Node_Type.AMD64_Store
+		if node.itype == .Write do kind = .AMD64_Atomic_Store
 		if node.itype == .Atomic_Store {
 			kind = .AMD64_Atomic_Store
 
@@ -1300,7 +1303,7 @@ meta_of_raw :: proc(
 	     .Simd_Reduce_Add_Bisect,
 	     .Splat,
 	     .Simd_Extract_Lsbs,
-	     .Atomic_Load ..=
+	     .Read ..=
 	     .Atomic_Cas:
 		fmt.panicf("should not reach these: %v", node)
 	case .Poison ..= .Global:
@@ -1882,7 +1885,7 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: Node_ID, is_consecutive: bool) {
 	     .Simd_Reduce_Add_Bisect,
 	     .Splat,
 	     .Simd_Extract_Lsbs,
-	     .Atomic_Load ..=
+	     .Read ..=
 	     .Atomic_Cas:
 		fmt.panicf("Not reachable form here %v", node.node)
 	case .Poison ..= .Phi:

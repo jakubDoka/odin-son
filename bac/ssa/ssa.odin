@@ -223,9 +223,28 @@ add_store :: proc(
 	return bac.add_store(prc, name, ctrl, mem, addr, value)
 }
 
-// NOTE: unlike add_load/add_store the atomics keep the control even for always
-// valid pointers, the rmw expansion needs a place in the cfg to put the loop to,
-// bac.add_atomic_store and bac.add_fence produce the memory directly
+// NOTE: unlike add_load/add_store the volatile and atomic ops keep the control
+// even for always valid pointers, the rmw expansion needs a place in the cfg to
+// put the loop to and a volatile access must not be speculated,
+// bac.add_write, bac.add_atomic_store and bac.add_fence produce the memory
+// directly
+
+@(tag = "api")
+make_read :: proc(
+	prc: ^Proc,
+	name: string,
+	dt: bac.Node_Datatype,
+	ctrl: Node_ID,
+	mem: Node_ID,
+	addr: Node_ID,
+) -> (
+	value: Node_ID,
+	omem: Node_ID,
+) {
+	value = bac.add_read(prc, name, dt, ctrl, mem, addr)
+	omem = bac.add_mem(prc, name, value)
+	return
+}
 
 @(tag = "api")
 make_atomic_load :: proc(

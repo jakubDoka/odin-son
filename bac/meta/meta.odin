@@ -977,8 +977,14 @@ IDEAL_CLASSES := [bac.Node_Type]Class_Spec {
 		flags = {.Store},
 		api = true,
 	},
-	// NOTE: memory edges must come from .Mem typed nodes, so the atomics that
-	// produce a value pass the memory on through a Mem projection
+	// NOTE: memory edges must come from .Mem typed nodes, so the volatile and
+	// atomic ops that produce a value pass the memory on through a Mem projection
+	.Read = {args = {"ctrl", "mem", "addr"}, flags = {.Store}},
+	.Write = {
+		args = {"ctrl", "mem", "addr", "value"},
+		default_type = .Mem,
+		flags = {.Store},
+	},
 	.Atomic_Load = {
 		id = bac.Atomic,
 		args = {"ctrl", "mem", "addr"},

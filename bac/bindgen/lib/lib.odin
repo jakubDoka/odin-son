@@ -667,6 +667,21 @@ bac_add_proc_addr :: proc "c" (
 }
 
 @(export)
+bac_add_read :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+	dt: bac.Node_Datatype,
+	ctrl: bac.Node_ID,
+	mem: bac.Node_ID,
+	addr: bac.Node_ID,
+) -> (
+	bac.Node_ID,
+) {
+	context = {}
+	return bac.add_read(prc, name, dt, ctrl, mem, addr)
+}
+
+@(export)
 bac_add_region :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
@@ -824,6 +839,21 @@ bac_add_un_op :: proc "c" (
 ) {
 	context = {}
 	return bac.add_un_op(prc, name, type, dt, oprnd, lane)
+}
+
+@(export)
+bac_add_write :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+	ctrl: bac.Node_ID,
+	mem: bac.Node_ID,
+	addr: bac.Node_ID,
+	value: bac.Node_ID,
+) -> (
+	bac.Node_ID,
+) {
+	context = {}
+	return bac.add_write(prc, name, ctrl, mem, addr, value)
 }
 
 @(export)
@@ -1007,16 +1037,6 @@ bac_schedule_peeps :: proc "c" (
 ) {
 	context = {}
 	bac.schedule_peeps(prc, schedule)
-}
-
-@(export)
-bac_set_global_thread_local :: proc "c" (
-	prc: ^bac.Proc,
-	global: bac.Node_ID,
-	thread_local: bool,
-) {
-	context = {}
-	bac.set_global_thread_local(prc, global, thread_local)
 }
 
 @(export)
@@ -1382,6 +1402,24 @@ bac_make_call :: proc "c" (
 ) {
 	context = {}
 	binding_result_0, binding_result_1 := bac_ssa.make_call(prc, args, extra)
+	binding_out_0^ = binding_result_0
+	return binding_result_1
+}
+
+@(export)
+bac_make_read :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+	dt: bac.Node_Datatype,
+	ctrl: bac.Node_ID,
+	mem: bac.Node_ID,
+	addr: bac.Node_ID,
+	binding_out_0: ^bac.Node_ID,
+) -> (
+	bac.Node_ID,
+) {
+	context = {}
+	binding_result_0, binding_result_1 := bac_ssa.make_read(prc, name, dt, ctrl, mem, addr)
 	binding_out_0^ = binding_result_0
 	return binding_result_1
 }

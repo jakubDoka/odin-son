@@ -25560,6 +25560,524 @@ main :: proc() -> int {
 }
 `, main_())
 }
+@(test) volatile_load_and_store_of_every_width :: proc(t: ^testing.T) {
+
+
+
+@(static) g8: i8
+@(static) g16: u16
+@(static) g32: i32
+@(static) g64: u64
+@(static) gf32: f32
+@(static) gf64: f64
+
+main_ :: proc() -> int {
+	a8: u8
+	a16: i16
+	a32: u32
+	a64: i64
+	af32: f32
+	af64: f64
+	ab: bool
+
+	intrinsics.volatile_store(&a8, 0xa5)
+	intrinsics.volatile_store(&a16, -0x1234)
+	intrinsics.volatile_store(&a32, 0xdead_beef)
+	intrinsics.volatile_store(&a64, -0x0123_4567_89ab_cdef)
+	intrinsics.volatile_store(&af32, 1.5)
+	intrinsics.volatile_store(&af64, -2.25)
+	intrinsics.volatile_store(&ab, true)
+	intrinsics.volatile_store(&g8, -0x5a)
+	intrinsics.volatile_store(&g16, 0xbeef)
+	intrinsics.volatile_store(&g32, -0x7654_3210)
+	intrinsics.volatile_store(&g64, 0xfedc_ba98_7654_3210)
+	intrinsics.volatile_store(&gf32, 0.75)
+	intrinsics.volatile_store(&gf64, 1e10)
+
+	sum := i64(intrinsics.volatile_load(&a8))
+	sum += i64(intrinsics.volatile_load(&a16))
+	sum += i64(intrinsics.volatile_load(&a32))
+	sum ~= intrinsics.volatile_load(&a64)
+	sum += i64(intrinsics.volatile_load(&af32) * 4)
+	sum += i64(intrinsics.volatile_load(&af64) * 4)
+	if intrinsics.volatile_load(&ab) do sum += 0x100
+	sum += i64(intrinsics.volatile_load(&g8)) << 8
+	sum += i64(intrinsics.volatile_load(&g16)) << 4
+	sum += i64(intrinsics.volatile_load(&g32))
+	sum ~= i64(intrinsics.volatile_load(&g64))
+	sum += i64(intrinsics.volatile_load(&gf32) * 8)
+	sum += i64(intrinsics.volatile_load(&gf64) / 1e6)
+	return int(sum % 0xffff_fff1)
+}
+
+run_test(t, `volatile_load_and_store_of_every_width`, `
+package main
+
+@(static) g8: i8
+@(static) g16: u16
+@(static) g32: i32
+@(static) g64: u64
+@(static) gf32: f32
+@(static) gf64: f64
+
+main :: proc() -> int {
+	a8: u8
+	a16: i16
+	a32: u32
+	a64: i64
+	af32: f32
+	af64: f64
+	ab: bool
+
+	intrinsics.volatile_store(&a8, 0xa5)
+	intrinsics.volatile_store(&a16, -0x1234)
+	intrinsics.volatile_store(&a32, 0xdead_beef)
+	intrinsics.volatile_store(&a64, -0x0123_4567_89ab_cdef)
+	intrinsics.volatile_store(&af32, 1.5)
+	intrinsics.volatile_store(&af64, -2.25)
+	intrinsics.volatile_store(&ab, true)
+	intrinsics.volatile_store(&g8, -0x5a)
+	intrinsics.volatile_store(&g16, 0xbeef)
+	intrinsics.volatile_store(&g32, -0x7654_3210)
+	intrinsics.volatile_store(&g64, 0xfedc_ba98_7654_3210)
+	intrinsics.volatile_store(&gf32, 0.75)
+	intrinsics.volatile_store(&gf64, 1e10)
+
+	sum := i64(intrinsics.volatile_load(&a8))
+	sum += i64(intrinsics.volatile_load(&a16))
+	sum += i64(intrinsics.volatile_load(&a32))
+	sum ~= intrinsics.volatile_load(&a64)
+	sum += i64(intrinsics.volatile_load(&af32) * 4)
+	sum += i64(intrinsics.volatile_load(&af64) * 4)
+	if intrinsics.volatile_load(&ab) do sum += 0x100
+	sum += i64(intrinsics.volatile_load(&g8)) << 8
+	sum += i64(intrinsics.volatile_load(&g16)) << 4
+	sum += i64(intrinsics.volatile_load(&g32))
+	sum ~= i64(intrinsics.volatile_load(&g64))
+	sum += i64(intrinsics.volatile_load(&gf32) * 8)
+	sum += i64(intrinsics.volatile_load(&gf64) / 1e6)
+	return int(sum % 0xffff_fff1)
+}
+`, main_())
+}
+@(test) volatile_accesses_of_the_same_address_are_not_merged :: proc(t: ^testing.T) {
+
+
+
+@(static) port: u32
+@(static) wide: u64
+
+main_ :: proc() -> int {
+	intrinsics.volatile_store(&port, 1)
+	intrinsics.volatile_store(&port, 2)
+	intrinsics.volatile_store(&port, 3)
+	a := intrinsics.volatile_load(&port)
+	b := intrinsics.volatile_load(&port)
+	c := intrinsics.volatile_load(&port)
+
+	x: u16 = 7
+	intrinsics.volatile_store(&x, 8)
+	intrinsics.volatile_store(&x, 8)
+	d := intrinsics.volatile_load(&x)
+	e := intrinsics.volatile_load(&x)
+
+	intrinsics.volatile_store(&wide, 0x1111_2222_3333_4444)
+	_ = intrinsics.volatile_load(&wide)
+	intrinsics.volatile_store(&wide, 0x5555_6666_7777_8888)
+	f := intrinsics.volatile_load(&wide)
+	return int(a + b * 3 + c * 5) + int(d) * int(e) + int(f >> 48)
+}
+
+run_test(t, `volatile_accesses_of_the_same_address_are_not_merged`, `
+package main
+
+@(static) port: u32
+@(static) wide: u64
+
+main :: proc() -> int {
+	intrinsics.volatile_store(&port, 1)
+	intrinsics.volatile_store(&port, 2)
+	intrinsics.volatile_store(&port, 3)
+	a := intrinsics.volatile_load(&port)
+	b := intrinsics.volatile_load(&port)
+	c := intrinsics.volatile_load(&port)
+
+	x: u16 = 7
+	intrinsics.volatile_store(&x, 8)
+	intrinsics.volatile_store(&x, 8)
+	d := intrinsics.volatile_load(&x)
+	e := intrinsics.volatile_load(&x)
+
+	intrinsics.volatile_store(&wide, 0x1111_2222_3333_4444)
+	_ = intrinsics.volatile_load(&wide)
+	intrinsics.volatile_store(&wide, 0x5555_6666_7777_8888)
+	f := intrinsics.volatile_load(&wide)
+	return int(a + b * 3 + c * 5) + int(d) * int(e) + int(f >> 48)
+}
+`, main_())
+}
+@(test) volatile_ops_inside_bounded_loops :: proc(t: ^testing.T) {
+
+
+
+@(static) counter: int
+
+main_ :: proc() -> int {
+	buf: [16]u32
+	sum: u32
+	for i in 0 ..< len(buf) {
+		intrinsics.volatile_store(&buf[i], u32(i) * 3 + 1)
+		sum += intrinsics.volatile_load(&buf[i])
+	}
+
+	for _ in 0 ..< 10 {
+		intrinsics.volatile_store(&counter, intrinsics.volatile_load(&counter) + 2)
+	}
+
+	poll := 0
+	for i in 0 ..< 8 {
+		poll += int(intrinsics.volatile_load(&buf[3]))
+		if i == 5 do intrinsics.volatile_store(&buf[3], 100)
+	}
+
+	return int(sum) + counter * 0x100 + poll * 0x10000
+}
+
+run_test(t, `volatile_ops_inside_bounded_loops`, `
+package main
+
+@(static) counter: int
+
+main :: proc() -> int {
+	buf: [16]u32
+	sum: u32
+	for i in 0 ..< len(buf) {
+		intrinsics.volatile_store(&buf[i], u32(i) * 3 + 1)
+		sum += intrinsics.volatile_load(&buf[i])
+	}
+
+	for _ in 0 ..< 10 {
+		intrinsics.volatile_store(&counter, intrinsics.volatile_load(&counter) + 2)
+	}
+
+	poll := 0
+	for i in 0 ..< 8 {
+		poll += int(intrinsics.volatile_load(&buf[3]))
+		if i == 5 do intrinsics.volatile_store(&buf[3], 100)
+	}
+
+	return int(sum) + counter * 0x100 + poll * 0x10000
+}
+`, main_())
+}
+@(test) loop_stores_are_not_turned_into_memset_or_memcpy_around_volatile_ops :: proc(t: ^testing.T) {
+
+
+
+@(static) sink: i64
+
+main_ :: proc() -> int {
+	a: [17]u8
+	for i in 0 ..< len(a) do a[i] = u8(i + 1)
+	sum := 0
+	for i in 0 ..< 16 {
+		a[i] = 0
+		sum += int(intrinsics.volatile_load(&a[i + 1]))
+	}
+
+	b: [9]i64
+	for i in 0 ..< len(b) do b[i] = i64(i) * 0x10
+	for i in 0 ..< 8 {
+		b[i] = 0
+		intrinsics.volatile_store(&sink, intrinsics.volatile_load(&sink) + b[i + 1])
+	}
+
+	c: [9]u32
+	d: [9]u32
+	for i in 0 ..< len(d) do d[i] = u32(i) + 0x40
+	for i in 0 ..< 8 {
+		c[i] = d[i]
+		intrinsics.volatile_store(&d[i + 1], c[i] + 1)
+	}
+	return sum + int(sink) * 0x100 + int(c[7]) * 0x10000
+}
+
+run_test(t, `loop_stores_are_not_turned_into_memset_or_memcpy_around_volatile_ops`, `
+package main
+
+@(static) sink: i64
+
+main :: proc() -> int {
+	a: [17]u8
+	for i in 0 ..< len(a) do a[i] = u8(i + 1)
+	sum := 0
+	for i in 0 ..< 16 {
+		a[i] = 0
+		sum += int(intrinsics.volatile_load(&a[i + 1]))
+	}
+
+	b: [9]i64
+	for i in 0 ..< len(b) do b[i] = i64(i) * 0x10
+	for i in 0 ..< 8 {
+		b[i] = 0
+		intrinsics.volatile_store(&sink, intrinsics.volatile_load(&sink) + b[i + 1])
+	}
+
+	c: [9]u32
+	d: [9]u32
+	for i in 0 ..< len(d) do d[i] = u32(i) + 0x40
+	for i in 0 ..< 8 {
+		c[i] = d[i]
+		intrinsics.volatile_store(&d[i + 1], c[i] + 1)
+	}
+	return sum + int(sink) * 0x100 + int(c[7]) * 0x10000
+}
+`, main_())
+}
+@(test) volatile_ops_through_pointers_and_fields :: proc(t: ^testing.T) {
+
+
+
+Regs :: struct {
+	ctrl:   u8,
+	status: i16,
+	data:   u32,
+	addr:   uintptr,
+	scale:  f32,
+	acc:    f64,
+}
+
+Bank :: struct {
+	regs: [3]Regs,
+	tag:  i8,
+}
+
+poke :: proc(r: ^Regs, v: u32) {
+	intrinsics.volatile_store(&r.ctrl, u8(v))
+	intrinsics.volatile_store(&r.status, i16(v) - 0x100)
+	intrinsics.volatile_store(&r.data, v * 0x10001)
+	intrinsics.volatile_store(&r.addr, uintptr(v) << 32)
+	intrinsics.volatile_store(&r.scale, f32(v) * 0.5)
+	intrinsics.volatile_store(&r.acc, f64(v) + 0.25)
+}
+
+peek :: proc(r: ^Regs) -> u64 {
+	s := u64(intrinsics.volatile_load(&r.ctrl))
+	s += u64(i64(intrinsics.volatile_load(&r.status)))
+	s ~= u64(intrinsics.volatile_load(&r.data))
+	s += u64(intrinsics.volatile_load(&r.addr)) >> 16
+	s += u64(intrinsics.volatile_load(&r.scale) * 2)
+	s += u64(intrinsics.volatile_load(&r.acc) * 4)
+	return s
+}
+
+main_ :: proc() -> int {
+	bank: Bank
+	for i in 0 ..< len(bank.regs) {
+		poke(&bank.regs[i], u32(i) * 0x31 + 7)
+	}
+	intrinsics.volatile_store(&bank.tag, -3)
+
+	p := &bank.regs[1]
+	pp := &p
+	intrinsics.volatile_store(&pp^.data, 0xcafe)
+
+	total: u64
+	for i in 0 ..< len(bank.regs) do total += peek(&bank.regs[i])
+
+	s := bank.regs[:]
+	idx := len(s) - 1
+	intrinsics.volatile_store(&s[idx].ctrl, intrinsics.volatile_load(&s[0].ctrl) + 1)
+	total += u64(s[idx].ctrl)
+	total += u64(i64(intrinsics.volatile_load(&bank.tag)))
+
+	q := intrinsics.volatile_load(pp)
+	total += u64(intrinsics.volatile_load(&q.data))
+	return int(total % 0xffff_fff1)
+}
+
+run_test(t, `volatile_ops_through_pointers_and_fields`, `
+package main
+
+Regs :: struct {
+	ctrl:   u8,
+	status: i16,
+	data:   u32,
+	addr:   uintptr,
+	scale:  f32,
+	acc:    f64,
+}
+
+Bank :: struct {
+	regs: [3]Regs,
+	tag:  i8,
+}
+
+poke :: proc(r: ^Regs, v: u32) {
+	intrinsics.volatile_store(&r.ctrl, u8(v))
+	intrinsics.volatile_store(&r.status, i16(v) - 0x100)
+	intrinsics.volatile_store(&r.data, v * 0x10001)
+	intrinsics.volatile_store(&r.addr, uintptr(v) << 32)
+	intrinsics.volatile_store(&r.scale, f32(v) * 0.5)
+	intrinsics.volatile_store(&r.acc, f64(v) + 0.25)
+}
+
+peek :: proc(r: ^Regs) -> u64 {
+	s := u64(intrinsics.volatile_load(&r.ctrl))
+	s += u64(i64(intrinsics.volatile_load(&r.status)))
+	s ~= u64(intrinsics.volatile_load(&r.data))
+	s += u64(intrinsics.volatile_load(&r.addr)) >> 16
+	s += u64(intrinsics.volatile_load(&r.scale) * 2)
+	s += u64(intrinsics.volatile_load(&r.acc) * 4)
+	return s
+}
+
+main :: proc() -> int {
+	bank: Bank
+	for i in 0 ..< len(bank.regs) {
+		poke(&bank.regs[i], u32(i) * 0x31 + 7)
+	}
+	intrinsics.volatile_store(&bank.tag, -3)
+
+	p := &bank.regs[1]
+	pp := &p
+	intrinsics.volatile_store(&pp^.data, 0xcafe)
+
+	total: u64
+	for i in 0 ..< len(bank.regs) do total += peek(&bank.regs[i])
+
+	s := bank.regs[:]
+	idx := len(s) - 1
+	intrinsics.volatile_store(&s[idx].ctrl, intrinsics.volatile_load(&s[0].ctrl) + 1)
+	total += u64(s[idx].ctrl)
+	total += u64(i64(intrinsics.volatile_load(&bank.tag)))
+
+	q := intrinsics.volatile_load(pp)
+	total += u64(intrinsics.volatile_load(&q.data))
+	return int(total % 0xffff_fff1)
+}
+`, main_())
+}
+@(test) volatile_ops_mixed_with_plain_loads_and_stores :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	x: int = 1
+	intrinsics.volatile_store(&x, 2)
+	a := x
+
+	x = 7
+	b := intrinsics.volatile_load(&x)
+
+	x = 10
+	c := intrinsics.volatile_load(&x)
+	x = 11
+	d := x
+
+	arr: [4]u16
+	arr[1] = 0x10
+	intrinsics.volatile_store(&arr[1], 0x20)
+	arr[2] = arr[1] + 1
+	intrinsics.volatile_store(&arr[3], arr[2])
+	arr[1] = 5
+	e := intrinsics.volatile_load(&arr[3]) + intrinsics.volatile_load(&arr[1])
+
+	y: u32 = 0xff
+	p := &y
+	p^ = 0x100
+	intrinsics.volatile_store(p, p^ + 1)
+	p^ += 1
+	f := intrinsics.volatile_load(&y)
+	return a + b * 0x10 + c * 0x100 + d * 0x1000 + int(e) * 0x10000 + int(f) * 0x1000000
+}
+
+run_test(t, `volatile_ops_mixed_with_plain_loads_and_stores`, `
+package main
+
+main :: proc() -> int {
+	x: int = 1
+	intrinsics.volatile_store(&x, 2)
+	a := x
+
+	x = 7
+	b := intrinsics.volatile_load(&x)
+
+	x = 10
+	c := intrinsics.volatile_load(&x)
+	x = 11
+	d := x
+
+	arr: [4]u16
+	arr[1] = 0x10
+	intrinsics.volatile_store(&arr[1], 0x20)
+	arr[2] = arr[1] + 1
+	intrinsics.volatile_store(&arr[3], arr[2])
+	arr[1] = 5
+	e := intrinsics.volatile_load(&arr[3]) + intrinsics.volatile_load(&arr[1])
+
+	y: u32 = 0xff
+	p := &y
+	p^ = 0x100
+	intrinsics.volatile_store(p, p^ + 1)
+	p^ += 1
+	f := intrinsics.volatile_load(&y)
+	return a + b * 0x10 + c * 0x100 + d * 0x1000 + int(e) * 0x10000 + int(f) * 0x1000000
+}
+`, main_())
+}
+@(test) conditional_volatile_ops_are_not_speculated :: proc(t: ^testing.T) {
+
+
+
+@(static) hits: int
+
+touch :: proc(p: ^int, enabled: bool) -> int {
+	if enabled {
+		return intrinsics.volatile_load(p)
+	}
+	return -1
+}
+
+main_ :: proc() -> int {
+	x := 41
+	sum := touch(&x, true)
+	sum += touch(nil, false)
+	q: ^int
+	if sum > 100 do q = &x
+	for i in 0 ..< 4 {
+		if q != nil do intrinsics.volatile_store(q, i)
+		if i % 2 == 0 do intrinsics.volatile_store(&hits, intrinsics.volatile_load(&hits) + 1)
+	}
+	return sum + hits * 0x100 + x * 0x10000
+}
+
+run_test(t, `conditional_volatile_ops_are_not_speculated`, `
+package main
+
+@(static) hits: int
+
+touch :: proc(p: ^int, enabled: bool) -> int {
+	if enabled {
+		return intrinsics.volatile_load(p)
+	}
+	return -1
+}
+
+main :: proc() -> int {
+	x := 41
+	sum := touch(&x, true)
+	sum += touch(nil, false)
+	q: ^int
+	if sum > 100 do q = &x
+	for i in 0 ..< 4 {
+		if q != nil do intrinsics.volatile_store(q, i)
+		if i % 2 == 0 do intrinsics.volatile_store(&hits, intrinsics.volatile_load(&hits) + 1)
+	}
+	return sum + hits * 0x100 + x * 0x10000
+}
+`, main_())
+}
 @(test) fuzz_0092546c2ab7b49f :: proc(t: ^testing.T) {
 run_test(t, "fuzz_0092546c2ab7b49f", string(#load("../fuzz/crashes/0092546c2ab7b49f.odin")), 0,
 				diff = false, no_run = true)
@@ -27565,6 +28083,13 @@ NAMES := []string{
 `atomic_ops_on_signed_narrow_fields_at_offsets`,
 `thread_local_scalars_load_store_and_address`,
 `thread_local_struct_through_pointers_inside_loops`,
+`volatile_load_and_store_of_every_width`,
+`volatile_accesses_of_the_same_address_are_not_merged`,
+`volatile_ops_inside_bounded_loops`,
+`loop_stores_are_not_turned_into_memset_or_memcpy_around_volatile_ops`,
+`volatile_ops_through_pointers_and_fields`,
+`volatile_ops_mixed_with_plain_loads_and_stores`,
+`conditional_volatile_ops_are_not_speculated`,
 `fuzz_0092546c2ab7b49f`,
 `fuzz_00f1be4a1ea4c499`,
 `fuzz_0203aad88c140351`,
@@ -40308,6 +40833,258 @@ main :: proc() -> int {
 	return int(total % 0xffff)
 }
 `,
+`
+package main
+
+@(static) g8: i8
+@(static) g16: u16
+@(static) g32: i32
+@(static) g64: u64
+@(static) gf32: f32
+@(static) gf64: f64
+
+main :: proc() -> int {
+	a8: u8
+	a16: i16
+	a32: u32
+	a64: i64
+	af32: f32
+	af64: f64
+	ab: bool
+
+	intrinsics.volatile_store(&a8, 0xa5)
+	intrinsics.volatile_store(&a16, -0x1234)
+	intrinsics.volatile_store(&a32, 0xdead_beef)
+	intrinsics.volatile_store(&a64, -0x0123_4567_89ab_cdef)
+	intrinsics.volatile_store(&af32, 1.5)
+	intrinsics.volatile_store(&af64, -2.25)
+	intrinsics.volatile_store(&ab, true)
+	intrinsics.volatile_store(&g8, -0x5a)
+	intrinsics.volatile_store(&g16, 0xbeef)
+	intrinsics.volatile_store(&g32, -0x7654_3210)
+	intrinsics.volatile_store(&g64, 0xfedc_ba98_7654_3210)
+	intrinsics.volatile_store(&gf32, 0.75)
+	intrinsics.volatile_store(&gf64, 1e10)
+
+	sum := i64(intrinsics.volatile_load(&a8))
+	sum += i64(intrinsics.volatile_load(&a16))
+	sum += i64(intrinsics.volatile_load(&a32))
+	sum ~= intrinsics.volatile_load(&a64)
+	sum += i64(intrinsics.volatile_load(&af32) * 4)
+	sum += i64(intrinsics.volatile_load(&af64) * 4)
+	if intrinsics.volatile_load(&ab) do sum += 0x100
+	sum += i64(intrinsics.volatile_load(&g8)) << 8
+	sum += i64(intrinsics.volatile_load(&g16)) << 4
+	sum += i64(intrinsics.volatile_load(&g32))
+	sum ~= i64(intrinsics.volatile_load(&g64))
+	sum += i64(intrinsics.volatile_load(&gf32) * 8)
+	sum += i64(intrinsics.volatile_load(&gf64) / 1e6)
+	return int(sum % 0xffff_fff1)
+}
+`,
+`
+package main
+
+@(static) port: u32
+@(static) wide: u64
+
+main :: proc() -> int {
+	intrinsics.volatile_store(&port, 1)
+	intrinsics.volatile_store(&port, 2)
+	intrinsics.volatile_store(&port, 3)
+	a := intrinsics.volatile_load(&port)
+	b := intrinsics.volatile_load(&port)
+	c := intrinsics.volatile_load(&port)
+
+	x: u16 = 7
+	intrinsics.volatile_store(&x, 8)
+	intrinsics.volatile_store(&x, 8)
+	d := intrinsics.volatile_load(&x)
+	e := intrinsics.volatile_load(&x)
+
+	intrinsics.volatile_store(&wide, 0x1111_2222_3333_4444)
+	_ = intrinsics.volatile_load(&wide)
+	intrinsics.volatile_store(&wide, 0x5555_6666_7777_8888)
+	f := intrinsics.volatile_load(&wide)
+	return int(a + b * 3 + c * 5) + int(d) * int(e) + int(f >> 48)
+}
+`,
+`
+package main
+
+@(static) counter: int
+
+main :: proc() -> int {
+	buf: [16]u32
+	sum: u32
+	for i in 0 ..< len(buf) {
+		intrinsics.volatile_store(&buf[i], u32(i) * 3 + 1)
+		sum += intrinsics.volatile_load(&buf[i])
+	}
+
+	for _ in 0 ..< 10 {
+		intrinsics.volatile_store(&counter, intrinsics.volatile_load(&counter) + 2)
+	}
+
+	poll := 0
+	for i in 0 ..< 8 {
+		poll += int(intrinsics.volatile_load(&buf[3]))
+		if i == 5 do intrinsics.volatile_store(&buf[3], 100)
+	}
+
+	return int(sum) + counter * 0x100 + poll * 0x10000
+}
+`,
+`
+package main
+
+@(static) sink: i64
+
+main :: proc() -> int {
+	a: [17]u8
+	for i in 0 ..< len(a) do a[i] = u8(i + 1)
+	sum := 0
+	for i in 0 ..< 16 {
+		a[i] = 0
+		sum += int(intrinsics.volatile_load(&a[i + 1]))
+	}
+
+	b: [9]i64
+	for i in 0 ..< len(b) do b[i] = i64(i) * 0x10
+	for i in 0 ..< 8 {
+		b[i] = 0
+		intrinsics.volatile_store(&sink, intrinsics.volatile_load(&sink) + b[i + 1])
+	}
+
+	c: [9]u32
+	d: [9]u32
+	for i in 0 ..< len(d) do d[i] = u32(i) + 0x40
+	for i in 0 ..< 8 {
+		c[i] = d[i]
+		intrinsics.volatile_store(&d[i + 1], c[i] + 1)
+	}
+	return sum + int(sink) * 0x100 + int(c[7]) * 0x10000
+}
+`,
+`
+package main
+
+Regs :: struct {
+	ctrl:   u8,
+	status: i16,
+	data:   u32,
+	addr:   uintptr,
+	scale:  f32,
+	acc:    f64,
+}
+
+Bank :: struct {
+	regs: [3]Regs,
+	tag:  i8,
+}
+
+poke :: proc(r: ^Regs, v: u32) {
+	intrinsics.volatile_store(&r.ctrl, u8(v))
+	intrinsics.volatile_store(&r.status, i16(v) - 0x100)
+	intrinsics.volatile_store(&r.data, v * 0x10001)
+	intrinsics.volatile_store(&r.addr, uintptr(v) << 32)
+	intrinsics.volatile_store(&r.scale, f32(v) * 0.5)
+	intrinsics.volatile_store(&r.acc, f64(v) + 0.25)
+}
+
+peek :: proc(r: ^Regs) -> u64 {
+	s := u64(intrinsics.volatile_load(&r.ctrl))
+	s += u64(i64(intrinsics.volatile_load(&r.status)))
+	s ~= u64(intrinsics.volatile_load(&r.data))
+	s += u64(intrinsics.volatile_load(&r.addr)) >> 16
+	s += u64(intrinsics.volatile_load(&r.scale) * 2)
+	s += u64(intrinsics.volatile_load(&r.acc) * 4)
+	return s
+}
+
+main :: proc() -> int {
+	bank: Bank
+	for i in 0 ..< len(bank.regs) {
+		poke(&bank.regs[i], u32(i) * 0x31 + 7)
+	}
+	intrinsics.volatile_store(&bank.tag, -3)
+
+	p := &bank.regs[1]
+	pp := &p
+	intrinsics.volatile_store(&pp^.data, 0xcafe)
+
+	total: u64
+	for i in 0 ..< len(bank.regs) do total += peek(&bank.regs[i])
+
+	s := bank.regs[:]
+	idx := len(s) - 1
+	intrinsics.volatile_store(&s[idx].ctrl, intrinsics.volatile_load(&s[0].ctrl) + 1)
+	total += u64(s[idx].ctrl)
+	total += u64(i64(intrinsics.volatile_load(&bank.tag)))
+
+	q := intrinsics.volatile_load(pp)
+	total += u64(intrinsics.volatile_load(&q.data))
+	return int(total % 0xffff_fff1)
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	x: int = 1
+	intrinsics.volatile_store(&x, 2)
+	a := x
+
+	x = 7
+	b := intrinsics.volatile_load(&x)
+
+	x = 10
+	c := intrinsics.volatile_load(&x)
+	x = 11
+	d := x
+
+	arr: [4]u16
+	arr[1] = 0x10
+	intrinsics.volatile_store(&arr[1], 0x20)
+	arr[2] = arr[1] + 1
+	intrinsics.volatile_store(&arr[3], arr[2])
+	arr[1] = 5
+	e := intrinsics.volatile_load(&arr[3]) + intrinsics.volatile_load(&arr[1])
+
+	y: u32 = 0xff
+	p := &y
+	p^ = 0x100
+	intrinsics.volatile_store(p, p^ + 1)
+	p^ += 1
+	f := intrinsics.volatile_load(&y)
+	return a + b * 0x10 + c * 0x100 + d * 0x1000 + int(e) * 0x10000 + int(f) * 0x1000000
+}
+`,
+`
+package main
+
+@(static) hits: int
+
+touch :: proc(p: ^int, enabled: bool) -> int {
+	if enabled {
+		return intrinsics.volatile_load(p)
+	}
+	return -1
+}
+
+main :: proc() -> int {
+	x := 41
+	sum := touch(&x, true)
+	sum += touch(nil, false)
+	q: ^int
+	if sum > 100 do q = &x
+	for i in 0 ..< 4 {
+		if q != nil do intrinsics.volatile_store(q, i)
+		if i % 2 == 0 do intrinsics.volatile_store(&hits, intrinsics.volatile_load(&hits) + 1)
+	}
+	return sum + hits * 0x100 + x * 0x10000
+}
+`,
 `#load("../fuzz/crashes/0092546c2ab7b49f.odin")`,
 `#load("../fuzz/crashes/00f1be4a1ea4c499.odin")`,
 `#load("../fuzz/crashes/0203aad88c140351.odin")`,
@@ -40710,6 +41487,13 @@ main :: proc() -> int {
 `#load("../fuzz/crashes/regalloc_ioob.odin")`,
 }
 IS_FUZZ := []bool{
+false,
+false,
+false,
+false,
+false,
+false,
+false,
 false,
 false,
 false,

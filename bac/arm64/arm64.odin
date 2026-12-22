@@ -470,7 +470,7 @@ meta_of :: #force_inline proc(
 		return {out = bac.ret_mask(prc, ra, node)}
 	case .Param:
 		return {out = bac.param_mask(prc, ra, node)}
-	case .Store:
+	case .Store, .Write:
 		vl := get_node(prc, node.inps[3])
 		vkind := ra.datatype_to_reg_kind[vl.dt]
 		return {
@@ -478,7 +478,7 @@ meta_of :: #force_inline proc(
 			input_start = 2,
 			masks = dup({GPA_MASK_IDX, masks[vkind][0]}),
 		}
-	case .Load, .Atomic_Load:
+	case .Load, .Read, .Atomic_Load:
 		return {out = out, input_start = 2, masks = GPA_MASKS[:1]}
 	}
 }
@@ -988,7 +988,7 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: bac.Node_ID, is_consecutive: bool) {
 			u32(rn.index) << 5 |
 			u32(rd.index),
 		)
-	case .Store:
+	case .Store, .Write:
 		vl := get_node(ctx, node.inps[3])
 
 		// str rvl, [rinp2, $imm12]
@@ -1009,7 +1009,7 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: bac.Node_ID, is_consecutive: bool) {
 			ctx.code,
 			imm12_instr(op, reg_of(ctx, node.inps[3]), reg_of(ctx, node.inps[2]), 0),
 		)
-	case .Load:
+	case .Load, .Read:
 		// ldr rinstr, [rinp2, $imm12]
 
 		// TODO: this can be simplified

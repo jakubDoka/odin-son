@@ -528,6 +528,14 @@ loopopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 
 			req_sched := find_req_sched(ctx, &bb)
 
+			// NOTE: the idiom moves the stores in front of the loop, which the
+			// volatile and atomic ops in the loop would observe
+			ordered := false
+			for instr in bb.instrs {
+				itype := get_node(ctx, instr).itype
+				ordered ||= .Read <= itype && itype <= .Fence
+			}
+
 			for store in stores {
 				snode := expand_node(ctx, store.node)
 				vl := expand_node(ctx, snode.inps[3])
@@ -546,6 +554,7 @@ loopopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 				stride := ind.stride_vl * store.stride
 
 				continuous: if bac.DT_SIZE[vl.dt] == int(stride) &&
+				   !ordered &&
 				   effective_op == .Lt &&
 				   ind.bound != 0 {
 
@@ -804,6 +813,8 @@ loopopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 			.Copy,
 			.Set,
 			.Store,
+			.Read,
+			.Write,
 			.Atomic_Load,
 			.Atomic_Store,
 			.Atomic_Rmw,

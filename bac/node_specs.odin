@@ -1,5 +1,5 @@
 package bac
-// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta/meta.odin(1075:2)
+// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta/meta.odin(1081:2)
 
 INHERITANCE_TABLE :: []u16{		0b1, // Nil
 		0b1, // Entry
@@ -61,6 +61,8 @@ INHERITANCE_TABLE :: []u16{		0b1, // Nil
 		0b100, // Set
 		0b100, // Store
 		0b100, // Load
+		0b100, // Read
+		0b100, // Write
 		0b1000000000, // Atomic_Load
 		0b1000000000, // Atomic_Store
 		0b1000000000, // Atomic_Rmw
@@ -142,6 +144,8 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		0, // Set -> No_Extra
 		0, // Store -> No_Extra
 		0, // Load -> No_Extra
+		0, // Read -> No_Extra
+		0, // Write -> No_Extra
 		1, // Atomic_Load -> Atomic
 		1, // Atomic_Store -> Atomic
 		1, // Atomic_Rmw -> Atomic
@@ -224,6 +228,8 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		{Class_Flag.Store}, // Set
 		{Class_Flag.Store}, // Store
 		{Class_Flag.Interned, Class_Flag.Load}, // Load
+		{Class_Flag.Store}, // Read
+		{Class_Flag.Store}, // Write
 		{Class_Flag.Store}, // Atomic_Load
 		{Class_Flag.Store}, // Atomic_Store
 		{Class_Flag.Store}, // Atomic_Rmw
@@ -302,6 +308,8 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		No_Extra,
 		No_Extra,
 		Tup,
+		No_Extra,
+		No_Extra,
 		No_Extra,
 		No_Extra,
 		No_Extra,
@@ -427,6 +435,8 @@ Node_Type :: enum u16 {
 	Set,
 	Store,
 	Load,
+	Read,
+	Write,
 	Atomic_Load,
 	Atomic_Store,
 	Atomic_Rmw,
@@ -593,6 +603,12 @@ add_store :: #force_inline proc(prc: ^Proc, name: string, ctrl: Node_ID, mem: No
 }
 add_load :: #force_inline proc(prc: ^Proc, name: string, dt: Node_Datatype, ctrl: Node_ID, mem: Node_ID, addr: Node_ID) -> (_id: Node_ID) {
 	return add_raw(prc, name, u16(Node_Type.Load), dt, {ctrl, mem, addr})
+}
+add_read :: #force_inline proc(prc: ^Proc, name: string, dt: Node_Datatype, ctrl: Node_ID, mem: Node_ID, addr: Node_ID) -> (_id: Node_ID) {
+	return add_raw(prc, name, u16(Node_Type.Read), dt, {ctrl, mem, addr})
+}
+add_write :: #force_inline proc(prc: ^Proc, name: string, ctrl: Node_ID, mem: Node_ID, addr: Node_ID, value: Node_ID) -> (_id: Node_ID) {
+	return add_raw(prc, name, u16(Node_Type.Write), .Mem, {ctrl, mem, addr, value})
 }
 add_atomic_load :: #force_inline proc(prc: ^Proc, name: string, dt: Node_Datatype, ctrl: Node_ID, mem: Node_ID, addr: Node_ID, order: Memory_Order) -> (_id: Node_ID) {
 	return add_raw(prc, name, u16(Node_Type.Atomic_Load), dt, {ctrl, mem, addr}, extra = &Atomic{

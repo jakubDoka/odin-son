@@ -2636,6 +2636,32 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 				)
 				res = bac.add_bin_op(ctx, "fpm", .Or, dt, high, low)
 				break match
+			case .volatile_load, .volatile_store:
+				operands: [2]Node_ID
+				for &operand, i in operands[:len(d.args)] {
+					operand = emit_rvalue(ctx, {}, d.args[i])
+					bac.pin(ctx, operand)
+				}
+				defer for operand in operands[:len(d.args)] {
+					bac.unpin(ctx, operand)
+				}
+
+				ctrl, mem := ctx_ctrl(ctx), ctx_mem(ctx)
+				if base_meta.lit.intrinsic == .volatile_load {
+					dt := type_to_dt(get_node_type(node))
+					res, mem = ssa.make_read(ctx, "vload", dt, ctrl, mem, operands[0])
+				} else {
+					mem = bac.add_write(
+						ctx,
+						"vstore",
+						ctrl,
+						mem,
+						operands[0],
+						operands[1],
+					)
+				}
+				ctx_set_mem(ctx, mem)
+				break match
 			case .atomic_thread_fence ..= .atomic_compare_exchange_weak_explicit:
 				res, _ = emit_atomic(ctx, d)
 				break match

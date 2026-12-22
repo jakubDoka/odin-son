@@ -295,6 +295,27 @@ impl Proc<'_> {
         let result = NodeId(result);
         result
     }
+    pub unsafe fn r#add_read(
+        &self,
+        r#name: &str,
+        r#dt: Datatype,
+        r#ctrl: NodeId,
+        r#mem: NodeId,
+        r#addr: NodeId,
+    ) -> NodeId {
+        let result = unsafe {
+            sys::bac_add_read(
+                self.raw_ptr(),
+                r#name.into(),
+                r#dt,
+                r#ctrl.0,
+                r#mem.0,
+                r#addr.0,
+            )
+        };
+        let result = NodeId(result);
+        result
+    }
     pub unsafe fn r#add_region(&self, r#name: &str, r#inputs: &[NodeId]) -> NodeId {
         let result = unsafe {
             sys::bac_add_region(
@@ -446,6 +467,27 @@ impl Proc<'_> {
         let result = NodeId(result);
         result
     }
+    pub unsafe fn r#add_write(
+        &self,
+        r#name: &str,
+        r#ctrl: NodeId,
+        r#mem: NodeId,
+        r#addr: NodeId,
+        r#value: NodeId,
+    ) -> NodeId {
+        let result = unsafe {
+            sys::bac_add_write(
+                self.raw_ptr(),
+                r#name.into(),
+                r#ctrl.0,
+                r#mem.0,
+                r#addr.0,
+                r#value.0,
+            )
+        };
+        let result = NodeId(result);
+        result
+    }
     pub unsafe fn r#apply_peep(&self, r#id: NodeId) -> NodeId {
         let result = unsafe { sys::bac_apply_peep(self.raw_ptr(), r#id.0) };
         let result = NodeId(result);
@@ -481,11 +523,6 @@ impl Proc<'_> {
     }
     pub unsafe fn r#pin(&self, r#id: NodeId) {
         let result = unsafe { sys::bac_pin(self.raw_ptr(), r#id.0) };
-        result
-    }
-    pub unsafe fn r#set_global_thread_local(&self, r#global: NodeId, r#thread_local: bool) {
-        let result =
-            unsafe { sys::bac_set_global_thread_local(self.raw_ptr(), r#global.0, r#thread_local) };
         result
     }
     pub unsafe fn r#set_input(
@@ -700,6 +737,29 @@ impl Proc<'_> {
                 self.raw_ptr(),
                 sys::Slice::from(r#args).cast(),
                 r#extra.0,
+                &mut out0,
+            )
+        };
+        let result = (NodeId(out0), NodeId(result));
+        result
+    }
+    pub unsafe fn r#make_read(
+        &self,
+        r#name: &str,
+        r#dt: Datatype,
+        r#ctrl: NodeId,
+        r#mem: NodeId,
+        r#addr: NodeId,
+    ) -> (NodeId, NodeId) {
+        let mut out0 = Default::default();
+        let result = unsafe {
+            sys::bac_make_read(
+                self.raw_ptr(),
+                r#name.into(),
+                r#dt,
+                r#ctrl.0,
+                r#mem.0,
+                r#addr.0,
                 &mut out0,
             )
         };
@@ -1002,6 +1062,21 @@ impl Builder<'_> {
         let result = unsafe { self.proc.get_node(result) };
         result
     }
+    pub fn r#add_read(
+        &self,
+        r#name: &'static str,
+        r#dt: Datatype,
+        r#ctrl: &Node,
+        r#mem: &Node,
+        r#addr: &Node,
+    ) -> &Node {
+        let r#ctrl = self.check(r#ctrl);
+        let r#mem = self.check(r#mem);
+        let r#addr = self.check(r#addr);
+        let result = unsafe { self.proc.r#add_read(r#name, r#dt, r#ctrl, r#mem, r#addr) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
     pub fn r#add_region(&self, r#name: &'static str, r#inputs: &[&Node]) -> &Node {
         self.proc.with_node_ids(r#inputs, |r#inputs| {
             let result = unsafe { self.proc.r#add_region(r#name, r#inputs) };
@@ -1130,6 +1205,25 @@ impl Builder<'_> {
         let result = unsafe { self.proc.get_node(result) };
         result
     }
+    pub fn r#add_write(
+        &self,
+        r#name: &'static str,
+        r#ctrl: &Node,
+        r#mem: &Node,
+        r#addr: &Node,
+        r#value: &Node,
+    ) -> &Node {
+        let r#ctrl = self.check(r#ctrl);
+        let r#mem = self.check(r#mem);
+        let r#addr = self.check(r#addr);
+        let r#value = self.check(r#value);
+        let result = unsafe {
+            self.proc
+                .r#add_write(r#name, r#ctrl, r#mem, r#addr, r#value)
+        };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
     pub fn r#apply_peep(&self, r#id: &Node) -> &Node {
         let r#id = self.check(r#id);
         let result = unsafe { self.proc.r#apply_peep(r#id) };
@@ -1166,14 +1260,6 @@ impl Builder<'_> {
     pub fn r#pin(&self, r#id: &Node) {
         let r#id = self.check(r#id);
         let result = unsafe { self.proc.r#pin(r#id) };
-        result
-    }
-    pub fn r#set_global_thread_local(&self, r#global: &Node, r#thread_local: bool) {
-        let r#global = self.check(r#global);
-        let result = unsafe {
-            self.proc
-                .r#set_global_thread_local(r#global, r#thread_local)
-        };
         result
     }
     pub fn r#set_input(
@@ -1339,6 +1425,23 @@ impl Builder<'_> {
             });
             result
         })
+    }
+    pub fn r#make_read(
+        &self,
+        r#name: &'static str,
+        r#dt: Datatype,
+        r#ctrl: &Node,
+        r#mem: &Node,
+        r#addr: &Node,
+    ) -> (&Node, &Node) {
+        let r#ctrl = self.check(r#ctrl);
+        let r#mem = self.check(r#mem);
+        let r#addr = self.check(r#addr);
+        let result = unsafe { self.proc.r#make_read(r#name, r#dt, r#ctrl, r#mem, r#addr) };
+        let result = (unsafe { self.proc.get_node(result.0) }, unsafe {
+            self.proc.get_node(result.1)
+        });
+        result
     }
 }
 impl<'p, 'a> IfState<'p, 'a> {

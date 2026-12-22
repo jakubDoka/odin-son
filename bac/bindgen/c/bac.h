@@ -412,26 +412,28 @@ enum {
 	bac_Node_Type_Set = 57,
 	bac_Node_Type_Store = 58,
 	bac_Node_Type_Load = 59,
-	bac_Node_Type_Atomic_Load = 60,
-	bac_Node_Type_Atomic_Store = 61,
-	bac_Node_Type_Atomic_Rmw = 62,
-	bac_Node_Type_Atomic_Cas = 63,
-	bac_Node_Type_Fence = 64,
-	bac_Node_Type_Neg = 65,
-	bac_Node_Type_Not = 66,
-	bac_Node_Type_Cast = 67,
-	bac_Node_Type_Conv = 68,
-	bac_Node_Type_U_Conv = 69,
-	bac_Node_Type_Splat = 70,
-	bac_Node_Type_Ctz = 71,
-	bac_Node_Type_Popcnt = 72,
-	bac_Node_Type_Simd_Extract_Lsbs = 73,
-	bac_Node_Type_Simd_Extract_Msbs = 74,
-	bac_Node_Type_Simd_Reduce_Add_Bisect = 75,
-	bac_Node_Type_Select = 76,
-	bac_Node_Type_Thread_Id = 77,
-	bac_Node_Type_Lane_Id = 78,
-	bac_Node_Type_Uniform_Addr = 79,
+	bac_Node_Type_Read = 60,
+	bac_Node_Type_Write = 61,
+	bac_Node_Type_Atomic_Load = 62,
+	bac_Node_Type_Atomic_Store = 63,
+	bac_Node_Type_Atomic_Rmw = 64,
+	bac_Node_Type_Atomic_Cas = 65,
+	bac_Node_Type_Fence = 66,
+	bac_Node_Type_Neg = 67,
+	bac_Node_Type_Not = 68,
+	bac_Node_Type_Cast = 69,
+	bac_Node_Type_Conv = 70,
+	bac_Node_Type_U_Conv = 71,
+	bac_Node_Type_Splat = 72,
+	bac_Node_Type_Ctz = 73,
+	bac_Node_Type_Popcnt = 74,
+	bac_Node_Type_Simd_Extract_Lsbs = 75,
+	bac_Node_Type_Simd_Extract_Msbs = 76,
+	bac_Node_Type_Simd_Reduce_Add_Bisect = 77,
+	bac_Node_Type_Select = 78,
+	bac_Node_Type_Thread_Id = 79,
+	bac_Node_Type_Lane_Id = 80,
+	bac_Node_Type_Uniform_Addr = 81,
 };
 enum {
 };
@@ -481,17 +483,17 @@ enum {
 	bac_Sym_Ref_Type_Func = 14,
 };
 enum {
-	bac_Un_Op_Neg = 65,
-	bac_Un_Op_Not = 66,
-	bac_Un_Op_Cast = 67,
-	bac_Un_Op_Conv = 68,
-	bac_Un_Op_U_Conv = 69,
-	bac_Un_Op_Splat = 70,
-	bac_Un_Op_Ctz = 71,
-	bac_Un_Op_Popcnt = 72,
-	bac_Un_Op_Simd_Extract_Lsbs = 73,
-	bac_Un_Op_Simd_Extract_Msbs = 74,
-	bac_Un_Op_Simd_Reduce_Add_Bisect = 75,
+	bac_Un_Op_Neg = 67,
+	bac_Un_Op_Not = 68,
+	bac_Un_Op_Cast = 69,
+	bac_Un_Op_Conv = 70,
+	bac_Un_Op_U_Conv = 71,
+	bac_Un_Op_Splat = 72,
+	bac_Un_Op_Ctz = 73,
+	bac_Un_Op_Popcnt = 74,
+	bac_Un_Op_Simd_Extract_Lsbs = 75,
+	bac_Un_Op_Simd_Extract_Msbs = 76,
+	bac_Un_Op_Simd_Reduce_Add_Bisect = 77,
 };
 enum {
 	bac_ssa_Loop_Control_Break = 0,
@@ -1208,6 +1210,7 @@ extern bac_Node_ID bac_add_param(bac_Proc *prc, bac_String name, bac_Node_Dataty
 extern bac_Node_ID bac_add_phi(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID reg, bac_Node_ID lhs, bac_Node_ID rhs);
 extern bac_Node_ID bac_add_poison(bac_Proc *prc, bac_String name);
 extern bac_Node_ID bac_add_proc_addr(bac_Proc *prc, bac_String name, bac_u32 idx);
+extern bac_Node_ID bac_add_read(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID ctrl, bac_Node_ID mem, bac_Node_ID addr);
 extern bac_Node_ID bac_add_region(bac_Proc *prc, bac_String name, Slice_Of_bac_Node_ID inputs);
 extern bac_Node_ID bac_add_ret(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID call_end, bac_u32 idx);
 extern bac_Node_ID bac_add_return(bac_Proc *prc, bac_String name, Slice_Of_bac_Node_ID inputs);
@@ -1220,6 +1223,7 @@ extern bac_Node_ID bac_add_sym(bac_Proc *prc, bac_String name, bac_Node_ID entry
 extern bac_Node_ID bac_add_then(bac_Proc *prc, bac_String name, bac_Node_ID ctrl);
 extern bac_Node_ID bac_add_trap(bac_Proc *prc, bac_String name, Slice_Of_bac_Node_ID inputs);
 extern bac_Node_ID bac_add_un_op(bac_Proc *prc, bac_String name, bac_Un_Op type, bac_Node_Datatype dt, bac_Node_ID oprnd, bac_Lane_Type lane);
+extern bac_Node_ID bac_add_write(bac_Proc *prc, bac_String name, bac_Node_ID ctrl, bac_Node_ID mem, bac_Node_ID addr, bac_Node_ID value);
 extern bac_Node_ID bac_apply_peep(bac_Proc *prc, bac_Node_ID id);
 extern bac_Codegen_Emit_Buf_Checkpoint bac_buf_checkpoint(bac_Codegen_Emit_Buf *buf);
 extern bac_Codegen_Output bac_buf_output(bac_Codegen_Emit_Buf buf, bac_Codegen_Emit_Buf_Checkpoint check);
@@ -1237,7 +1241,6 @@ extern void bac_init_custom_fmt();
 extern _Bool bac_lane_from_dt(bac_Node_Datatype ty, bac_Lane_Type *ret0);
 extern void bac_pin(bac_Proc *prc, bac_Node_ID id);
 extern void bac_schedule_peeps(bac_Proc *prc, bac_Schedule *schedule);
-extern void bac_set_global_thread_local(bac_Proc *prc, bac_Node_ID global, _Bool thread_local);
 extern bac_Node_ID bac_set_input(bac_Proc *prc, bac_Node_ID id, bac_int idx, bac_Node_ID value, _Bool subsume_on_intern);
 extern void bac_set_local_size(bac_Proc *prc, bac_Node_ID loc, bac_i32 size);
 extern bac_Sloc bac_sloc_scope(bac_Proc *prc, bac_Sloc sloc, bac_Proc **out_prc);
@@ -1278,6 +1281,7 @@ extern bac_Node_ID bac_make_atomic_load(bac_Proc *prc, bac_String name, bac_Node
 /// Returns the value at `addr` before the operation.
 extern bac_Node_ID bac_make_atomic_rmw(bac_Proc *prc, bac_String name, bac_Atomic_Op op, bac_Node_ID ctrl, bac_Node_ID mem, bac_Node_ID addr, bac_Node_ID value, bac_Memory_Order order, bac_Node_ID *old);
 extern bac_Node_ID bac_make_call(bac_Proc *prc, Slice_Of_bac_Node_ID args, bac_Call extra, bac_Node_ID *ctrl);
+extern bac_Node_ID bac_make_read(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID ctrl, bac_Node_ID mem, bac_Node_ID addr, bac_Node_ID *value);
 extern void bac_start_block(bac_ssa_Block_State *state);
 extern void bac_start_else(bac_Proc *prc, bac_Node_ID *then_scope, bac_ssa_If_State *state);
 extern void bac_start_if(bac_Proc *prc, bac_Node_ID scope, bac_ssa_If_State *state, bac_Node_ID cond);

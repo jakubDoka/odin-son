@@ -91,6 +91,8 @@ Node_Type :: enum u16 {
 	Set,
 	Store,
 	Load,
+	Read,
+	Write,
 	Atomic_Load,
 	Atomic_Store,
 	Atomic_Rmw,

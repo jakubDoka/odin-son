@@ -106,8 +106,11 @@ peep :: proc(
 	node: $N/bac.Expanded_Node,
 ) -> Maybe(bac.Node_ID) {
 	#partial switch xtype(node) {
-	case .Atomic_Load ..= .Fence:
-		fmt.panicf("atomics are not supported on intel_xelp: %v", node)
+	case .Read ..= .Fence:
+		fmt.panicf(
+			"volatile and atomic ops are not supported on intel_xelp: %v",
+			node,
+		)
 	case .Lane_Id:
 		sequence := bac.add_raw(
 			ctx,

@@ -1277,7 +1277,8 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: bac.Node_ID, block_idx: int) {
 		emit_leb(ctx.code, offset)
 		emit_op(ctx.code, .I64_Add)
 	case .Global_Addr:
-		id := bac.get_extra(ctx, node.inps[0], bac.Tup).idx
+		// NOTE: there are no threads, a thread-local global is a plain global
+		id := bac.get_extra(ctx, node.inps[0], bac.Global).idx
 
 		emit_op(ctx.code, .Global_Get)
 		bac.add_reloc(ctx.relocs)^ = {

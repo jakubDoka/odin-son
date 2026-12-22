@@ -13289,3 +13289,66 @@ main :: proc() -> int {
 }
 ```
 
+
+#### thread local scalars load store and address
+```odin
+package main
+
+@(thread_local) counter: u32
+@(thread_local) wide: u64 = 0x1122_3344_5566_7788
+@(thread_local) small: u8 = 0x7f
+@(thread_local) half: i16 = -0x1234
+@(thread_local) slots: [8]u16
+
+bump :: proc(p: ^u32, by: u32) {
+	p^ += by
+}
+
+main :: proc() -> int {
+	for i in 0 ..< 8 {
+		slots[i] = u16(i * 3)
+		counter += u32(i)
+	}
+	bump(&counter, 0x10)
+	idx := int(counter) % 8
+	p := &slots[idx]
+	p^ += 0x100
+	small += 1
+	half -= 1
+	wide ~= 0xff
+	return int(counter) + int(slots[idx]) + int(small) + int(half) + int(wide & 0xffff)
+}
+```
+
+#### thread local struct through pointers inside loops
+```odin
+package main
+
+Acc :: struct {
+	sum:   i64,
+	count: i32,
+	flag:  bool,
+}
+
+@(thread_local) acc: Acc = {sum = -5}
+@(thread_local) seen: [32]i32
+@(static) plain: Acc
+
+record :: proc(a: ^Acc, v: i64) {
+	a.sum += v
+	a.count += 1
+}
+
+main :: proc() -> int {
+	for i in 0 ..< 32 {
+		seen[(i * 7) % 32] += i32(i)
+		record(&acc, i64(i))
+		record(&plain, 1)
+		if acc.sum > 100 do acc.flag = true
+	}
+	total := acc.sum + i64(acc.count) + plain.sum
+	for i in 0 ..< 32 do total += i64(seen[i]) * i64(i)
+	if acc.flag do total += 0x1000
+	return int(total % 0xffff)
+}
+```

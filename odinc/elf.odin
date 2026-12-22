@@ -202,6 +202,8 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 					sym = data_sym[rel.id]
 				case .Got:
 					sym = lib_sym[rel.id]
+				case .Tls:
+					panic("thread-local globals are not implemented in the ELF output")
 				}
 			}
 
@@ -219,6 +221,8 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 					type = .AArch64_Adr_Prel_Lo21
 				case .Got:
 					panic("AArch64 GOT relocations are not implemented")
+				case .Tls:
+					panic("AArch64 thread-local relocations are not implemented")
 				}
 			} else {
 				assert(rel.size == .r32)
@@ -233,6 +237,8 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 					type = .X86_64_Pc32
 				case .Got:
 					type = .X86_64_Gotpcrel
+				case .Tls:
+					panic("unreachable")
 				}
 
 				cur := i32(0)

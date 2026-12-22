@@ -402,6 +402,7 @@ emit_lvalue :: proc(ctx: ^Gen_Ctx, expr: ^ast.Node) -> Sym {
 
 		if gv.is_mutable {
 			g := bac.add_global(ctx, gv.name, gv.global_idx)
+			bac.set_global_thread_local(ctx, g, gv.thread_local)
 			ptr := bac.add_global_addr(ctx, gv.name, g)
 			return Value{id = ptr, is_lvalue = true}
 		} else {
@@ -1597,7 +1598,7 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 				name := typecheck.src_of(ctx.file^, d.names[i])
 				flags := typecheck.get_node_vflags(d.names[i])
 
-				if typecheck.is_static(d) {
+				if typecheck.has_attribute(d, "static") {
 					size := type_size(vty)
 					bytes := make([]u8, size, ctx.globals.allocator)
 
@@ -1624,7 +1625,7 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 			vty := decl_ty != .Void ? decl_ty : get_node_type(d.values[i])
 			flags := typecheck.get_node_vflags(d.names[i])
 
-			if typecheck.is_static(d) {
+			if typecheck.has_attribute(d, "static") {
 				size := type_size(vty)
 				bytes := make([]u8, size, ctx.globals.allocator)
 				idx := typecheck.add_global(ctx, bytes, typecheck.type_align(vty))
@@ -1767,6 +1768,7 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 		if get_node_type(d.expr) == .Module {
 			decl := typecheck.get_node_data(d.field, ^typecheck.Decl)
 			g := bac.add_global(ctx, decl.name, decl.global_idx)
+			bac.set_global_thread_local(ctx, g, decl.thread_local)
 			res = bac.add_global_addr(ctx, decl.name, g)
 			lvalue = true
 			break

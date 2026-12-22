@@ -25430,6 +25430,128 @@ main :: proc() -> int {
 }
 `, main_())
 }
+@(test) thread_local_scalars_load_store_and_address :: proc(t: ^testing.T) {
+
+
+
+@(thread_local) counter: u32
+@(thread_local) wide: u64 = 0x1122_3344_5566_7788
+@(thread_local) small: u8 = 0x7f
+@(thread_local) half: i16 = -0x1234
+@(thread_local) slots: [8]u16
+
+bump :: proc(p: ^u32, by: u32) {
+	p^ += by
+}
+
+main_ :: proc() -> int {
+	for i in 0 ..< 8 {
+		slots[i] = u16(i * 3)
+		counter += u32(i)
+	}
+	bump(&counter, 0x10)
+	idx := int(counter) % 8
+	p := &slots[idx]
+	p^ += 0x100
+	small += 1
+	half -= 1
+	wide ~= 0xff
+	return int(counter) + int(slots[idx]) + int(small) + int(half) + int(wide & 0xffff)
+}
+
+run_test(t, `thread_local_scalars_load_store_and_address`, `
+package main
+
+@(thread_local) counter: u32
+@(thread_local) wide: u64 = 0x1122_3344_5566_7788
+@(thread_local) small: u8 = 0x7f
+@(thread_local) half: i16 = -0x1234
+@(thread_local) slots: [8]u16
+
+bump :: proc(p: ^u32, by: u32) {
+	p^ += by
+}
+
+main :: proc() -> int {
+	for i in 0 ..< 8 {
+		slots[i] = u16(i * 3)
+		counter += u32(i)
+	}
+	bump(&counter, 0x10)
+	idx := int(counter) % 8
+	p := &slots[idx]
+	p^ += 0x100
+	small += 1
+	half -= 1
+	wide ~= 0xff
+	return int(counter) + int(slots[idx]) + int(small) + int(half) + int(wide & 0xffff)
+}
+`, main_())
+}
+@(test) thread_local_struct_through_pointers_inside_loops :: proc(t: ^testing.T) {
+
+
+
+Acc :: struct {
+	sum:   i64,
+	count: i32,
+	flag:  bool,
+}
+
+@(thread_local) acc: Acc = {sum = -5}
+@(thread_local) seen: [32]i32
+@(static) plain: Acc
+
+record :: proc(a: ^Acc, v: i64) {
+	a.sum += v
+	a.count += 1
+}
+
+main_ :: proc() -> int {
+	for i in 0 ..< 32 {
+		seen[(i * 7) % 32] += i32(i)
+		record(&acc, i64(i))
+		record(&plain, 1)
+		if acc.sum > 100 do acc.flag = true
+	}
+	total := acc.sum + i64(acc.count) + plain.sum
+	for i in 0 ..< 32 do total += i64(seen[i]) * i64(i)
+	if acc.flag do total += 0x1000
+	return int(total % 0xffff)
+}
+
+run_test(t, `thread_local_struct_through_pointers_inside_loops`, `
+package main
+
+Acc :: struct {
+	sum:   i64,
+	count: i32,
+	flag:  bool,
+}
+
+@(thread_local) acc: Acc = {sum = -5}
+@(thread_local) seen: [32]i32
+@(static) plain: Acc
+
+record :: proc(a: ^Acc, v: i64) {
+	a.sum += v
+	a.count += 1
+}
+
+main :: proc() -> int {
+	for i in 0 ..< 32 {
+		seen[(i * 7) % 32] += i32(i)
+		record(&acc, i64(i))
+		record(&plain, 1)
+		if acc.sum > 100 do acc.flag = true
+	}
+	total := acc.sum + i64(acc.count) + plain.sum
+	for i in 0 ..< 32 do total += i64(seen[i]) * i64(i)
+	if acc.flag do total += 0x1000
+	return int(total % 0xffff)
+}
+`, main_())
+}
 @(test) fuzz_0092546c2ab7b49f :: proc(t: ^testing.T) {
 run_test(t, "fuzz_0092546c2ab7b49f", string(#load("../fuzz/crashes/0092546c2ab7b49f.odin")), 0,
 				diff = false, no_run = true)
@@ -27433,6 +27555,8 @@ NAMES := []string{
 `atomic_fences_between_plain_memory_ops`,
 `atomic_ops_mixed_with_plain_loads_and_stores`,
 `atomic_ops_on_signed_narrow_fields_at_offsets`,
+`thread_local_scalars_load_store_and_address`,
+`thread_local_struct_through_pointers_inside_loops`,
 `fuzz_0092546c2ab7b49f`,
 `fuzz_00f1be4a1ea4c499`,
 `fuzz_0203aad88c140351`,
@@ -40113,6 +40237,65 @@ main :: proc() -> int {
 	return sum + int(p.b) + int(p.h) + int(p.w) + int(p.pad) + int(p.q[1]) + int(p.q[2])
 }
 `,
+`
+package main
+
+@(thread_local) counter: u32
+@(thread_local) wide: u64 = 0x1122_3344_5566_7788
+@(thread_local) small: u8 = 0x7f
+@(thread_local) half: i16 = -0x1234
+@(thread_local) slots: [8]u16
+
+bump :: proc(p: ^u32, by: u32) {
+	p^ += by
+}
+
+main :: proc() -> int {
+	for i in 0 ..< 8 {
+		slots[i] = u16(i * 3)
+		counter += u32(i)
+	}
+	bump(&counter, 0x10)
+	idx := int(counter) % 8
+	p := &slots[idx]
+	p^ += 0x100
+	small += 1
+	half -= 1
+	wide ~= 0xff
+	return int(counter) + int(slots[idx]) + int(small) + int(half) + int(wide & 0xffff)
+}
+`,
+`
+package main
+
+Acc :: struct {
+	sum:   i64,
+	count: i32,
+	flag:  bool,
+}
+
+@(thread_local) acc: Acc = {sum = -5}
+@(thread_local) seen: [32]i32
+@(static) plain: Acc
+
+record :: proc(a: ^Acc, v: i64) {
+	a.sum += v
+	a.count += 1
+}
+
+main :: proc() -> int {
+	for i in 0 ..< 32 {
+		seen[(i * 7) % 32] += i32(i)
+		record(&acc, i64(i))
+		record(&plain, 1)
+		if acc.sum > 100 do acc.flag = true
+	}
+	total := acc.sum + i64(acc.count) + plain.sum
+	for i in 0 ..< 32 do total += i64(seen[i]) * i64(i)
+	if acc.flag do total += 0x1000
+	return int(total % 0xffff)
+}
+`,
 `#load("../fuzz/crashes/0092546c2ab7b49f.odin")`,
 `#load("../fuzz/crashes/00f1be4a1ea4c499.odin")`,
 `#load("../fuzz/crashes/0203aad88c140351.odin")`,
@@ -40515,6 +40698,8 @@ main :: proc() -> int {
 `#load("../fuzz/crashes/regalloc_ioob.odin")`,
 }
 IS_FUZZ := []bool{
+false,
+false,
 false,
 false,
 false,

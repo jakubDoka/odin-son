@@ -488,6 +488,11 @@ impl Proc<'_> {
         let result = unsafe { sys::bac_pin(self.raw_ptr(), r#id.0) };
         result
     }
+    pub unsafe fn r#set_global_thread_local(&self, r#global: NodeId, r#thread_local: bool) {
+        let result =
+            unsafe { sys::bac_set_global_thread_local(self.raw_ptr(), r#global.0, r#thread_local) };
+        result
+    }
     pub unsafe fn r#set_input(
         &self,
         r#id: NodeId,
@@ -1171,6 +1176,14 @@ impl Builder<'_> {
     pub fn r#pin(&self, r#id: &Node) {
         let r#id = self.check(r#id);
         let result = unsafe { self.proc.r#pin(r#id) };
+        result
+    }
+    pub fn r#set_global_thread_local(&self, r#global: &Node, r#thread_local: bool) {
+        let r#global = self.check(r#global);
+        let result = unsafe {
+            self.proc
+                .r#set_global_thread_local(r#global, r#thread_local)
+        };
         result
     }
     pub fn r#set_input(

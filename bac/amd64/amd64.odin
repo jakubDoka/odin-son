@@ -314,7 +314,10 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 		if bnode.itype == .Local_Addr {
 			base = bnode.inps[0]
 			stack_base = true
-		} else if bnode.itype == .Global_Addr && index == 0 && !has_own_index {
+		} else if bnode.itype == .Global_Addr &&
+		   index == 0 &&
+		   !has_own_index &&
+		   !bac.is_thread_local_global(ctx, bnode.inps[0]) {
 			base = bnode.inps[0]
 			stack_base = true
 		} else {
@@ -2009,10 +2012,42 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: Node_ID, is_consecutive: bool) {
 
 		rx := rex(dst, src, RAX, sdt == .I64)
 		emit(ctx.code, {rx, 0x0f, 0xb8, mod_rm(.Direct, dst, src)})
-	case .Local_Addr, .Global_Addr:
+	case .Global_Addr:
+		dst := reg_of(ctx, instr)
+		if !bac.is_thread_local_global(ctx, node.inps[0]) {
+			addr, dis, id := reg_and_disp_of(ctx, node.inps[0])
+			// lea $dst, [rip + $offset]
+			emit(ctx.code, {rex(dst, addr, RAX, true), 0x8d})
+			emit_indirect_addr(ctx, dst, addr, NO_INDEX, 1, dis, id)
+			break
+		}
+
+		// mov $dst, qword fs:[0]
+		emit(ctx.code, {0x64, rex(dst, RAX, RAX, true), 0x8b})
+		emit(ctx.code, {mod_rm(.Indirect, dst, RSP), sib(RBP, NO_INDEX, 1)})
+		bac.emit_anys(ctx.code, u32(0))
+
+		// lea $dst, [$dst + tpoff($global)]
+		emit(ctx.code, {rex(dst, dst, RAX, true), 0x8d})
+		if dst.index & 0b111 == RSP.index {
+			emit(
+				ctx.code,
+				{mod_rm(.Indirect_Disp32, dst, RSP), sib(dst, NO_INDEX, 1)},
+			)
+		} else {
+			emit(ctx.code, {mod_rm(.Indirect_Disp32, dst, dst)})
+		}
+		bac.emit_anys(ctx.code, u32(0))
+		bac.add_reloc(ctx.relocs)^ = {
+			offset = u32(ctx.code.pos - ctx.code_start),
+			kind   = .Tls,
+			size   = .r32,
+			id     = bac.get_extra(ctx, node.inps[0], bac.Global).idx,
+		}
+	case .Local_Addr:
 		dst := reg_of(ctx, instr)
 		addr, dis, id := reg_and_disp_of(ctx, node.inps[0])
-		// lea $dst, [rsp/rip + $offset]
+		// lea $dst, [rsp + $offset]
 		emit(ctx.code, {rex(dst, addr, RAX, true), 0x8d})
 		emit_indirect_addr(ctx, dst, addr, NO_INDEX, 1, dis, id)
 	case .Proc_Addr:
@@ -3021,7 +3056,8 @@ reg_and_disp_of :: proc(ctx: ^Ctx, id: Node_ID) -> (Reg, i32, u32) {
 
 		// bias by one so that global 0 is distinguishable from the "no
 		// relocation" sentinel used by emit_indirect_addr
-		return RIP, 0, bac.get_extra(ctx, node, bac.Tup).idx + 1
+		assert(!bac.is_thread_local_global(ctx, id))
+		return RIP, 0, bac.get_extra(ctx, node, bac.Global).idx + 1
 	}
 	if node.itype == .Local {
 		return RSP, i32(bac.get_extra(ctx, node, bac.Local).offset), 0

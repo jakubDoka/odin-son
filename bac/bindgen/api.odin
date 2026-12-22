@@ -95,6 +95,7 @@ API := [?]API_Proc{
 	{"..", "lane_from_dt", type_of(pkg_0.lane_from_dt), ""},
 	{"..", "pin", type_of(pkg_0.pin), ""},
 	{"..", "schedule_peeps", type_of(pkg_0.schedule_peeps), ""},
+	{"..", "set_global_thread_local", type_of(pkg_0.set_global_thread_local), ""},
 	{"..", "set_input", type_of(pkg_0.set_input), ""},
 	{"..", "set_local_size", type_of(pkg_0.set_local_size), ""},
 	{"..", "sloc_scope", type_of(pkg_0.sloc_scope), ""},

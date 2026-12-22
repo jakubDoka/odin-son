@@ -459,6 +459,7 @@ enum {
 	bac_Reloc_Kind_Text = 0,
 	bac_Reloc_Kind_Got = 1,
 	bac_Reloc_Kind_Global = 2,
+	bac_Reloc_Kind_Tls = 3,
 };
 enum {
 	bac_Reloc_Size_r32 = 0,
@@ -1231,6 +1232,7 @@ extern void bac_init_custom_fmt();
 extern _Bool bac_lane_from_dt(bac_Node_Datatype ty, bac_Lane_Type *ret0);
 extern void bac_pin(bac_Proc *prc, bac_Node_ID id);
 extern void bac_schedule_peeps(bac_Proc *prc, bac_Schedule *schedule);
+extern void bac_set_global_thread_local(bac_Proc *prc, bac_Node_ID global, _Bool thread_local);
 extern bac_Node_ID bac_set_input(bac_Proc *prc, bac_Node_ID id, bac_int idx, bac_Node_ID value, _Bool subsume_on_intern);
 extern void bac_set_local_size(bac_Proc *prc, bac_Node_ID loc, bac_i32 size);
 extern bac_Sloc bac_sloc_scope(bac_Proc *prc, bac_Sloc sloc, bac_Proc **out_prc);

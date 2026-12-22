@@ -341,6 +341,14 @@ run_test :: proc(
 	uses_libcalls := false
 	for id in ctx.libcalls do uses_libcalls ||= id != 0
 	if name == "foreign_block" || uses_libcalls do resize(&confs, check)
+	// arm64 has no thread-local lowering
+	for glob in ctx.globals {
+		if !glob.thread_local do continue
+		#reverse for conf, i in confs {
+			if conf.vm == .Arm64 do ordered_remove(&confs, i)
+		}
+		break
+	}
 	if ctx.error_cnt > 0 do clear(&confs)
 
 	lib, did_load := dynlib.load_library("")
@@ -492,6 +500,12 @@ run_test :: proc(
 				}
 			}
 
+			Tls_Reloc :: struct {
+				slot: ^bac.Reloc_Slot,
+				id:   u32,
+			}
+			tls_relocs := make([dynamic]Tls_Reloc, context.temp_allocator)
+
 			for p in ctx.procs {
 				for &rel in p.out.relocs {
 					target_off: uintptr
@@ -501,6 +515,13 @@ run_test :: proc(
 						target_off = uintptr(raw_data(target.out.code))
 					case .Got:
 						target_off = imported_offsets[rel.id]
+					case .Tls:
+						// NOTE: the offset depends on where this thread lives, so it is
+						// patched after the disassembly is printed
+						assert(level.vm == .Native)
+						slot := raw_data(p.out.code[rel.offset - 4:][:4])
+						append(&tls_relocs, Tls_Reloc{(^bac.Reloc_Slot)(slot), rel.id})
+						continue
 					case .Global:
 						if rel.id >= bac.RELOC_BIG_CONSTANT_BASE {
 
@@ -552,6 +573,14 @@ run_test :: proc(
 				} else {
 					disasm(dsb, ctx, ARM64_DS)
 				}
+			}
+
+			for rel in tls_relocs {
+				// NOTE: the code runs on this thread, so the global is reached at
+				// its offset from this thread's pointer
+				tls_off := i64(global_addrs[rel.id]) - i64(thread_pointer())
+				fmt.assertf(i64(i32(tls_off)) == tls_off, "tls offset: %x", tls_off)
+				rel.slot.addend_32 += i32(tls_off)
 			}
 
 			oka := virtual.protect(ctx.mems.code.ptr, code_until, {.Read, .Execute})
@@ -954,4 +983,17 @@ highlight_disasm :: proc(disasm: string) -> string {
 	}
 
 	return string(text.buf[:])
+}
+
+thread_pointer :: proc() -> uintptr {
+	when ODIN_ARCH == .amd64 {
+		ARCH_GET_FS :: 0x1003
+		SYS_arch_prctl :: 158
+		fs: uintptr
+		res := intrinsics.syscall(SYS_arch_prctl, ARCH_GET_FS, uintptr(&fs))
+		assert(res == 0)
+		return fs
+	} else {
+		panic("the native tests only run on amd64")
+	}
 }

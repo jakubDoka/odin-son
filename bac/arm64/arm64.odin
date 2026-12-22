@@ -897,7 +897,11 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: bac.Node_ID, is_consecutive: bool) {
 			if bac.emit_big_constant_from_global(ctx, inp) {
 				scale_pow = 2
 			}
-			id = bac.get_extra(ctx, inp, bac.Tup).idx
+			fmt.assertf(
+				!bac.is_thread_local_global(ctx, node.inps[0]),
+				"arm64 does not support thread-local globals",
+			)
+			id = bac.get_extra(ctx, inp, bac.Global).idx
 		}
 
 		bac.add_reloc(ctx.relocs)^ = {

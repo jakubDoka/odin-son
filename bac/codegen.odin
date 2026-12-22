@@ -238,6 +238,8 @@ Reloc_Kind :: enum u32 {
 	Text,
 	Got,
 	Global,
+	// the offset of the global from the thread pointer, not pc relative
+	Tls,
 }
 
 Reloc_Size :: enum u32 {
@@ -937,16 +939,18 @@ emit_big_constant_from_global :: proc(
 	inp: ^Node,
 ) -> bool {
 	if inp.extra_dwords != 0 {
-		tup: ^Tup = get_extra(ctx, inp, Tup)
-		scg := (^Small_Constant)(tup)
-		tup.idx = emit_big_constant(
-			ctx,
-			DT_SIZE[scg.dt], // align actually
-			mem.slice_data_cast(
-				[]u8,
-				mem.ptr_to_bytes(&scg.value)[:DT_SIZE[scg.dt]],
+		glob: ^Global = get_extra(ctx, inp, Global)
+		scg := (^Small_Constant)(glob)
+		glob^ = {
+			idx = emit_big_constant(
+				ctx,
+				DT_SIZE[scg.dt], // align actually
+				mem.slice_data_cast(
+					[]u8,
+					mem.ptr_to_bytes(&scg.value)[:DT_SIZE[scg.dt]],
+				),
 			),
-		)
+		}
 		inp.extra_dwords = 0
 		return true
 	}

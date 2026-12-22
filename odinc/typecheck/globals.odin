@@ -64,6 +64,10 @@ global_reloc :: proc(ctx: ^Gen_Ctx, dest: Global_Dest, to: Global_Dest) {
 		return
 	}
 
+	assert(
+		!ctx.globals[to.idx].thread_local,
+		"the address of a thread-local global is not a link-time constant",
+	)
 	append(&global.relocs, Global_Reloc{dest.offset, to.idx, to.offset})
 	slice.fill(bytes, 0)
 }

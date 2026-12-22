@@ -309,6 +309,7 @@ unsafe extern "C" {
     pub fn bac_lane_from_dt(r#ty: Node_Datatype, out0: *mut Lane_Type) -> bool;
     pub fn bac_pin(r#prc: *mut Proc, r#id: Node_ID);
     pub fn bac_schedule_peeps(r#prc: *mut Proc, r#schedule: *mut Schedule);
+    pub fn bac_set_global_thread_local(r#prc: *mut Proc, r#global: Node_ID, r#thread_local: bool);
     pub fn bac_set_input(
         r#prc: *mut Proc,
         r#id: Node_ID,

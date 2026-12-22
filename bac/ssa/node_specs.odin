@@ -12,7 +12,7 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 	peep = peep,
 	post_schedule_peep = post_schedule_peep,
 	inheritance_table = intrinsics.concatenate(bac.INHERITANCE_TABLE, []u16{
-		0b1000000000, // Scope
+		0b10000000000, // Scope
 		0b100, // Lazy_Phi
 	}),
 	node_extra_sizes = intrinsics.concatenate(bac.NODE_EXTRA_SIZES, []u8{
@@ -126,16 +126,17 @@ add_lazy_phi :: #force_inline proc(prc: ^bac.Proc, name: string, dt: bac.Node_Da
 
 inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	when false {}
-	else when T == bac.Atomic {return 8}
-	else when T == bac.CInt {return 7}
+	else when T == bac.Atomic {return 9}
+	else when T == bac.CInt {return 8}
 	else when T == bac.Call {return 4}
 	else when T == bac.Cfg {return 0}
 	else when T == bac.Dbg_Sym {return 3}
+	else when T == bac.Global {return 6}
 	else when T == bac.Local {return 5}
 	else when T == bac.No_Extra {return 2}
 	else when T == bac.Region {return 1}
-	else when T == Scope {return 9}
-	else when T == bac.Tup {return 6}
+	else when T == Scope {return 10}
+	else when T == bac.Tup {return 7}
 	else {#panic(`the passed type is not subclass of anything`)}
 }
 #assert(size_of(bac.Atomic) % bac.PRECISION == 0)
@@ -143,6 +144,7 @@ inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 #assert(size_of(bac.Call) % bac.PRECISION == 0)
 #assert(size_of(bac.Cfg) % bac.PRECISION == 0)
 #assert(size_of(bac.Dbg_Sym) % bac.PRECISION == 0)
+#assert(size_of(bac.Global) % bac.PRECISION == 0)
 #assert(size_of(bac.Local) % bac.PRECISION == 0)
 #assert(size_of(bac.No_Extra) % bac.PRECISION == 0)
 #assert(size_of(bac.Region) % bac.PRECISION == 0)

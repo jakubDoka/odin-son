@@ -23,9 +23,9 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 		0b100, // Value_U_Gt
 		0b100, // Value_U_Le
 		0b100, // Value_U_Ge
-		0b1000000, // Extract_Lane
+		0b10000000, // Extract_Lane
 		0b100, // Pair_Undef
-		0b1000000, // Insert_Half
+		0b10000000, // Insert_Half
 		0b100, // Store_A64
 		0b100, // Lane_Sequence
 		0b100, // Mul_Lo16
@@ -203,15 +203,16 @@ collect_meta :: proc(ctx: ^bac.Proc,
 
 inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	when false {}
-	else when T == bac.Atomic {return 8}
-	else when T == bac.CInt {return 7}
+	else when T == bac.Atomic {return 9}
+	else when T == bac.CInt {return 8}
 	else when T == bac.Call {return 4}
 	else when T == bac.Cfg {return 0}
 	else when T == bac.Dbg_Sym {return 3}
+	else when T == bac.Global {return 6}
 	else when T == bac.Local {return 5}
 	else when T == bac.No_Extra {return 2}
 	else when T == bac.Region {return 1}
-	else when T == bac.Tup {return 6}
+	else when T == bac.Tup {return 7}
 	else {#panic(`the passed type is not subclass of anything`)}
 }
 #assert(size_of(bac.Atomic) % bac.PRECISION == 0)
@@ -219,6 +220,7 @@ inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 #assert(size_of(bac.Call) % bac.PRECISION == 0)
 #assert(size_of(bac.Cfg) % bac.PRECISION == 0)
 #assert(size_of(bac.Dbg_Sym) % bac.PRECISION == 0)
+#assert(size_of(bac.Global) % bac.PRECISION == 0)
 #assert(size_of(bac.Local) % bac.PRECISION == 0)
 #assert(size_of(bac.No_Extra) % bac.PRECISION == 0)
 #assert(size_of(bac.Region) % bac.PRECISION == 0)

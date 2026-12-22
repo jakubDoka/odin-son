@@ -16,21 +16,21 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 	peep = peep,
 	post_schedule_peep = post_schedule_peep,
 	inheritance_table = intrinsics.concatenate(bac.INHERITANCE_TABLE, []u16{
-		0b1000000000, // WASM_Store
-		0b1000000000, // WASM_Load
+		0b10000000000, // WASM_Store
+		0b10000000000, // WASM_Load
 		0b100, // Get_Local
 		0b100, // Set_Local
 		0b100, // Tee_Local
 		0b100, // Drop
 		0b100, // Stub
-		0b10000000000, // Extract_Lane_U
+		0b100000000000, // Extract_Lane_U
 		0b100, // WASM_Shl
 		0b100, // WASM_Shr
 		0b100, // WASM_U_Shr
-		0b1000000000, // WASM_Atomic_Load
-		0b1000000000, // WASM_Atomic_Store
-		0b1000000000, // WASM_Atomic_Rmw
-		0b1000000000, // WASM_Atomic_Cas
+		0b10000000000, // WASM_Atomic_Load
+		0b10000000000, // WASM_Atomic_Store
+		0b10000000000, // WASM_Atomic_Rmw
+		0b10000000000, // WASM_Atomic_Cas
 	}),
 	node_extra_sizes = intrinsics.concatenate(bac.NODE_EXTRA_SIZES, []u8{
 		2, // WASM_Store -> Mem_Op
@@ -197,17 +197,18 @@ add_extract_lane_u :: #force_inline proc(prc: ^bac.Proc, name: string, dt: bac.N
 
 inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	when false {}
-	else when T == bac.Atomic {return 8}
-	else when T == bac.CInt {return 7}
+	else when T == bac.Atomic {return 9}
+	else when T == bac.CInt {return 8}
 	else when T == bac.Call {return 4}
 	else when T == bac.Cfg {return 0}
 	else when T == bac.Dbg_Sym {return 3}
-	else when T == Lane_Op {return 10}
+	else when T == bac.Global {return 6}
+	else when T == Lane_Op {return 11}
 	else when T == bac.Local {return 5}
-	else when T == Mem_Op {return 9}
+	else when T == Mem_Op {return 10}
 	else when T == bac.No_Extra {return 2}
 	else when T == bac.Region {return 1}
-	else when T == bac.Tup {return 6}
+	else when T == bac.Tup {return 7}
 	else {#panic(`the passed type is not subclass of anything`)}
 }
 #assert(size_of(bac.Atomic) % bac.PRECISION == 0)
@@ -215,6 +216,7 @@ inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 #assert(size_of(bac.Call) % bac.PRECISION == 0)
 #assert(size_of(bac.Cfg) % bac.PRECISION == 0)
 #assert(size_of(bac.Dbg_Sym) % bac.PRECISION == 0)
+#assert(size_of(bac.Global) % bac.PRECISION == 0)
 #assert(size_of(Lane_Op) % bac.PRECISION == 0)
 #assert(size_of(bac.Local) % bac.PRECISION == 0)
 #assert(size_of(Mem_Op) % bac.PRECISION == 0)

@@ -1353,6 +1353,7 @@ typecheck_decl :: proc(
 		// Cyclic address references need storage before the initializer is evaluated.
 		decl.global_idx = alloc_global(ctx, decl.resolved_ty, decl.value)
 		if decl.global_idx == 0 do return &INVALID
+		ctx.globals[decl.global_idx].thread_local = decl.thread_local
 
 		prop.dest.dest = {decl.global_idx, 0}
 		set_node_data(decl.value, lcmeta(ctx, decl.resolved_ty, prop.dest.dest))
@@ -1378,6 +1379,7 @@ typecheck_decl :: proc(
 	if decl.global_idx == 0 {
 		decl.global_idx = alloc_global(ctx, decl.resolved_ty, decl.value)
 		if decl.global_idx == 0 do return &INVALID
+		ctx.globals[decl.global_idx].thread_local = decl.thread_local
 	}
 
 	ctx.eval_depth += 1
@@ -1449,6 +1451,7 @@ collect_stmt_decls :: proc(
 						value = vl,
 						file = file_id,
 						is_mutable = decl.is_mutable,
+						thread_local = has_attribute(decl, "thread_local"),
 						condition = condition,
 					},
 				)
@@ -1878,17 +1881,18 @@ get_builtin_proc :: proc(node: ^ast.Node) -> Builtin_Proc {
 }
 
 Decl :: struct {
-	name:        string,
-	ty:          ^ast.Expr,
-	value:       ^ast.Expr,
-	resolved_ty: Type,
-	file:        File_ID,
-	is_mutable:  bool,
-	global_idx:  u32,
-	condition:   ^Decl_Condition,
+	name:         string,
+	ty:           ^ast.Expr,
+	value:        ^ast.Expr,
+	resolved_ty:  Type,
+	file:         File_ID,
+	is_mutable:   bool,
+	thread_local: bool,
+	global_idx:   u32,
+	condition:    ^Decl_Condition,
 	// proc whose body declares this, 0 at package level
-	parent:      Proc_ID,
-	evaluated:   bool,
+	parent:       Proc_ID,
+	evaluated:    bool,
 }
 
 Module :: struct {
@@ -2021,9 +2025,10 @@ types_deinit :: proc(types: ^Types) {
 }
 
 Global_Data :: struct {
-	bytes:  []u8,
-	align:  int,
-	relocs: [dynamic]Global_Reloc,
+	bytes:        []u8,
+	align:        int,
+	relocs:       [dynamic]Global_Reloc,
+	thread_local: bool,
 }
 
 Global_Reloc :: struct {
@@ -2755,7 +2760,7 @@ typecheck :: proc(
 			break match
 		}
 
-		is_static := is_static(d)
+		is_static := has_attribute(d, "static")
 
 		for i in 0 ..< len(d.names) {
 			ident := extract_var_ident(ctx, d.names[i]) or_continue
@@ -4686,11 +4691,11 @@ typecheck_proc :: proc(
 	return Proc_ID(len(ctx.procs) - 1)
 }
 
-is_static :: proc(d: ^ast.Value_Decl) -> bool {
+has_attribute :: proc(d: ^ast.Value_Decl, name: string) -> bool {
 	for attr in d.attributes {
 		for elem in attr.elems {
 			if id, ok := elem.derived.(^ast.Ident); ok {
-				if id.name == "static" do return true
+				if id.name == name do return true
 			}
 		}
 	}

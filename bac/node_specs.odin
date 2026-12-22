@@ -1,5 +1,5 @@
 package bac
-// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta/meta.odin(1069:2)
+// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta/meta.odin(1074:2)
 
 INHERITANCE_TABLE :: []u16{		0b1, // Nil
 		0b1, // Entry
@@ -25,10 +25,10 @@ INHERITANCE_TABLE :: []u16{		0b1, // Nil
 		0b100, // Sym
 		0b100000, // Local
 		0b1000000, // Global
-		0b1000000, // Param
-		0b1000000, // Ret
+		0b10000000, // Param
+		0b10000000, // Ret
 		0b100, // Phi
-		0b10000000, // CInt
+		0b100000000, // CInt
 		0b100, // Add
 		0b100, // Sub
 		0b100, // And
@@ -56,16 +56,16 @@ INHERITANCE_TABLE :: []u16{		0b1, // Nil
 		0b100, // Split
 		0b100, // Local_Addr
 		0b100, // Global_Addr
-		0b1000000, // Proc_Addr
+		0b10000000, // Proc_Addr
 		0b100, // Copy
 		0b100, // Set
 		0b100, // Store
 		0b100, // Load
-		0b100000000, // Atomic_Load
-		0b100000000, // Atomic_Store
-		0b100000000, // Atomic_Rmw
-		0b100000000, // Atomic_Cas
-		0b100000000, // Fence
+		0b1000000000, // Atomic_Load
+		0b1000000000, // Atomic_Store
+		0b1000000000, // Atomic_Rmw
+		0b1000000000, // Atomic_Cas
+		0b1000000000, // Fence
 		0b100, // Neg
 		0b100, // Not
 		0b100, // Cast
@@ -80,7 +80,7 @@ INHERITANCE_TABLE :: []u16{		0b1, // Nil
 		0b100, // Select
 		0b100, // Thread_Id
 		0b100, // Lane_Id
-		0b1000000, // Uniform_Addr
+		0b10000000, // Uniform_Addr
 }
 NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		1, // Entry -> Cfg
@@ -105,7 +105,7 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		0, // Merge_Mem -> No_Extra
 		0, // Sym -> No_Extra
 		2, // Local -> Local
-		1, // Global -> Tup
+		1, // Global -> Global
 		1, // Param -> Tup
 		1, // Ret -> Tup
 		0, // Phi -> No_Extra
@@ -269,7 +269,7 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		No_Extra,
 		No_Extra,
 		Local,
-		Tup,
+		Global,
 		Tup,
 		Tup,
 		No_Extra,
@@ -536,7 +536,7 @@ add_local :: #force_inline proc(prc: ^Proc, name: string, mem: Node_ID) -> (_id:
 }
 @(tag = "api")
 add_global :: #force_inline proc(prc: ^Proc, name: string, idx: u32) -> (_id: Node_ID) {
-	return add_raw(prc, name, u16(Node_Type.Global), .Void, {}, extra = &Tup{
+	return add_raw(prc, name, u16(Node_Type.Global), .Void, {}, extra = &Global{
 		idx = idx,
 	})
 }
@@ -633,15 +633,16 @@ add_select :: #force_inline proc(prc: ^Proc, name: string, dt: Node_Datatype, on
 
 inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	when false {}
-	else when T == Atomic {return 8}
-	else when T == CInt {return 7}
+	else when T == Atomic {return 9}
+	else when T == CInt {return 8}
 	else when T == Call {return 4}
 	else when T == Cfg {return 0}
 	else when T == Dbg_Sym {return 3}
+	else when T == Global {return 6}
 	else when T == Local {return 5}
 	else when T == No_Extra {return 2}
 	else when T == Region {return 1}
-	else when T == Tup {return 6}
+	else when T == Tup {return 7}
 	else {#panic(`the passed type is not subclass of anything`)}
 }
 #assert(size_of(Atomic) % PRECISION == 0)
@@ -649,6 +650,7 @@ inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 #assert(size_of(Call) % PRECISION == 0)
 #assert(size_of(Cfg) % PRECISION == 0)
 #assert(size_of(Dbg_Sym) % PRECISION == 0)
+#assert(size_of(Global) % PRECISION == 0)
 #assert(size_of(Local) % PRECISION == 0)
 #assert(size_of(No_Extra) % PRECISION == 0)
 #assert(size_of(Region) % PRECISION == 0)

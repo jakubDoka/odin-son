@@ -174,13 +174,13 @@ main:
     add x0, sp, #256
     movz x1, #8
     add x25, x0, x1
+    add x0, sp, #224
+    str x20, [x0]
+    movz x0, #1
+    str x0, [x24]
     add x0, sp, #272
     movz x1, #8
     add x26, x0, x1
-    add x0, sp, #272
-    str x20, [x0]
-    movz x0, #1
-    str x0, [x26]
     movz x0, #5
     add x1, sp, #256
     str x0, [x1]
@@ -194,43 +194,43 @@ main:
     add x0, sp, #240
     add x1, sp, #256
     bl 0xffffff14
-    add x0, sp, #272
+    add x0, sp, #224
     ldr x0, [x0]
     add x1, sp, #256
     ldr x1, [x1]
     madd x2, x0, x1, xzr
     movz x3, #1
     add x3, x3, x2
-    ldr x4, [x26]
-    umulh x5, x0, x1
-    ldr x6, [x25]
-    add x7, sp, #224
-    str x3, [x7]
-    madd x0, x6, x0, xzr
-    add x0, x5, x0
+    ldr x4, [x24]
+    ldr x5, [x25]
+    add x6, sp, #272
+    str x3, [x6]
+    umulh x6, x0, x1
+    madd x0, x5, x0, xzr
+    add x0, x6, x0
     madd x1, x4, x1, xzr
     add x0, x0, x1
     cmp x3, x2
     cset w1, cc
     uxtb w1, w1
     add x0, x0, x1
-    str x0, [x24]
+    str x0, [x26]
     movz x2, #16
+    add x0, sp, #224
     add x1, sp, #240
-    add x0, sp, #272
     bl 0xffffff14
     movz x0, #1
     add x28, x0, x27
     movz x2, #16
-    add x1, sp, #224
     add x0, sp, #256
+    add x1, sp, #272
     bl 0xffffff14
     mov x27, x28
     b 0x280
 9:
-    add x0, sp, #272
+    add x0, sp, #224
     ldr x0, [x0]
-    ldr x1, [x26]
+    ldr x1, [x24]
     bl 0xfffffff0
     mov x19, x0
     add x0, sp, #256
@@ -456,21 +456,21 @@ main:
     mov x25, x0
     add x1, sp, #224
     movz x0, #8
-    add x22, x1, x0
+    add x21, x1, x0
     add x1, sp, #256
     movz x0, #8
-    add x21, x1, x0
-    add x1, sp, #272
-    movz x0, #8
     add x20, x1, x0
-    add x0, sp, #272
+    add x0, sp, #224
     str x27, [x0]
     movz x0, #1
-    str x0, [x20]
+    str x0, [x21]
+    add x1, sp, #272
+    movz x0, #8
+    add x22, x1, x0
     movz x1, #5
     add x0, sp, #256
     str x1, [x0]
-    str x28, [x21]
+    str x28, [x20]
     movz x23, #6
     movz x24, #0
 8:
@@ -480,20 +480,20 @@ main:
     add x0, sp, #240
     add x1, sp, #256
     bl 0xffffff30
-    add x0, sp, #272
+    add x0, sp, #224
     ldr x7, [x0]
     add x0, sp, #256
     ldr x6, [x0]
     madd x5, x7, x6, xzr
     movz x0, #1
     add x4, x0, x5
-    ldr x3, [x20]
-    umulh x2, x7, x6
-    ldr x1, [x21]
-    add x0, sp, #224
+    ldr x3, [x21]
+    ldr x2, [x20]
+    add x0, sp, #272
     str x4, [x0]
-    madd x0, x1, x7, xzr
-    add x1, x2, x0
+    umulh x1, x7, x6
+    madd x0, x2, x7, xzr
+    add x1, x1, x0
     madd x0, x3, x6, xzr
     add x1, x1, x0
     cmp x4, x5
@@ -502,30 +502,30 @@ main:
     add x0, x1, x0
     str x0, [x22]
     movz x2, #16
+    add x0, sp, #224
     add x1, sp, #240
-    add x0, sp, #272
     bl 0xffffff30
     movz x0, #1
     add x24, x0, x24
     movz x2, #16
-    add x1, sp, #224
     add x0, sp, #256
+    add x1, sp, #272
     bl 0xffffff30
     b 0x278
 9:
-    add x0, sp, #272
-    ldr x0, [x0]
-    ldr x1, [x20]
-    bl 0xfffffff0
-    mov x20, x0
-    add x0, sp, #256
+    add x0, sp, #224
     ldr x0, [x0]
     ldr x1, [x21]
+    bl 0xfffffff0
+    mov x21, x0
+    add x0, sp, #256
+    ldr x0, [x0]
+    ldr x1, [x20]
     bl 0xfffffff0
     madd x2, x19, x26, xzr
     add x1, x2, x25
     madd x2, x1, x26, xzr
-    add x1, x2, x20
+    add x1, x2, x21
     madd x0, x0, x27, xzr
     add x1, x1, x0
     movz x19, #0
@@ -744,13 +744,13 @@ main:
     add x0, sp, #256
     movz x1, #8
     add x25, x0, x1
+    add x0, sp, #224
+    str x20, [x0]
+    movz x0, #1
+    str x0, [x24]
     add x0, sp, #272
     movz x1, #8
     add x26, x0, x1
-    add x0, sp, #272
-    str x20, [x0]
-    movz x0, #1
-    str x0, [x26]
     movz x0, #5
     add x1, sp, #256
     str x0, [x1]
@@ -764,43 +764,43 @@ main:
     add x0, sp, #240
     add x1, sp, #256
     bl 0xffffff14
-    add x0, sp, #272
+    add x0, sp, #224
     ldr x0, [x0]
     add x1, sp, #256
     ldr x1, [x1]
     madd x2, x0, x1, xzr
     movz x3, #1
     add x3, x3, x2
-    ldr x4, [x26]
-    umulh x5, x0, x1
-    ldr x6, [x25]
-    add x7, sp, #224
-    str x3, [x7]
-    madd x0, x6, x0, xzr
-    add x0, x5, x0
+    ldr x4, [x24]
+    ldr x5, [x25]
+    add x6, sp, #272
+    str x3, [x6]
+    umulh x6, x0, x1
+    madd x0, x5, x0, xzr
+    add x0, x6, x0
     madd x1, x4, x1, xzr
     add x0, x0, x1
     cmp x3, x2
     cset w1, cc
     uxtb w1, w1
     add x0, x0, x1
-    str x0, [x24]
+    str x0, [x26]
     movz x2, #16
+    add x0, sp, #224
     add x1, sp, #240
-    add x0, sp, #272
     bl 0xffffff14
     movz x0, #1
     add x28, x0, x27
     movz x2, #16
-    add x1, sp, #224
     add x0, sp, #256
+    add x1, sp, #272
     bl 0xffffff14
     mov x27, x28
     b 0x280
 9:
-    add x0, sp, #272
+    add x0, sp, #224
     ldr x0, [x0]
-    ldr x1, [x26]
+    ldr x1, [x24]
     bl 0xfffffff0
     mov x19, x0
     add x0, sp, #256
@@ -1026,21 +1026,21 @@ main:
     mov x25, x0
     add x1, sp, #224
     movz x0, #8
-    add x22, x1, x0
+    add x21, x1, x0
     add x1, sp, #256
     movz x0, #8
-    add x21, x1, x0
-    add x1, sp, #272
-    movz x0, #8
     add x20, x1, x0
-    add x0, sp, #272
+    add x0, sp, #224
     str x27, [x0]
     movz x0, #1
-    str x0, [x20]
+    str x0, [x21]
+    add x1, sp, #272
+    movz x0, #8
+    add x22, x1, x0
     movz x1, #5
     add x0, sp, #256
     str x1, [x0]
-    str x28, [x21]
+    str x28, [x20]
     movz x23, #6
     movz x24, #0
 8:
@@ -1050,20 +1050,20 @@ main:
     add x0, sp, #240
     add x1, sp, #256
     bl 0xffffff30
-    add x0, sp, #272
+    add x0, sp, #224
     ldr x7, [x0]
     add x0, sp, #256
     ldr x6, [x0]
     madd x5, x7, x6, xzr
     movz x0, #1
     add x4, x0, x5
-    ldr x3, [x20]
-    umulh x2, x7, x6
-    ldr x1, [x21]
-    add x0, sp, #224
+    ldr x3, [x21]
+    ldr x2, [x20]
+    add x0, sp, #272
     str x4, [x0]
-    madd x0, x1, x7, xzr
-    add x1, x2, x0
+    umulh x1, x7, x6
+    madd x0, x2, x7, xzr
+    add x1, x1, x0
     madd x0, x3, x6, xzr
     add x1, x1, x0
     cmp x4, x5
@@ -1072,30 +1072,30 @@ main:
     add x0, x1, x0
     str x0, [x22]
     movz x2, #16
+    add x0, sp, #224
     add x1, sp, #240
-    add x0, sp, #272
     bl 0xffffff30
     movz x0, #1
     add x24, x0, x24
     movz x2, #16
-    add x1, sp, #224
     add x0, sp, #256
+    add x1, sp, #272
     bl 0xffffff30
     b 0x278
 9:
-    add x0, sp, #272
-    ldr x0, [x0]
-    ldr x1, [x20]
-    bl 0xfffffff0
-    mov x20, x0
-    add x0, sp, #256
+    add x0, sp, #224
     ldr x0, [x0]
     ldr x1, [x21]
+    bl 0xfffffff0
+    mov x21, x0
+    add x0, sp, #256
+    ldr x0, [x0]
+    ldr x1, [x20]
     bl 0xfffffff0
     madd x2, x19, x26, xzr
     add x1, x2, x25
     madd x2, x1, x26, xzr
-    add x1, x2, x20
+    add x1, x2, x21
     madd x0, x0, x27, xzr
     add x1, x1, x0
     movz x19, #0
@@ -1308,13 +1308,13 @@ main:
     add x1, sp, #256
     movz x0, #8
     add x22, x1, x0
+    add x0, sp, #224
+    str x27, [x0]
+    movz x0, #1
+    str x0, [x24]
     add x1, sp, #272
     movz x0, #8
     add x23, x1, x0
-    add x0, sp, #272
-    str x27, [x0]
-    movz x0, #1
-    str x0, [x23]
     movz x1, #5
     add x0, sp, #256
     str x1, [x0]
@@ -1326,37 +1326,37 @@ main:
     add x0, sp, #240
     add x1, sp, #256
     bl 0xffffff30
-    add x0, sp, #272
+    add x0, sp, #224
     ldr x7, [x0]
     add x0, sp, #256
     ldr x6, [x0]
     madd x5, x7, x6, xzr
-    ldr x4, [x23]
     movz x0, #1
-    add x3, x0, x5
-    ldr x2, [x22]
-    add x0, sp, #224
-    str x3, [x0]
-    umulh x1, x7, x6
-    madd x0, x2, x7, xzr
+    add x4, x0, x5
+    umulh x3, x7, x6
+    ldr x2, [x24]
+    ldr x1, [x22]
+    add x0, sp, #272
+    str x4, [x0]
+    madd x0, x1, x7, xzr
+    add x1, x3, x0
+    madd x0, x2, x6, xzr
     add x1, x1, x0
-    madd x0, x4, x6, xzr
-    add x1, x1, x0
-    cmp x3, x5
+    cmp x4, x5
     cset w0, cc
     uxtb w0, w0
     add x0, x1, x0
-    str x0, [x24]
+    str x0, [x23]
     movz x2, #16
+    add x0, sp, #224
     add x1, sp, #240
-    add x0, sp, #272
     bl 0xffffff30
     movz x2, #16
-    add x1, sp, #224
     add x0, sp, #256
+    add x1, sp, #272
     bl 0xffffff30
-    ldr x1, [x23]
-    add x0, sp, #272
+    ldr x1, [x24]
+    add x0, sp, #224
     ldr x0, [x0]
     movz x2, #1
     add x2, x20, x2
@@ -1526,15 +1526,15 @@ main:
     add x2, sp, #208
     movz x1, #8
     add x26, x2, x1
+    add x1, sp, #208
+    str x19, [x1]
+    str x22, [x26]
     add x2, sp, #240
     movz x1, #8
     add x25, x2, x1
     add x2, sp, #256
     movz x1, #8
     add x24, x2, x1
-    add x1, sp, #256
-    str x19, [x1]
-    str x22, [x24]
     movz x2, #5
     add x1, sp, #240
     str x2, [x1]
@@ -1546,15 +1546,15 @@ main:
     add x0, sp, #224
     add x1, sp, #240
     bl 0xffffff80
-    add x0, sp, #256
+    add x0, sp, #208
     ldr x7, [x0]
     add x0, sp, #240
     ldr x6, [x0]
     madd x5, x7, x6, xzr
     add x4, x5, x22
-    ldr x3, [x24]
+    ldr x3, [x26]
     ldr x2, [x25]
-    add x0, sp, #208
+    add x0, sp, #256
     str x4, [x0]
     umulh x1, x7, x6
     madd x0, x2, x7, xzr
@@ -1565,21 +1565,21 @@ main:
     cset w0, cc
     uxtb w0, w0
     add x0, x1, x0
-    str x0, [x26]
+    str x0, [x24]
     movz x2, #16
+    add x0, sp, #208
     add x1, sp, #224
-    add x0, sp, #256
     bl 0xffffff80
     movz x2, #16
-    add x1, sp, #208
     add x0, sp, #240
+    add x1, sp, #256
     bl 0xffffff80
     ldr x5, [x25]
     add x0, sp, #240
     ldr x4, [x0]
-    add x0, sp, #256
+    add x0, sp, #208
     ldr x3, [x0]
-    ldr x2, [x24]
+    ldr x2, [x26]
     add x0, x29, x22
     cmp x0, x28
     mov x29, x0

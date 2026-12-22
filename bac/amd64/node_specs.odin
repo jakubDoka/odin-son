@@ -12,46 +12,46 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 	peep = peep,
 	post_schedule_peep = post_schedule_peep,
 	inheritance_table = intrinsics.concatenate(bac.INHERITANCE_TABLE, []u16{
-		0b1000000000, // AMD64_Add
-		0b1000000000, // AMD64_Sub
-		0b1000000000, // AMD64_And
-		0b1000000000, // AMD64_Or
-		0b1000000000, // AMD64_Xor
-		0b1000000000, // AMD64_Eq
-		0b1000000000, // AMD64_Ne
-		0b1000000000, // AMD64_Le
-		0b1000000000, // AMD64_Lt
-		0b1000000000, // AMD64_Gt
-		0b1000000000, // AMD64_Ge
-		0b1000000000, // AMD64_U_Lt
-		0b1000000000, // AMD64_U_Gt
-		0b1000000000, // AMD64_U_Le
-		0b1000000000, // AMD64_U_Ge
-		0b1000000000, // AMD64_Shl
-		0b1000000000, // AMD64_Shr
-		0b1000000000, // AMD64_U_Shr
-		0b1000000000, // AMD64_Mul
-		0b1000000000, // AMD64_Div
-		0b1000000000, // AMD64_Lea
-		0b1000000000, // AMD64_Load
-		0b1000000000, // AMD64_Store
-		0b1000000000, // AMD64_Neg
-		0b1000000000, // AMD64_Not
+		0b10000000000, // AMD64_Add
+		0b10000000000, // AMD64_Sub
+		0b10000000000, // AMD64_And
+		0b10000000000, // AMD64_Or
+		0b10000000000, // AMD64_Xor
+		0b10000000000, // AMD64_Eq
+		0b10000000000, // AMD64_Ne
+		0b10000000000, // AMD64_Le
+		0b10000000000, // AMD64_Lt
+		0b10000000000, // AMD64_Gt
+		0b10000000000, // AMD64_Ge
+		0b10000000000, // AMD64_U_Lt
+		0b10000000000, // AMD64_U_Gt
+		0b10000000000, // AMD64_U_Le
+		0b10000000000, // AMD64_U_Ge
+		0b10000000000, // AMD64_Shl
+		0b10000000000, // AMD64_Shr
+		0b10000000000, // AMD64_U_Shr
+		0b10000000000, // AMD64_Mul
+		0b10000000000, // AMD64_Div
+		0b10000000000, // AMD64_Lea
+		0b10000000000, // AMD64_Load
+		0b10000000000, // AMD64_Store
+		0b10000000000, // AMD64_Neg
+		0b10000000000, // AMD64_Not
 		0b100, // AMD64_Mul8
-		0b1000000000, // AMD64_Fma_213
+		0b10000000000, // AMD64_Fma_213
 		0b100, // AMD64_Pcmpeq
-		0b1000000000, // AMD64_Padd
-		0b1000000000, // AMD64_Psub
-		0b1000000000, // AMD64_Pshufd
-		0b1000000000, // AMD64_Pshuflw
+		0b10000000000, // AMD64_Padd
+		0b10000000000, // AMD64_Psub
+		0b10000000000, // AMD64_Pshufd
+		0b10000000000, // AMD64_Pshuflw
 		0b100, // AMD64_Psadbw
-		0b1000000000, // AMD64_Pshufb
-		0b1000000000, // AMD64_Pextr
-		0b1000000000, // AMD64_Atomic_Load
-		0b1000000000, // AMD64_Atomic_Store
-		0b1000000000, // AMD64_Xchg
-		0b1000000000, // AMD64_Xadd
-		0b1000000000, // AMD64_Cmpxchg
+		0b10000000000, // AMD64_Pshufb
+		0b10000000000, // AMD64_Pextr
+		0b10000000000, // AMD64_Atomic_Load
+		0b10000000000, // AMD64_Atomic_Store
+		0b10000000000, // AMD64_Xchg
+		0b10000000000, // AMD64_Xadd
+		0b10000000000, // AMD64_Cmpxchg
 	}),
 	node_extra_sizes = intrinsics.concatenate(bac.NODE_EXTRA_SIZES, []u8{
 		3, // AMD64_Add -> Mem_Op
@@ -316,16 +316,17 @@ add_amd64_psadbw :: #force_inline proc(prc: ^bac.Proc, name: string, dt: bac.Nod
 
 inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	when false {}
-	else when T == bac.Atomic {return 8}
-	else when T == bac.CInt {return 7}
+	else when T == bac.Atomic {return 9}
+	else when T == bac.CInt {return 8}
 	else when T == bac.Call {return 4}
 	else when T == bac.Cfg {return 0}
 	else when T == bac.Dbg_Sym {return 3}
+	else when T == bac.Global {return 6}
 	else when T == bac.Local {return 5}
-	else when T == Mem_Op {return 9}
+	else when T == Mem_Op {return 10}
 	else when T == bac.No_Extra {return 2}
 	else when T == bac.Region {return 1}
-	else when T == bac.Tup {return 6}
+	else when T == bac.Tup {return 7}
 	else {#panic(`the passed type is not subclass of anything`)}
 }
 #assert(size_of(bac.Atomic) % bac.PRECISION == 0)
@@ -333,6 +334,7 @@ inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 #assert(size_of(bac.Call) % bac.PRECISION == 0)
 #assert(size_of(bac.Cfg) % bac.PRECISION == 0)
 #assert(size_of(bac.Dbg_Sym) % bac.PRECISION == 0)
+#assert(size_of(bac.Global) % bac.PRECISION == 0)
 #assert(size_of(bac.Local) % bac.PRECISION == 0)
 #assert(size_of(Mem_Op) % bac.PRECISION == 0)
 #assert(size_of(bac.No_Extra) % bac.PRECISION == 0)

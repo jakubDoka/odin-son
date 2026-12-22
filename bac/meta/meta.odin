@@ -939,7 +939,12 @@ IDEAL_CLASSES := [bac.Node_Type]Class_Spec {
 		flags = {.Clonable},
 		api = true,
 	},
-	.Global = {id = Tup, default_type = .Void, api = true, extra_args = {"idx"}},
+	.Global = {
+		id = bac.Global,
+		default_type = .Void,
+		api = true,
+		extra_args = {"idx"},
+	},
 	.Global_Addr = {
 		args = {"global"},
 		default_type = .I64,

@@ -1010,6 +1010,16 @@ bac_schedule_peeps :: proc "c" (
 }
 
 @(export)
+bac_set_global_thread_local :: proc "c" (
+	prc: ^bac.Proc,
+	global: bac.Node_ID,
+	thread_local: bool,
+) {
+	context = {}
+	bac.set_global_thread_local(prc, global, thread_local)
+}
+
+@(export)
 bac_set_input :: proc "c" (
 	prc: ^bac.Proc,
 	id: bac.Node_ID,

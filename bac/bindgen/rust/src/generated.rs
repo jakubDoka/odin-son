@@ -185,11 +185,6 @@ impl Proc<'_> {
         let result = NodeId(result);
         result
     }
-    pub unsafe fn r#add_global(&self, r#name: &str, r#idx: u32) -> NodeId {
-        let result = unsafe { sys::bac_add_global(self.raw_ptr(), r#name.into(), r#idx) };
-        let result = NodeId(result);
-        result
-    }
     pub unsafe fn r#add_global_addr(&self, r#name: &str, r#global: NodeId) -> NodeId {
         let result = unsafe { sys::bac_add_global_addr(self.raw_ptr(), r#name.into(), r#global.0) };
         let result = NodeId(result);
@@ -902,11 +897,6 @@ impl Builder<'_> {
     }
     pub fn r#add_entry(&self, r#name: &'static str) -> &Node {
         let result = unsafe { self.proc.r#add_entry(r#name) };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#add_global(&self, r#name: &'static str, r#idx: u32) -> &Node {
-        let result = unsafe { self.proc.r#add_global(r#name, r#idx) };
         let result = unsafe { self.proc.get_node(result) };
         result
     }

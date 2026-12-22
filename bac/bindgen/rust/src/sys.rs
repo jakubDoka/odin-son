@@ -192,7 +192,7 @@ unsafe extern "C" {
         r#mem: Node_ID,
         r#order: Memory_Order,
     ) -> Node_ID;
-    pub fn bac_add_global(r#prc: *mut Proc, r#name: String, r#idx: u32) -> Node_ID;
+    pub fn bac_add_global(r#prc: *mut Proc, r#name: String, r#extra: Global) -> Node_ID;
     pub fn bac_add_global_addr(r#prc: *mut Proc, r#name: String, r#global: Node_ID) -> Node_ID;
     pub fn bac_add_if(
         r#prc: *mut Proc,
@@ -857,6 +857,40 @@ crate::abi_enum! {
         redundant_peep,
         sroad_locals,
         sroa_slot_mismatch,
+    }
+}
+crate::abi_struct! {
+    #[derive(AbiStruct)]
+    #[repr(C, align(4))]
+    #[abi(size = 4)]
+    pub struct Global {
+        #[abi(offset = 0)] pub bytes: [u8; 4],
+    }
+}
+impl Global {
+    pub fn r#idx(self) -> u64 {
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        (u64::from_le_bytes(b) >> 0) & 2147483647
+    }
+    pub fn set_idx(&mut self, value: u64) {
+        assert!(value <= 2147483647);
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        let bits = (u64::from_le_bytes(b) & !(2147483647u64 << 0)) | (value << 0);
+        self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
+    }
+    pub fn r#thread_local(self) -> u64 {
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        (u64::from_le_bytes(b) >> 31) & 1
+    }
+    pub fn set_thread_local(&mut self, value: u64) {
+        assert!(value <= 1);
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        let bits = (u64::from_le_bytes(b) & !(1u64 << 31)) | (value << 31);
+        self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
     }
 }
 crate::abi_enum! {

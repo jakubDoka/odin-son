@@ -623,15 +623,6 @@ set_local_size :: proc(prc: ^Proc, loc: Node_ID, size: i32) {
 	get_extra(prc, loc, Local).size = size
 }
 
-@(tag = "api")
-set_global_thread_local :: proc(
-	prc: ^Proc,
-	global: Node_ID,
-	thread_local: bool,
-) {
-	get_extra(prc, global, Global).thread_local = thread_local
-}
-
 is_thread_local_global :: proc(prc: ^Proc, id: Node_ID) -> bool {
 	node := get_node(prc, id)
 	// NOTE: a pending small constant keeps its datatype in the first dword

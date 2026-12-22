@@ -92,6 +92,7 @@ typedef struct bac_Dbg_Sym bac_Dbg_Sym;
 typedef struct bac_Efficiency_Stat bac_Efficiency_Stat;
 typedef bac_int bac_Efficiency_Stat_Kind;
 typedef struct bac_Expanded_Node bac_Expanded_Node;
+typedef struct bac_Global bac_Global;
 typedef struct bac_Interner bac_Interner;
 typedef bac_u8 bac_Lane_Type;
 typedef struct bac_Lattice bac_Lattice;
@@ -298,6 +299,10 @@ enum {
 	bac_Efficiency_Stat_Kind_redundant_peep = 17,
 	bac_Efficiency_Stat_Kind_sroad_locals = 18,
 	bac_Efficiency_Stat_Kind_sroa_slot_mismatch = 19,
+};
+struct bac_Global {
+	bac_u32 idx : 31;
+	bac_u32 thread_local : 1;
 };
 enum {
 	bac_Lane_Type_I8 = 0,
@@ -1189,7 +1194,7 @@ extern bac_Node_ID bac_add_else(bac_Proc *prc, bac_String name, bac_Node_ID ctrl
 extern bac_Node_ID bac_add_end(bac_Proc *prc, bac_String name, Slice_Of_bac_Node_ID inputs);
 extern bac_Node_ID bac_add_entry(bac_Proc *prc, bac_String name);
 extern bac_Node_ID bac_add_fence(bac_Proc *prc, bac_String name, bac_Node_ID ctrl, bac_Node_ID mem, bac_Memory_Order order);
-extern bac_Node_ID bac_add_global(bac_Proc *prc, bac_String name, bac_u32 idx);
+extern bac_Node_ID bac_add_global(bac_Proc *prc, bac_String name, bac_Global extra);
 extern bac_Node_ID bac_add_global_addr(bac_Proc *prc, bac_String name, bac_Node_ID global);
 extern bac_Node_ID bac_add_if(bac_Proc *prc, bac_String name, bac_Node_ID ctrl, bac_Node_ID cond);
 extern bac_Node_ID bac_add_jump(bac_Proc *prc, bac_String name, bac_Node_ID ctrl);

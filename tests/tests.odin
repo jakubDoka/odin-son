@@ -25435,9 +25435,9 @@ main :: proc() -> int {
 
 
 @(thread_local) counter: u32
-@(thread_local) wide: u64 = 0x1122_3344_5566_7788
-@(thread_local) small: u8 = 0x7f
-@(thread_local) half: i16 = -0x1234
+@(thread_local) wide: u64
+@(thread_local) small: u8
+@(thread_local) half: i16
 @(thread_local) slots: [8]u16
 
 bump :: proc(p: ^u32, by: u32) {
@@ -25445,6 +25445,9 @@ bump :: proc(p: ^u32, by: u32) {
 }
 
 main_ :: proc() -> int {
+	wide = 0x1122_3344_5566_7788
+	small = 0x7f
+	half = -0x1234
 	for i in 0 ..< 8 {
 		slots[i] = u16(i * 3)
 		counter += u32(i)
@@ -25463,9 +25466,9 @@ run_test(t, `thread_local_scalars_load_store_and_address`, `
 package main
 
 @(thread_local) counter: u32
-@(thread_local) wide: u64 = 0x1122_3344_5566_7788
-@(thread_local) small: u8 = 0x7f
-@(thread_local) half: i16 = -0x1234
+@(thread_local) wide: u64
+@(thread_local) small: u8
+@(thread_local) half: i16
 @(thread_local) slots: [8]u16
 
 bump :: proc(p: ^u32, by: u32) {
@@ -25473,6 +25476,9 @@ bump :: proc(p: ^u32, by: u32) {
 }
 
 main :: proc() -> int {
+	wide = 0x1122_3344_5566_7788
+	small = 0x7f
+	half = -0x1234
 	for i in 0 ..< 8 {
 		slots[i] = u16(i * 3)
 		counter += u32(i)
@@ -25498,7 +25504,7 @@ Acc :: struct {
 	flag:  bool,
 }
 
-@(thread_local) acc: Acc = {sum = -5}
+@(thread_local) acc: Acc
 @(thread_local) seen: [32]i32
 @(static) plain: Acc
 
@@ -25508,6 +25514,7 @@ record :: proc(a: ^Acc, v: i64) {
 }
 
 main_ :: proc() -> int {
+	acc.sum = -5
 	for i in 0 ..< 32 {
 		seen[(i * 7) % 32] += i32(i)
 		record(&acc, i64(i))
@@ -25529,7 +25536,7 @@ Acc :: struct {
 	flag:  bool,
 }
 
-@(thread_local) acc: Acc = {sum = -5}
+@(thread_local) acc: Acc
 @(thread_local) seen: [32]i32
 @(static) plain: Acc
 
@@ -25539,6 +25546,7 @@ record :: proc(a: ^Acc, v: i64) {
 }
 
 main :: proc() -> int {
+	acc.sum = -5
 	for i in 0 ..< 32 {
 		seen[(i * 7) % 32] += i32(i)
 		record(&acc, i64(i))
@@ -40241,9 +40249,9 @@ main :: proc() -> int {
 package main
 
 @(thread_local) counter: u32
-@(thread_local) wide: u64 = 0x1122_3344_5566_7788
-@(thread_local) small: u8 = 0x7f
-@(thread_local) half: i16 = -0x1234
+@(thread_local) wide: u64
+@(thread_local) small: u8
+@(thread_local) half: i16
 @(thread_local) slots: [8]u16
 
 bump :: proc(p: ^u32, by: u32) {
@@ -40251,6 +40259,9 @@ bump :: proc(p: ^u32, by: u32) {
 }
 
 main :: proc() -> int {
+	wide = 0x1122_3344_5566_7788
+	small = 0x7f
+	half = -0x1234
 	for i in 0 ..< 8 {
 		slots[i] = u16(i * 3)
 		counter += u32(i)
@@ -40274,7 +40285,7 @@ Acc :: struct {
 	flag:  bool,
 }
 
-@(thread_local) acc: Acc = {sum = -5}
+@(thread_local) acc: Acc
 @(thread_local) seen: [32]i32
 @(static) plain: Acc
 
@@ -40284,6 +40295,7 @@ record :: proc(a: ^Acc, v: i64) {
 }
 
 main :: proc() -> int {
+	acc.sum = -5
 	for i in 0 ..< 32 {
 		seen[(i * 7) % 32] += i32(i)
 		record(&acc, i64(i))

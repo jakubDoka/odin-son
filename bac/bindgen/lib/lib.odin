@@ -494,12 +494,12 @@ bac_add_fence :: proc "c" (
 bac_add_global :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
-	idx: u32,
+	extra: bac.Global,
 ) -> (
 	bac.Node_ID,
 ) {
 	context = {}
-	return bac.add_global(prc, name, idx)
+	return bac.add_global(prc, name, extra)
 }
 
 @(export)

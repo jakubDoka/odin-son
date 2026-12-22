@@ -943,7 +943,8 @@ IDEAL_CLASSES := [bac.Node_Type]Class_Spec {
 		id = bac.Global,
 		default_type = .Void,
 		api = true,
-		extra_args = {"idx"},
+		flags = {.Interned},
+		extra_args = {"*"},
 	},
 	.Global_Addr = {
 		args = {"global"},

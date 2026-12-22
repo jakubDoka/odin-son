@@ -1,5 +1,5 @@
 package bac
-// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta/meta.odin(1074:2)
+// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta/meta.odin(1075:2)
 
 INHERITANCE_TABLE :: []u16{		0b1, // Nil
 		0b1, // Entry
@@ -187,7 +187,7 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		{Class_Flag.Store}, // Merge_Mem
 		{}, // Sym
 		{}, // Local
-		{}, // Global
+		{Class_Flag.Interned}, // Global
 		{}, // Param
 		{}, // Ret
 		{Class_Flag.Interned}, // Phi
@@ -535,10 +535,9 @@ add_local :: #force_inline proc(prc: ^Proc, name: string, mem: Node_ID) -> (_id:
 	})
 }
 @(tag = "api")
-add_global :: #force_inline proc(prc: ^Proc, name: string, idx: u32) -> (_id: Node_ID) {
-	return add_raw(prc, name, u16(Node_Type.Global), .Void, {}, extra = &Global{
-		idx = idx,
-	})
+add_global :: #force_inline proc(prc: ^Proc, name: string, extra: Global) -> (_id: Node_ID) {
+	extra := extra
+	return add_raw(prc, name, u16(Node_Type.Global), .Void, {}, extra = &extra)
 }
 add_param :: #force_inline proc(prc: ^Proc, name: string, dt: Node_Datatype, entry: Node_ID, idx: u32) -> (_id: Node_ID) {
 	return add_raw(prc, name, u16(Node_Type.Param), dt, {entry}, extra = &Tup{

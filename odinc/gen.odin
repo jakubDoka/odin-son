@@ -401,8 +401,11 @@ emit_lvalue :: proc(ctx: ^Gen_Ctx, expr: ^ast.Node) -> Sym {
 		gv := idmt.decl
 
 		if gv.is_mutable {
-			g := bac.add_global(ctx, gv.name, gv.global_idx)
-			bac.set_global_thread_local(ctx, g, gv.thread_local)
+			g := bac.add_global(
+				ctx,
+				gv.name,
+				{idx = gv.global_idx, thread_local = gv.thread_local},
+			)
 			ptr := bac.add_global_addr(ctx, gv.name, g)
 			return Value{id = ptr, is_lvalue = true}
 		} else {
@@ -1051,7 +1054,7 @@ emit_known :: proc(
 	meta: ^typecheck.Check_Meta,
 ) -> Value {
 	if meta.lvalue {
-		global := bac.add_global(ctx, "const", meta.idx)
+		global := bac.add_global(ctx, "const", {idx = meta.idx})
 		ptr := bac.add_global_addr(ctx, "const", global)
 		ptr = field_offset(ctx, ptr, int(meta.offset))
 		return {id = ptr, is_lvalue = true}
@@ -1083,7 +1086,7 @@ emit_known :: proc(
 			return Value(bac.add_c_int(ctx, "cnst", dt, value))
 		}
 
-		g := bac.add_global(ctx, "ptr", meta.idx)
+		g := bac.add_global(ctx, "ptr", {idx = meta.idx})
 		ptr := bac.add_global_addr(ctx, "ptr", g)
 		return Value(field_offset(ctx, ptr, int(meta.offset)))
 	case typecheck.String_Type:
@@ -1603,7 +1606,7 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 					bytes := make([]u8, size, ctx.globals.allocator)
 
 					idx := typecheck.add_global(ctx, bytes, typecheck.type_align(vty))
-					g := bac.add_global(ctx, name, idx)
+					g := bac.add_global(ctx, name, {idx = idx})
 					ptr := bac.add_global_addr(ctx, name, g)
 					bac.pin(ctx, ptr)
 
@@ -1635,7 +1638,7 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 					typecheck.get_node_meta(d.values[i]),
 				)
 
-				g := bac.add_global(ctx, name, idx)
+				g := bac.add_global(ctx, name, {idx = idx})
 				ptr := bac.add_global_addr(ctx, name, g)
 				bac.pin(ctx, ptr)
 
@@ -1767,8 +1770,11 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 	case ^ast.Selector_Expr:
 		if get_node_type(d.expr) == .Module {
 			decl := typecheck.get_node_data(d.field, ^typecheck.Decl)
-			g := bac.add_global(ctx, decl.name, decl.global_idx)
-			bac.set_global_thread_local(ctx, g, decl.thread_local)
+			g := bac.add_global(
+				ctx,
+				decl.name,
+				{idx = decl.global_idx, thread_local = decl.thread_local},
+			)
 			res = bac.add_global_addr(ctx, decl.name, g)
 			lvalue = true
 			break
@@ -3176,7 +3182,7 @@ emit_string :: proc(ctx: ^Gen_Ctx, prop: Prop, value: string) -> Node_ID {
 	assert(err == nil)
 
 	idx := typecheck.add_global(ctx, transmute([]u8)str, 1)
-	g := bac.add_global(ctx, "str", idx)
+	g := bac.add_global(ctx, "str", {idx = idx})
 	addr := bac.add_global_addr(ctx, "str", g)
 
 	slot := prop.dest

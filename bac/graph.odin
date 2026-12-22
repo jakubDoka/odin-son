@@ -835,6 +835,13 @@ worklist_init :: proc(w: ^Worklist, #any_int cap: int = 0) {
 	w.in_queue = bit_arr.init(cap)
 }
 
+worklist_ensure :: proc(w: ^Worklist, #any_int cap: int) {
+	queue.reserve(&w.queue, cap)
+	if w.in_queue.bit_length < cap {
+		w.in_queue = bit_arr.init(cap)
+	}
+}
+
 /// The graph can accumulate wasted space of dead nodes during optimizations.
 /// Function will garbige collect the nodes into the smallest possible
 /// allocation. This is particularly usefull before `get_stencil`, as it
@@ -1397,9 +1404,11 @@ collect_nodes :: proc(prc: ^Proc, worklist: ^Worklist, renumber := true) {
 	gvn := 1
 	assert(worklist.len == 0)
 	worklist.offset = 0
+	worklist_ensure(worklist, prc.gvn)
 	worklist_add(prc, worklist, 0)
 	worklist_add(prc, worklist, prc.entry)
 	worklist_add(prc, worklist, prc.end)
+
 	assert(worklist.len != 0)
 	for gvn < int(worklist.len) {
 		node := expand_node(prc, worklist.data[gvn])
@@ -1446,6 +1455,17 @@ collect_nodes :: proc(prc: ^Proc, worklist: ^Worklist, renumber := true) {
 	assert_live_pins(prc)
 
 	return
+
+	worklist_add :: proc(prc: ^Proc, worklist: ^Worklist, id: Node_ID) {
+		assert(worklist != nil)
+
+		node := get_node(prc, id)
+		assert(node.rtype != DEAD_NODE_KIND)
+
+		if #force_inline bit_arr.set(worklist.in_queue, node.gvn) {
+			queue.push_back(&worklist.queue, id)
+		}
+	}
 }
 
 widen :: proc(prc: ^Proc) -> (opted: bool) {

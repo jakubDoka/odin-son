@@ -26,6 +26,12 @@ Allocator :: struct {
 	pos:      uint,
 	commited: uint,
 	reserved: uint,
+	asoc:     rawptr,
+	commit:   proc(
+		asoc: rawptr,
+		data: rawptr,
+		size: uint,
+	) -> runtime.Allocator_Error,
 }
 
 reserve :: proc "contextless" (size: uint) -> ([]u8, runtime.Allocator_Error) {
@@ -76,8 +82,21 @@ init :: proc "contextless" (
 	size: int,
 ) -> runtime.Allocator_Error {
 	mem := reserve(uint(size)) or_return
-	slot^ = {raw_data(mem), 0, 0, uint(size)}
+	slot^ = {
+		ptr      = raw_data(mem),
+		reserved = uint(size),
+		commit   = default_commit,
+	}
+
 	return .None
+}
+
+default_commit :: proc(
+	_: rawptr,
+	ptr: rawptr,
+	size: uint,
+) -> runtime.Allocator_Error {
+	return commit(ptr, size)
 }
 
 /// Creates an arena backed by the slice of borrowed memory. The allocator
@@ -199,6 +218,7 @@ bulk_init :: proc "contextless" (
 		slot.ptr = raw_data(mem)
 		slot.pos = 0
 		slot.commited = 0
+		slot.commit = default_commit
 		mem = mem[slot.reserved:]
 	}
 
@@ -249,7 +269,7 @@ alloc :: proc(
 		)
 		commit_chunk = mem.align_forward_uint(commit_chunk, uint(mem.PAGE_SIZE))
 		commit_pos := uintptr(arena.ptr) + uintptr(arena.commited)
-		commit(rawptr(commit_pos), commit_chunk) or_return
+		arena.commit(arena.asoc, rawptr(commit_pos), commit_chunk) or_return
 		arena.commited += commit_chunk
 		assert(arena.commited <= arena.reserved)
 		assert(end <= arena.commited)

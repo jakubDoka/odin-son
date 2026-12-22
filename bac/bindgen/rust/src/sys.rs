@@ -79,7 +79,7 @@ unsafe extern "C" {
         r#gs: *mut Schedule,
         r#purpose: Schedule_Mode,
         r#scratch: runtime_Allocator,
-    );
+    ) -> bool;
     pub fn bac_take_dbg_data(
         r#prc: *mut Proc,
         r#sched: *mut Schedule,

@@ -211,9 +211,11 @@ bac_schedule_graph :: proc "c" (
 	gs: ^bac.Schedule,
 	purpose: bac.Schedule_Mode,
 	scratch: runtime.Allocator,
+) -> (
+	bool,
 ) {
 	context = {}
-	bac.schedule_graph(prc, gs, purpose, scratch)
+	return bac.schedule_graph(prc, gs, purpose, scratch)
 }
 
 @(export)

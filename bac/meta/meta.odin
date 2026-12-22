@@ -993,7 +993,7 @@ IDEAL_CLASSES := [bac.Node_Type]Class_Spec {
 	},
 	.Jump = {id = Cfg, args = {"ctrl"}, default_type = .Void},
 	.Region = {
-		id = Cfg,
+		id = bac.Region,
 		varargs = true,
 		default_type = .Void,
 		flags = {.Is_Basic_Block_Start},

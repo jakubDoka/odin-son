@@ -257,6 +257,11 @@ Cfg :: struct {
 	idepth: u32,
 }
 
+Region :: struct {
+	using _:     Cfg,
+	cached_idon: Node_ID,
+}
+
 CInt :: struct #raw_union #align (4) {
 	value:  i64,
 	fvalue: f64,
@@ -910,6 +915,10 @@ compact :: proc(prc: ^Proc) {
 			inp = project(&prev, worklist, inp)
 			cnode := expand_node(prc, inp)
 			fmt.assertf(pnode.itype == cnode.itype, "%v", cnode)
+		}
+
+		if reg := get_extra(prc, node, Region); reg != nil {
+			reg.cached_idon = 0
 		}
 
 		for &out in node.outs {

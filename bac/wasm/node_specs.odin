@@ -16,17 +16,17 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 	peep = peep,
 	post_schedule_peep = post_schedule_peep,
 	inheritance_table = intrinsics.concatenate(bac.INHERITANCE_TABLE, []u16{
-		0b10000000, // WASM_Store
-		0b10000000, // WASM_Load
-		0b10, // Get_Local
-		0b10, // Set_Local
-		0b10, // Tee_Local
-		0b10, // Drop
-		0b10, // Stub
-		0b100000000, // Extract_Lane_U
-		0b10, // WASM_Shl
-		0b10, // WASM_Shr
-		0b10, // WASM_U_Shr
+		0b100000000, // WASM_Store
+		0b100000000, // WASM_Load
+		0b100, // Get_Local
+		0b100, // Set_Local
+		0b100, // Tee_Local
+		0b100, // Drop
+		0b100, // Stub
+		0b1000000000, // Extract_Lane_U
+		0b100, // WASM_Shl
+		0b100, // WASM_Shr
+		0b100, // WASM_U_Shr
 	}),
 	node_extra_sizes = intrinsics.concatenate(bac.NODE_EXTRA_SIZES, []u8{
 		2, // WASM_Store -> Mem_Op
@@ -172,15 +172,16 @@ add_extract_lane_u :: #force_inline proc(prc: ^bac.Proc, name: string, dt: bac.N
 
 inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	when false {}
-	else when T == bac.CInt {return 6}
-	else when T == bac.Call {return 3}
+	else when T == bac.CInt {return 7}
+	else when T == bac.Call {return 4}
 	else when T == bac.Cfg {return 0}
-	else when T == bac.Dbg_Sym {return 2}
-	else when T == Lane_Op {return 8}
-	else when T == bac.Local {return 4}
-	else when T == Mem_Op {return 7}
-	else when T == bac.No_Extra {return 1}
-	else when T == bac.Tup {return 5}
+	else when T == bac.Dbg_Sym {return 3}
+	else when T == Lane_Op {return 9}
+	else when T == bac.Local {return 5}
+	else when T == Mem_Op {return 8}
+	else when T == bac.No_Extra {return 2}
+	else when T == bac.Region {return 1}
+	else when T == bac.Tup {return 6}
 	else {#panic(`the passed type is not subclass of anything`)}
 }
 #assert(size_of(bac.CInt) % bac.PRECISION == 0)
@@ -191,6 +192,7 @@ inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 #assert(size_of(bac.Local) % bac.PRECISION == 0)
 #assert(size_of(Mem_Op) % bac.PRECISION == 0)
 #assert(size_of(bac.No_Extra) % bac.PRECISION == 0)
+#assert(size_of(bac.Region) % bac.PRECISION == 0)
 #assert(size_of(bac.Tup) % bac.PRECISION == 0)
 
 wtype :: #force_inline proc(node: bac.Expanded_Node) -> Node_Type {

@@ -5,83 +5,83 @@ INHERITANCE_TABLE :: []u16{		0b1, // Nil
 		0b1, // Entry
 		0b1, // Then
 		0b1, // Else
-		0b1, // Region
+		0b11, // Region
 		0b1, // Loop
 		0b1, // Call_End
-		0b10, // End
-		0b100, // Dbg_Sym_Decl
-		0b10, // Dbg_Sym_Update
-		0b10, // Dbg_Scope
+		0b100, // End
+		0b1000, // Dbg_Sym_Decl
+		0b100, // Dbg_Sym_Update
+		0b100, // Dbg_Scope
 		0b1, // If
 		0b1, // Jump
 		0b1, // Trap
-		0b1001, // Call
+		0b10001, // Call
 		0b1, // Always
 		0b1, // Return
-		0b10, // Poison
-		0b10, // Mem
-		0b10, // Split_Mem
-		0b10, // Merge_Mem
-		0b10, // Sym
-		0b10000, // Local
-		0b100000, // Global
-		0b100000, // Param
-		0b100000, // Ret
-		0b10, // Phi
-		0b1000000, // CInt
-		0b10, // Add
-		0b10, // Sub
-		0b10, // And
-		0b10, // Or
-		0b10, // Xor
-		0b10, // Eq
-		0b10, // Ne
-		0b10, // Le
-		0b10, // Lt
-		0b10, // Gt
-		0b10, // Ge
-		0b10, // U_Lt
-		0b10, // U_Gt
-		0b10, // U_Le
-		0b10, // U_Ge
-		0b10, // Shl
-		0b10, // Shr
-		0b10, // U_Shr
-		0b10, // Mul
-		0b10, // Div
-		0b10, // U_Div
-		0b10, // Rem
-		0b10, // U_Rem
-		0b10, // U_Mul_Hi
-		0b10, // Split
-		0b10, // Local_Addr
-		0b10, // Global_Addr
-		0b100000, // Proc_Addr
-		0b10, // Copy
-		0b10, // Set
-		0b10, // Store
-		0b10, // Load
-		0b10, // Neg
-		0b10, // Not
-		0b10, // Cast
-		0b10, // Conv
-		0b10, // U_Conv
-		0b10, // Splat
-		0b10, // Ctz
-		0b10, // Popcnt
-		0b10, // Simd_Extract_Lsbs
-		0b10, // Simd_Extract_Msbs
-		0b10, // Simd_Reduce_Add_Bisect
-		0b10, // Select
-		0b10, // Thread_Id
-		0b10, // Lane_Id
-		0b100000, // Uniform_Addr
+		0b100, // Poison
+		0b100, // Mem
+		0b100, // Split_Mem
+		0b100, // Merge_Mem
+		0b100, // Sym
+		0b100000, // Local
+		0b1000000, // Global
+		0b1000000, // Param
+		0b1000000, // Ret
+		0b100, // Phi
+		0b10000000, // CInt
+		0b100, // Add
+		0b100, // Sub
+		0b100, // And
+		0b100, // Or
+		0b100, // Xor
+		0b100, // Eq
+		0b100, // Ne
+		0b100, // Le
+		0b100, // Lt
+		0b100, // Gt
+		0b100, // Ge
+		0b100, // U_Lt
+		0b100, // U_Gt
+		0b100, // U_Le
+		0b100, // U_Ge
+		0b100, // Shl
+		0b100, // Shr
+		0b100, // U_Shr
+		0b100, // Mul
+		0b100, // Div
+		0b100, // U_Div
+		0b100, // Rem
+		0b100, // U_Rem
+		0b100, // U_Mul_Hi
+		0b100, // Split
+		0b100, // Local_Addr
+		0b100, // Global_Addr
+		0b1000000, // Proc_Addr
+		0b100, // Copy
+		0b100, // Set
+		0b100, // Store
+		0b100, // Load
+		0b100, // Neg
+		0b100, // Not
+		0b100, // Cast
+		0b100, // Conv
+		0b100, // U_Conv
+		0b100, // Splat
+		0b100, // Ctz
+		0b100, // Popcnt
+		0b100, // Simd_Extract_Lsbs
+		0b100, // Simd_Extract_Msbs
+		0b100, // Simd_Reduce_Add_Bisect
+		0b100, // Select
+		0b100, // Thread_Id
+		0b100, // Lane_Id
+		0b1000000, // Uniform_Addr
 }
 NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		1, // Entry -> Cfg
 		1, // Then -> Cfg
 		1, // Else -> Cfg
-		1, // Region -> Cfg
+		2, // Region -> Region
 		1, // Loop -> Cfg
 		1, // Call_End -> Cfg
 		0, // End -> No_Extra
@@ -235,7 +235,7 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		Cfg,
 		Cfg,
 		Cfg,
-		Cfg,
+		Region,
 		Cfg,
 		Cfg,
 		No_Extra,
@@ -437,7 +437,7 @@ add_else :: #force_inline proc(prc: ^Proc, name: string, ctrl: Node_ID) -> (_id:
 	})
 }
 add_region :: #force_inline proc(prc: ^Proc, name: string, inputs: []Node_ID) -> (_id: Node_ID) {
-	return add_raw(prc, name, u16(Node_Type.Region), .Void, inputs, extra = &Cfg{
+	return add_raw(prc, name, u16(Node_Type.Region), .Void, inputs, extra = &Region{
 	})
 }
 add_loop :: #force_inline proc(prc: ^Proc, name: string, ctrl: Node_ID) -> (_id: Node_ID) {
@@ -581,13 +581,14 @@ add_select :: #force_inline proc(prc: ^Proc, name: string, dt: Node_Datatype, on
 
 inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	when false {}
-	else when T == CInt {return 6}
-	else when T == Call {return 3}
+	else when T == CInt {return 7}
+	else when T == Call {return 4}
 	else when T == Cfg {return 0}
-	else when T == Dbg_Sym {return 2}
-	else when T == Local {return 4}
-	else when T == No_Extra {return 1}
-	else when T == Tup {return 5}
+	else when T == Dbg_Sym {return 3}
+	else when T == Local {return 5}
+	else when T == No_Extra {return 2}
+	else when T == Region {return 1}
+	else when T == Tup {return 6}
 	else {#panic(`the passed type is not subclass of anything`)}
 }
 #assert(size_of(CInt) % PRECISION == 0)
@@ -596,4 +597,5 @@ inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 #assert(size_of(Dbg_Sym) % PRECISION == 0)
 #assert(size_of(Local) % PRECISION == 0)
 #assert(size_of(No_Extra) % PRECISION == 0)
+#assert(size_of(Region) % PRECISION == 0)
 #assert(size_of(Tup) % PRECISION == 0)

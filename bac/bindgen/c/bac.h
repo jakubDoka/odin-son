@@ -1116,7 +1116,7 @@ extern _Bool bac_memopt(bac_Proc *prc);
 ///   properly
 /// - loopopt - this is fast aproximet schedule that mainly makes querying loop
 ///   invariant code more efficiently.
-extern void bac_schedule_graph(bac_Proc *prc, bac_Schedule *gs, bac_Schedule_Mode purpose, runtime_Allocator scratch);
+extern _Bool bac_schedule_graph(bac_Proc *prc, bac_Schedule *gs, bac_Schedule_Mode purpose, runtime_Allocator scratch);
 /// Call this after scheduling the graph and before register allocation. It will
 /// strip the debug info related nodes. This is a no-op if the debug info is not
 /// enabled so you can call this unconditionally. The `data` param will be

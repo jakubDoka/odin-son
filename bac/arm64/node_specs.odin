@@ -15,17 +15,17 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 	peep = peep,
 	post_schedule_peep = post_schedule_peep,
 	inheritance_table = intrinsics.concatenate(bac.INHERITANCE_TABLE, []u16{
-		0b10, // Msub
-		0b10, // Cmlt
-		0b10000000, // Ext
-		0b10, // Zip1
-		0b10, // Addv128
-		0b10000000, // Umov
-		0b10, // Cnt
-		0b10, // Lslv
-		0b10, // Asrv
-		0b10, // Lsrv
-		0b10, // Bic
+		0b100, // Msub
+		0b100, // Cmlt
+		0b100000000, // Ext
+		0b100, // Zip1
+		0b100, // Addv128
+		0b100000000, // Umov
+		0b100, // Cnt
+		0b100, // Lslv
+		0b100, // Asrv
+		0b100, // Lsrv
+		0b100, // Bic
 	}),
 	node_extra_sizes = intrinsics.concatenate(bac.NODE_EXTRA_SIZES, []u8{
 		0, // Msub -> No_Extra
@@ -194,14 +194,15 @@ add_bic :: #force_inline proc(prc: ^bac.Proc, name: string, dt: bac.Node_Datatyp
 
 inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	when false {}
-	else when T == Arm64_Op {return 7}
-	else when T == bac.CInt {return 6}
-	else when T == bac.Call {return 3}
+	else when T == Arm64_Op {return 8}
+	else when T == bac.CInt {return 7}
+	else when T == bac.Call {return 4}
 	else when T == bac.Cfg {return 0}
-	else when T == bac.Dbg_Sym {return 2}
-	else when T == bac.Local {return 4}
-	else when T == bac.No_Extra {return 1}
-	else when T == bac.Tup {return 5}
+	else when T == bac.Dbg_Sym {return 3}
+	else when T == bac.Local {return 5}
+	else when T == bac.No_Extra {return 2}
+	else when T == bac.Region {return 1}
+	else when T == bac.Tup {return 6}
 	else {#panic(`the passed type is not subclass of anything`)}
 }
 #assert(size_of(Arm64_Op) % bac.PRECISION == 0)
@@ -211,6 +212,7 @@ inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 #assert(size_of(bac.Dbg_Sym) % bac.PRECISION == 0)
 #assert(size_of(bac.Local) % bac.PRECISION == 0)
 #assert(size_of(bac.No_Extra) % bac.PRECISION == 0)
+#assert(size_of(bac.Region) % bac.PRECISION == 0)
 #assert(size_of(bac.Tup) % bac.PRECISION == 0)
 
 @(rodata) GPA_MASK := [?]i64{transmute(i64)u64(0x000000003fffffff)}

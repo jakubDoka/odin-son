@@ -839,7 +839,11 @@ peep :: proc(
 				}
 			}
 		}
-		if edited do return id
+
+		if edited {
+			bac.get_extra(ctx, node, bac.Region).cached_idon = 0
+			return id
+		}
 	case .Phi:
 		if node.inps[0] == 0 && 2 < len(node.inps) {
 			ordered_remove(ctx, &node, 2)

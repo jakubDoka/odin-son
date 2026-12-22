@@ -58,10 +58,18 @@ get_idom_node :: proc(prc: ^Proc, node: ^Node) -> Node_ID {
 	case .Region:
 		fmt.assertf(len(inps) > 1, "wut %v", node)
 
+		ext := get_extra(prc, node, Region)
+		if get_node(prc, ext.cached_idon).rtype != DEAD_NODE_KIND &&
+		   ext.cached_idon != 0 {
+			return ext.cached_idon
+		}
+
 		lca: Node_ID
 		for inp in inps {
 			lca = compute_lca(prc, lca, inp)
 		}
+
+		ext.cached_idon = lca
 
 		return lca
 	case:

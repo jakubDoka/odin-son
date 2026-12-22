@@ -12,24 +12,24 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 	peep = peep,
 	post_schedule_peep = post_schedule_peep,
 	inheritance_table = intrinsics.concatenate(bac.INHERITANCE_TABLE, []u16{
-		0b10, // Inv
-		0b10, // Value_Eq
-		0b10, // Value_Ne
-		0b10, // Value_Le
-		0b10, // Value_Lt
-		0b10, // Value_Gt
-		0b10, // Value_Ge
-		0b10, // Value_U_Lt
-		0b10, // Value_U_Gt
-		0b10, // Value_U_Le
-		0b10, // Value_U_Ge
-		0b100000, // Extract_Lane
-		0b10, // Pair_Undef
-		0b100000, // Insert_Half
-		0b10, // Store_A64
-		0b10, // Lane_Sequence
-		0b10, // Mul_Lo16
-		0b10, // Mul_Hi16
+		0b100, // Inv
+		0b100, // Value_Eq
+		0b100, // Value_Ne
+		0b100, // Value_Le
+		0b100, // Value_Lt
+		0b100, // Value_Gt
+		0b100, // Value_Ge
+		0b100, // Value_U_Lt
+		0b100, // Value_U_Gt
+		0b100, // Value_U_Le
+		0b100, // Value_U_Ge
+		0b1000000, // Extract_Lane
+		0b100, // Pair_Undef
+		0b1000000, // Insert_Half
+		0b100, // Store_A64
+		0b100, // Lane_Sequence
+		0b100, // Mul_Lo16
+		0b100, // Mul_Hi16
 	}),
 	node_extra_sizes = intrinsics.concatenate(bac.NODE_EXTRA_SIZES, []u8{
 		0, // Inv -> No_Extra
@@ -198,13 +198,14 @@ collect_meta :: proc(ctx: ^bac.Proc,
 
 inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	when false {}
-	else when T == bac.CInt {return 6}
-	else when T == bac.Call {return 3}
+	else when T == bac.CInt {return 7}
+	else when T == bac.Call {return 4}
 	else when T == bac.Cfg {return 0}
-	else when T == bac.Dbg_Sym {return 2}
-	else when T == bac.Local {return 4}
-	else when T == bac.No_Extra {return 1}
-	else when T == bac.Tup {return 5}
+	else when T == bac.Dbg_Sym {return 3}
+	else when T == bac.Local {return 5}
+	else when T == bac.No_Extra {return 2}
+	else when T == bac.Region {return 1}
+	else when T == bac.Tup {return 6}
 	else {#panic(`the passed type is not subclass of anything`)}
 }
 #assert(size_of(bac.CInt) % bac.PRECISION == 0)
@@ -213,6 +214,7 @@ inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 #assert(size_of(bac.Dbg_Sym) % bac.PRECISION == 0)
 #assert(size_of(bac.Local) % bac.PRECISION == 0)
 #assert(size_of(bac.No_Extra) % bac.PRECISION == 0)
+#assert(size_of(bac.Region) % bac.PRECISION == 0)
 #assert(size_of(bac.Tup) % bac.PRECISION == 0)
 
 @(rodata) GRF_MASK := [?]i64{transmute(i64)u64(0xfffffffffffffffe), transmute(i64)u64(0xff3fffffffffffff)}

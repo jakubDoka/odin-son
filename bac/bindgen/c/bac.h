@@ -66,6 +66,7 @@ typedef struct Dyn_Arr_Of_bac_Node_ID Dyn_Arr_Of_bac_Node_ID;
 typedef struct Dyn_Arr_Of_Dyn_Arr_Of_bac_Node_ID Dyn_Arr_Of_Dyn_Arr_Of_bac_Node_ID;
 typedef struct Dyn_Arr_Of_bac_i32 Dyn_Arr_Of_bac_i32;
 typedef struct arna_Allocator arna_Allocator;
+typedef bac_u8 bac_Atomic_Op;
 typedef struct bac_Basic_Block bac_Basic_Block;
 typedef bac_u16 bac_Bin_Op;
 typedef struct bac_Call bac_Call;
@@ -98,6 +99,7 @@ typedef bac_u64 bac_Lattice_Type;
 typedef struct bac_Lib_Call bac_Lib_Call;
 typedef struct bac_Lib_Calls bac_Lib_Calls;
 typedef struct bac_Loop_Tree bac_Loop_Tree;
+typedef bac_u8 bac_Memory_Order;
 typedef struct bac_Nil_Node bac_Nil_Node;
 typedef struct bac_Node bac_Node;
 typedef bac_u8 bac_Node_Datatype;
@@ -146,6 +148,7 @@ typedef bac_int bac_ssa_Loop_Control;
 typedef struct bac_ssa_Loop_State bac_ssa_Loop_State;
 typedef struct bac_ssa_Param_Gen bac_ssa_Param_Gen;
 typedef struct bit_arr_Bit_Set bit_arr_Bit_Set;
+typedef bac_u8 bac_Bs_Atomic_Op;
 typedef bac_u8 bac_Bs_Class_Flag;
 typedef bac_u16 bac_Bs_Node_Datatype;
 typedef bac_u64 bac_Bs_Opt_Config_Flags;
@@ -192,6 +195,15 @@ struct bac_Codegen_Emit_Output {
 struct Slice_Of_bac_Node_ID {
 	bac_Node_ID *data;
 	bac_int len;
+};
+enum {
+	bac_Atomic_Op_Exchange = 0,
+	bac_Atomic_Op_Add = 1,
+	bac_Atomic_Op_Sub = 2,
+	bac_Atomic_Op_And = 3,
+	bac_Atomic_Op_Nand = 4,
+	bac_Atomic_Op_Or = 5,
+	bac_Atomic_Op_Xor = 6,
 };
 enum {
 	bac_Bin_Op_Add = 28,
@@ -314,6 +326,14 @@ struct bac_Loop_Tree {
 	_Bool already_always;
 };
 enum {
+	bac_Memory_Order_Relaxed = 0,
+	bac_Memory_Order_Consume = 1,
+	bac_Memory_Order_Acquire = 2,
+	bac_Memory_Order_Release = 3,
+	bac_Memory_Order_Acquire_Release = 4,
+	bac_Memory_Order_Sequentially_Consistent = 5,
+};
+enum {
 	bac_Node_Datatype_Void = 0,
 	bac_Node_Datatype_Mem = 1,
 	bac_Node_Datatype_I8 = 2,
@@ -387,21 +407,26 @@ enum {
 	bac_Node_Type_Set = 57,
 	bac_Node_Type_Store = 58,
 	bac_Node_Type_Load = 59,
-	bac_Node_Type_Neg = 60,
-	bac_Node_Type_Not = 61,
-	bac_Node_Type_Cast = 62,
-	bac_Node_Type_Conv = 63,
-	bac_Node_Type_U_Conv = 64,
-	bac_Node_Type_Splat = 65,
-	bac_Node_Type_Ctz = 66,
-	bac_Node_Type_Popcnt = 67,
-	bac_Node_Type_Simd_Extract_Lsbs = 68,
-	bac_Node_Type_Simd_Extract_Msbs = 69,
-	bac_Node_Type_Simd_Reduce_Add_Bisect = 70,
-	bac_Node_Type_Select = 71,
-	bac_Node_Type_Thread_Id = 72,
-	bac_Node_Type_Lane_Id = 73,
-	bac_Node_Type_Uniform_Addr = 74,
+	bac_Node_Type_Atomic_Load = 60,
+	bac_Node_Type_Atomic_Store = 61,
+	bac_Node_Type_Atomic_Rmw = 62,
+	bac_Node_Type_Atomic_Cas = 63,
+	bac_Node_Type_Fence = 64,
+	bac_Node_Type_Neg = 65,
+	bac_Node_Type_Not = 66,
+	bac_Node_Type_Cast = 67,
+	bac_Node_Type_Conv = 68,
+	bac_Node_Type_U_Conv = 69,
+	bac_Node_Type_Splat = 70,
+	bac_Node_Type_Ctz = 71,
+	bac_Node_Type_Popcnt = 72,
+	bac_Node_Type_Simd_Extract_Lsbs = 73,
+	bac_Node_Type_Simd_Extract_Msbs = 74,
+	bac_Node_Type_Simd_Reduce_Add_Bisect = 75,
+	bac_Node_Type_Select = 76,
+	bac_Node_Type_Thread_Id = 77,
+	bac_Node_Type_Lane_Id = 78,
+	bac_Node_Type_Uniform_Addr = 79,
 };
 enum {
 };
@@ -450,17 +475,17 @@ enum {
 	bac_Sym_Ref_Type_Func = 14,
 };
 enum {
-	bac_Un_Op_Neg = 60,
-	bac_Un_Op_Not = 61,
-	bac_Un_Op_Cast = 62,
-	bac_Un_Op_Conv = 63,
-	bac_Un_Op_U_Conv = 64,
-	bac_Un_Op_Splat = 65,
-	bac_Un_Op_Ctz = 66,
-	bac_Un_Op_Popcnt = 67,
-	bac_Un_Op_Simd_Extract_Lsbs = 68,
-	bac_Un_Op_Simd_Extract_Msbs = 69,
-	bac_Un_Op_Simd_Reduce_Add_Bisect = 70,
+	bac_Un_Op_Neg = 65,
+	bac_Un_Op_Not = 66,
+	bac_Un_Op_Cast = 67,
+	bac_Un_Op_Conv = 68,
+	bac_Un_Op_U_Conv = 69,
+	bac_Un_Op_Splat = 70,
+	bac_Un_Op_Ctz = 71,
+	bac_Un_Op_Popcnt = 72,
+	bac_Un_Op_Simd_Extract_Lsbs = 73,
+	bac_Un_Op_Simd_Extract_Msbs = 74,
+	bac_Un_Op_Simd_Reduce_Add_Bisect = 75,
 };
 enum {
 	bac_ssa_Loop_Control_Break = 0,
@@ -542,6 +567,15 @@ struct bac_ssa_Block_State {
 struct bit_arr_Bit_Set {
 	bac_int *masks;
 	bac_int bit_length;
+};
+enum {
+	bac_Bs_Atomic_Op_Exchange = 1 << 0,
+	bac_Bs_Atomic_Op_Add = 1 << 1,
+	bac_Bs_Atomic_Op_Sub = 1 << 2,
+	bac_Bs_Atomic_Op_And = 1 << 3,
+	bac_Bs_Atomic_Op_Nand = 1 << 4,
+	bac_Bs_Atomic_Op_Or = 1 << 5,
+	bac_Bs_Atomic_Op_Xor = 1 << 6,
 };
 enum {
 	bac_Bs_Class_Flag_Is_Basic_Block_Start = 1 << 0,
@@ -703,6 +737,8 @@ struct bac_Opt_Config {
 	bac_Node_Datatype smallest_type;
 	bac_Node_Datatype min_popcnt_type;
 	bac_Node_Datatype min_ctz_type;
+	bac_Bs_Atomic_Op native_rmw;
+	bac_Bs_Atomic_Op native_rmw_void;
 	bac_Bs_Opt_Config_Flags flags;
 };
 struct bac_Reloc {
@@ -1135,6 +1171,10 @@ extern void bac_take_dbg_data(bac_Proc *prc, bac_Schedule *sched, bac_Dbg_Data *
 extern bac_Regalloc_Output bac_regalloc(bac_Regalloc *ra, bac_Proc *prc, bac_Schedule *sched, bac_Regalloc_Mode mode, runtime_Allocator scratch);
 extern bac_Nil_Node bac_NIL_NODE;
 extern bac_Node_ID bac_add_always(bac_Proc *prc, bac_String name, Slice_Of_bac_Node_ID inputs);
+extern bac_Node_ID bac_add_atomic_cas(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID ctrl, bac_Node_ID mem, bac_Node_ID addr, bac_Node_ID expected, bac_Node_ID desired, bac_Memory_Order order, bac_Memory_Order failure);
+extern bac_Node_ID bac_add_atomic_load(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID ctrl, bac_Node_ID mem, bac_Node_ID addr, bac_Memory_Order order);
+extern bac_Node_ID bac_add_atomic_rmw(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID ctrl, bac_Node_ID mem, bac_Node_ID addr, bac_Node_ID value, bac_Atomic_Op op, bac_Memory_Order order);
+extern bac_Node_ID bac_add_atomic_store(bac_Proc *prc, bac_String name, bac_Node_ID ctrl, bac_Node_ID mem, bac_Node_ID addr, bac_Node_ID value, bac_Memory_Order order);
 extern bac_Node_ID bac_add_bin_op(bac_Proc *prc, bac_String name, bac_Bin_Op type, bac_Node_Datatype dt, bac_Node_ID lhs, bac_Node_ID rhs, bac_Lane_Type lane);
 extern bac_Node_ID bac_add_c_int(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_i64 value);
 extern bac_Node_ID bac_add_call(bac_Proc *prc, bac_String name, Slice_Of_bac_Node_ID inputs, bac_Call extra);
@@ -1147,6 +1187,7 @@ extern void bac_add_efficiency_stat(bac_Stats *stats, bac_Efficiency_Stat_Kind k
 extern bac_Node_ID bac_add_else(bac_Proc *prc, bac_String name, bac_Node_ID ctrl);
 extern bac_Node_ID bac_add_end(bac_Proc *prc, bac_String name, Slice_Of_bac_Node_ID inputs);
 extern bac_Node_ID bac_add_entry(bac_Proc *prc, bac_String name);
+extern bac_Node_ID bac_add_fence(bac_Proc *prc, bac_String name, bac_Node_ID ctrl, bac_Node_ID mem, bac_Memory_Order order);
 extern bac_Node_ID bac_add_global(bac_Proc *prc, bac_String name, bac_u32 idx);
 extern bac_Node_ID bac_add_global_addr(bac_Proc *prc, bac_String name, bac_Node_ID global);
 extern bac_Node_ID bac_add_if(bac_Proc *prc, bac_String name, bac_Node_ID ctrl, bac_Node_ID cond);
@@ -1223,6 +1264,12 @@ extern void bac_end_if(bac_Proc *prc, bac_Node_ID *then_scope, bac_ssa_If_State 
 extern void bac_end_loop(bac_Proc *prc, bac_Node_ID *node_scope, bac_ssa_Loop_State *state);
 extern bac_Node_ID bac_get_scope_value(bac_Proc *prc, bac_Node_ID scope, bac_int idx);
 extern void bac_loop_control(bac_ssa_Loop_Control variant, bac_Proc *ctx, bac_Node_ID scope, bac_ssa_Loop_State *loop);
+/// Returns the value at `addr` before the operation, the swap happened if it
+/// equals `expected`.
+extern bac_Node_ID bac_make_atomic_cas(bac_Proc *prc, bac_String name, bac_Node_ID ctrl, bac_Node_ID mem, bac_Node_ID addr, bac_Node_ID expected, bac_Node_ID desired, bac_Memory_Order order, bac_Memory_Order failure, bac_Node_ID *old);
+extern bac_Node_ID bac_make_atomic_load(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID ctrl, bac_Node_ID mem, bac_Node_ID addr, bac_Memory_Order order, bac_Node_ID *value);
+/// Returns the value at `addr` before the operation.
+extern bac_Node_ID bac_make_atomic_rmw(bac_Proc *prc, bac_String name, bac_Atomic_Op op, bac_Node_ID ctrl, bac_Node_ID mem, bac_Node_ID addr, bac_Node_ID value, bac_Memory_Order order, bac_Node_ID *old);
 extern bac_Node_ID bac_make_call(bac_Proc *prc, Slice_Of_bac_Node_ID args, bac_Call extra, bac_Node_ID *ctrl);
 extern void bac_start_block(bac_ssa_Block_State *state);
 extern void bac_start_else(bac_Proc *prc, bac_Node_ID *then_scope, bac_ssa_If_State *state);

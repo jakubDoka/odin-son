@@ -117,6 +117,7 @@ main :: proc() {
 			.AMD64_Store = {id = amd64.Mem_Op, flags = {.Store}, no_ctor = true},
 			.AMD64_Mul8 = {no_ctor = true, flags = {.Interned}},
 			.AMD64_Fma_213 = {id = amd64.Mem_Op, no_ctor = true},
+			.AMD64_Atomic_Load ..= .AMD64_Cmpxchg = {id = amd64.Mem_Op, flags = {.Store}, no_ctor = true},
 		}
 
 		meta.generate_spec(
@@ -170,6 +171,7 @@ main :: proc() {
 				pass_lane = true,
 			},
 			.WASM_Shl ..= .WASM_U_Shr = {no_ctor = true},
+			.WASM_Atomic_Load ..= .WASM_Atomic_Cas = {id = wasm.Mem_Op, no_ctor = true, flags = {.Store}},
 		}
 
 		meta.generate_spec(
@@ -216,6 +218,7 @@ main :: proc() {
 			.Cnt = {args = {"vec"}},
 			.Lslv ..= .Lsrv = {no_ctor = true},
 			.Bic = {args = {"lhs", "rhs"}},
+			.Ldclr = {id = bac.Atomic, no_ctor = true, flags = {.Store}},
 		}
 
 		meta.generate_spec(

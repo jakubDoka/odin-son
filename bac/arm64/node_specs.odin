@@ -5,7 +5,7 @@ Reg_Kind :: bac.Reg_Kind
 
 Class_Flag :: bac.Class_Flag
 
-import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta2/meta2.odin(221:3)
+import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta2/meta2.odin(224:3)
 
 @(tag = "api", rodata, export, link_name = "bac_arm64_SPEC")SPEC := bac.Node_Spec{
 	datatype_to_reg_kind = {.Void = 0, .Mem = 0, .I8 = 0, .I16 = 0, .I32 = 0, .I64 = 0, .F32 = 1, .F64 = 1, .V128 = 1, .V256 = 1, .V512 = 1},
@@ -17,15 +17,16 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 	inheritance_table = intrinsics.concatenate(bac.INHERITANCE_TABLE, []u16{
 		0b100, // Msub
 		0b100, // Cmlt
-		0b100000000, // Ext
+		0b1000000000, // Ext
 		0b100, // Zip1
 		0b100, // Addv128
-		0b100000000, // Umov
+		0b1000000000, // Umov
 		0b100, // Cnt
 		0b100, // Lslv
 		0b100, // Asrv
 		0b100, // Lsrv
 		0b100, // Bic
+		0b100000000, // Ldclr
 	}),
 	node_extra_sizes = intrinsics.concatenate(bac.NODE_EXTRA_SIZES, []u8{
 		0, // Msub -> No_Extra
@@ -39,6 +40,7 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 		0, // Asrv -> No_Extra
 		0, // Lsrv -> No_Extra
 		0, // Bic -> No_Extra
+		1, // Ldclr -> Atomic
 	}),
 	node_flags = intrinsics.concatenate(bac.NODE_FLAGS, []bac.Class_Flags{
 		{}, // Msub
@@ -52,6 +54,7 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 		{}, // Asrv
 		{}, // Lsrv
 		{}, // Bic
+		{Class_Flag.Store}, // Ldclr
 	}),
 	node_extra_types = ({}) when #config(NO_FMT, false) else (intrinsics.concatenate(bac.NODE_EXTRA_TYPES, []typeid{
 		bac.No_Extra,
@@ -65,6 +68,7 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 		bac.No_Extra,
 		bac.No_Extra,
 		bac.No_Extra,
+		bac.Atomic,
 	})),
 	node_kind = nil when #config(NO_FMT, false) else Node_Type,
 }
@@ -130,6 +134,11 @@ Node_Type :: enum u16 {
 	Set,
 	Store,
 	Load,
+	Atomic_Load,
+	Atomic_Store,
+	Atomic_Rmw,
+	Atomic_Cas,
+	Fence,
 	Neg,
 	Not,
 	Cast,
@@ -156,6 +165,7 @@ Node_Type :: enum u16 {
 	Asrv,
 	Lsrv,
 	Bic,
+	Ldclr,
 }
 
 collect_meta :: proc(ctx: ^bac.Proc,
@@ -194,7 +204,8 @@ add_bic :: #force_inline proc(prc: ^bac.Proc, name: string, dt: bac.Node_Datatyp
 
 inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	when false {}
-	else when T == Arm64_Op {return 8}
+	else when T == Arm64_Op {return 9}
+	else when T == bac.Atomic {return 8}
 	else when T == bac.CInt {return 7}
 	else when T == bac.Call {return 4}
 	else when T == bac.Cfg {return 0}
@@ -206,6 +217,7 @@ inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	else {#panic(`the passed type is not subclass of anything`)}
 }
 #assert(size_of(Arm64_Op) % bac.PRECISION == 0)
+#assert(size_of(bac.Atomic) % bac.PRECISION == 0)
 #assert(size_of(bac.CInt) % bac.PRECISION == 0)
 #assert(size_of(bac.Call) % bac.PRECISION == 0)
 #assert(size_of(bac.Cfg) % bac.PRECISION == 0)

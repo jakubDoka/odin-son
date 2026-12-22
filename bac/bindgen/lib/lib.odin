@@ -256,6 +256,75 @@ bac_add_always :: proc "c" (
 }
 
 @(export)
+bac_add_atomic_cas :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+	dt: bac.Node_Datatype,
+	ctrl: bac.Node_ID,
+	mem: bac.Node_ID,
+	addr: bac.Node_ID,
+	expected: bac.Node_ID,
+	desired: bac.Node_ID,
+	order: bac.Memory_Order,
+	failure: bac.Memory_Order,
+) -> (
+	bac.Node_ID,
+) {
+	context = {}
+	return bac.add_atomic_cas(prc, name, dt, ctrl, mem, addr, expected, desired, order, failure)
+}
+
+@(export)
+bac_add_atomic_load :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+	dt: bac.Node_Datatype,
+	ctrl: bac.Node_ID,
+	mem: bac.Node_ID,
+	addr: bac.Node_ID,
+	order: bac.Memory_Order,
+) -> (
+	bac.Node_ID,
+) {
+	context = {}
+	return bac.add_atomic_load(prc, name, dt, ctrl, mem, addr, order)
+}
+
+@(export)
+bac_add_atomic_rmw :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+	dt: bac.Node_Datatype,
+	ctrl: bac.Node_ID,
+	mem: bac.Node_ID,
+	addr: bac.Node_ID,
+	value: bac.Node_ID,
+	op: bac.Atomic_Op,
+	order: bac.Memory_Order,
+) -> (
+	bac.Node_ID,
+) {
+	context = {}
+	return bac.add_atomic_rmw(prc, name, dt, ctrl, mem, addr, value, op, order)
+}
+
+@(export)
+bac_add_atomic_store :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+	ctrl: bac.Node_ID,
+	mem: bac.Node_ID,
+	addr: bac.Node_ID,
+	value: bac.Node_ID,
+	order: bac.Memory_Order,
+) -> (
+	bac.Node_ID,
+) {
+	context = {}
+	return bac.add_atomic_store(prc, name, ctrl, mem, addr, value, order)
+}
+
+@(export)
 bac_add_bin_op :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
@@ -405,6 +474,20 @@ bac_add_entry :: proc "c" (
 ) {
 	context = {}
 	return bac.add_entry(prc, name)
+}
+
+@(export)
+bac_add_fence :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+	ctrl: bac.Node_ID,
+	mem: bac.Node_ID,
+	order: bac.Memory_Order,
+) -> (
+	bac.Node_ID,
+) {
+	context = {}
+	return bac.add_fence(prc, name, ctrl, mem, order)
 }
 
 @(export)
@@ -1216,6 +1299,66 @@ bac_loop_control :: proc "c" (
 ) {
 	context = {}
 	bac_ssa.loop_control(variant, ctx, scope, loop)
+}
+
+@(export)
+bac_make_atomic_cas :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+	ctrl: bac.Node_ID,
+	mem: bac.Node_ID,
+	addr: bac.Node_ID,
+	expected: bac.Node_ID,
+	desired: bac.Node_ID,
+	order: bac.Memory_Order,
+	failure: bac.Memory_Order,
+	binding_out_0: ^bac.Node_ID,
+) -> (
+	bac.Node_ID,
+) {
+	context = {}
+	binding_result_0, binding_result_1 := bac_ssa.make_atomic_cas(prc, name, ctrl, mem, addr, expected, desired, order, failure)
+	binding_out_0^ = binding_result_0
+	return binding_result_1
+}
+
+@(export)
+bac_make_atomic_load :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+	dt: bac.Node_Datatype,
+	ctrl: bac.Node_ID,
+	mem: bac.Node_ID,
+	addr: bac.Node_ID,
+	order: bac.Memory_Order,
+	binding_out_0: ^bac.Node_ID,
+) -> (
+	bac.Node_ID,
+) {
+	context = {}
+	binding_result_0, binding_result_1 := bac_ssa.make_atomic_load(prc, name, dt, ctrl, mem, addr, order)
+	binding_out_0^ = binding_result_0
+	return binding_result_1
+}
+
+@(export)
+bac_make_atomic_rmw :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+	op: bac.Atomic_Op,
+	ctrl: bac.Node_ID,
+	mem: bac.Node_ID,
+	addr: bac.Node_ID,
+	value: bac.Node_ID,
+	order: bac.Memory_Order,
+	binding_out_0: ^bac.Node_ID,
+) -> (
+	bac.Node_ID,
+) {
+	context = {}
+	binding_result_0, binding_result_1 := bac_ssa.make_atomic_rmw(prc, name, op, ctrl, mem, addr, value, order)
+	binding_out_0^ = binding_result_0
+	return binding_result_1
 }
 
 @(export)

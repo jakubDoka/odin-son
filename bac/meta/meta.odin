@@ -971,6 +971,40 @@ IDEAL_CLASSES := [bac.Node_Type]Class_Spec {
 		flags = {.Store},
 		api = true,
 	},
+	// NOTE: memory edges must come from .Mem typed nodes, so the atomics that
+	// produce a value pass the memory on through a Mem projection
+	.Atomic_Load = {
+		id = bac.Atomic,
+		args = {"ctrl", "mem", "addr"},
+		extra_args = {"order"},
+		flags = {.Store},
+	},
+	.Atomic_Store = {
+		id = bac.Atomic,
+		args = {"ctrl", "mem", "addr", "value"},
+		extra_args = {"order"},
+		default_type = .Mem,
+		flags = {.Store},
+	},
+	.Atomic_Rmw = {
+		id = bac.Atomic,
+		args = {"ctrl", "mem", "addr", "value"},
+		extra_args = {"op", "order"},
+		flags = {.Store},
+	},
+	.Atomic_Cas = {
+		id = bac.Atomic,
+		args = {"ctrl", "mem", "addr", "expected", "desired"},
+		extra_args = {"order", "failure"},
+		flags = {.Store},
+	},
+	.Fence = {
+		id = bac.Atomic,
+		args = {"ctrl", "mem"},
+		extra_args = {"order"},
+		default_type = .Mem,
+		flags = {.Store},
+	},
 	.Split = {args = {"dest"}},
 	.Phi = {args = {"reg", "lhs", "rhs"}, flags = {.Interned}},
 	.Select = {

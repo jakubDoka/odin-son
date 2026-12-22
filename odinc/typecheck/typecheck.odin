@@ -1633,6 +1633,14 @@ ret_is_by_pointer :: proc(abi: Ret_ABI, idx: int) -> bool {
 call_sig :: proc(ctx: ^Gen_Ctx, node: ^ast.Node) -> (v: ^Proc_Type, ok: bool) {
 	call := node.derived.(^ast.Call_Expr) or_return
 	ty := get_node_type(call.expr)
+
+	if ty == .Intrinsic {
+		intr := get_node_meta(call.expr).lit.intrinsic
+		if ATOMIC_INTRINSICS[intr].kind != .Cas do return
+		rets := intern_type_slice(ctx, {get_node_type(call), .Bool})
+		return intern_proc_type(ctx, &Proc_Type{rets = rets}), true
+	}
+
 	prc := unpack_type(ty).(^Proc_Type) or_return
 	if prc == nil do return
 	return prc, true
@@ -1730,6 +1738,109 @@ Intrinsic :: enum int {
 	count_trailing_zeros,
 	count_ones,
 	fixed_point_mul,
+	atomic_thread_fence,
+	atomic_signal_fence,
+	atomic_load,
+	atomic_load_explicit,
+	atomic_store,
+	atomic_store_explicit,
+	atomic_exchange,
+	atomic_exchange_explicit,
+	atomic_add,
+	atomic_add_explicit,
+	atomic_sub,
+	atomic_sub_explicit,
+	atomic_and,
+	atomic_and_explicit,
+	atomic_nand,
+	atomic_nand_explicit,
+	atomic_or,
+	atomic_or_explicit,
+	atomic_xor,
+	atomic_xor_explicit,
+	atomic_compare_exchange_strong,
+	atomic_compare_exchange_strong_explicit,
+	atomic_compare_exchange_weak,
+	atomic_compare_exchange_weak_explicit,
+}
+
+Atomic_Kind :: enum u8 {
+	Fence,
+	Load,
+	Store,
+	Rmw,
+	Cas,
+}
+
+Atomic_Intrinsic :: struct {
+	kind:     Atomic_Kind,
+	op:       bac.Atomic_Op,
+	// the leading pointer and values, the memory orders follow
+	operands: int,
+	orders:   int,
+}
+
+@(rodata)
+ATOMIC_INTRINSICS := #partial [Intrinsic]Atomic_Intrinsic {
+	.atomic_thread_fence                     = {.Fence, {}, 0, 1},
+	.atomic_signal_fence                     = {.Fence, {}, 0, 1},
+	.atomic_load                             = {.Load, {}, 1, 0},
+	.atomic_load_explicit                    = {.Load, {}, 1, 1},
+	.atomic_store                            = {.Store, {}, 2, 0},
+	.atomic_store_explicit                   = {.Store, {}, 2, 1},
+	.atomic_exchange                         = {.Rmw, .Exchange, 2, 0},
+	.atomic_exchange_explicit                = {.Rmw, .Exchange, 2, 1},
+	.atomic_add                              = {.Rmw, .Add, 2, 0},
+	.atomic_add_explicit                     = {.Rmw, .Add, 2, 1},
+	.atomic_sub                              = {.Rmw, .Sub, 2, 0},
+	.atomic_sub_explicit                     = {.Rmw, .Sub, 2, 1},
+	.atomic_and                              = {.Rmw, .And, 2, 0},
+	.atomic_and_explicit                     = {.Rmw, .And, 2, 1},
+	.atomic_nand                             = {.Rmw, .Nand, 2, 0},
+	.atomic_nand_explicit                    = {.Rmw, .Nand, 2, 1},
+	.atomic_or                               = {.Rmw, .Or, 2, 0},
+	.atomic_or_explicit                      = {.Rmw, .Or, 2, 1},
+	.atomic_xor                              = {.Rmw, .Xor, 2, 0},
+	.atomic_xor_explicit                     = {.Rmw, .Xor, 2, 1},
+	.atomic_compare_exchange_strong          = {.Cas, {}, 3, 0},
+	.atomic_compare_exchange_strong_explicit = {.Cas, {}, 3, 2},
+	.atomic_compare_exchange_weak            = {.Cas, {}, 3, 0},
+	.atomic_compare_exchange_weak_explicit   = {.Cas, {}, 3, 2},
+}
+
+// the intrinsics.Atomic_Memory_Order, the variants match bac.Memory_Order
+atomic_order_type :: proc(ctx: ^Gen_Ctx) -> Type {
+	if ctx.atomic_order != .Void do return ctx.atomic_order
+
+	VARIANTS :: [?]Enum_Variant {
+		{"Relaxed", 0},
+		{"Consume", 1},
+		{"Acquire", 2},
+		{"Release", 3},
+		{"Acq_Rel", 4},
+		{"Seq_Cst", 5},
+	}
+	#assert(len(VARIANTS) == len(bac.Memory_Order))
+
+	variants := VARIANTS
+	e := new_clone(
+		Enum {
+			backing = .Int,
+			variants = slice.clone(variants[:], ctx.types.allocator),
+		},
+		ctx.types.allocator,
+	)
+	named := new_clone(
+		Named {
+			name = "Atomic_Memory_Order",
+			full_name = "intrinsics.Atomic_Memory_Order",
+			module = MODULE_INTRINSICS,
+			base = pack_type(e),
+		},
+		ctx.types.allocator,
+	)
+	ctx.atomic_order = pack_type(named)
+	return ctx.atomic_order
 }
 
 // the libgcc helpers the 128-bit integers lower to, each is declared as a
@@ -1850,6 +1961,7 @@ Types :: struct {
 	open_distincts: [dynamic]Open_Distinct,
 	owns_scratch:   bool,
 	libcalls:       [Libcall]Proc_ID,
+	atomic_order:   Type,
 }
 
 types_init :: proc(types: ^Types) {
@@ -3052,6 +3164,11 @@ typecheck :: proc(
 		if base.type == .Module {
 			mid := base.lit.module
 			if mid == MODULE_INTRINSICS {
+				if f.name == "Atomic_Memory_Order" {
+					ty = tpmeta(ctx, atomic_order_type(ctx))
+					break match
+				}
+
 				intr, iok := reflect.enum_from_name(Intrinsic, f.name)
 				if !iok {
 					ty = error(ctx, d.field, "unknown intrinsic %q", f.name)
@@ -4028,6 +4145,55 @@ typecheck :: proc(
 				) or_break match
 				ty = tmeta(ctx, sd.elem)
 				break match
+			case .atomic_thread_fence ..= .atomic_compare_exchange_weak_explicit:
+				info := ATOMIC_INTRINSICS[callee.lit.intrinsic]
+				args := expect_args(
+					ctx,
+					node,
+					d.args,
+					info.operands + info.orders,
+					&ty,
+				) or_break match
+
+				elem := Type.Void
+				if info.operands != 0 {
+					p := typecheck(ctx, {}, args[0])
+					ptr := unwrap_type(
+						ctx,
+						args[0],
+						p.type,
+						Pointer,
+						"expected a pointer, found %v",
+						&ty,
+					) or_break match
+					elem = ptr^
+
+					if type_to_dt(elem) not_in bac.INT_DTS || is_wide(elem) {
+						ty = error(ctx, args[0], "TODO: atomics on %v", elem)
+						break match
+					}
+					arithmetic := info.kind == .Rmw && info.op != .Exchange
+					if arithmetic && !in_set(elem, INTEGER_TYPES) {
+						ty = error(ctx, args[0], "expected an integer, found %v", elem)
+						break match
+					}
+
+					for arg in args[1:info.operands] {
+						typecheck_as(ctx, elem, arg)
+					}
+				}
+
+				for arg in args[info.operands:] {
+					order := typecheck_as(ctx, atomic_order_type(ctx), arg)
+					if order.type != .Invalid_Type && !order.known {
+						ty = error(ctx, arg, "expected a constant memory order")
+						break match
+					}
+				}
+
+				ty =
+					info.kind == .Fence || info.kind == .Store ? &VOID : tmeta(ctx, elem)
+				break match
 			}
 		case Module_Type:
 			ty = error(ctx, d.expr, "can not call a module")
@@ -4276,6 +4442,11 @@ typecheck :: proc(
 	case ^ast.Assign_Stmt:
 		if len(d.rhs) == 1 && len(d.lhs) > 1 {
 			typecheck(ctx, {}, d.rhs[0])
+			if call, is_call := d.rhs[0].derived.(^ast.Call_Expr);
+			   is_call && get_node_type(call.expr) == .Intrinsic {
+				ty = error(ctx, node, "TODO: assigning the results of an intrinsic")
+				break match
+			}
 			sig, err := destructured_sig(ctx, d.rhs[0], len(d.lhs))
 			if err != nil {
 				ty = err

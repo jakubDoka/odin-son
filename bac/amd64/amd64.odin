@@ -93,6 +93,8 @@ OPT_HINTS := bac.Opt_Config {
 	select_types    = {.I8, .I16, .I32, .I64},
 	min_ctz_type    = .I16,
 	min_popcnt_type = .I16,
+	native_rmw      = {.Exchange, .Add, .Sub},
+	native_rmw_void = {.Exchange, .Add, .Sub, .And, .Or, .Xor},
 }
 
 @(tag = "api", rodata, export, link_name = "bac_amd64_CC_TABLE")
@@ -190,6 +192,11 @@ when SPEC_NOT_PRESENT {
 		AMD64_Psadbw,
 		AMD64_Pshufb,
 		AMD64_Pextr,
+		AMD64_Atomic_Load,
+		AMD64_Atomic_Store,
+		AMD64_Xchg,
+		AMD64_Xadd,
+		AMD64_Cmpxchg,
 	}
 }
 
@@ -213,8 +220,19 @@ Mem_Op :: struct {
 		signed:   bool              | 1,
 		mem_mode: Mem_Mode          | 2,
 		dt:       bac.Node_Datatype | 4,
+		locked:   bool              | 1,
 	},
 	aux:      u8,
+}
+
+MEM_OPS :: bit_set[Node_Type] {
+	.AMD64_Load,
+	.AMD64_Store,
+	.AMD64_Atomic_Load,
+	.AMD64_Atomic_Store,
+	.AMD64_Xchg,
+	.AMD64_Xadd,
+	.AMD64_Cmpxchg,
 }
 
 BIN_OP_OFFSET :: transmute(u16)(i16(Node_Type.AMD64_Add) -
@@ -264,8 +282,7 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 	stack_base: bool
 
 	has_own_index :=
-		(atype(node) == .AMD64_Store || atype(node) == .AMD64_Load) &&
-		aextra(ctx, node, Mem_Op).scale != 0
+		atype(node) in MEM_OPS && aextra(ctx, node, Mem_Op).scale != 0
 
 	if 2 < len(node.inps) {
 		nbase, ndisplacement := bac.base_and_offset(
@@ -740,23 +757,48 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 				{scale = u8(ascale), dis = displacement},
 			)
 		}
-	case .Load:
+	case .Load, .Atomic_Load:
+		kind := node.itype == .Load ? Node_Type.AMD64_Load : .AMD64_Atomic_Load
 		load_inps := [4]Node_ID{node.inps[0], node.inps[1], base, index}
 		res := make_node(
 			ctx,
 			id,
-			u16(Node_Type.AMD64_Load),
+			u16(kind),
 			load_inps[:3 + int(scale != 0)],
 			{dis = displacement, scale = u8(scale), dt = node.dt},
 		)
 
 		bac.worklist_add(ctx, ctx.worklist, res)
 		return res
-	case .Store:
+	case .Store, .Atomic_Store:
 		immediate: i32
 		inps := [5]Node_ID{node.inps[0], node.inps[1], base, node.inps[3], index}
 		count := 4
 		vl := get_node(ctx, node.inps[3])
+
+		kind := Node_Type.AMD64_Store
+		if node.itype == .Atomic_Store {
+			kind = .AMD64_Atomic_Store
+
+			order := bac.get_extra(ctx, node, bac.Atomic).order
+			if order == .Sequentially_Consistent {
+				fmt.assertf(vl.dt in bac.INT_DTS, "%v", node)
+
+				// NOTE: a mov can be reordered with later loads, the implicitly
+				// locked xchg can not
+				_, xchg := add_node(
+					ctx,
+					node.name,
+					.AMD64_Xchg,
+					vl.dt,
+					inps[:4 + int(scale != 0)],
+					{dis = displacement, scale = u8(scale), dt = vl.dt},
+				)
+				bac.worklist_add(ctx, ctx.worklist, xchg)
+				return bac.add_mem(ctx, "xchgm", xchg)
+			}
+		}
+
 		if val_const != nil {
 			immediate = i32(val_const.value)
 			inps[3] = index
@@ -767,14 +809,107 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 		res := make_node(
 			ctx,
 			id,
-			u16(Node_Type.AMD64_Store),
+			u16(kind),
 			inps[:count],
 			{dis = displacement, imm = immediate, scale = u8(scale), dt = vl.dt},
 		)
 
 		bac.worklist_add(ctx, ctx.worklist, res)
 		return res
-	case .AMD64_Store, .AMD64_Load:
+	case .Atomic_Rmw:
+		op := bac.get_extra(ctx, node, bac.Atomic).op
+		vl := get_node(ctx, node.inps[3])
+		inps := [5]Node_ID{node.inps[0], node.inps[1], base, node.inps[3], index}
+		fmt.assertf(vl.dt in bac.INT_DTS, "%v", node)
+
+		discarded := true
+		for out in node.outs {
+			discarded &&= get_node(ctx, out.id).itype == .Mem
+		}
+
+		@(static, rodata)
+		LOCKED_OPS := #partial [bac.Atomic_Op]Node_Type {
+			.Add = .AMD64_Add,
+			.Sub = .AMD64_Sub,
+			.And = .AMD64_And,
+			.Or  = .AMD64_Or,
+			.Xor = .AMD64_Xor,
+		}
+
+		if discarded && LOCKED_OPS[op] != .Nil {
+			// NOTE: the worklist lives in the current scratch and grows as we edit
+			context.allocator, _ = arna.scrath(ctx.temps, context.allocator)
+			outs := slice.clone(node.outs)
+
+			immediate: i32
+			count := 4
+			if val_const != nil {
+				immediate = i32(val_const.value)
+				inps[3] = index
+				count = 3
+			}
+			count += int(scale != 0)
+
+			lnode, locked := add_node(
+				ctx,
+				node.name,
+				LOCKED_OPS[op],
+				.Mem,
+				inps[:count],
+				{
+					dis = displacement,
+					imm = immediate,
+					scale = u8(scale),
+					dt = vl.dt,
+					mem_mode = .Dest,
+					locked = true,
+				},
+			)
+			lnode.is_store = true
+
+			for out in outs {
+				bac.peep_subsume(ctx, locked, out.id)
+			}
+			return nil
+		}
+
+		kind := Node_Type.AMD64_Xadd
+		#partial switch op {
+		case .Exchange:
+			kind = .AMD64_Xchg
+		case .Sub:
+			inps[3] = bac.add_un_op(ctx, "xsubn", .Neg, vl.dt, node.inps[3])
+			bac.worklist_add(ctx, ctx.worklist, inps[3])
+		case .Add:
+		case:
+			fmt.panicf("the ssa peeps should have expanded: %v", node)
+		}
+
+		return make_node(
+			ctx,
+			id,
+			u16(kind),
+			inps[:4 + int(scale != 0)],
+			{dis = displacement, scale = u8(scale), dt = node.dt},
+		)
+	case .Atomic_Cas:
+		fmt.assertf(node.dt in bac.INT_DTS, "%v", node)
+		inps := [6]Node_ID {
+			node.inps[0],
+			node.inps[1],
+			base,
+			node.inps[3],
+			node.inps[4],
+			index,
+		}
+		return make_node(
+			ctx,
+			id,
+			u16(Node_Type.AMD64_Cmpxchg),
+			inps[:5 + int(scale != 0)],
+			{dis = displacement, scale = u8(scale), dt = node.dt},
+		)
+	case .AMD64_Store, .AMD64_Load, .AMD64_Atomic_Load ..= .AMD64_Cmpxchg:
 		changed := false
 
 		if scale != 0 && mem_op.scale != 0 {
@@ -1083,6 +1218,8 @@ meta_of :: proc(
 		.AMD64_Div,
 		.AMD64_Neg,
 		.AMD64_Mul8,
+		.AMD64_Xadd,
+		.AMD64_Cmpxchg,
 	}
 	mem_op := aextra(prc, node, Mem_Op)
 	dt := mem_op != nil && mem_op.dt != .Void ? mem_op.dt : node.dt
@@ -1159,7 +1296,9 @@ meta_of_raw :: proc(
 	     .Dbg_Scope,
 	     .Simd_Reduce_Add_Bisect,
 	     .Splat,
-	     .Simd_Extract_Lsbs:
+	     .Simd_Extract_Lsbs,
+	     .Atomic_Load ..=
+	     .Atomic_Cas:
 		fmt.panicf("should not reach these: %v", node)
 	case .Poison ..= .Global:
 		return {out = out}
@@ -1245,7 +1384,7 @@ meta_of_raw :: proc(
 			slice.fill(snmasks, elem)
 		}
 		return {out = sout, masks = snmasks[:len(node.inps) - 1], input_start = 1}
-	case .Jump, .Always, .Trap:
+	case .Jump, .Always, .Trap, .Fence:
 		return {out = IOUT}
 	case .Local_Addr, .Global_Addr, .Proc_Addr:
 		return {out = out}
@@ -1284,6 +1423,7 @@ meta_of_raw :: proc(
 	     .AMD64_Eq ..=
 	     .AMD64_U_Ge,
 	     .AMD64_Store,
+	     .AMD64_Atomic_Store,
 	     .AMD64_Neg,
 	     .AMD64_Not,
 	     .AMD64_Fma_213:
@@ -1301,8 +1441,10 @@ meta_of_raw :: proc(
 		}
 
 		is_comparison := .AMD64_Eq <= atype(node) && atype(node) <= .AMD64_U_Ge
+		is_store :=
+			atype(node) == .AMD64_Store || atype(node) == .AMD64_Atomic_Store
 
-		if atype(node) == .AMD64_Store && len(node.inps) - const_off == 4 {
+		if is_store && len(node.inps) - const_off == 4 {
 			dt := get_node(prc, node.inps[3]).dt
 			nmasks = masks[ra.datatype_to_reg_kind[dt]]
 		}
@@ -1343,7 +1485,7 @@ meta_of_raw :: proc(
 				in_place_slot = 2
 			case .Dest:
 			}
-		case .AMD64_Store:
+		case .AMD64_Store, .AMD64_Atomic_Store:
 			mem_op.mem_mode = .Dest
 		case .AMD64_Neg, .AMD64_Not:
 			masks = {}
@@ -1385,11 +1527,33 @@ meta_of_raw :: proc(
 			masks = nmasks[:1 + int(mem_op.scale != 0) - int(inp.dt == .Void)],
 			input_start = u16(inp.dt == .Void),
 		}
-	case .AMD64_Load:
+	case .AMD64_Load, .AMD64_Atomic_Load:
 		return {
 			out = out,
 			masks = GPA_MASKS[:1 + int(mem_op.scale != 0)],
 			input_start = 2 + u16(get_node(prc, node.inps[2]).dt == .Void),
+		}
+	case .AMD64_Xchg, .AMD64_Xadd, .AMD64_Cmpxchg:
+		void_base := get_node(prc, node.inps[2]).dt == .Void
+
+		data: [dynamic; 4]bac.RM_Intern_Idx
+		if !void_base do append(&data, GPA_MASK_IDX)
+		in_place_slot := i32(len(data) + 1)
+
+		if atype(node) == .AMD64_Cmpxchg {
+			out = single(ra, RAX)
+			append(&data, out, GPA_MASK_IDX)
+		} else {
+			append(&data, out)
+		}
+
+		if mem_op.scale != 0 do append(&data, GPA_MASK_IDX)
+
+		return {
+			out = out,
+			masks = dup(data[:]),
+			input_start = 2 + u16(void_base),
+			in_place_slot = in_place_slot,
 		}
 	case .AMD64_Mul8:
 		rax := single(ra, RAX)
@@ -1714,9 +1878,37 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: Node_ID, is_consecutive: bool) {
 	     .Dbg_Scope,
 	     .Simd_Reduce_Add_Bisect,
 	     .Splat,
-	     .Simd_Extract_Lsbs:
+	     .Simd_Extract_Lsbs,
+	     .Atomic_Load ..=
+	     .Atomic_Cas:
 		fmt.panicf("Not reachable form here %v", node.node)
 	case .Poison ..= .Phi:
+	case .Fence:
+		if bac.get_extra(ctx, node, bac.Atomic).order == .Sequentially_Consistent {
+			// mfence
+			emit(ctx.code, {0x0F, 0xAE, 0xF0})
+		}
+	case .AMD64_Xchg, .AMD64_Xadd, .AMD64_Cmpxchg:
+		bse, sdis, id := reg_and_disp_of(ctx, node.inps[2])
+		val := reg_of(ctx, node.inps[len(node.inps) - 1 - int(scl != 0)])
+		dis := mem_op.dis
+		rx := rex(val, bse, idx, bac.DT_SIZE[node.dt] == 8)
+
+		#partial switch type {
+		case .AMD64_Xchg:
+			// xchg [$bse + $idx * $scl + $sdis + $dis], $val
+			emit_sized_opcode(ctx.code, node.dt, rx, 0x87)
+		case .AMD64_Xadd:
+			// lock xadd [$bse + $idx * $scl + $sdis + $dis], $val
+			emit(ctx.code, {0xF0})
+			emit_extended_sized_opcode(ctx.code, node.dt, rx, 0xC1)
+		case .AMD64_Cmpxchg:
+			// lock cmpxchg [$bse + $idx * $scl + $sdis + $dis], $val
+			emit(ctx.code, {0xF0})
+			emit_extended_sized_opcode(ctx.code, node.dt, rx, 0xB1)
+		}
+
+		emit_indirect_addr(ctx, val, bse, idx, scl, dis + sdis, id)
 	case .Simd_Extract_Msbs:
 		// pmovmskb $dst(gpr), $src(xmm)
 		dst := reg_of(ctx, instr)
@@ -1838,7 +2030,7 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: Node_ID, is_consecutive: bool) {
 		rx := rex(dst, bse, idx, true)
 		emit(ctx.code, {rx, 0x8D})
 		emit_indirect_addr(ctx, dst, bse, idx, scl, sdis + dis, id)
-	case .Store, .AMD64_Store:
+	case .Store, .AMD64_Store, .AMD64_Atomic_Store:
 		bse, sdis, id := reg_and_disp_of(ctx, node.inps[2])
 		dis := mem_op.dis
 		dt := mem_op.dt
@@ -1884,7 +2076,7 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: Node_ID, is_consecutive: bool) {
 			)
 			emit_imm_for_dt(ctx.code, dt, imm)
 		}
-	case .Load, .AMD64_Load:
+	case .Load, .AMD64_Load, .AMD64_Atomic_Load:
 		dt := mem_op.dt
 		bse, sdis, id := reg_and_disp_of(ctx, node.inps[2])
 		val := reg_of(ctx, instr)
@@ -2242,6 +2434,11 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: Node_ID, is_consecutive: bool) {
 			tb: int = 0
 			if 3 + imm_boundary >= len(node.inps) {
 				tb = is_shift ? 1 : bac.DT_SIZE[mem_op.dt]
+			}
+
+			if mem_op.locked {
+				// lock
+				emit(ctx.code, {0xF0})
 			}
 
 			// add/sub/and/or/xor [$dst + $idx * $scl + $sdis + $dis], $src/$imm

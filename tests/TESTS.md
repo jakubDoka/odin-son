@@ -12841,3 +12841,451 @@ main :: proc() -> int {
 }
 ```
 
+#### atomic load and store of every width
+```odin
+package main
+
+@(static) g8: u8
+@(static) g16: u16
+@(static) g32: u32
+@(static) g64: u64
+
+main :: proc() -> int {
+	a8: u8
+	a16: u16
+	a32: u32
+	a64: u64
+
+	intrinsics.atomic_store(&a8, 0xa5)
+	intrinsics.atomic_store_explicit(&a16, 0xbeef, .Relaxed)
+	intrinsics.atomic_store_explicit(&a32, 0xdead_beef, .Release)
+	intrinsics.atomic_store_explicit(&a64, 0x0123_4567_89ab_cdef, .Seq_Cst)
+	intrinsics.atomic_store(&g8, 0x5a)
+	intrinsics.atomic_store_explicit(&g16, 0x1234, .Release)
+	intrinsics.atomic_store_explicit(&g32, 0x8765_4321, .Relaxed)
+	intrinsics.atomic_store(&g64, 0xfedc_ba98_7654_3210)
+
+	sum := u64(intrinsics.atomic_load(&a8))
+	sum += u64(intrinsics.atomic_load_explicit(&a16, .Relaxed))
+	sum += u64(intrinsics.atomic_load_explicit(&a32, .Acquire))
+	sum ~= intrinsics.atomic_load_explicit(&a64, .Seq_Cst)
+	sum += u64(intrinsics.atomic_load_explicit(&g8, .Consume))
+	sum += u64(intrinsics.atomic_load(&g16)) << 8
+	sum += u64(intrinsics.atomic_load_explicit(&g32, .Acquire)) << 16
+	sum ~= intrinsics.atomic_load(&g64)
+	return int(sum % 0xffff_fff1)
+}
+```
+
+#### atomic rmw ops return the old value
+```odin
+package main
+
+@(static) g: u32 = 0xf0f0_1234
+
+main :: proc() -> int {
+	x: u32 = 0x0000_00ff
+	sum: u32
+
+	sum += intrinsics.atomic_add(&x, 0x101)
+	sum += intrinsics.atomic_sub_explicit(&x, 0x10, .Acquire)
+	sum ~= intrinsics.atomic_and(&x, 0xf0f0)
+	sum += intrinsics.atomic_or_explicit(&x, 0x0f00_0003, .Release)
+	sum ~= intrinsics.atomic_xor(&x, 0xffff_0000)
+	sum += intrinsics.atomic_nand_explicit(&x, 0x00ff_ff00, .Acq_Rel)
+	sum ~= intrinsics.atomic_exchange_explicit(&x, 0x1357_9bdf, .Relaxed)
+	sum += intrinsics.atomic_load(&x)
+
+	sum += intrinsics.atomic_add_explicit(&g, sum, .Seq_Cst)
+	sum ~= intrinsics.atomic_nand(&g, sum)
+	sum += intrinsics.atomic_exchange(&g, 7)
+	sum += intrinsics.atomic_sub(&g, 9)
+	sum ~= g
+
+	return int(sum % 0xffff_fff1)
+}
+```
+
+#### atomic rmw ops of every width with discarded results
+```odin
+package main
+
+@(static) g8: u8 = 0x81
+@(static) g16: i16 = -0x1234
+@(static) g64: u64 = 0x0123_4567_89ab_cdef
+
+bump :: proc(p: ^u32, v: u32) {
+	intrinsics.atomic_add(p, v)
+	intrinsics.atomic_sub(p, 3)
+	intrinsics.atomic_xor_explicit(p, v << 3, .Release)
+}
+
+main :: proc() -> int {
+	a32: u32 = 0x10
+	v := u32(len("hello"))
+
+	bump(&a32, v)
+	bump(&a32, 0x1_0000)
+	intrinsics.atomic_or(&a32, v << 20)
+	intrinsics.atomic_and(&a32, 0xfff0_ffff)
+	intrinsics.atomic_nand(&a32, 0x0f0f_0f0f)
+	intrinsics.atomic_exchange(&a32, ~intrinsics.atomic_load(&a32))
+
+	intrinsics.atomic_add(&g8, 0x7f)
+	intrinsics.atomic_sub(&g8, u8(v))
+	intrinsics.atomic_or(&g8, 0x40)
+	intrinsics.atomic_and(&g8, 0xf7)
+	intrinsics.atomic_xor(&g8, u8(v))
+	intrinsics.atomic_nand_explicit(&g8, 0x3c, .Relaxed)
+
+	intrinsics.atomic_add(&g16, -0x100)
+	intrinsics.atomic_sub(&g16, i16(v))
+	intrinsics.atomic_or(&g16, 0x0110)
+	intrinsics.atomic_and(&g16, -0x0f01)
+	intrinsics.atomic_xor(&g16, 0x5555)
+	intrinsics.atomic_nand(&g16, i16(v) << 4)
+
+	intrinsics.atomic_add(&g64, 0x1_0000_0000)
+	intrinsics.atomic_sub(&g64, 0xffff_ffff_0000)
+	intrinsics.atomic_or(&g64, u64(v) << 40)
+	intrinsics.atomic_and(&g64, 0xffff_00ff_ffff_ffff)
+	intrinsics.atomic_xor(&g64, 0x8000_0000_0000_0001)
+	intrinsics.atomic_nand(&g64, 0x00ff_00ff_00ff_00ff)
+	intrinsics.atomic_exchange_explicit(&g64, g64 + 1, .Acquire)
+
+	sum := u64(a32) ~ u64(g8) << 8 ~ u64(u16(g16)) << 16 ~ g64
+	return int(sum % 0xffff_fff1)
+}
+```
+
+#### atomic rmw ops of narrow widths keep the result
+```odin
+package main
+
+main :: proc() -> int {
+	b: u8 = 0xc3
+	h: i16 = 0x7ff0
+	q: i64 = -1
+	sum: int
+
+	sum += int(intrinsics.atomic_and(&b, 0x5a))
+	sum += int(intrinsics.atomic_or(&b, 0x81))
+	sum += int(intrinsics.atomic_xor(&b, 0xff))
+	sum += int(intrinsics.atomic_nand(&b, 0x0f))
+	sum += int(intrinsics.atomic_add(&b, 0xf0))
+	sum += int(intrinsics.atomic_sub(&b, 0x22))
+	sum += int(b)
+
+	sum += int(intrinsics.atomic_add(&h, 0x20))
+	sum += int(intrinsics.atomic_sub(&h, -0x7000))
+	sum += int(intrinsics.atomic_nand(&h, 0x0ff0))
+	sum += int(intrinsics.atomic_or(&h, 0x0101))
+	sum += int(h)
+
+	sum += int(intrinsics.atomic_and(&q, 0x7fff_ffff_ffff_0000) >> 32)
+	sum += int(intrinsics.atomic_xor(&q, 0x1_0000_0000) >> 16)
+	sum += int(intrinsics.atomic_nand(&q, -0x100) >> 8)
+	sum += int(q >> 4)
+
+	return sum
+}
+```
+
+#### atomic compare exchange success and failure
+```odin
+package main
+
+@(static) flag: bool
+@(static) word: u64 = 0xdead_beef_0000_0001
+
+main :: proc() -> int {
+	x: u32 = 5
+	b: u8 = 0x10
+	res: int
+
+	old, ok := intrinsics.atomic_compare_exchange_strong(&x, 5, 9)
+	res += int(old) + int(ok) * 0x10
+	old, ok = 0, false
+	old2, ok2 := intrinsics.atomic_compare_exchange_strong(&x, 5, 11)
+	res += int(old2) * 0x100 + int(ok2) * 0x1000
+	old3, ok3 := intrinsics.atomic_compare_exchange_weak(&x, 9, 13)
+	res += int(old3) * 0x1_0000 + int(ok3) * 0x10_0000
+
+	prev := intrinsics.atomic_compare_exchange_strong_explicit(&b, 0x10, 0xff, .Acquire, .Relaxed)
+	res += int(prev) + int(b)
+	prev = intrinsics.atomic_compare_exchange_weak_explicit(&b, 0x10, 0x20, .Seq_Cst, .Seq_Cst)
+	res += int(prev) + int(b)
+
+	f_old, f_ok := intrinsics.atomic_compare_exchange_strong(&flag, false, true)
+	res += int(f_old) + int(f_ok) * 2 + int(flag) * 4
+	f_old, f_ok = false, false
+	f_old2, f_ok2 := intrinsics.atomic_compare_exchange_weak_explicit(&flag, false, true, .Release, .Relaxed)
+	res += int(f_old2) * 8 + int(f_ok2) * 16
+
+	w_old, w_ok := intrinsics.atomic_compare_exchange_strong_explicit(
+		&word,
+		0xdead_beef_0000_0001,
+		0x1234_5678_9abc_def0,
+		.Acq_Rel,
+		.Acquire,
+	)
+	res += int(w_old >> 32) + int(w_ok)
+	_, w_ok2 := intrinsics.atomic_compare_exchange_strong(&word, 0, 1)
+	res += int(w_ok2) * 2 + int(word & 0xffff)
+
+	return res + int(x)
+}
+```
+
+#### atomic compare exchange keeps the expected value alive
+```odin
+package main
+
+@(static) cell: i64 = 0x55
+
+swap :: proc(p: ^i64, expected, desired: i64) -> i64 {
+	old, ok := intrinsics.atomic_compare_exchange_strong(p, expected, desired)
+	return old * 3 + expected * 5 + desired * 7 + (ok ? 0x1000 : 0x2000)
+}
+
+main :: proc() -> int {
+	a := swap(&cell, 0x55, 0x66)
+	b := swap(&cell, 0x55, 0x77)
+	c := swap(&cell, cell, cell + 1)
+	return int(a + b * 2 + c * 4 + cell)
+}
+```
+
+#### atomic store keeps the stored value alive
+```odin
+package main
+
+@(static) g: u64
+@(static) h: u16
+
+publish :: proc(v: u64) -> u64 {
+	intrinsics.atomic_store(&g, v)
+	intrinsics.atomic_store(&h, u16(v))
+	return v * 3 + u64(intrinsics.atomic_load(&h))
+}
+
+main :: proc() -> int {
+	sum := publish(0x1234)
+	sum += publish(sum)
+	return int((sum + g) % 0xffff_fff1)
+}
+```
+
+#### atomic ops inside bounded loops
+```odin
+package main
+
+@(static) counter: u32
+@(static) slots: [16]u16
+
+main :: proc() -> int {
+	x: int
+	total := 0
+	for i in 0 ..< 10 {
+		x = i * 3
+		total += intrinsics.atomic_load(&x)
+		intrinsics.atomic_store_explicit(&x, total, .Release)
+		total += x
+	}
+
+	for i in 0 ..< 100 {
+		intrinsics.atomic_add(&counter, u32(i))
+	}
+
+	for i in 0 ..< 50 {
+		for _ in 0 ..< 4 {
+			cur := intrinsics.atomic_load_explicit(&counter, .Relaxed)
+			if _, ok := intrinsics.atomic_compare_exchange_weak(&counter, cur, cur * 3 + 1); ok {
+				break
+			}
+		}
+	}
+
+	for i in 0 ..< 40 {
+		idx := (i * 7) % len(slots)
+		old := intrinsics.atomic_add(&slots[idx], u16(i + 1))
+		intrinsics.atomic_or(&slots[(idx + 3) % len(slots)], u16(old & 0x101))
+		total += int(intrinsics.atomic_nand(&slots[i % len(slots)], 0x7) & 0xff)
+	}
+
+	acc: u64
+	for s in slots do acc = acc * 31 + u64(s)
+
+	return int((u64(total) + u64(counter) + acc) % 0xffff_fff1)
+}
+```
+
+#### atomic ops through pointers and fields
+```odin
+package main
+
+Node :: struct {
+	tag:   u8,
+	count: u32,
+	next:  ^Node,
+	bits:  [4]u64,
+}
+
+push :: proc(head: ^^Node, n: ^Node) -> int {
+	for _ in 0 ..< 8 {
+		cur := intrinsics.atomic_load_explicit(head, .Acquire)
+		n.next = cur
+		if _, ok := intrinsics.atomic_compare_exchange_strong_explicit(head, cur, n, .Release, .Relaxed); ok {
+			return 1
+		}
+	}
+	return 0
+}
+
+touch :: proc(n: ^Node, i: int) -> u64 {
+	intrinsics.atomic_add(&n.count, 2)
+	intrinsics.atomic_store(&n.tag, u8(i))
+	old := intrinsics.atomic_or(&n.bits[i & 3], u64(1) << u64(i))
+	intrinsics.atomic_xor(&n.bits[(i + 1) & 3], 0xff00)
+	return old
+}
+
+main :: proc() -> int {
+	nodes: [5]Node
+	head: ^Node
+	pushed := 0
+	for &n, i in nodes {
+		n.count = u32(i)
+		pushed += push(&head, &n)
+	}
+
+	sum: u64
+	for i in 0 ..< 20 {
+		sum += touch(&nodes[i % len(nodes)], i)
+	}
+
+	walked := 0
+	for n := intrinsics.atomic_load(&head); n != nil && walked < 10; n = n.next {
+		sum = sum * 7 + u64(n.count) + u64(n.tag) + n.bits[0] ~ n.bits[3]
+		walked += 1
+	}
+
+	prev := intrinsics.atomic_exchange(&head, nil)
+	sum += u64(prev == &nodes[4])
+	sum += u64(intrinsics.atomic_load(&head) == nil)
+
+	return int((sum + u64(pushed) + u64(walked)) % 0xffff_fff1)
+}
+```
+
+#### atomic fences between plain memory ops
+```odin
+package main
+
+@(static) data: [4]int
+@(static) ready: bool
+
+main :: proc() -> int {
+	local: [3]u32
+	for i in 0 ..< len(data) {
+		data[i] = i * i + 1
+	}
+	intrinsics.atomic_thread_fence(.Release)
+	intrinsics.atomic_store_explicit(&ready, true, .Relaxed)
+
+	local[0] = 7
+	intrinsics.atomic_signal_fence(.Seq_Cst)
+	local[1] = local[0] * 2
+	intrinsics.atomic_thread_fence(.Seq_Cst)
+	local[2] = local[1] + local[0]
+	intrinsics.atomic_thread_fence(.Acq_Rel)
+	intrinsics.atomic_signal_fence(.Acquire)
+
+	sum := 0
+	if intrinsics.atomic_load_explicit(&ready, .Relaxed) {
+		intrinsics.atomic_thread_fence(.Acquire)
+		for v in data do sum += v
+	}
+	return sum + int(local[0] + local[1] + local[2])
+}
+```
+
+#### atomic ops mixed with plain loads and stores
+```odin
+package main
+
+Pair :: struct {
+	a, b: i32,
+}
+
+main :: proc() -> int {
+	p: Pair
+	p.a = 3
+	p.b = 4
+	before := p.a + p.b
+	old := intrinsics.atomic_add(&p.a, 10)
+	after := p.a
+	p.a = 100
+	swapped := intrinsics.atomic_exchange(&p.b, p.a)
+	p.a += 1
+	intrinsics.atomic_sub(&p.b, 1)
+	loaded := intrinsics.atomic_load(&p.b)
+	p.b = loaded * 2
+	v, ok := intrinsics.atomic_compare_exchange_strong(&p.a, 101, p.b)
+	final := intrinsics.atomic_load(&p.a)
+
+	arr: [8]u8
+	for i in 0 ..< len(arr) do arr[i] = u8(i)
+	intrinsics.atomic_add(&arr[3], 0x40)
+	arr[4] = arr[3] + 1
+	intrinsics.atomic_store(&arr[5], arr[4] * 2)
+	plain := int(arr[3]) + int(arr[4]) + int(arr[5])
+
+	return int(before) * 1 + int(old) * 3 + int(after) * 5 + int(swapped) * 7 + int(loaded) * 11 + int(v) * 13 + int(ok) * 17 + int(final) * 19 + plain
+}
+```
+
+#### atomic ops on signed narrow fields at offsets
+```odin
+package main
+
+Packed :: struct {
+	pad: u8,
+	b:   i8,
+	h:   i16,
+	w:   i32,
+	q:   [4]u32,
+}
+
+main :: proc() -> int {
+	p: Packed
+	p.pad = 0x11
+	intrinsics.atomic_store(&p.b, -5)
+	intrinsics.atomic_store_explicit(&p.h, -0x1234, .Release)
+	intrinsics.atomic_store_explicit(&p.w, -0x1234_5678, .Relaxed)
+
+	sum := int(intrinsics.atomic_load(&p.b))
+	sum += int(intrinsics.atomic_load_explicit(&p.h, .Acquire)) * 3
+	sum += int(intrinsics.atomic_load_explicit(&p.w, .Relaxed)) * 5
+
+	old, ok := intrinsics.atomic_compare_exchange_strong(&p.b, -5, -0x80)
+	sum += int(old) * 7 + int(ok) * 11
+	old2, ok2 := intrinsics.atomic_compare_exchange_strong_explicit(&p.h, -0x1234, 0x7fff, .Acquire, .Acquire)
+	sum += int(old2) * 13 + int(ok2) * 17
+	old3, ok3 := intrinsics.atomic_compare_exchange_strong(&p.h, -0x1234, 0)
+	sum += int(old3) * 19 + int(ok3) * 23
+
+	sum += int(intrinsics.atomic_add(&p.b, -1)) * 29
+	sum += int(intrinsics.atomic_exchange_explicit(&p.h, -1, .Release)) * 31
+	sum += int(intrinsics.atomic_sub(&p.w, 0x7fff_ffff))
+
+	back := 2
+	tail := ([^]u32)(&p.q[3])
+	intrinsics.atomic_store(&tail[-back], 0xdead)
+	sum += int(intrinsics.atomic_add(&tail[1 - back], 0x10))
+	sum += int(intrinsics.atomic_load(&tail[-back]))
+
+	return sum + int(p.b) + int(p.h) + int(p.w) + int(p.pad) + int(p.q[1]) + int(p.q[2])
+}
+```
+

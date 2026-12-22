@@ -1,0 +1,1861 @@
+=========== OPT LEVEL: none-quick ===========
+(module
+  (type (;0;) (func (param i64 i64) (result i64)))
+  (type (;1;) (func (param i64 i64) (result i64)))
+  (type (;2;) (func (result i64)))
+  (func $push (type 0) (param i64 i64) (result i64)
+    (local i64 i64 i64 i64 i64 i64)
+    i64.const 0
+    local.set 2
+    i64.const 1
+    local.set 3
+    i64.const 8
+    local.set 4
+    i64.const 0
+    local.set 5
+    block
+      block
+        block
+          loop
+            local.get 5
+            local.get 4
+            i64.ge_s
+            br_if 2
+            local.get 0
+            i64.atomic.load align=8
+            local.set 6
+            local.get 1
+            local.get 6
+            i64.store offset=8 align=1
+            local.get 0
+            local.get 6
+            local.get 1
+            i64.atomic.rmw.cmpxchg align=8
+            local.set 7
+            local.get 7
+            local.get 6
+            i64.eq
+            br_if 1
+            local.get 5
+            i64.const 1
+            i64.add
+            local.set 5
+            br 0
+          end
+        end
+        local.get 3
+        local.set 0
+        br 1
+      end
+      local.get 2
+      local.set 0
+    end
+    local.get 0
+    return
+  )
+  (func $touch (type 1) (param i64 i64) (result i64)
+    (local i64)
+    local.get 0
+    i32.const 2
+    i32.atomic.rmw.add offset=4 align=4
+    drop
+    local.get 0
+    local.get 1
+    i32.wrap_i64
+    i32.const 255
+    i32.and
+    i32.atomic.store8 align=1
+    local.get 0
+    i64.const 16
+    i64.add
+    local.tee 0
+    local.get 1
+    i64.const 3
+    i64.and
+    i64.const 8
+    i64.mul
+    i64.add
+    i64.const 1
+    local.get 1
+    i64.shl
+    i64.const 0
+    local.get 1
+    i64.const 64
+    i64.lt_u
+    select
+    i64.atomic.rmw.or align=8
+    local.set 2
+    local.get 0
+    local.get 1
+    i64.const 1
+    i64.add
+    i64.const 3
+    i64.and
+    i64.const 8
+    i64.mul
+    i64.add
+    i64.const 65280
+    i64.atomic.rmw.xor align=8
+    drop
+    local.get 2
+    return
+  )
+  (func $main (type 2) (result i64)
+    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i32)
+    global.get 0
+    i64.const 256
+    i64.sub
+    global.set 0
+    i64.const 0
+    local.set 0
+    global.get 0
+    i64.const 0
+    i64.add
+    local.tee 1
+    i32.const 0
+    i64.const 240
+    memory.fill
+    global.get 0
+    i64.const 240
+    i64.add
+    local.tee 2
+    i64.const 0
+    i64.store align=1
+    i64.const 5
+    local.set 3
+    i64.const 1
+    local.set 4
+    i64.const 48
+    local.set 5
+    i64.const 0
+    local.set 6
+    i64.const 0
+    local.set 7
+    block
+      loop
+        local.get 7
+        i64.const 5
+        i64.ge_s
+        br_if 1
+        local.get 1
+        local.get 7
+        i64.const 48
+        i64.mul
+        i64.add
+        local.tee 8
+        local.get 7
+        i32.wrap_i64
+        i32.store offset=4 align=1
+        local.get 2
+        local.get 8
+        call $push
+        local.set 8
+        local.get 6
+        local.get 8
+        i64.add
+        local.set 6
+        local.get 7
+        i64.const 1
+        i64.add
+        local.set 7
+        br 0
+      end
+    end
+    global.get 0
+    i64.const 248
+    i64.add
+    local.tee 7
+    i64.const 0
+    i64.store align=1
+    i64.const 20
+    local.set 8
+    i64.const 0
+    local.set 9
+    block
+      loop
+        local.get 9
+        local.get 8
+        i64.ge_s
+        br_if 1
+        global.get 0
+        i64.load offset=248 align=1
+        local.set 10
+        local.get 1
+        local.get 9
+        local.get 3
+        i64.rem_s
+        local.get 5
+        i64.mul
+        i64.add
+        local.get 9
+        call $touch
+        local.set 11
+        local.get 9
+        i64.const 1
+        i64.add
+        local.set 9
+        local.get 7
+        local.get 10
+        local.get 11
+        i64.add
+        i64.store align=1
+        br 0
+      end
+    end
+    local.get 2
+    i64.atomic.load align=8
+    local.set 3
+    i64.const 7
+    local.set 5
+    i64.const 10
+    local.set 8
+    i64.const 0
+    local.set 9
+    loop
+      block
+        local.get 9
+        local.get 8
+        i64.lt_s
+        local.get 3
+        i64.const 0
+        i64.ne
+        local.tee 15
+        local.get 15
+        select
+        br_if 0
+        local.get 2
+        i64.const 0
+        i64.atomic.rmw.xchg align=8
+        local.set 10
+        global.get 0
+        i64.load offset=248 align=1
+        local.set 11
+        local.get 7
+        local.get 11
+        local.get 10
+        local.get 1
+        i64.const 192
+        i64.add
+        i64.eq
+        i32.const 255
+        i32.and
+        i64.extend_i32_u
+        i64.add
+        local.tee 10
+        i64.store align=1
+        local.get 2
+        i64.atomic.load align=8
+        local.set 11
+        local.get 7
+        local.get 10
+        local.get 11
+        local.get 0
+        i64.eq
+        i32.const 255
+        i32.and
+        i64.extend_i32_u
+        i64.add
+        local.tee 10
+        i64.store align=1
+        local.get 10
+        local.get 6
+        i64.add
+        local.get 9
+        i64.add
+        i64.const 4294967281
+        i64.rem_u
+        global.get 0
+        i64.const 256
+        i64.add
+        global.set 0
+        return
+      end
+      global.get 0
+      i64.load offset=248 align=1
+      local.set 10
+      local.get 3
+      i64.load32_u offset=4 align=1
+      local.set 11
+      local.get 3
+      i64.load8_u align=1
+      local.set 12
+      local.get 3
+      i64.load offset=16 align=1
+      local.set 13
+      local.get 3
+      i64.load offset=40 align=1
+      local.set 14
+      local.get 7
+      local.get 10
+      local.get 5
+      i64.mul
+      local.get 11
+      i64.add
+      local.get 12
+      i64.add
+      local.get 13
+      i64.add
+      local.get 14
+      i64.xor
+      i64.store align=1
+      local.get 9
+      local.get 4
+      i64.add
+      local.set 9
+      local.get 3
+      i64.load offset=8 align=1
+      local.set 3
+      br 0
+    end
+    unreachable
+  )
+  (table (;0;) 1 1 funcref)
+  (memory (;0;) i64 16)
+  (global (;0;) (mut i64) i64.const 1048576)
+  (export "main" (func 2))
+  (export "__stack_pointer" (global 0))
+  (export "memory" (memory 0))
+  (elem (;0;) (offset i32.const 1) func)
+  (data (;0;) (offset i64.const 1048576) "")
+)
+=========== OPT LEVEL: none ===========
+(module
+  (type (;0;) (func (param i64 i64) (result i64)))
+  (type (;1;) (func (param i64 i64) (result i64)))
+  (type (;2;) (func (result i64)))
+  (func $push (type 0) (param i64 i64) (result i64)
+    (local i64 i64 i64 i64 i64 i64)
+    i64.const 0
+    local.set 7
+    i64.const 1
+    local.set 2
+    i64.const 8
+    local.set 6
+    i64.const 0
+    local.set 3
+    block
+      block
+        block
+          loop
+            local.get 3
+            local.get 6
+            i64.ge_s
+            br_if 2
+            local.get 0
+            i64.atomic.load align=8
+            local.set 5
+            local.get 1
+            local.get 5
+            i64.store offset=8 align=1
+            local.get 0
+            local.get 5
+            local.get 1
+            i64.atomic.rmw.cmpxchg align=8
+            local.set 4
+            local.get 4
+            local.get 5
+            i64.eq
+            br_if 1
+            local.get 3
+            i64.const 1
+            i64.add
+            local.set 3
+            br 0
+          end
+        end
+        br 1
+      end
+      local.get 7
+      local.set 2
+    end
+    local.get 2
+    return
+  )
+  (func $touch (type 1) (param i64 i64) (result i64)
+    (local i64)
+    local.get 0
+    i32.const 2
+    i32.atomic.rmw.add offset=4 align=4
+    drop
+    local.get 0
+    local.get 1
+    i32.wrap_i64
+    i32.const 255
+    i32.and
+    i32.atomic.store8 align=1
+    local.get 0
+    i64.const 16
+    i64.add
+    local.tee 2
+    local.get 1
+    i64.const 3
+    i64.and
+    i64.const 8
+    i64.mul
+    i64.add
+    i64.const 1
+    local.get 1
+    i64.shl
+    i64.const 0
+    local.get 1
+    i64.const 64
+    i64.lt_u
+    select
+    i64.atomic.rmw.or align=8
+    local.set 0
+    local.get 2
+    local.get 1
+    i64.const 1
+    i64.add
+    i64.const 3
+    i64.and
+    i64.const 8
+    i64.mul
+    i64.add
+    i64.const 65280
+    i64.atomic.rmw.xor align=8
+    drop
+    local.get 0
+    return
+  )
+  (func $main (type 2) (result i64)
+    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i32)
+    global.get 0
+    i64.const 256
+    i64.sub
+    global.set 0
+    i64.const 0
+    local.set 14
+    global.get 0
+    i64.const 0
+    i64.add
+    local.tee 13
+    i32.const 0
+    i64.const 240
+    memory.fill
+    global.get 0
+    i64.const 240
+    i64.add
+    local.tee 12
+    i64.const 0
+    i64.store align=1
+    i64.const 5
+    local.set 5
+    i64.const 1
+    local.set 11
+    i64.const 48
+    local.set 4
+    i64.const 0
+    local.set 10
+    i64.const 0
+    local.set 0
+    block
+      loop
+        local.get 0
+        i64.const 5
+        i64.ge_s
+        br_if 1
+        local.get 13
+        local.get 0
+        i64.const 48
+        i64.mul
+        i64.add
+        local.tee 1
+        local.get 0
+        i32.wrap_i64
+        i32.store offset=4 align=1
+        local.get 12
+        local.get 1
+        call $push
+        local.set 1
+        local.get 10
+        local.get 1
+        i64.add
+        local.set 10
+        local.get 0
+        i64.const 1
+        i64.add
+        local.set 0
+        br 0
+      end
+    end
+    global.get 0
+    i64.const 248
+    i64.add
+    local.tee 9
+    i64.const 0
+    i64.store align=1
+    i64.const 20
+    local.set 3
+    i64.const 0
+    local.set 0
+    block
+      loop
+        local.get 0
+        local.get 3
+        i64.ge_s
+        br_if 1
+        global.get 0
+        i64.load offset=248 align=1
+        local.set 2
+        local.get 13
+        local.get 0
+        local.get 5
+        i64.rem_s
+        local.get 4
+        i64.mul
+        i64.add
+        local.get 0
+        call $touch
+        local.set 1
+        local.get 0
+        i64.const 1
+        i64.add
+        local.set 0
+        local.get 9
+        local.get 2
+        local.get 1
+        i64.add
+        i64.store align=1
+        br 0
+      end
+    end
+    local.get 12
+    i64.atomic.load align=8
+    local.set 0
+    i64.const 7
+    local.set 8
+    i64.const 10
+    local.set 7
+    i64.const 0
+    local.set 1
+    loop
+      block
+        local.get 1
+        local.get 7
+        i64.lt_s
+        local.get 0
+        i64.const 0
+        i64.ne
+        local.tee 15
+        local.get 15
+        select
+        br_if 0
+        local.get 12
+        i64.const 0
+        i64.atomic.rmw.xchg align=8
+        local.set 2
+        global.get 0
+        i64.load offset=248 align=1
+        local.set 0
+        local.get 9
+        local.get 0
+        local.get 2
+        local.get 13
+        i64.const 192
+        i64.add
+        i64.eq
+        i32.const 255
+        i32.and
+        i64.extend_i32_u
+        i64.add
+        local.tee 2
+        i64.store align=1
+        local.get 12
+        i64.atomic.load align=8
+        local.set 0
+        local.get 9
+        local.get 2
+        local.get 0
+        local.get 14
+        i64.eq
+        i32.const 255
+        i32.and
+        i64.extend_i32_u
+        i64.add
+        local.tee 0
+        i64.store align=1
+        local.get 0
+        local.get 10
+        i64.add
+        local.get 1
+        i64.add
+        i64.const 4294967281
+        i64.rem_u
+        global.get 0
+        i64.const 256
+        i64.add
+        global.set 0
+        return
+      end
+      global.get 0
+      i64.load offset=248 align=1
+      local.set 6
+      local.get 0
+      i64.load32_u offset=4 align=1
+      local.set 5
+      local.get 0
+      i64.load8_u align=1
+      local.set 4
+      local.get 0
+      i64.load offset=16 align=1
+      local.set 3
+      local.get 0
+      i64.load offset=40 align=1
+      local.set 2
+      local.get 9
+      local.get 6
+      local.get 8
+      i64.mul
+      local.get 5
+      i64.add
+      local.get 4
+      i64.add
+      local.get 3
+      i64.add
+      local.get 2
+      i64.xor
+      i64.store align=1
+      local.get 1
+      local.get 11
+      i64.add
+      local.set 1
+      local.get 0
+      i64.load offset=8 align=1
+      local.set 0
+      br 0
+    end
+    unreachable
+  )
+  (table (;0;) 1 1 funcref)
+  (memory (;0;) i64 16)
+  (global (;0;) (mut i64) i64.const 1048576)
+  (export "main" (func 2))
+  (export "__stack_pointer" (global 0))
+  (export "memory" (memory 0))
+  (elem (;0;) (offset i32.const 1) func)
+  (data (;0;) (offset i64.const 1048576) "")
+)
+=========== OPT LEVEL: moderate-quick ===========
+(module
+  (type (;0;) (func (param i64 i64) (result i64)))
+  (type (;1;) (func (param i64 i64) (result i64)))
+  (type (;2;) (func (result i64)))
+  (func $push (type 0) (param i64 i64) (result i64)
+    (local i64 i64 i64 i64 i64 i64)
+    i64.const 0
+    local.set 2
+    i64.const 1
+    local.set 3
+    i64.const 8
+    local.set 4
+    i64.const 0
+    local.set 5
+    block
+      block
+        block
+          loop
+            local.get 5
+            local.get 4
+            i64.ge_s
+            br_if 2
+            local.get 0
+            i64.atomic.load align=8
+            local.set 6
+            local.get 1
+            local.get 6
+            i64.store offset=8 align=1
+            local.get 0
+            local.get 6
+            local.get 1
+            i64.atomic.rmw.cmpxchg align=8
+            local.set 7
+            local.get 7
+            local.get 6
+            i64.eq
+            br_if 1
+            local.get 5
+            i64.const 1
+            i64.add
+            local.set 5
+            br 0
+          end
+        end
+        local.get 3
+        local.set 0
+        br 1
+      end
+      local.get 2
+      local.set 0
+    end
+    local.get 0
+    return
+  )
+  (func $touch (type 1) (param i64 i64) (result i64)
+    (local i64)
+    local.get 0
+    i32.const 2
+    i32.atomic.rmw.add offset=4 align=4
+    drop
+    local.get 0
+    local.get 1
+    i32.wrap_i64
+    i32.const 255
+    i32.and
+    i32.atomic.store8 align=1
+    local.get 0
+    i64.const 16
+    i64.add
+    local.tee 0
+    local.get 1
+    i64.const 3
+    i64.and
+    i64.const 8
+    i64.mul
+    i64.add
+    i64.const 1
+    local.get 1
+    i64.shl
+    i64.const 0
+    local.get 1
+    i64.const 64
+    i64.lt_u
+    select
+    i64.atomic.rmw.or align=8
+    local.set 2
+    local.get 0
+    local.get 1
+    i64.const 1
+    i64.add
+    i64.const 3
+    i64.and
+    i64.const 8
+    i64.mul
+    i64.add
+    i64.const 65280
+    i64.atomic.rmw.xor align=8
+    drop
+    local.get 2
+    return
+  )
+  (func $main (type 2) (result i64)
+    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i32)
+    global.get 0
+    i64.const 256
+    i64.sub
+    global.set 0
+    i64.const 0
+    local.set 0
+    global.get 0
+    i64.const 0
+    i64.add
+    local.tee 1
+    i32.const 0
+    i64.const 240
+    memory.fill
+    global.get 0
+    i64.const 240
+    i64.add
+    local.tee 2
+    i64.const 0
+    i64.store align=1
+    i64.const 5
+    local.set 3
+    i64.const 1
+    local.set 4
+    i64.const 48
+    local.set 5
+    i64.const 0
+    local.set 6
+    i64.const 0
+    local.set 7
+    block
+      loop
+        local.get 7
+        i64.const 5
+        i64.ge_s
+        br_if 1
+        local.get 1
+        local.get 7
+        i64.const 48
+        i64.mul
+        i64.add
+        local.tee 8
+        local.get 7
+        i32.wrap_i64
+        i32.store offset=4 align=1
+        local.get 2
+        local.get 8
+        call $push
+        local.set 8
+        local.get 6
+        local.get 8
+        i64.add
+        local.set 6
+        local.get 7
+        i64.const 1
+        i64.add
+        local.set 7
+        br 0
+      end
+    end
+    global.get 0
+    i64.const 248
+    i64.add
+    local.tee 7
+    i64.const 0
+    i64.store align=1
+    i64.const 20
+    local.set 8
+    i64.const 0
+    local.set 9
+    block
+      loop
+        local.get 9
+        local.get 8
+        i64.ge_s
+        br_if 1
+        global.get 0
+        i64.load offset=248 align=1
+        local.set 10
+        local.get 1
+        local.get 9
+        local.get 3
+        i64.rem_s
+        local.get 5
+        i64.mul
+        i64.add
+        local.get 9
+        call $touch
+        local.set 11
+        local.get 9
+        i64.const 1
+        i64.add
+        local.set 9
+        local.get 7
+        local.get 10
+        local.get 11
+        i64.add
+        i64.store align=1
+        br 0
+      end
+    end
+    local.get 2
+    i64.atomic.load align=8
+    local.set 3
+    i64.const 7
+    local.set 5
+    i64.const 10
+    local.set 8
+    i64.const 0
+    local.set 9
+    loop
+      block
+        local.get 9
+        local.get 8
+        i64.lt_s
+        local.get 3
+        i64.const 0
+        i64.ne
+        local.tee 15
+        local.get 15
+        select
+        br_if 0
+        local.get 2
+        i64.const 0
+        i64.atomic.rmw.xchg align=8
+        local.set 10
+        global.get 0
+        i64.load offset=248 align=1
+        local.set 11
+        local.get 7
+        local.get 11
+        local.get 10
+        local.get 1
+        i64.const 192
+        i64.add
+        i64.eq
+        i32.const 255
+        i32.and
+        i64.extend_i32_u
+        i64.add
+        local.tee 10
+        i64.store align=1
+        local.get 2
+        i64.atomic.load align=8
+        local.set 11
+        local.get 7
+        local.get 10
+        local.get 11
+        local.get 0
+        i64.eq
+        i32.const 255
+        i32.and
+        i64.extend_i32_u
+        i64.add
+        local.tee 10
+        i64.store align=1
+        local.get 10
+        local.get 6
+        i64.add
+        local.get 9
+        i64.add
+        i64.const 4294967281
+        i64.rem_u
+        global.get 0
+        i64.const 256
+        i64.add
+        global.set 0
+        return
+      end
+      global.get 0
+      i64.load offset=248 align=1
+      local.set 10
+      local.get 3
+      i64.load32_u offset=4 align=1
+      local.set 11
+      local.get 3
+      i64.load8_u align=1
+      local.set 12
+      local.get 3
+      i64.load offset=16 align=1
+      local.set 13
+      local.get 3
+      i64.load offset=40 align=1
+      local.set 14
+      local.get 7
+      local.get 10
+      local.get 5
+      i64.mul
+      local.get 11
+      i64.add
+      local.get 12
+      i64.add
+      local.get 13
+      i64.add
+      local.get 14
+      i64.xor
+      i64.store align=1
+      local.get 9
+      local.get 4
+      i64.add
+      local.set 9
+      local.get 3
+      i64.load offset=8 align=1
+      local.set 3
+      br 0
+    end
+    unreachable
+  )
+  (table (;0;) 1 1 funcref)
+  (memory (;0;) i64 16)
+  (global (;0;) (mut i64) i64.const 1048576)
+  (export "main" (func 2))
+  (export "__stack_pointer" (global 0))
+  (export "memory" (memory 0))
+  (elem (;0;) (offset i32.const 1) func)
+  (data (;0;) (offset i64.const 1048576) "")
+)
+=========== OPT LEVEL: moderate ===========
+(module
+  (type (;0;) (func (param i64 i64) (result i64)))
+  (type (;1;) (func (param i64 i64) (result i64)))
+  (type (;2;) (func (result i64)))
+  (func $push (type 0) (param i64 i64) (result i64)
+    (local i64 i64 i64 i64 i64 i64)
+    i64.const 0
+    local.set 7
+    i64.const 1
+    local.set 2
+    i64.const 8
+    local.set 6
+    i64.const 0
+    local.set 3
+    block
+      block
+        block
+          loop
+            local.get 3
+            local.get 6
+            i64.ge_s
+            br_if 2
+            local.get 0
+            i64.atomic.load align=8
+            local.set 5
+            local.get 1
+            local.get 5
+            i64.store offset=8 align=1
+            local.get 0
+            local.get 5
+            local.get 1
+            i64.atomic.rmw.cmpxchg align=8
+            local.set 4
+            local.get 4
+            local.get 5
+            i64.eq
+            br_if 1
+            local.get 3
+            i64.const 1
+            i64.add
+            local.set 3
+            br 0
+          end
+        end
+        br 1
+      end
+      local.get 7
+      local.set 2
+    end
+    local.get 2
+    return
+  )
+  (func $touch (type 1) (param i64 i64) (result i64)
+    (local i64)
+    local.get 0
+    i32.const 2
+    i32.atomic.rmw.add offset=4 align=4
+    drop
+    local.get 0
+    local.get 1
+    i32.wrap_i64
+    i32.const 255
+    i32.and
+    i32.atomic.store8 align=1
+    local.get 0
+    i64.const 16
+    i64.add
+    local.tee 2
+    local.get 1
+    i64.const 3
+    i64.and
+    i64.const 8
+    i64.mul
+    i64.add
+    i64.const 1
+    local.get 1
+    i64.shl
+    i64.const 0
+    local.get 1
+    i64.const 64
+    i64.lt_u
+    select
+    i64.atomic.rmw.or align=8
+    local.set 0
+    local.get 2
+    local.get 1
+    i64.const 1
+    i64.add
+    i64.const 3
+    i64.and
+    i64.const 8
+    i64.mul
+    i64.add
+    i64.const 65280
+    i64.atomic.rmw.xor align=8
+    drop
+    local.get 0
+    return
+  )
+  (func $main (type 2) (result i64)
+    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i32)
+    global.get 0
+    i64.const 256
+    i64.sub
+    global.set 0
+    i64.const 0
+    local.set 14
+    global.get 0
+    i64.const 0
+    i64.add
+    local.tee 13
+    i32.const 0
+    i64.const 240
+    memory.fill
+    global.get 0
+    i64.const 240
+    i64.add
+    local.tee 12
+    i64.const 0
+    i64.store align=1
+    i64.const 5
+    local.set 5
+    i64.const 1
+    local.set 11
+    i64.const 48
+    local.set 4
+    i64.const 0
+    local.set 10
+    i64.const 0
+    local.set 0
+    block
+      loop
+        local.get 0
+        i64.const 5
+        i64.ge_s
+        br_if 1
+        local.get 13
+        local.get 0
+        i64.const 48
+        i64.mul
+        i64.add
+        local.tee 1
+        local.get 0
+        i32.wrap_i64
+        i32.store offset=4 align=1
+        local.get 12
+        local.get 1
+        call $push
+        local.set 1
+        local.get 10
+        local.get 1
+        i64.add
+        local.set 10
+        local.get 0
+        i64.const 1
+        i64.add
+        local.set 0
+        br 0
+      end
+    end
+    global.get 0
+    i64.const 248
+    i64.add
+    local.tee 9
+    i64.const 0
+    i64.store align=1
+    i64.const 20
+    local.set 3
+    i64.const 0
+    local.set 0
+    block
+      loop
+        local.get 0
+        local.get 3
+        i64.ge_s
+        br_if 1
+        global.get 0
+        i64.load offset=248 align=1
+        local.set 2
+        local.get 13
+        local.get 0
+        local.get 5
+        i64.rem_s
+        local.get 4
+        i64.mul
+        i64.add
+        local.get 0
+        call $touch
+        local.set 1
+        local.get 0
+        i64.const 1
+        i64.add
+        local.set 0
+        local.get 9
+        local.get 2
+        local.get 1
+        i64.add
+        i64.store align=1
+        br 0
+      end
+    end
+    local.get 12
+    i64.atomic.load align=8
+    local.set 0
+    i64.const 7
+    local.set 8
+    i64.const 10
+    local.set 7
+    i64.const 0
+    local.set 1
+    loop
+      block
+        local.get 1
+        local.get 7
+        i64.lt_s
+        local.get 0
+        i64.const 0
+        i64.ne
+        local.tee 15
+        local.get 15
+        select
+        br_if 0
+        local.get 12
+        i64.const 0
+        i64.atomic.rmw.xchg align=8
+        local.set 2
+        global.get 0
+        i64.load offset=248 align=1
+        local.set 0
+        local.get 9
+        local.get 0
+        local.get 2
+        local.get 13
+        i64.const 192
+        i64.add
+        i64.eq
+        i32.const 255
+        i32.and
+        i64.extend_i32_u
+        i64.add
+        local.tee 2
+        i64.store align=1
+        local.get 12
+        i64.atomic.load align=8
+        local.set 0
+        local.get 9
+        local.get 2
+        local.get 0
+        local.get 14
+        i64.eq
+        i32.const 255
+        i32.and
+        i64.extend_i32_u
+        i64.add
+        local.tee 0
+        i64.store align=1
+        local.get 0
+        local.get 10
+        i64.add
+        local.get 1
+        i64.add
+        i64.const 4294967281
+        i64.rem_u
+        global.get 0
+        i64.const 256
+        i64.add
+        global.set 0
+        return
+      end
+      global.get 0
+      i64.load offset=248 align=1
+      local.set 6
+      local.get 0
+      i64.load32_u offset=4 align=1
+      local.set 5
+      local.get 0
+      i64.load8_u align=1
+      local.set 4
+      local.get 0
+      i64.load offset=16 align=1
+      local.set 3
+      local.get 0
+      i64.load offset=40 align=1
+      local.set 2
+      local.get 9
+      local.get 6
+      local.get 8
+      i64.mul
+      local.get 5
+      i64.add
+      local.get 4
+      i64.add
+      local.get 3
+      i64.add
+      local.get 2
+      i64.xor
+      i64.store align=1
+      local.get 1
+      local.get 11
+      i64.add
+      local.set 1
+      local.get 0
+      i64.load offset=8 align=1
+      local.set 0
+      br 0
+    end
+    unreachable
+  )
+  (table (;0;) 1 1 funcref)
+  (memory (;0;) i64 16)
+  (global (;0;) (mut i64) i64.const 1048576)
+  (export "main" (func 2))
+  (export "__stack_pointer" (global 0))
+  (export "memory" (memory 0))
+  (elem (;0;) (offset i32.const 1) func)
+  (data (;0;) (offset i64.const 1048576) "")
+)
+=========== OPT LEVEL: all ===========
+(module
+  (type (;0;) (func (param i64 i64) (result i64)))
+  (type (;1;) (func (param i64 i64) (result i64)))
+  (type (;2;) (func (result i64)))
+  (func $push (type 0) (param i64 i64) (result i64)
+    (local i64 i64 i64 i64 i64 i64)
+    i64.const 0
+    local.set 7
+    i64.const 1
+    local.set 2
+    i64.const 8
+    local.set 6
+    i64.const 0
+    local.set 3
+    block
+      block
+        loop
+          local.get 3
+          local.get 6
+          i64.ge_s
+          br_if 1
+          local.get 0
+          i64.atomic.load align=8
+          local.set 5
+          local.get 1
+          local.get 5
+          i64.store offset=8 align=1
+          local.get 0
+          local.get 5
+          local.get 1
+          i64.atomic.rmw.cmpxchg align=8
+          local.set 4
+          local.get 3
+          i64.const 1
+          i64.add
+          local.set 3
+          local.get 4
+          local.get 5
+          i64.eq
+          i32.eqz
+          br_if 0
+        end
+        br 1
+      end
+      local.get 7
+      local.set 2
+    end
+    local.get 2
+    return
+  )
+  (func $touch (type 1) (param i64 i64) (result i64)
+    (local i64)
+    local.get 0
+    i32.const 2
+    i32.atomic.rmw.add offset=4 align=4
+    drop
+    local.get 0
+    local.get 1
+    i32.wrap_i64
+    i32.const 255
+    i32.and
+    i32.atomic.store8 align=1
+    local.get 0
+    i64.const 16
+    i64.add
+    local.tee 2
+    local.get 1
+    i64.const 3
+    i64.and
+    i64.const 8
+    i64.mul
+    i64.add
+    i64.const 1
+    local.get 1
+    i64.shl
+    i64.const 0
+    local.get 1
+    i64.const 64
+    i64.lt_u
+    select
+    i64.atomic.rmw.or align=8
+    local.set 0
+    local.get 2
+    local.get 1
+    i64.const 1
+    i64.add
+    i64.const 3
+    i64.and
+    i64.const 8
+    i64.mul
+    i64.add
+    i64.const 65280
+    i64.atomic.rmw.xor align=8
+    drop
+    local.get 0
+    return
+  )
+  (func $main (type 2) (result i64)
+    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i32)
+    global.get 0
+    i64.const 256
+    i64.sub
+    global.set 0
+    i64.const 0
+    local.set 13
+    global.get 0
+    i64.const 0
+    i64.add
+    local.tee 12
+    i32.const 0
+    i64.const 240
+    memory.fill
+    global.get 0
+    i64.const 240
+    i64.add
+    local.tee 11
+    i64.const 0
+    i64.store align=1
+    i64.const 5
+    local.set 4
+    i64.const 1
+    local.set 10
+    i64.const 48
+    local.set 3
+    i64.const 0
+    local.set 9
+    i64.const 0
+    local.set 0
+    loop
+      local.get 12
+      local.get 0
+      i64.const 48
+      i64.mul
+      i64.add
+      local.tee 1
+      local.get 0
+      i32.wrap_i64
+      i32.store offset=4 align=1
+      local.get 11
+      local.get 1
+      call $push
+      local.set 1
+      local.get 9
+      local.get 1
+      i64.add
+      local.set 9
+      local.get 0
+      i64.const 1
+      i64.add
+      local.tee 0
+      i64.const 5
+      i64.ge_s
+      i32.eqz
+      br_if 0
+    end
+    i64.const 20
+    local.set 2
+    i64.const 0
+    local.set 0
+    i64.const 0
+    local.set 8
+    loop
+      local.get 12
+      local.get 0
+      local.get 4
+      i64.rem_s
+      local.get 3
+      i64.mul
+      i64.add
+      local.get 0
+      call $touch
+      local.set 1
+      local.get 8
+      local.get 1
+      i64.add
+      local.set 8
+      local.get 0
+      i64.const 1
+      i64.add
+      local.tee 0
+      local.get 2
+      i64.ge_s
+      i32.eqz
+      br_if 0
+    end
+    block
+      block
+        local.get 11
+        i64.atomic.load align=8
+        local.set 0
+        i32.const 1
+        local.get 0
+        i64.const 0
+        i64.ne
+        local.tee 14
+        local.get 14
+        select
+        br_if 0
+        i64.const 0
+        local.set 2
+        br 1
+      end
+      i64.const 10
+      local.set 7
+      i64.const 7
+      local.set 6
+      i64.const 0
+      local.set 2
+      loop
+        local.get 0
+        i64.load offset=8 align=1
+        local.set 5
+        local.get 0
+        i64.load32_u offset=4 align=1
+        local.set 4
+        local.get 0
+        i64.load8_u align=1
+        local.set 3
+        local.get 0
+        i64.load offset=16 align=1
+        local.set 1
+        local.get 0
+        i64.load offset=40 align=1
+        local.set 0
+        local.get 8
+        local.get 6
+        i64.mul
+        local.get 4
+        i64.add
+        local.get 3
+        i64.add
+        local.get 1
+        i64.add
+        local.get 0
+        i64.xor
+        local.set 8
+        local.get 2
+        local.get 10
+        i64.add
+        local.tee 2
+        local.get 7
+        i64.lt_s
+        local.get 5
+        i64.const 0
+        i64.ne
+        local.tee 14
+        local.get 14
+        select
+        local.get 5
+        local.set 0
+        br_if 0
+      end
+    end
+    local.get 11
+    i64.const 0
+    i64.atomic.rmw.xchg align=8
+    local.set 1
+    local.get 11
+    i64.atomic.load align=8
+    local.set 0
+    local.get 8
+    local.get 1
+    local.get 12
+    i64.const 192
+    i64.add
+    i64.eq
+    i32.const 255
+    i32.and
+    i64.extend_i32_u
+    i64.add
+    local.get 0
+    local.get 13
+    i64.eq
+    i32.const 255
+    i32.and
+    i64.extend_i32_u
+    i64.add
+    local.get 9
+    i64.add
+    local.get 2
+    i64.add
+    i64.const 4294967281
+    i64.rem_u
+    global.get 0
+    i64.const 256
+    i64.add
+    global.set 0
+    return
+  )
+  (table (;0;) 1 1 funcref)
+  (memory (;0;) i64 16)
+  (global (;0;) (mut i64) i64.const 1048576)
+  (export "main" (func 2))
+  (export "__stack_pointer" (global 0))
+  (export "memory" (memory 0))
+  (elem (;0;) (offset i32.const 1) func)
+  (data (;0;) (offset i64.const 1048576) "")
+)
+=========== OPT LEVEL: aggresive ===========
+(module
+  (type (;0;) (func (result i64)))
+  (func $main (type 0) (result i64)
+    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i32)
+    global.get 0
+    i64.const 256
+    i64.sub
+    global.set 0
+    i64.const 0
+    local.set 16
+    global.get 0
+    i64.const 0
+    i64.add
+    local.tee 15
+    i32.const 0
+    i64.const 240
+    memory.fill
+    global.get 0
+    i64.const 240
+    i64.add
+    local.tee 14
+    i64.const 0
+    i64.store align=1
+    i64.const 5
+    local.set 13
+    i64.const 1
+    local.set 12
+    i64.const 48
+    local.set 11
+    i64.const 8
+    local.set 10
+    i64.const 0
+    local.set 9
+    i64.const 0
+    local.set 0
+    loop
+      local.get 15
+      local.get 0
+      i64.const 48
+      i64.mul
+      i64.add
+      local.tee 4
+      local.get 0
+      i32.wrap_i64
+      i32.store offset=4 align=1
+      i64.const 0
+      local.set 1
+      block
+        block
+          loop
+            local.get 1
+            i64.const 8
+            i64.ge_s
+            br_if 1
+            local.get 14
+            i64.atomic.load align=8
+            local.set 3
+            local.get 4
+            local.get 3
+            i64.store offset=8 align=1
+            local.get 14
+            local.get 3
+            local.get 4
+            i64.atomic.rmw.cmpxchg align=8
+            local.set 2
+            local.get 1
+            i64.const 1
+            i64.add
+            local.set 1
+            local.get 2
+            local.get 3
+            i64.eq
+            i32.eqz
+            br_if 0
+          end
+          i64.const 1
+          local.set 1
+          br 1
+        end
+        i64.const 0
+        local.set 1
+      end
+      local.get 9
+      local.get 1
+      i64.add
+      local.set 9
+      local.get 0
+      i64.const 1
+      i64.add
+      local.tee 0
+      i64.const 5
+      i64.ge_s
+      i32.eqz
+      br_if 0
+    end
+    i64.const 16
+    local.set 7
+    i32.const 2
+    local.set 17
+    i64.const 3
+    local.set 6
+    i64.const 64
+    local.set 5
+    i64.const 65280
+    local.set 4
+    i64.const 20
+    local.set 3
+    i64.const 0
+    local.set 0
+    i64.const 0
+    local.set 8
+    loop
+      local.get 15
+      local.get 0
+      local.get 13
+      i64.rem_s
+      local.get 11
+      i64.mul
+      i64.add
+      local.tee 1
+      local.get 17
+      i32.atomic.rmw.add offset=4 align=4
+      drop
+      local.get 1
+      local.get 0
+      i32.wrap_i64
+      i32.const 255
+      i32.and
+      i32.atomic.store8 align=1
+      local.get 1
+      local.get 7
+      i64.add
+      local.tee 2
+      local.get 0
+      i64.const 3
+      i64.and
+      i64.const 8
+      i64.mul
+      i64.add
+      i64.const 1
+      local.get 0
+      i64.shl
+      i64.const 0
+      local.get 0
+      local.get 5
+      i64.lt_u
+      select
+      i64.atomic.rmw.or align=8
+      local.set 1
+      local.get 2
+      local.get 0
+      i64.const 1
+      i64.add
+      local.tee 0
+      local.get 6
+      i64.and
+      local.get 10
+      i64.mul
+      i64.add
+      local.get 4
+      i64.atomic.rmw.xor align=8
+      drop
+      local.get 8
+      local.get 1
+      i64.add
+      local.set 8
+      local.get 0
+      local.get 3
+      i64.ge_s
+      i32.eqz
+      br_if 0
+    end
+    block
+      block
+        local.get 14
+        i64.atomic.load align=8
+        local.set 0
+        i32.const 1
+        local.get 0
+        i64.const 0
+        i64.ne
+        local.tee 17
+        local.get 17
+        select
+        br_if 0
+        i64.const 0
+        local.set 2
+        br 1
+      end
+      i64.const 10
+      local.set 7
+      i64.const 7
+      local.set 6
+      i64.const 0
+      local.set 2
+      loop
+        local.get 0
+        i64.load offset=8 align=1
+        local.set 5
+        local.get 0
+        i64.load32_u offset=4 align=1
+        local.set 4
+        local.get 0
+        i64.load8_u align=1
+        local.set 3
+        local.get 0
+        i64.load offset=16 align=1
+        local.set 1
+        local.get 0
+        i64.load offset=40 align=1
+        local.set 0
+        local.get 8
+        local.get 6
+        i64.mul
+        local.get 4
+        i64.add
+        local.get 3
+        i64.add
+        local.get 1
+        i64.add
+        local.get 0
+        i64.xor
+        local.set 8
+        local.get 2
+        local.get 12
+        i64.add
+        local.tee 2
+        local.get 7
+        i64.lt_s
+        local.get 5
+        i64.const 0
+        i64.ne
+        local.tee 17
+        local.get 17
+        select
+        local.get 5
+        local.set 0
+        br_if 0
+      end
+    end
+    local.get 14
+    i64.const 0
+    i64.atomic.rmw.xchg align=8
+    local.set 1
+    local.get 14
+    i64.atomic.load align=8
+    local.set 0
+    local.get 8
+    local.get 1
+    local.get 15
+    i64.const 192
+    i64.add
+    i64.eq
+    i32.const 255
+    i32.and
+    i64.extend_i32_u
+    i64.add
+    local.get 0
+    local.get 16
+    i64.eq
+    i32.const 255
+    i32.and
+    i64.extend_i32_u
+    i64.add
+    local.get 9
+    i64.add
+    local.get 2
+    i64.add
+    i64.const 4294967281
+    i64.rem_u
+    global.get 0
+    i64.const 256
+    i64.add
+    global.set 0
+    return
+  )
+  (table (;0;) 1 1 funcref)
+  (memory (;0;) i64 16)
+  (global (;0;) (mut i64) i64.const 1048576)
+  (export "main" (func 0))
+  (export "__stack_pointer" (global 0))
+  (export "memory" (memory 0))
+  (elem (;0;) (offset i32.const 1) func)
+  (data (;0;) (offset i64.const 1048576) "")
+)

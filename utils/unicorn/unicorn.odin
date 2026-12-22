@@ -132,6 +132,8 @@ ARM64_X0 :: c.int(199)
 ARM64_V0 :: c.int(199 + 29)
 ARM64_PC :: c.int(260)
 REMOVE_CODE_CACHE :: u32(9 | (2 << 26) | (1 << 30))
+SET_CPU_MODEL :: u32(7 | (1 << 26) | (1 << 30))
+ARM64_CPU_MAX :: 3
 HOOK_CODE :: c.int(1 << 2)
 
 trace_instruction :: proc "c" (
@@ -227,6 +229,12 @@ acquire_thread_vm :: proc(
 	if thread_vm.engine == nil {
 		if err = uc_open(.ARM64, 0, &engine); err != .OK {
 			return
+		}
+
+		// NOTE: the default cortex-a72 lacks the lse atomics
+		if err = uc_ctl(engine, SET_CPU_MODEL, c.int(ARM64_CPU_MAX)); err != .OK {
+			uc_close(engine)
+			return nil, err
 		}
 
 		// CPACR_EL1.FPEN = 0b11

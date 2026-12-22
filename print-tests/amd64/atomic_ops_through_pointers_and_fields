@@ -1,0 +1,984 @@
+=========== OPT LEVEL: none-quick ===========
+push:
+    xor ecx, ecx
+1:
+    cmp rcx, 8
+    jge 3
+    mov.q rdx, [rdi]
+    mov.q [rsi + 0x8], rdx
+    mov rax, rdx
+    lock cmpxchg.q [rdi], rsi
+    cmp rax, rdx
+    je 2
+    add rcx, 1
+    jmp 1
+2:
+    mov rax, 1
+    jmp 4
+3:
+    xor eax, eax
+4:
+    ret
+touch:
+    push rbx
+    push rbp
+    lock add.d [rdi + 0x4], 2
+    mov rax, rsi
+    xchg.b [rdi], al
+    mov rcx, rsi
+    and rcx, 3
+    mov.q rax, [rdi + rcx*8 + 0x10]
+    mov rdx, 1
+    shlx rdx, rdx, rsi
+    xor ebx, ebx
+    cmp rsi, 0x40
+    cmovb rbx, rdx
+    mov rdx, rax
+6:
+    mov rbp, rbx
+    or rbp, rdx
+    mov rax, rdx
+    lock cmpxchg.q [rdi + rcx*8 + 0x10], rbp
+    cmp rax, rdx
+    je 7
+    mov rdx, rax
+    jmp 6
+7:
+    mov rcx, rsi
+    add rcx, 1
+    and rcx, 3
+    lock xor.q [rdi + rcx*8 + 0x10], 0xff00
+    pop rbp
+    pop rbx
+    ret
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    sub rsp, 0x108
+    xor esi, esi
+    mov rdx, 0xf0
+    lea rdi, [rsp]
+    call -0x10f
+    mov.q [rsp + 0xf0], 0
+    xor ecx, ecx
+    xor edx, edx
+    mov rbx, rdx
+    mov rbp, rcx
+    cmp rbp, 5
+    jge 9
+    imul rsi, rbp, 0x30
+    lea rax, [rsp]
+    add rsi, rax
+    mov rax, rbp
+    mov.d [rsi + 0x4], eax
+    lea rdi, [rsp + 0xf0]
+    call push
+    mov rsi, rbx
+    add rsi, rax
+    mov rax, rsi
+    add rbp, 1
+    mov rcx, rbp
+    mov rdx, rax
+    jmp -0x50
+9:
+    mov.q [rsp + 0xf8], 0
+    mov rbp, 5
+    xor ecx, ecx
+10:
+    mov r12, rcx
+    cmp r12, 0x14
+    jge 11
+    mov.q r13, [rsp + 0xf8]
+    mov rax, r12
+    cqo
+    idiv rbp
+    imul rdi, rdx, 0x30
+    lea rax, [rsp]
+    add rdi, rax
+    mov rsi, r12
+    call touch
+    add r13, rax
+    mov.q [rsp + 0xf8], r13
+    mov rax, r12
+    add rax, 1
+    mov rcx, rax
+    jmp 10
+11:
+    mov.q rcx, [rsp + 0xf0]
+    xor ebp, ebp
+12:
+    mov rsi, rbp
+    cmp rcx, 0
+    setne al
+    movzx eax, al
+    cmp rsi, 0xa
+    setl dl
+    movzx edx, dl
+    test al, al
+    cmovne eax, edx
+    test al, al
+    jne 13
+    xor eax, eax
+    xchg.q [rsp + 0xf0], rax
+    mov.q rdx, [rsp + 0xf8]
+    lea rdi, [rsp]
+    add rdi, 0xc0
+    cmp rdi, rax
+    sete al
+    movzx eax, al
+    movzx eax, al
+    add rdx, rax
+    mov.q [rsp + 0xf8], rdx
+    mov.q rax, [rsp + 0xf0]
+    cmp rax, 0
+    sete al
+    movzx eax, al
+    movzx edi, al
+    add rdi, rdx
+    mov rdx, rbx
+    mov rax, rdi
+    add rax, rdx
+    add rax, rsi
+    mov.q [rsp + 0xf8], rdi
+    movabs rdi, 0xfffffff1
+    xor rdx, rdx
+    div rdi
+    mov rax, rdx
+    add rsp, 0x108
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+13:
+    mov.q rax, [rsp + 0xf8]
+    mov.d edx, [rcx + 0x4]
+    movzx.b edi, [rcx]
+    imul rax, rax, 7
+    add rax, rdx
+    add rax, rdi
+    add.q rax, [rcx + 0x10]
+    xor.q rax, [rcx + 0x28]
+    mov.q [rsp + 0xf8], rax
+    mov rax, rsi
+    add rax, 1
+    mov.q rcx, [rcx + 0x8]
+    mov rbp, rax
+    jmp 12
+=========== OPT LEVEL: none ===========
+push:
+    xor ecx, ecx
+1:
+    cmp rcx, 8
+    jge 3
+    mov.q rdx, [rdi]
+    mov.q [rsi + 0x8], rdx
+    mov rax, rdx
+    lock cmpxchg.q [rdi], rsi
+    cmp rax, rdx
+    je 2
+    add rcx, 1
+    jmp 1
+2:
+    mov rax, 1
+    jmp 4
+3:
+    xor eax, eax
+4:
+    ret
+touch:
+    lock add.d [rdi + 0x4], 2
+    mov rax, rsi
+    xchg.b [rdi], al
+    mov r9, rsi
+    and r9, 3
+    mov.q rcx, [rdi + r9*8 + 0x10]
+    mov rax, 1
+    shlx rax, rax, rsi
+    xor r8d, r8d
+    cmp rsi, 0x40
+    cmovb r8, rax
+6:
+    mov rdx, r8
+    or rdx, rcx
+    mov rax, rcx
+    lock cmpxchg.q [rdi + r9*8 + 0x10], rdx
+    cmp rax, rcx
+    je 7
+    mov rcx, rax
+    jmp 6
+7:
+    mov rcx, rsi
+    add rcx, 1
+    and rcx, 3
+    lock xor.q [rdi + rcx*8 + 0x10], 0xff00
+    ret
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    sub rsp, 0x108
+    xor esi, esi
+    mov rdx, 0xf0
+    lea rdi, [rsp]
+    call -0xfe
+    mov.q [rsp + 0xf0], 0
+    xor eax, eax
+    xor ecx, ecx
+    mov r13, rcx
+    mov rbx, rax
+    cmp rbx, 5
+    jge 9
+    imul rsi, rbx, 0x30
+    lea rax, [rsp]
+    add rsi, rax
+    mov rax, rbx
+    mov.d [rsi + 0x4], eax
+    lea rdi, [rsp + 0xf0]
+    call push
+    mov rcx, r13
+    add rcx, rax
+    mov rax, rbx
+    add rax, 1
+    jmp -0x4a
+9:
+    mov.q [rsp + 0xf8], 0
+    mov rbx, 5
+    xor eax, eax
+10:
+    mov r12, rax
+    cmp r12, 0x14
+    jge 11
+    mov.q rbp, [rsp + 0xf8]
+    mov rax, r12
+    cqo
+    idiv rbx
+    imul rdi, rdx, 0x30
+    lea rax, [rsp]
+    add rdi, rax
+    mov rsi, r12
+    call touch
+    add rbp, rax
+    mov.q [rsp + 0xf8], rbp
+    mov rax, r12
+    add rax, 1
+    jmp 10
+11:
+    mov.q rcx, [rsp + 0xf0]
+    xor eax, eax
+12:
+    mov rdi, rax
+    cmp rcx, 0
+    setne al
+    movzx eax, al
+    cmp rdi, 0xa
+    setl dl
+    movzx edx, dl
+    test al, al
+    cmovne eax, edx
+    test al, al
+    jne 13
+    xor eax, eax
+    xchg.q [rsp + 0xf0], rax
+    mov.q rsi, [rsp + 0xf8]
+    lea rcx, [rsp]
+    add rcx, 0xc0
+    cmp rcx, rax
+    sete al
+    movzx eax, al
+    movzx eax, al
+    add rsi, rax
+    mov.q [rsp + 0xf8], rsi
+    mov.q rax, [rsp + 0xf0]
+    cmp rax, 0
+    sete al
+    movzx eax, al
+    movzx edx, al
+    add rdx, rsi
+    mov rcx, r13
+    mov rax, rdx
+    add rax, rcx
+    add rax, rdi
+    mov.q [rsp + 0xf8], rdx
+    movabs rcx, 0xfffffff1
+    xor rdx, rdx
+    div rcx
+    mov rax, rdx
+    add rsp, 0x108
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+13:
+    mov.q rax, [rsp + 0xf8]
+    mov.d esi, [rcx + 0x4]
+    movzx.b edx, [rcx]
+    imul rax, rax, 7
+    add rax, rsi
+    add rax, rdx
+    add.q rax, [rcx + 0x10]
+    xor.q rax, [rcx + 0x28]
+    mov.q [rsp + 0xf8], rax
+    mov rax, rdi
+    add rax, 1
+    mov.q rcx, [rcx + 0x8]
+    jmp 12
+=========== OPT LEVEL: moderate-quick ===========
+push:
+    xor ecx, ecx
+1:
+    cmp rcx, 8
+    jge 3
+    mov.q rdx, [rdi]
+    mov.q [rsi + 0x8], rdx
+    mov rax, rdx
+    lock cmpxchg.q [rdi], rsi
+    cmp rax, rdx
+    je 2
+    add rcx, 1
+    jmp 1
+2:
+    mov rax, 1
+    jmp 4
+3:
+    xor eax, eax
+4:
+    ret
+touch:
+    push rbx
+    push rbp
+    lock add.d [rdi + 0x4], 2
+    mov rax, rsi
+    xchg.b [rdi], al
+    mov rcx, rsi
+    and rcx, 3
+    mov.q rax, [rdi + rcx*8 + 0x10]
+    mov rdx, 1
+    shlx rdx, rdx, rsi
+    xor ebx, ebx
+    cmp rsi, 0x40
+    cmovb rbx, rdx
+    mov rdx, rax
+6:
+    mov rbp, rbx
+    or rbp, rdx
+    mov rax, rdx
+    lock cmpxchg.q [rdi + rcx*8 + 0x10], rbp
+    cmp rax, rdx
+    je 7
+    mov rdx, rax
+    jmp 6
+7:
+    mov rcx, rsi
+    add rcx, 1
+    and rcx, 3
+    lock xor.q [rdi + rcx*8 + 0x10], 0xff00
+    pop rbp
+    pop rbx
+    ret
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    sub rsp, 0x108
+    xor esi, esi
+    mov rdx, 0xf0
+    lea rdi, [rsp]
+    call -0x10f
+    mov.q [rsp + 0xf0], 0
+    xor ecx, ecx
+    xor edx, edx
+    mov rbx, rdx
+    mov rbp, rcx
+    cmp rbp, 5
+    jge 9
+    imul rsi, rbp, 0x30
+    lea rax, [rsp]
+    add rsi, rax
+    mov rax, rbp
+    mov.d [rsi + 0x4], eax
+    lea rdi, [rsp + 0xf0]
+    call push
+    mov rsi, rbx
+    add rsi, rax
+    mov rax, rsi
+    add rbp, 1
+    mov rcx, rbp
+    mov rdx, rax
+    jmp -0x50
+9:
+    mov.q [rsp + 0xf8], 0
+    mov rbp, 5
+    xor ecx, ecx
+10:
+    mov r12, rcx
+    cmp r12, 0x14
+    jge 11
+    mov.q r13, [rsp + 0xf8]
+    mov rax, r12
+    cqo
+    idiv rbp
+    imul rdi, rdx, 0x30
+    lea rax, [rsp]
+    add rdi, rax
+    mov rsi, r12
+    call touch
+    add r13, rax
+    mov.q [rsp + 0xf8], r13
+    mov rax, r12
+    add rax, 1
+    mov rcx, rax
+    jmp 10
+11:
+    mov.q rcx, [rsp + 0xf0]
+    xor ebp, ebp
+12:
+    mov rsi, rbp
+    cmp rcx, 0
+    setne al
+    movzx eax, al
+    cmp rsi, 0xa
+    setl dl
+    movzx edx, dl
+    test al, al
+    cmovne eax, edx
+    test al, al
+    jne 13
+    xor eax, eax
+    xchg.q [rsp + 0xf0], rax
+    mov.q rdx, [rsp + 0xf8]
+    lea rdi, [rsp]
+    add rdi, 0xc0
+    cmp rdi, rax
+    sete al
+    movzx eax, al
+    movzx eax, al
+    add rdx, rax
+    mov.q [rsp + 0xf8], rdx
+    mov.q rax, [rsp + 0xf0]
+    cmp rax, 0
+    sete al
+    movzx eax, al
+    movzx edi, al
+    add rdi, rdx
+    mov rdx, rbx
+    mov rax, rdi
+    add rax, rdx
+    add rax, rsi
+    mov.q [rsp + 0xf8], rdi
+    movabs rdi, 0xfffffff1
+    xor rdx, rdx
+    div rdi
+    mov rax, rdx
+    add rsp, 0x108
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+13:
+    mov.q rax, [rsp + 0xf8]
+    mov.d edx, [rcx + 0x4]
+    movzx.b edi, [rcx]
+    imul rax, rax, 7
+    add rax, rdx
+    add rax, rdi
+    add.q rax, [rcx + 0x10]
+    xor.q rax, [rcx + 0x28]
+    mov.q [rsp + 0xf8], rax
+    mov rax, rsi
+    add rax, 1
+    mov.q rcx, [rcx + 0x8]
+    mov rbp, rax
+    jmp 12
+=========== OPT LEVEL: moderate ===========
+push:
+    xor ecx, ecx
+1:
+    cmp rcx, 8
+    jge 3
+    mov.q rdx, [rdi]
+    mov.q [rsi + 0x8], rdx
+    mov rax, rdx
+    lock cmpxchg.q [rdi], rsi
+    cmp rax, rdx
+    je 2
+    add rcx, 1
+    jmp 1
+2:
+    mov rax, 1
+    jmp 4
+3:
+    xor eax, eax
+4:
+    ret
+touch:
+    lock add.d [rdi + 0x4], 2
+    mov rax, rsi
+    xchg.b [rdi], al
+    mov r9, rsi
+    and r9, 3
+    mov.q rcx, [rdi + r9*8 + 0x10]
+    mov rax, 1
+    shlx rax, rax, rsi
+    xor r8d, r8d
+    cmp rsi, 0x40
+    cmovb r8, rax
+6:
+    mov rdx, r8
+    or rdx, rcx
+    mov rax, rcx
+    lock cmpxchg.q [rdi + r9*8 + 0x10], rdx
+    cmp rax, rcx
+    je 7
+    mov rcx, rax
+    jmp 6
+7:
+    mov rcx, rsi
+    add rcx, 1
+    and rcx, 3
+    lock xor.q [rdi + rcx*8 + 0x10], 0xff00
+    ret
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    sub rsp, 0x108
+    xor esi, esi
+    mov rdx, 0xf0
+    lea rdi, [rsp]
+    call -0xfe
+    mov.q [rsp + 0xf0], 0
+    xor eax, eax
+    xor ecx, ecx
+    mov r13, rcx
+    mov rbx, rax
+    cmp rbx, 5
+    jge 9
+    imul rsi, rbx, 0x30
+    lea rax, [rsp]
+    add rsi, rax
+    mov rax, rbx
+    mov.d [rsi + 0x4], eax
+    lea rdi, [rsp + 0xf0]
+    call push
+    mov rcx, r13
+    add rcx, rax
+    mov rax, rbx
+    add rax, 1
+    jmp -0x4a
+9:
+    mov.q [rsp + 0xf8], 0
+    mov rbx, 5
+    xor eax, eax
+10:
+    mov r12, rax
+    cmp r12, 0x14
+    jge 11
+    mov.q rbp, [rsp + 0xf8]
+    mov rax, r12
+    cqo
+    idiv rbx
+    imul rdi, rdx, 0x30
+    lea rax, [rsp]
+    add rdi, rax
+    mov rsi, r12
+    call touch
+    add rbp, rax
+    mov.q [rsp + 0xf8], rbp
+    mov rax, r12
+    add rax, 1
+    jmp 10
+11:
+    mov.q rcx, [rsp + 0xf0]
+    xor eax, eax
+12:
+    mov rdi, rax
+    cmp rcx, 0
+    setne al
+    movzx eax, al
+    cmp rdi, 0xa
+    setl dl
+    movzx edx, dl
+    test al, al
+    cmovne eax, edx
+    test al, al
+    jne 13
+    xor eax, eax
+    xchg.q [rsp + 0xf0], rax
+    mov.q rsi, [rsp + 0xf8]
+    lea rcx, [rsp]
+    add rcx, 0xc0
+    cmp rcx, rax
+    sete al
+    movzx eax, al
+    movzx eax, al
+    add rsi, rax
+    mov.q [rsp + 0xf8], rsi
+    mov.q rax, [rsp + 0xf0]
+    cmp rax, 0
+    sete al
+    movzx eax, al
+    movzx edx, al
+    add rdx, rsi
+    mov rcx, r13
+    mov rax, rdx
+    add rax, rcx
+    add rax, rdi
+    mov.q [rsp + 0xf8], rdx
+    movabs rcx, 0xfffffff1
+    xor rdx, rdx
+    div rcx
+    mov rax, rdx
+    add rsp, 0x108
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+13:
+    mov.q rax, [rsp + 0xf8]
+    mov.d esi, [rcx + 0x4]
+    movzx.b edx, [rcx]
+    imul rax, rax, 7
+    add rax, rsi
+    add rax, rdx
+    add.q rax, [rcx + 0x10]
+    xor.q rax, [rcx + 0x28]
+    mov.q [rsp + 0xf8], rax
+    mov rax, rdi
+    add rax, 1
+    mov.q rcx, [rcx + 0x8]
+    jmp 12
+=========== OPT LEVEL: all ===========
+push:
+    xor ecx, ecx
+1:
+    cmp rcx, 8
+    jge 2
+    mov.q rax, [rdi]
+    mov rdx, rax
+    mov.q [rsi + 0x8], rax
+    lock cmpxchg.q [rdi], rsi
+    add rcx, 1
+    cmp rax, rdx
+    jne 1
+    mov rax, 1
+    jmp 3
+2:
+    xor eax, eax
+3:
+    ret
+touch:
+    lock add.d [rdi + 0x4], 2
+    mov rax, rsi
+    xchg.b [rdi], al
+    mov r9, rsi
+    and r9, 3
+    mov.q rcx, [rdi + r9*8 + 0x10]
+    mov rax, 1
+    shlx rax, rax, rsi
+    xor r8d, r8d
+    cmp rsi, 0x40
+    cmovb r8, rax
+5:
+    mov rdx, r8
+    or rdx, rcx
+    mov rax, rcx
+    lock cmpxchg.q [rdi + r9*8 + 0x10], rdx
+    cmp rax, rcx
+    mov rcx, rax
+    jne 5
+    mov rcx, rsi
+    add rcx, 1
+    and rcx, 3
+    lock xor.q [rdi + rcx*8 + 0x10], 0xff00
+    ret
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    sub rsp, 0xf8
+    xor esi, esi
+    mov rdx, 0xf0
+    lea rdi, [rsp]
+    call -0xf4
+    mov.q [rsp + 0xf0], 0
+    xor ecx, ecx
+    xor eax, eax
+7:
+    mov rbp, rax
+    mov rbx, rcx
+    imul rsi, rbx, 0x30
+    lea rax, [rsp]
+    add rsi, rax
+    mov rax, rbx
+    mov.d [rsi + 0x4], eax
+    lea rdi, [rsp + 0xf0]
+    call push
+    mov rcx, rbx
+    add rcx, 1
+    mov rdx, rbp
+    add rdx, rax
+    mov r13, rdx
+    cmp rcx, 5
+    mov rax, r13
+    jl 7
+    mov rbx, 5
+    xor edx, edx
+    xor eax, eax
+8:
+    mov r12, rdx
+    mov rbp, rax
+    mov rax, r12
+    cqo
+    idiv rbx
+    imul rdi, rdx, 0x30
+    lea rax, [rsp]
+    add rdi, rax
+    mov rsi, r12
+    call touch
+    mov rdx, r12
+    add rdx, 1
+    mov rcx, rbp
+    add rcx, rax
+    cmp rdx, 0x14
+    mov rax, rcx
+    jl 8
+    mov.q r8, [rsp + 0xf0]
+    cmp r8, 0
+    setne sil
+    movzx esi, sil
+    mov dl, 1
+    mov rax, rsi
+    test sil, sil
+    cmovne eax, edx
+    test al, al
+    jne 9
+    xor r9d, r9d
+    jmp 11
+9:
+    mov rdi, rcx
+    xor ecx, ecx
+    mov rax, r8
+10:
+    imul rdx, rdi, 7
+    mov.q r8, [rax + 0x8]
+    cmp r8, 0
+    setne dil
+    movzx edi, dil
+    mov.d esi, [rax + 0x4]
+    add rdx, rsi
+    movzx.b esi, [rax]
+    add rdx, rsi
+    add.q rdx, [rax + 0x10]
+    mov r9, rcx
+    add r9, 1
+    cmp r9, 0xa
+    setl cl
+    movzx ecx, cl
+    mov rsi, rdi
+    test dil, dil
+    cmovne esi, ecx
+    xor.q rdx, [rax + 0x28]
+    mov rdi, rdx
+    mov rcx, r9
+    test sil, sil
+    mov rax, r8
+    jne 10
+    mov rcx, rdx
+11:
+    mov rdi, r9
+    mov rsi, rcx
+    xor eax, eax
+    xchg.q [rsp + 0xf0], rax
+    mov.q rdx, [rsp + 0xf0]
+    lea rcx, [rsp]
+    add rcx, 0xc0
+    cmp rcx, rax
+    sete al
+    movzx eax, al
+    movzx ecx, al
+    mov rax, rsi
+    add rax, rcx
+    cmp rdx, 0
+    sete cl
+    movzx ecx, cl
+    movzx ecx, cl
+    add rax, rcx
+    add rax, r13
+    add rax, rdi
+    movabs rcx, 0xfffffff1
+    xor rdx, rdx
+    div rcx
+    mov rax, rdx
+    add rsp, 0xf8
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: aggresive ===========
+main:
+    push rbx
+    push rbp
+    sub rsp, 0xf8
+    xor esi, esi
+    mov rdx, 0xf0
+    lea rdi, [rsp]
+    call -0x41
+    mov.q [rsp + 0xf0], 0
+    xor eax, eax
+    xor ecx, ecx
+1:
+    mov r8, rax
+    mov rdi, rcx
+    imul rsi, r8, 0x30
+    lea rax, [rsp]
+    add rsi, rax
+    mov rax, r8
+    mov.d [rsi + 0x4], eax
+    xor ecx, ecx
+2:
+    cmp rcx, 8
+    jge 3
+    mov.q rdx, [rsp + 0xf0]
+    mov.q [rsi + 0x8], rdx
+    mov rax, rdx
+    lock cmpxchg.q [rsp + 0xf0], rsi
+    add rcx, 1
+    cmp rax, rdx
+    jne 2
+    mov rdx, 1
+    jmp 4
+3:
+    xor edx, edx
+4:
+    mov rax, r8
+    add rax, 1
+    add rdx, rdi
+    mov rdi, rdx
+    cmp rax, 5
+    mov rcx, rdi
+    jl 1
+    mov rcx, 5
+    xor esi, esi
+    xor eax, eax
+5:
+    mov rbp, rax
+    mov rbx, rsi
+    mov rdx, 1
+    shlx rsi, rdx, rbx
+    mov rax, rbx
+    cqo
+    idiv rcx
+    imul rdx, rdx, 0x30
+    lea rax, [rsp]
+    add rdx, rax
+    lock add.d [rdx + 0x4], 2
+    mov rax, rbx
+    xchg.b [rdx], al
+    mov rax, rbx
+    and rax, 3
+    mov r11, rax
+    mov r8, rbx
+    xor eax, eax
+    cmp r8, 0x40
+    cmovb rax, rsi
+    mov r10, rax
+    mov.q rsi, [rdx + r11*8 + 0x10]
+6:
+    mov r8, r10
+    or r8, rsi
+    mov r9, r11
+    mov rax, rsi
+    lock cmpxchg.q [rdx + r9*8 + 0x10], r8
+    cmp rax, rsi
+    mov rsi, rax
+    jne 6
+    mov rsi, rbx
+    add rsi, 1
+    mov r8, rbp
+    add r8, rax
+    mov rax, rsi
+    and rax, 3
+    lock xor.q [rdx + rax*8 + 0x10], 0xff00
+    cmp rsi, 0x14
+    mov rax, r8
+    jl 5
+    mov.q rsi, [rsp + 0xf0]
+    cmp rsi, 0
+    setne dl
+    movzx edx, dl
+    mov cl, 1
+    mov rax, rdx
+    test dl, dl
+    cmovne eax, ecx
+    test al, al
+    jne 7
+    xor r10d, r10d
+    jmp 9
+7:
+    xor ecx, ecx
+    mov rax, rsi
+8:
+    imul rdx, r8, 7
+    mov.q r9, [rax + 0x8]
+    cmp r9, 0
+    setne r8b
+    movzx r8d, r8b
+    mov.d esi, [rax + 0x4]
+    add rdx, rsi
+    movzx.b esi, [rax]
+    add rdx, rsi
+    add.q rdx, [rax + 0x10]
+    mov r10, rcx
+    add r10, 1
+    cmp r10, 0xa
+    setl cl
+    movzx ecx, cl
+    mov rsi, r8
+    test r8b, r8b
+    cmovne esi, ecx
+    xor.q rdx, [rax + 0x28]
+    mov rcx, r10
+    mov r8, rdx
+    test sil, sil
+    mov rax, r9
+    jne 8
+    mov r8, rdx
+9:
+    mov rsi, r10
+    xor eax, eax
+    xchg.q [rsp + 0xf0], rax
+    mov.q rdx, [rsp + 0xf0]
+    lea rcx, [rsp]
+    add rcx, 0xc0
+    cmp rcx, rax
+    sete al
+    movzx eax, al
+    movzx ecx, al
+    mov rax, r8
+    add rax, rcx
+    cmp rdx, 0
+    sete cl
+    movzx ecx, cl
+    movzx ecx, cl
+    add rax, rcx
+    add rax, rdi
+    add rax, rsi
+    movabs rcx, 0xfffffff1
+    xor rdx, rdx
+    div rcx
+    mov rax, rdx
+    add rsp, 0xf8
+    pop rbp
+    pop rbx
+    ret

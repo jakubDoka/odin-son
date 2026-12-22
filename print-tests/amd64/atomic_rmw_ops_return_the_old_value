@@ -1,0 +1,555 @@
+=========== OPT LEVEL: none-quick ===========
+main:
+    push rbx
+    push rbp
+    mov.d [rsp - 0x8], 0xff
+    mov.d [rsp - 0x4], 0
+    mov.d ecx, [rsp - 0x4]
+    mov rax, 0x101
+    lock xadd.d [rsp - 0x8], eax
+    add ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov rax, 0x10
+    neg eax
+    lock xadd.d [rsp - 0x8], eax
+    add ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov.d eax, [rsp - 0x8]
+    mov rdx, rax
+1:
+    mov rbx, rdx
+    and ebx, 0xf0f0
+    mov rax, rdx
+    lock cmpxchg.d [rsp - 0x8], ebx
+    cmp eax, edx
+    je 2
+    mov rdx, rax
+    jmp 1
+2:
+    xor ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov.d eax, [rsp - 0x8]
+    mov rdx, rax
+3:
+    mov rbx, rdx
+    mov rbp, rbx
+    or ebp, 0xf000003
+    mov rax, rbx
+    lock cmpxchg.d [rsp - 0x8], ebp
+    cmp eax, ebx
+    je 4
+    mov rdx, rax
+    jmp 3
+4:
+    add ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov.d eax, [rsp - 0x8]
+    mov rdx, rax
+5:
+    mov rbx, rdx
+    movabs rbp, 0xffff0000
+    xor ebp, ebx
+    mov rax, rbx
+    lock cmpxchg.d [rsp - 0x8], ebp
+    cmp eax, ebx
+    je 6
+    mov rdx, rax
+    jmp 5
+6:
+    xor ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov.d eax, [rsp - 0x8]
+    mov rdx, rax
+7:
+    mov rbx, rdx
+    mov rbp, rbx
+    and ebp, 0xffff00
+    not ebp
+    mov rax, rbx
+    lock cmpxchg.d [rsp - 0x8], ebp
+    cmp eax, ebx
+    je 8
+    mov rdx, rax
+    jmp 7
+8:
+    add ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov rax, 0x13579bdf
+    xchg.d [rsp - 0x8], eax
+    xor ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov.d eax, [rsp - 0x8]
+    add ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov rax, rcx
+    lock xadd.d [rip + 0xde8], eax
+    add ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov.d eax, [rip + 0xdd9]
+    mov rdx, rax
+9:
+    mov rbx, rdx
+    mov rbp, rbx
+    and ebp, ecx
+    not ebp
+    mov rax, rbx
+    lock cmpxchg.d [rip + 0xdbe], ebp
+    cmp eax, ebx
+    je 10
+    mov rdx, rax
+    jmp 9
+10:
+    xor ecx, eax
+    mov rax, rcx
+    mov.d [rsp - 0x4], eax
+    mov rcx, 7
+    xchg.d [rip + 0xd94], ecx
+    add eax, ecx
+    mov.d [rsp - 0x4], eax
+    mov rcx, 9
+    neg ecx
+    lock xadd.d [rip + 0xd79], ecx
+    add eax, ecx
+    mov.d [rsp - 0x4], eax
+    xor.d eax, [rip + 0xd6a]
+    mov.d [rsp - 0x4], eax
+    movabs rcx, 0xfffffff1
+    xor rdx, rdx
+    div ecx
+    mov eax, edx
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: none ===========
+main:
+    mov.d [rsp - 0x8], 0xff
+    mov.d [rsp - 0x4], 0
+    mov.d esi, [rsp - 0x4]
+    mov rax, 0x101
+    lock xadd.d [rsp - 0x8], eax
+    add esi, eax
+    mov.d [rsp - 0x4], esi
+    mov rax, 0x10
+    neg eax
+    lock xadd.d [rsp - 0x8], eax
+    add esi, eax
+    mov.d [rsp - 0x4], esi
+    mov.d ecx, [rsp - 0x8]
+1:
+    mov rdx, rcx
+    and edx, 0xf0f0
+    mov rax, rcx
+    lock cmpxchg.d [rsp - 0x8], edx
+    cmp eax, ecx
+    je 2
+    mov rcx, rax
+    jmp 1
+2:
+    xor esi, eax
+    mov.d [rsp - 0x4], esi
+    mov.d ecx, [rsp - 0x8]
+3:
+    mov rdx, rcx
+    or edx, 0xf000003
+    mov rax, rcx
+    lock cmpxchg.d [rsp - 0x8], edx
+    cmp eax, ecx
+    je 4
+    mov rcx, rax
+    jmp 3
+4:
+    add esi, eax
+    mov.d [rsp - 0x4], esi
+    mov.d ecx, [rsp - 0x8]
+5:
+    movabs rdx, 0xffff0000
+    xor edx, ecx
+    mov rax, rcx
+    lock cmpxchg.d [rsp - 0x8], edx
+    cmp eax, ecx
+    je 6
+    mov rcx, rax
+    jmp 5
+6:
+    xor esi, eax
+    mov.d [rsp - 0x4], esi
+    mov.d ecx, [rsp - 0x8]
+7:
+    mov rdx, rcx
+    and edx, 0xffff00
+    not edx
+    mov rax, rcx
+    lock cmpxchg.d [rsp - 0x8], edx
+    cmp eax, ecx
+    je 8
+    mov rcx, rax
+    jmp 7
+8:
+    add esi, eax
+    mov.d [rsp - 0x4], esi
+    mov rax, 0x13579bdf
+    xchg.d [rsp - 0x8], eax
+    xor esi, eax
+    mov.d [rsp - 0x4], esi
+    mov.d eax, [rsp - 0x8]
+    add esi, eax
+    mov.d [rsp - 0x4], esi
+    mov rax, rsi
+    lock xadd.d [rip + 0xe24], eax
+    add esi, eax
+    mov.d [rsp - 0x4], esi
+    mov.d ecx, [rip + 0xe15]
+9:
+    mov rdx, rsi
+    and edx, ecx
+    not edx
+    mov rax, rcx
+    lock cmpxchg.d [rip + 0xe00], edx
+    cmp eax, ecx
+    je 10
+    mov rcx, rax
+    jmp 9
+10:
+    mov rdx, rsi
+    xor edx, eax
+    mov.d [rsp - 0x4], edx
+    mov rax, 7
+    xchg.d [rip + 0xdd6], eax
+    add edx, eax
+    mov.d [rsp - 0x4], edx
+    mov rax, 9
+    neg eax
+    lock xadd.d [rip + 0xdbb], eax
+    add edx, eax
+    mov.d [rsp - 0x4], edx
+    xor.d edx, [rip + 0xdac]
+    mov.d [rsp - 0x4], edx
+    movabs rcx, 0xfffffff1
+    mov rax, rdx
+    xor rdx, rdx
+    div ecx
+    mov eax, edx
+    ret
+=========== OPT LEVEL: moderate-quick ===========
+main:
+    push rbx
+    push rbp
+    mov.d [rsp - 0x8], 0xff
+    mov.d [rsp - 0x4], 0
+    mov.d ecx, [rsp - 0x4]
+    mov rax, 0x101
+    lock xadd.d [rsp - 0x8], eax
+    add ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov rax, 0x10
+    neg eax
+    lock xadd.d [rsp - 0x8], eax
+    add ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov.d eax, [rsp - 0x8]
+    mov rdx, rax
+1:
+    mov rbx, rdx
+    and ebx, 0xf0f0
+    mov rax, rdx
+    lock cmpxchg.d [rsp - 0x8], ebx
+    cmp eax, edx
+    je 2
+    mov rdx, rax
+    jmp 1
+2:
+    xor ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov.d eax, [rsp - 0x8]
+    mov rdx, rax
+3:
+    mov rbx, rdx
+    mov rbp, rbx
+    or ebp, 0xf000003
+    mov rax, rbx
+    lock cmpxchg.d [rsp - 0x8], ebp
+    cmp eax, ebx
+    je 4
+    mov rdx, rax
+    jmp 3
+4:
+    add ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov.d eax, [rsp - 0x8]
+    mov rdx, rax
+5:
+    mov rbx, rdx
+    movabs rbp, 0xffff0000
+    xor ebp, ebx
+    mov rax, rbx
+    lock cmpxchg.d [rsp - 0x8], ebp
+    cmp eax, ebx
+    je 6
+    mov rdx, rax
+    jmp 5
+6:
+    xor ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov.d eax, [rsp - 0x8]
+    mov rdx, rax
+7:
+    mov rbx, rdx
+    mov rbp, rbx
+    and ebp, 0xffff00
+    not ebp
+    mov rax, rbx
+    lock cmpxchg.d [rsp - 0x8], ebp
+    cmp eax, ebx
+    je 8
+    mov rdx, rax
+    jmp 7
+8:
+    add ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov rax, 0x13579bdf
+    xchg.d [rsp - 0x8], eax
+    xor ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov.d eax, [rsp - 0x8]
+    add ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov rax, rcx
+    lock xadd.d [rip + 0xde8], eax
+    add ecx, eax
+    mov.d [rsp - 0x4], ecx
+    mov.d eax, [rip + 0xdd9]
+    mov rdx, rax
+9:
+    mov rbx, rdx
+    mov rbp, rbx
+    and ebp, ecx
+    not ebp
+    mov rax, rbx
+    lock cmpxchg.d [rip + 0xdbe], ebp
+    cmp eax, ebx
+    je 10
+    mov rdx, rax
+    jmp 9
+10:
+    xor ecx, eax
+    mov rax, rcx
+    mov.d [rsp - 0x4], eax
+    mov rcx, 7
+    xchg.d [rip + 0xd94], ecx
+    add eax, ecx
+    mov.d [rsp - 0x4], eax
+    mov rcx, 9
+    neg ecx
+    lock xadd.d [rip + 0xd79], ecx
+    add eax, ecx
+    mov.d [rsp - 0x4], eax
+    xor.d eax, [rip + 0xd6a]
+    mov.d [rsp - 0x4], eax
+    movabs rcx, 0xfffffff1
+    xor rdx, rdx
+    div ecx
+    mov eax, edx
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: moderate ===========
+main:
+    mov.d [rsp - 0x8], 0xff
+    mov.d [rsp - 0x4], 0
+    mov.d esi, [rsp - 0x4]
+    mov rax, 0x101
+    lock xadd.d [rsp - 0x8], eax
+    add esi, eax
+    mov.d [rsp - 0x4], esi
+    mov rax, 0x10
+    neg eax
+    lock xadd.d [rsp - 0x8], eax
+    add esi, eax
+    mov.d [rsp - 0x4], esi
+    mov.d ecx, [rsp - 0x8]
+1:
+    mov rdx, rcx
+    and edx, 0xf0f0
+    mov rax, rcx
+    lock cmpxchg.d [rsp - 0x8], edx
+    cmp eax, ecx
+    je 2
+    mov rcx, rax
+    jmp 1
+2:
+    xor esi, eax
+    mov.d [rsp - 0x4], esi
+    mov.d ecx, [rsp - 0x8]
+3:
+    mov rdx, rcx
+    or edx, 0xf000003
+    mov rax, rcx
+    lock cmpxchg.d [rsp - 0x8], edx
+    cmp eax, ecx
+    je 4
+    mov rcx, rax
+    jmp 3
+4:
+    add esi, eax
+    mov.d [rsp - 0x4], esi
+    mov.d ecx, [rsp - 0x8]
+5:
+    movabs rdx, 0xffff0000
+    xor edx, ecx
+    mov rax, rcx
+    lock cmpxchg.d [rsp - 0x8], edx
+    cmp eax, ecx
+    je 6
+    mov rcx, rax
+    jmp 5
+6:
+    xor esi, eax
+    mov.d [rsp - 0x4], esi
+    mov.d ecx, [rsp - 0x8]
+7:
+    mov rdx, rcx
+    and edx, 0xffff00
+    not edx
+    mov rax, rcx
+    lock cmpxchg.d [rsp - 0x8], edx
+    cmp eax, ecx
+    je 8
+    mov rcx, rax
+    jmp 7
+8:
+    add esi, eax
+    mov.d [rsp - 0x4], esi
+    mov rax, 0x13579bdf
+    xchg.d [rsp - 0x8], eax
+    xor esi, eax
+    mov.d [rsp - 0x4], esi
+    mov.d eax, [rsp - 0x8]
+    add esi, eax
+    mov.d [rsp - 0x4], esi
+    mov rax, rsi
+    lock xadd.d [rip + 0xe24], eax
+    add esi, eax
+    mov.d [rsp - 0x4], esi
+    mov.d ecx, [rip + 0xe15]
+9:
+    mov rdx, rsi
+    and edx, ecx
+    not edx
+    mov rax, rcx
+    lock cmpxchg.d [rip + 0xe00], edx
+    cmp eax, ecx
+    je 10
+    mov rcx, rax
+    jmp 9
+10:
+    mov rdx, rsi
+    xor edx, eax
+    mov.d [rsp - 0x4], edx
+    mov rax, 7
+    xchg.d [rip + 0xdd6], eax
+    add edx, eax
+    mov.d [rsp - 0x4], edx
+    mov rax, 9
+    neg eax
+    lock xadd.d [rip + 0xdbb], eax
+    add edx, eax
+    mov.d [rsp - 0x4], edx
+    xor.d edx, [rip + 0xdac]
+    mov.d [rsp - 0x4], edx
+    movabs rcx, 0xfffffff1
+    mov rax, rdx
+    xor rdx, rdx
+    div ecx
+    mov eax, edx
+    ret
+=========== OPT LEVEL: all ===========
+main:
+    mov.d [rsp - 0x8], 0xff
+    mov rax, 0x101
+    lock xadd.d [rsp - 0x8], eax
+    mov r11, rax
+    mov rcx, 0x10
+    neg ecx
+    lock xadd.d [rsp - 0x8], ecx
+    mov.d edx, [rsp - 0x8]
+1:
+    mov rsi, rdx
+    and esi, 0xf0f0
+    mov rax, rdx
+    lock cmpxchg.d [rsp - 0x8], esi
+    mov r10, rax
+    cmp r10d, edx
+    mov rdx, r10
+    jne 1
+    mov.d edx, [rsp - 0x8]
+2:
+    mov rsi, rdx
+    or esi, 0xf000003
+    mov rax, rdx
+    lock cmpxchg.d [rsp - 0x8], esi
+    mov r9, rax
+    cmp r9d, edx
+    mov rdx, r9
+    jne 2
+    mov.d edx, [rsp - 0x8]
+3:
+    mov rax, rdx
+    movabs rsi, 0xffff0000
+    xor esi, eax
+    mov rax, rdx
+    lock cmpxchg.d [rsp - 0x8], esi
+    mov r8, rax
+    cmp r8d, edx
+    mov rdx, r8
+    jne 3
+    mov.d edx, [rsp - 0x8]
+4:
+    mov rsi, rdx
+    and esi, 0xffff00
+    not esi
+    mov rax, rdx
+    lock cmpxchg.d [rsp - 0x8], esi
+    cmp eax, edx
+    mov rdx, rax
+    jne 4
+    mov rdi, 0x13579bdf
+    xchg.d [rsp - 0x8], edi
+    mov.d esi, [rsp - 0x8]
+    mov rdx, r11
+    add edx, ecx
+    xor edx, r10d
+    add edx, r9d
+    xor edx, r8d
+    add edx, eax
+    xor edx, edi
+    add edx, esi
+    mov rax, rdx
+    lock xadd.d [rip + 0xe5f], eax
+    add edx, eax
+    mov.d ecx, [rip + 0xe55]
+5:
+    mov rax, rdx
+    mov rsi, rcx
+    and esi, eax
+    not esi
+    mov rax, rcx
+    lock cmpxchg.d [rip + 0xe3d], esi
+    cmp eax, ecx
+    mov rcx, rax
+    jne 5
+    mov rsi, 7
+    xchg.d [rip + 0xe23], esi
+    mov rcx, 9
+    neg ecx
+    lock xadd.d [rip + 0xe10], ecx
+    xor edx, eax
+    add edx, esi
+    add edx, ecx
+    xor.d edx, [rip + 0xe00]
+    movabs rcx, 0xfffffff1
+    mov rax, rdx
+    xor rdx, rdx
+    div ecx
+    mov eax, edx
+    ret
+=========== OPT LEVEL: aggresive ===========

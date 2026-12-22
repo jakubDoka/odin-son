@@ -95,6 +95,47 @@ unsafe extern "C" {
     ) -> Regalloc_Output;
     pub static bac_NIL_NODE: Nil_Node;
     pub fn bac_add_always(r#prc: *mut Proc, r#name: String, r#inputs: Slice<Node_ID>) -> Node_ID;
+    pub fn bac_add_atomic_cas(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#dt: Node_Datatype,
+        r#ctrl: Node_ID,
+        r#mem: Node_ID,
+        r#addr: Node_ID,
+        r#expected: Node_ID,
+        r#desired: Node_ID,
+        r#order: Memory_Order,
+        r#failure: Memory_Order,
+    ) -> Node_ID;
+    pub fn bac_add_atomic_load(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#dt: Node_Datatype,
+        r#ctrl: Node_ID,
+        r#mem: Node_ID,
+        r#addr: Node_ID,
+        r#order: Memory_Order,
+    ) -> Node_ID;
+    pub fn bac_add_atomic_rmw(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#dt: Node_Datatype,
+        r#ctrl: Node_ID,
+        r#mem: Node_ID,
+        r#addr: Node_ID,
+        r#value: Node_ID,
+        r#op: Atomic_Op,
+        r#order: Memory_Order,
+    ) -> Node_ID;
+    pub fn bac_add_atomic_store(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#ctrl: Node_ID,
+        r#mem: Node_ID,
+        r#addr: Node_ID,
+        r#value: Node_ID,
+        r#order: Memory_Order,
+    ) -> Node_ID;
     pub fn bac_add_bin_op(
         r#prc: *mut Proc,
         r#name: String,
@@ -144,6 +185,13 @@ unsafe extern "C" {
     pub fn bac_add_else(r#prc: *mut Proc, r#name: String, r#ctrl: Node_ID) -> Node_ID;
     pub fn bac_add_end(r#prc: *mut Proc, r#name: String, r#inputs: Slice<Node_ID>) -> Node_ID;
     pub fn bac_add_entry(r#prc: *mut Proc, r#name: String) -> Node_ID;
+    pub fn bac_add_fence(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#ctrl: Node_ID,
+        r#mem: Node_ID,
+        r#order: Memory_Order,
+    ) -> Node_ID;
     pub fn bac_add_global(r#prc: *mut Proc, r#name: String, r#idx: u32) -> Node_ID;
     pub fn bac_add_global_addr(r#prc: *mut Proc, r#name: String, r#global: Node_ID) -> Node_ID;
     pub fn bac_add_if(
@@ -361,6 +409,39 @@ unsafe extern "C" {
         r#scope: Node_ID,
         r#loop: *mut ssa_Loop_State,
     );
+    pub fn bac_make_atomic_cas(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#ctrl: Node_ID,
+        r#mem: Node_ID,
+        r#addr: Node_ID,
+        r#expected: Node_ID,
+        r#desired: Node_ID,
+        r#order: Memory_Order,
+        r#failure: Memory_Order,
+        out0: *mut Node_ID,
+    ) -> Node_ID;
+    pub fn bac_make_atomic_load(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#dt: Node_Datatype,
+        r#ctrl: Node_ID,
+        r#mem: Node_ID,
+        r#addr: Node_ID,
+        r#order: Memory_Order,
+        out0: *mut Node_ID,
+    ) -> Node_ID;
+    pub fn bac_make_atomic_rmw(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#op: Atomic_Op,
+        r#ctrl: Node_ID,
+        r#mem: Node_ID,
+        r#addr: Node_ID,
+        r#value: Node_ID,
+        r#order: Memory_Order,
+        out0: *mut Node_ID,
+    ) -> Node_ID;
     pub fn bac_make_call(
         r#prc: *mut Proc,
         r#args: Slice<Node_ID>,
@@ -450,6 +531,11 @@ crate::abi_enum! {
         Set,
         Store,
         Load,
+        Atomic_Load,
+        Atomic_Store,
+        Atomic_Rmw,
+        Atomic_Cas,
+        Fence,
         Neg,
         Not,
         Cast,
@@ -639,6 +725,51 @@ crate::abi_struct! {
 }
 crate::abi_enum! {
     #[derive(AbiEnum)]
+    #[repr(u8)]
+    #[abi(raw = Node_Datatype_Raw, counter = Node_Datatype_Counter, size = 1, align = 1)]
+    pub enum Node_Datatype {
+        Void = 0,
+        Mem,
+        I8,
+        I16,
+        I32,
+        I64,
+        F32,
+        F64,
+        V128,
+        V256,
+        V512,
+    }
+}
+crate::abi_enum! {
+    #[derive(AbiEnum)]
+    #[repr(u8)]
+    #[abi(raw = Memory_Order_Raw, counter = Memory_Order_Counter, size = 1, align = 1)]
+    pub enum Memory_Order {
+        Relaxed = 0,
+        Consume,
+        Acquire,
+        Release,
+        Acquire_Release,
+        Sequentially_Consistent,
+    }
+}
+crate::abi_enum! {
+    #[derive(AbiEnum)]
+    #[repr(u8)]
+    #[abi(raw = Atomic_Op_Raw, counter = Atomic_Op_Counter, size = 1, align = 1)]
+    pub enum Atomic_Op {
+        Exchange = 0,
+        Add,
+        Sub,
+        And,
+        Nand,
+        Or,
+        Xor,
+    }
+}
+crate::abi_enum! {
+    #[derive(AbiEnum)]
     #[repr(u16)]
     #[abi(raw = Bin_Op_Raw, counter = Bin_Op_Counter, size = 2, align = 2)]
     pub enum Bin_Op {
@@ -666,24 +797,6 @@ crate::abi_enum! {
         Rem,
         U_Rem,
         U_Mul_Hi,
-    }
-}
-crate::abi_enum! {
-    #[derive(AbiEnum)]
-    #[repr(u8)]
-    #[abi(raw = Node_Datatype_Raw, counter = Node_Datatype_Counter, size = 1, align = 1)]
-    pub enum Node_Datatype {
-        Void = 0,
-        Mem,
-        I8,
-        I16,
-        I32,
-        I64,
-        F32,
-        F64,
-        V128,
-        V256,
-        V512,
     }
 }
 crate::abi_enum! {
@@ -750,7 +863,7 @@ crate::abi_enum! {
     #[repr(u16)]
     #[abi(raw = Un_Op_Raw, counter = Un_Op_Counter, size = 2, align = 2)]
     pub enum Un_Op {
-        Neg = 60,
+        Neg = 65,
         Not,
         Cast,
         Conv,
@@ -881,6 +994,11 @@ crate::abi_enum! {
         Set,
         Store,
         Load,
+        Atomic_Load,
+        Atomic_Store,
+        Atomic_Rmw,
+        Atomic_Cas,
+        Fence,
         Neg,
         Not,
         Cast,
@@ -990,6 +1108,8 @@ crate::abi_struct! {
         #[abi(offset = 2)] pub r#smallest_type: Node_Datatype,
         #[abi(offset = 3)] pub r#min_popcnt_type: Node_Datatype,
         #[abi(offset = 4)] pub r#min_ctz_type: Node_Datatype,
+        #[abi(offset = 5)] pub r#native_rmw: Opt_Config_native_rmw,
+        #[abi(offset = 6)] pub r#native_rmw_void: Opt_Config_native_rmw,
         #[abi(offset = 8)] pub r#flags: Opt_Config_flags,
     }
 }
@@ -1400,6 +1520,9 @@ crate::abi_struct! {
 pub type Opt_Config_select_types = u16;
 const _: () = assert!(core::mem::size_of::<Opt_Config_select_types>() == 2);
 const _: () = assert!(core::mem::align_of::<Opt_Config_select_types>() == 2);
+pub type Opt_Config_native_rmw = u8;
+const _: () = assert!(core::mem::size_of::<Opt_Config_native_rmw>() == 1);
+const _: () = assert!(core::mem::align_of::<Opt_Config_native_rmw>() == 1);
 pub type Opt_Config_flags = u64;
 const _: () = assert!(core::mem::size_of::<Opt_Config_flags>() == 8);
 const _: () = assert!(core::mem::align_of::<Opt_Config_flags>() == 8);

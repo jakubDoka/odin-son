@@ -3,8 +3,10 @@ package bac_wasm
 import bac ".."
 import "../../utils/arna"
 import "../../utils/fmt"
+import "base:intrinsics"
 import "base:runtime"
 import "core:encoding/varint"
+import "core:mem"
 import "core:slice"
 import "core:sort"
 
@@ -29,8 +31,10 @@ WASM_SYSTEMV_CC :: 0
 
 @(tag = "api", rodata, export, link_name = "bac_wasm_OPT_HINTS")
 OPT_HINTS := bac.Opt_Config {
-	select_types  = ~{.Mem, .Void},
-	smallest_type = .I32,
+	select_types    = ~{.Mem, .Void},
+	smallest_type   = .I32,
+	native_rmw      = {.Exchange, .Add, .Sub, .And, .Or, .Xor},
+	native_rmw_void = {.Exchange, .Add, .Sub, .And, .Or, .Xor},
 }
 
 @(tag = "api", rodata, export, link_name = "bac_wasm_CC_TABLE")
@@ -44,9 +48,10 @@ Lane_Op :: struct {
 
 Mem_Op :: struct #align (4) {
 	using meta: bit_field u64 {
-		offset: i64               | 59,
+		offset: i64               | 56,
 		source: bac.Node_Datatype | 4,
 		signed: bool              | 1,
+		op:     bac.Atomic_Op     | 3,
 	},
 }
 
@@ -88,6 +93,10 @@ when SPEC_NOT_PRESENT {
 		WASM_Shl,
 		WASM_Shr,
 		WASM_U_Shr,
+		WASM_Atomic_Load,
+		WASM_Atomic_Store,
+		WASM_Atomic_Rmw,
+		WASM_Atomic_Cas,
 	}
 }
 
@@ -270,6 +279,27 @@ peep :: proc(
 				extra = &Mem_Op{source = node.dt, offset = i64(off)},
 			)
 		}
+	case .Atomic_Load ..= .Atomic_Cas:
+		op := bac.get_extra(ctx, node, bac.Atomic).op
+		fmt.assertf(kind != .Atomic_Rmw || op != .Nand, "%v", node)
+
+		inps: [5]bac.Node_ID
+		copy(inps[:], node.inps)
+		base, off := bac.base_and_offset(ctx, node.inps[2])
+		// NOTE: the memarg offset is unsigned
+		if off > 0 do inps[2] = base
+
+		lowered := Node_Type(
+			int(Node_Type.WASM_Atomic_Load) + int(kind) - int(Node_Type.Atomic_Load),
+		)
+		return bac.add_raw(
+			ctx,
+			"atom",
+			u16(lowered),
+			node.dt,
+			inps[:len(node.inps)],
+			extra = &Mem_Op{offset = off > 0 ? i64(off) : 0, op = op},
+		)
 	case .Neg:
 		if node.dt <= .I64 {
 			return bac.add_bin_op(
@@ -384,7 +414,9 @@ meta_of :: #force_inline proc(
 	     .Dbg_Scope,
 	     .Simd_Reduce_Add_Bisect,
 	     .Simd_Extract_Lsbs,
-	     .U_Mul_Hi:
+	     .U_Mul_Hi,
+	     .Atomic_Load ..=
+	     .Atomic_Cas:
 		fmt.panicf("should not reach these: %v", node)
 	case .Poison ..=
 	     .Global,
@@ -421,7 +453,10 @@ meta_of :: #force_inline proc(
 	     .WASM_U_Shr,
 	     .Select,
 	     .WASM_Load,
-	     .WASM_Store:
+	     .WASM_Store,
+	     .WASM_Atomic_Load ..=
+	     .WASM_Atomic_Cas,
+	     .Fence:
 		return {out = out}
 	case .Phi:
 		if node.dt <= .Mem do return {out = out}
@@ -503,6 +538,16 @@ pre_regalloc_hook :: proc(
 					}
 				}
 			}
+
+			#partial switch Node_Type(inode.rtype) {
+			case .WASM_Atomic_Load, .WASM_Atomic_Rmw, .WASM_Atomic_Cas:
+				used := false
+				for out in inode.outs do used ||= get_node(ctx, out.id).itype != .Mem
+				if !used {
+					inject_at(&bb.instrs, i + 1, add_drop(ctx))
+					i += 1
+				}
+			}
 		}
 
 		if hnode.itype == .Call_End {
@@ -525,10 +570,6 @@ pre_regalloc_hook :: proc(
 				},
 			)
 
-			add_drop :: proc(ctx: Ctx) -> bac.Node_ID {
-				return bac.add_raw(ctx, "rdrp", u16(Node_Type.Drop), .Void, {})
-			}
-
 			real_ret_count := bac.get_extra(ctx, hnode.inps[0], bac.Call).ret_count
 
 			// NOTE: we need to insert drops ofr the rets that are dead
@@ -546,6 +587,10 @@ pre_regalloc_hook :: proc(
 				}
 				laxt_idx = idx
 			}
+		}
+
+		add_drop :: proc(ctx: Ctx) -> bac.Node_ID {
+			return bac.add_raw(ctx, "rdrp", u16(Node_Type.Drop), .Void, {})
 		}
 	}
 
@@ -573,10 +618,21 @@ pre_regalloc_hook :: proc(
 		     .Get_Local,
 		     .Set_Local,
 		     .Tee_Local,
-		     .Stub:
+		     .Stub,
+		     .Atomic_Load ..=
+		     .Atomic_Cas:
 			fmt.panicf("should not reach these: %v", node)
 		case .Poison ..= .Global, .Jump, .Drop, .Always, .Trap:
 			return {}
+		case .Fence:
+			return {is_mem = true}
+		case .WASM_Atomic_Load ..= .WASM_Atomic_Cas:
+			return {
+				def = true,
+				is_mem = true,
+				input_start = 2,
+				input_count = u16(len(node.inps) - 2),
+			}
 		case .Load, .WASM_Load:
 			is_local := get_node(ctx, node.inps[2]).itype == .Local
 			return {
@@ -607,7 +663,11 @@ pre_regalloc_hook :: proc(
 			for ; get_node(ctx, node.inps[real_len - 1]).itype == .Local;
 			    real_len -= 1 {}
 
-			return {input_start = prefix, input_count = u16(real_len) - prefix}
+			return {
+				is_mem = node.itype == .Call,
+				input_start = prefix,
+				input_count = u16(real_len) - prefix,
+			}
 		case .Set, .Copy:
 			return {is_mem = true, input_start = 2, input_count = 3}
 		case .Phi:
@@ -863,6 +923,9 @@ emit_proc :: proc(ectx: bac.Codegen_Emit_Ctx) -> bac.Codegen_Emit_Output {
 
 	bac.layout_call_args(ctx.prc, ctx.schedule, &ctx.stack_size)
 	bac.layout_locals(ctx.prc, ctx.schedule, &ctx.stack_size)
+	// NOTE: the locals are aligned relative to the stack pointer, which the
+	// atomics need to be naturally aligned
+	ctx.stack_size = i32(mem.align_forward_int(int(ctx.stack_size), 16))
 
 	bac.compute_blocks(&ctx.cfg_blocks, ctx)
 
@@ -1011,9 +1074,56 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: bac.Node_ID, block_idx: int) {
 	     .Simd_Reduce_Add_Bisect,
 	     .Simd_Extract_Lsbs,
 	     .Neg,
-	     .U_Mul_Hi:
+	     .U_Mul_Hi,
+	     .Atomic_Load ..=
+	     .Atomic_Cas:
 		fmt.panicf("Should not reach this: %v", node)
 	case .Poison ..= .Phi, .Stub:
+	case .Fence:
+		if bac.get_extra(ctx, node, bac.Atomic).order != .Relaxed {
+			// atomic.fence 0x00(reserved)
+			emit_op_fe(ctx.code, .Atomic_Fence)
+			emit(ctx.code, {0x00})
+		}
+	case .WASM_Atomic_Load ..= .WASM_Atomic_Cas:
+		@(static, rodata)
+		GROUPS := #partial [Node_Type]Opcode_FE {
+			.WASM_Atomic_Load  = .I32_Atomic_Load,
+			.WASM_Atomic_Store = .I32_Atomic_Store,
+			.WASM_Atomic_Cas   = .I32_Atomic_Rmw_Cmpxchg,
+		}
+
+		@(static, rodata)
+		RMW_GROUPS := #partial [bac.Atomic_Op]Opcode_FE {
+			.Exchange = .I32_Atomic_Rmw_Xchg,
+			.Add      = .I32_Atomic_Rmw_Add,
+			.Sub      = .I32_Atomic_Rmw_Sub,
+			.And      = .I32_Atomic_Rmw_And,
+			.Or       = .I32_Atomic_Rmw_Or,
+			.Xor      = .I32_Atomic_Rmw_Xor,
+		}
+
+		// NOTE: the narrow values live in i32 locals
+		@(static, rodata)
+		WIDTH_OFFSET := #partial [bac.Node_Datatype]u32 {
+			.I8  = 2,
+			.I16 = 3,
+			.I32 = 0,
+			.I64 = 1,
+		}
+
+		group := GROUPS[kind]
+		if kind == .WASM_Atomic_Rmw do group = RMW_GROUPS[mem_op.op]
+		fmt.assertf(u32(group) != 0, "%v", node)
+
+		dt := node.dt
+		if kind == .WASM_Atomic_Store do dt = get_node(ctx, node.inps[3]).dt
+		fmt.assertf(dt in bac.INT_DTS, "%v", node)
+
+		emit_op_fe(ctx.code, Opcode_FE(u32(group) + WIDTH_OFFSET[dt]))
+		// NOTE: atomic accesses require the natural alignment
+		emit_leb(ctx.code, u64(intrinsics.count_trailing_zeros(bac.DT_SIZE[dt])))
+		emit_leb(ctx.code, u64(mem_op.offset))
 	case .CInt:
 		cint := bac.get_extra(ctx, node, bac.CInt)
 
@@ -1369,6 +1479,11 @@ emit_op_fd :: proc(buf: ^arna.Allocator, op: Opcode_FD) {
 
 emit_op_fc :: proc(buf: ^arna.Allocator, op: Opcode_FC) {
 	emit(buf, {0xfc})
+	emit_leb(buf, u64(op))
+}
+
+emit_op_fe :: proc(buf: ^arna.Allocator, op: Opcode_FE) {
+	emit(buf, {0xfe})
 	emit_leb(buf, u64(op))
 }
 

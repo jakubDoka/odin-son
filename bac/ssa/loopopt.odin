@@ -800,7 +800,16 @@ loopopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 	check_valid_ops :: proc(ctx: Ctx, root: Node_ID) -> bool {
 		if !slice.contains(ctx.instrs, root) do return true
 
-		PROHIBITED_OPS :: bit_set[bac.Node_Type]{.Copy, .Set, .Store}
+		PROHIBITED_OPS :: bit_set[bac.Node_Type] {
+			.Copy,
+			.Set,
+			.Store,
+			.Atomic_Load,
+			.Atomic_Store,
+			.Atomic_Rmw,
+			.Atomic_Cas,
+			.Fence,
+		}
 		rnode := expand_node(ctx, root)
 		// TODO: we could clone the stores too, but that requires more
 		// complex fixups of memory threads

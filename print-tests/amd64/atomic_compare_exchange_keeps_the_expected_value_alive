@@ -1,0 +1,259 @@
+=========== OPT LEVEL: none-quick ===========
+swap:
+    push rbx
+    push rbp
+    mov rcx, rsi
+    mov rax, rcx
+    lock cmpxchg.q [rdi], rdx
+    mov rbx, rax
+    imul rax, rbx, 3
+    imul rbp, rcx, 5
+    add rax, rbp
+    mov rbp, 0x1000
+    imul rdx, rdx, 7
+    add rax, rdx
+    mov rdx, 0x2000
+    cmp rbx, rcx
+    cmove rdx, rbp
+    add rax, rdx
+    pop rbp
+    pop rbx
+    ret
+main:
+    push rbx
+    push rbp
+    sub rsp, 8
+    lea rdi, [rip + 0xee9]
+    mov rdx, 0x66
+    mov rsi, 0x55
+    call swap
+    mov rbx, rax
+    lea rdi, [rip + 0xecc]
+    mov rdx, 0x77
+    mov rsi, 0x55
+    call swap
+    mov rbp, rax
+    lea rdi, [rip + 0xeaf]
+    mov.q rsi, [rip + 0xea8]
+    mov.q rdx, [rip + 0xea1]
+    add rdx, 1
+    call swap
+    lea rcx, [rbx + rbp*2]
+    lea rax, [rcx + rax*4]
+    add.q rax, [rip + 0xe86]
+    add rsp, 8
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: none ===========
+swap:
+    mov rax, rsi
+    lock cmpxchg.q [rdi], rdx
+    mov rcx, rax
+    imul rax, rcx, 3
+    imul rdi, rsi, 5
+    add rax, rdi
+    mov rdi, 0x1000
+    imul rdx, rdx, 7
+    add rax, rdx
+    mov rdx, 0x2000
+    cmp rcx, rsi
+    cmove rdx, rdi
+    add rax, rdx
+    ret
+main:
+    push rbx
+    push rbp
+    sub rsp, 8
+    lea rdi, [rip + 0xf17]
+    mov rdx, 0x66
+    mov rsi, 0x55
+    call swap
+    mov rbp, rax
+    lea rdi, [rip + 0xefa]
+    mov rdx, 0x77
+    mov rsi, 0x55
+    call swap
+    mov rbx, rax
+    lea rdi, [rip + 0xedd]
+    mov.q rsi, [rip + 0xed6]
+    mov.q rdx, [rip + 0xecf]
+    add rdx, 1
+    call swap
+    lea rcx, [rbp + rbx*2]
+    lea rax, [rcx + rax*4]
+    add.q rax, [rip + 0xeb3]
+    add rsp, 8
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: moderate-quick ===========
+swap:
+    push rbx
+    push rbp
+    mov rcx, rsi
+    mov rax, rcx
+    lock cmpxchg.q [rdi], rdx
+    mov rbx, rax
+    imul rax, rbx, 3
+    imul rbp, rcx, 5
+    add rax, rbp
+    mov rbp, 0x1000
+    imul rdx, rdx, 7
+    add rax, rdx
+    mov rdx, 0x2000
+    cmp rbx, rcx
+    cmove rdx, rbp
+    add rax, rdx
+    pop rbp
+    pop rbx
+    ret
+main:
+    push rbx
+    push rbp
+    sub rsp, 8
+    lea rdi, [rip + 0xee9]
+    mov rdx, 0x66
+    mov rsi, 0x55
+    call swap
+    mov rbx, rax
+    lea rdi, [rip + 0xecc]
+    mov rdx, 0x77
+    mov rsi, 0x55
+    call swap
+    mov rbp, rax
+    lea rdi, [rip + 0xeaf]
+    mov.q rsi, [rip + 0xea8]
+    mov.q rdx, [rip + 0xea1]
+    add rdx, 1
+    call swap
+    lea rcx, [rbx + rbp*2]
+    lea rax, [rcx + rax*4]
+    add.q rax, [rip + 0xe86]
+    add rsp, 8
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: moderate ===========
+swap:
+    mov rax, rsi
+    lock cmpxchg.q [rdi], rdx
+    mov rcx, rax
+    imul rax, rcx, 3
+    imul rdi, rsi, 5
+    add rax, rdi
+    mov rdi, 0x1000
+    imul rdx, rdx, 7
+    add rax, rdx
+    mov rdx, 0x2000
+    cmp rcx, rsi
+    cmove rdx, rdi
+    add rax, rdx
+    ret
+main:
+    push rbx
+    push rbp
+    sub rsp, 8
+    lea rdi, [rip + 0xf17]
+    mov rdx, 0x66
+    mov rsi, 0x55
+    call swap
+    mov rbp, rax
+    lea rdi, [rip + 0xefa]
+    mov rdx, 0x77
+    mov rsi, 0x55
+    call swap
+    mov rbx, rax
+    lea rdi, [rip + 0xedd]
+    mov.q rsi, [rip + 0xed6]
+    mov.q rdx, [rip + 0xecf]
+    add rdx, 1
+    call swap
+    lea rcx, [rbp + rbx*2]
+    lea rax, [rcx + rax*4]
+    add.q rax, [rip + 0xeb3]
+    add rsp, 8
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: all ===========
+swap:
+    mov rax, rsi
+    lock cmpxchg.q [rdi], rdx
+    mov rcx, rax
+    imul rax, rcx, 3
+    imul rdi, rsi, 5
+    add rax, rdi
+    mov rdi, 0x1000
+    imul rdx, rdx, 7
+    add rax, rdx
+    mov rdx, 0x2000
+    cmp rcx, rsi
+    cmove rdx, rdi
+    add rax, rdx
+    ret
+main:
+    push rbx
+    push rbp
+    sub rsp, 8
+    lea rdi, [rip + 0xf17]
+    mov rdx, 0x66
+    mov rsi, 0x55
+    call swap
+    mov rbp, rax
+    lea rdi, [rip + 0xefa]
+    mov rdx, 0x77
+    mov rsi, 0x55
+    call swap
+    mov rbx, rax
+    lea rdi, [rip + 0xedd]
+    mov.q rsi, [rip + 0xed6]
+    mov.q rdx, [rip + 0xecf]
+    add rdx, 1
+    call swap
+    lea rcx, [rbp + rbx*2]
+    lea rax, [rcx + rax*4]
+    add.q rax, [rip + 0xeb3]
+    add rsp, 8
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: aggresive ===========
+main:
+    mov rcx, 0x66
+    mov rax, 0x55
+    lock cmpxchg.q [rip + 0xf4e], rcx
+    mov rsi, rax
+    mov rcx, 0x77
+    mov rax, 0x55
+    lock cmpxchg.q [rip + 0xf34], rcx
+    mov r11, rax
+    imul r8, rsi, 3
+    imul rdi, r11, 3
+    mov rcx, 0x1000
+    mov.q rdx, [rip + 0xf15]
+    mov.q r10, [rip + 0xf0e]
+    add r10, 1
+    mov rax, rdx
+    lock cmpxchg.q [rip + 0xefb], r10
+    cmp rsi, 0x55
+    mov rsi, 0x2000
+    cmove rsi, rcx
+    lea r9, [r8 + rsi + 0x473]
+    imul rsi, rax, 3
+    imul r8, rdx, 5
+    add rsi, r8
+    imul r8, r10, 7
+    add rsi, r8
+    cmp r11, 0x55
+    mov r8, 0x2000
+    cmove r8, rcx
+    lea rdi, [rdi + r8 + 0x4ea]
+    lea rdi, [r9 + rdi*2]
+    cmp rax, rdx
+    mov rax, 0x2000
+    cmove rax, rcx
+    add rsi, rax
+    lea rax, [rdi + rsi*4]
+    add.q rax, [rip + 0xe8c]
+    ret

@@ -1,5 +1,5 @@
 package bac
-// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta/meta.odin(1035:2)
+// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta/meta.odin(1069:2)
 
 INHERITANCE_TABLE :: []u16{		0b1, // Nil
 		0b1, // Entry
@@ -61,6 +61,11 @@ INHERITANCE_TABLE :: []u16{		0b1, // Nil
 		0b100, // Set
 		0b100, // Store
 		0b100, // Load
+		0b100000000, // Atomic_Load
+		0b100000000, // Atomic_Store
+		0b100000000, // Atomic_Rmw
+		0b100000000, // Atomic_Cas
+		0b100000000, // Fence
 		0b100, // Neg
 		0b100, // Not
 		0b100, // Cast
@@ -137,6 +142,11 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		0, // Set -> No_Extra
 		0, // Store -> No_Extra
 		0, // Load -> No_Extra
+		1, // Atomic_Load -> Atomic
+		1, // Atomic_Store -> Atomic
+		1, // Atomic_Rmw -> Atomic
+		1, // Atomic_Cas -> Atomic
+		1, // Fence -> Atomic
 		0, // Neg -> No_Extra
 		0, // Not -> No_Extra
 		0, // Cast -> No_Extra
@@ -214,6 +224,11 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		{Class_Flag.Store}, // Set
 		{Class_Flag.Store}, // Store
 		{Class_Flag.Interned, Class_Flag.Load}, // Load
+		{Class_Flag.Store}, // Atomic_Load
+		{Class_Flag.Store}, // Atomic_Store
+		{Class_Flag.Store}, // Atomic_Rmw
+		{Class_Flag.Store}, // Atomic_Cas
+		{Class_Flag.Store}, // Fence
 		{Class_Flag.Interned}, // Neg
 		{Class_Flag.Interned, Class_Flag.Widening}, // Not
 		{Class_Flag.Interned}, // Cast
@@ -291,6 +306,11 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		No_Extra,
 		No_Extra,
 		No_Extra,
+		Atomic,
+		Atomic,
+		Atomic,
+		Atomic,
+		Atomic,
 		No_Extra,
 		No_Extra,
 		No_Extra,
@@ -407,6 +427,11 @@ Node_Type :: enum u16 {
 	Set,
 	Store,
 	Load,
+	Atomic_Load,
+	Atomic_Store,
+	Atomic_Rmw,
+	Atomic_Cas,
+	Fence,
 	Neg,
 	Not,
 	Cast,
@@ -570,6 +595,33 @@ add_store :: #force_inline proc(prc: ^Proc, name: string, ctrl: Node_ID, mem: No
 add_load :: #force_inline proc(prc: ^Proc, name: string, dt: Node_Datatype, ctrl: Node_ID, mem: Node_ID, addr: Node_ID) -> (_id: Node_ID) {
 	return add_raw(prc, name, u16(Node_Type.Load), dt, {ctrl, mem, addr})
 }
+add_atomic_load :: #force_inline proc(prc: ^Proc, name: string, dt: Node_Datatype, ctrl: Node_ID, mem: Node_ID, addr: Node_ID, order: Memory_Order) -> (_id: Node_ID) {
+	return add_raw(prc, name, u16(Node_Type.Atomic_Load), dt, {ctrl, mem, addr}, extra = &Atomic{
+		order = order,
+	})
+}
+add_atomic_store :: #force_inline proc(prc: ^Proc, name: string, ctrl: Node_ID, mem: Node_ID, addr: Node_ID, value: Node_ID, order: Memory_Order) -> (_id: Node_ID) {
+	return add_raw(prc, name, u16(Node_Type.Atomic_Store), .Mem, {ctrl, mem, addr, value}, extra = &Atomic{
+		order = order,
+	})
+}
+add_atomic_rmw :: #force_inline proc(prc: ^Proc, name: string, dt: Node_Datatype, ctrl: Node_ID, mem: Node_ID, addr: Node_ID, value: Node_ID, op: Atomic_Op, order: Memory_Order) -> (_id: Node_ID) {
+	return add_raw(prc, name, u16(Node_Type.Atomic_Rmw), dt, {ctrl, mem, addr, value}, extra = &Atomic{
+		op = op,
+		order = order,
+	})
+}
+add_atomic_cas :: #force_inline proc(prc: ^Proc, name: string, dt: Node_Datatype, ctrl: Node_ID, mem: Node_ID, addr: Node_ID, expected: Node_ID, desired: Node_ID, order: Memory_Order, failure: Memory_Order) -> (_id: Node_ID) {
+	return add_raw(prc, name, u16(Node_Type.Atomic_Cas), dt, {ctrl, mem, addr, expected, desired}, extra = &Atomic{
+		order = order,
+		failure = failure,
+	})
+}
+add_fence :: #force_inline proc(prc: ^Proc, name: string, ctrl: Node_ID, mem: Node_ID, order: Memory_Order) -> (_id: Node_ID) {
+	return add_raw(prc, name, u16(Node_Type.Fence), .Mem, {ctrl, mem}, extra = &Atomic{
+		order = order,
+	})
+}
 @(tag = "api")
 add_un_op :: #force_inline proc(prc: ^Proc, name: string, type: Un_Op, dt: Node_Datatype, oprnd: Node_ID, lane: Lane_Type = {}) -> (_id: Node_ID) {
 	return add_raw(prc, name, u16(type), dt, {oprnd}, meta = {lane = lane,})
@@ -581,6 +633,7 @@ add_select :: #force_inline proc(prc: ^Proc, name: string, dt: Node_Datatype, on
 
 inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	when false {}
+	else when T == Atomic {return 8}
 	else when T == CInt {return 7}
 	else when T == Call {return 4}
 	else when T == Cfg {return 0}
@@ -591,6 +644,7 @@ inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	else when T == Tup {return 6}
 	else {#panic(`the passed type is not subclass of anything`)}
 }
+#assert(size_of(Atomic) % PRECISION == 0)
 #assert(size_of(CInt) % PRECISION == 0)
 #assert(size_of(Call) % PRECISION == 0)
 #assert(size_of(Cfg) % PRECISION == 0)

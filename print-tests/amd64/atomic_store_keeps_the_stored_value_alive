@@ -1,0 +1,155 @@
+=========== OPT LEVEL: none-quick ===========
+publish:
+    mov rax, rdi
+    xchg.q [rip + 0xf38], rax
+    imul rax, rdi, 3
+    mov rcx, rdi
+    xchg.w [rip + 0xf2e], cx
+    movzx.w ecx, [rip + 0xf26]
+    movzx ecx, cx
+    add rax, rcx
+    ret
+main:
+    push rbx
+    mov rdi, 0x1234
+    call publish
+    mov rbx, rax
+    mov rdi, rbx
+    call publish
+    add rax, rbx
+    add.q rax, [rip + 0xef3]
+    movabs rcx, 0xfffffff1
+    xor rdx, rdx
+    div rcx
+    mov rax, rdx
+    pop rbx
+    ret
+=========== OPT LEVEL: none ===========
+publish:
+    mov rax, rdi
+    xchg.q [rip + 0xf5b], rax
+    imul rax, rdi, 3
+    mov rcx, rdi
+    xchg.w [rip + 0xf51], cx
+    movzx.w ecx, [rip + 0xf49]
+    movzx ecx, cx
+    add rax, rcx
+    ret
+main:
+    push rbx
+    mov rdi, 0x1234
+    call publish
+    mov rbx, rax
+    mov rdi, rbx
+    call publish
+    add rax, rbx
+    add.q rax, [rip + 0xf16]
+    movabs rcx, 0xfffffff1
+    xor rdx, rdx
+    div rcx
+    mov rax, rdx
+    pop rbx
+    ret
+=========== OPT LEVEL: moderate-quick ===========
+publish:
+    mov rax, rdi
+    xchg.q [rip + 0xf38], rax
+    imul rax, rdi, 3
+    mov rcx, rdi
+    xchg.w [rip + 0xf2e], cx
+    movzx.w ecx, [rip + 0xf26]
+    movzx ecx, cx
+    add rax, rcx
+    ret
+main:
+    push rbx
+    mov rdi, 0x1234
+    call publish
+    mov rbx, rax
+    mov rdi, rbx
+    call publish
+    add rax, rbx
+    add.q rax, [rip + 0xef3]
+    movabs rcx, 0xfffffff1
+    xor rdx, rdx
+    div rcx
+    mov rax, rdx
+    pop rbx
+    ret
+=========== OPT LEVEL: moderate ===========
+publish:
+    mov rax, rdi
+    xchg.q [rip + 0xf5b], rax
+    imul rax, rdi, 3
+    mov rcx, rdi
+    xchg.w [rip + 0xf51], cx
+    movzx.w ecx, [rip + 0xf49]
+    movzx ecx, cx
+    add rax, rcx
+    ret
+main:
+    push rbx
+    mov rdi, 0x1234
+    call publish
+    mov rbx, rax
+    mov rdi, rbx
+    call publish
+    add rax, rbx
+    add.q rax, [rip + 0xf16]
+    movabs rcx, 0xfffffff1
+    xor rdx, rdx
+    div rcx
+    mov rax, rdx
+    pop rbx
+    ret
+=========== OPT LEVEL: all ===========
+publish:
+    mov rax, rdi
+    xchg.q [rip + 0xf5b], rax
+    imul rax, rdi, 3
+    mov rcx, rdi
+    xchg.w [rip + 0xf51], cx
+    movzx.w ecx, [rip + 0xf49]
+    movzx ecx, cx
+    add rax, rcx
+    ret
+main:
+    push rbx
+    mov rdi, 0x1234
+    call publish
+    mov rbx, rax
+    mov rdi, rbx
+    call publish
+    add rax, rbx
+    add.q rax, [rip + 0xf16]
+    movabs rcx, 0xfffffff1
+    xor rdx, rdx
+    div rcx
+    mov rax, rdx
+    pop rbx
+    ret
+=========== OPT LEVEL: aggresive ===========
+main:
+    mov rax, 0x1234
+    xchg.q [rip + 0xf57], rax
+    mov rax, 0x1234
+    xchg.w [rip + 0xf50], ax
+    movzx.w eax, [rip + 0xf48]
+    movzx edx, ax
+    mov rcx, rdx
+    add rcx, 0x369c
+    mov rax, rcx
+    xchg.q [rip + 0xf28], rax
+    mov rax, rcx
+    xchg.w [rip + 0xf25], ax
+    movzx.w eax, [rip + 0xf1d]
+    imul rcx, rcx, 3
+    movzx eax, ax
+    add rcx, rax
+    lea rax, [rdx + rcx + 0x369c]
+    add.q rax, [rip + 0xef8]
+    movabs rcx, 0xfffffff1
+    xor rdx, rdx
+    div rcx
+    mov rax, rdx
+    ret

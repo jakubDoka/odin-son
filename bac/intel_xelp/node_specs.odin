@@ -155,6 +155,11 @@ Node_Type :: enum u16 {
 	Set,
 	Store,
 	Load,
+	Atomic_Load,
+	Atomic_Store,
+	Atomic_Rmw,
+	Atomic_Cas,
+	Fence,
 	Neg,
 	Not,
 	Cast,
@@ -198,6 +203,7 @@ collect_meta :: proc(ctx: ^bac.Proc,
 
 inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	when false {}
+	else when T == bac.Atomic {return 8}
 	else when T == bac.CInt {return 7}
 	else when T == bac.Call {return 4}
 	else when T == bac.Cfg {return 0}
@@ -208,6 +214,7 @@ inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	else when T == bac.Tup {return 6}
 	else {#panic(`the passed type is not subclass of anything`)}
 }
+#assert(size_of(bac.Atomic) % bac.PRECISION == 0)
 #assert(size_of(bac.CInt) % bac.PRECISION == 0)
 #assert(size_of(bac.Call) % bac.PRECISION == 0)
 #assert(size_of(bac.Cfg) % bac.PRECISION == 0)

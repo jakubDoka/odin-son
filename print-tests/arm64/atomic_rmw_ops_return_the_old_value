@@ -1,0 +1,464 @@
+=========== OPT LEVEL: none-quick ===========
+main:
+    sub sp, sp, #16
+    add x0, sp, #0
+    movz x1, #255
+    str w1, [x0]
+    add x1, sp, #4
+    movz x2, #0
+    str w2, [x1]
+    ldr w2, [x1]
+    movz x3, #257
+    ldaddal w3, w3, [x0]
+    add w2, w2, w3
+    str w2, [x1]
+    movz x3, #16
+    neg w3, w3
+    ldadda w3, w3, [x0]
+    add w2, w2, w3
+    str w2, [x1]
+    movz x3, #61680
+    mvn w3, w3
+    ldclral w3, w3, [x0]
+    eor w2, w2, w3
+    str w2, [x1]
+    movz x3, #3
+    movk x3, #3840, lsl #16
+    ldsetl w3, w3, [x0]
+    add w2, w2, w3
+    str w2, [x1]
+    movz x3, #0
+    movk x3, #65535, lsl #16
+    ldeoral w3, w3, [x0]
+    eor w2, w2, w3
+    str w2, [x1]
+    ldr w3, [x0]
+    movz x4, #65280
+    movk x4, #255, lsl #16
+1:
+    and w5, w4, w3
+    mvn w5, w5
+    mov x6, x3
+    casal w6, w5, [x0]
+    cmp w6, w3
+    b.eq 2
+    mov x3, x6
+    b 1
+2:
+    add w2, w2, w6
+    str w2, [x1]
+    movz x3, #39903
+    movk x3, #4951, lsl #16
+    swp w3, w3, [x0]
+    eor w2, w2, w3
+    str w2, [x1]
+    ldar w0, [x0]
+    add w0, w2, w0
+    str w0, [x1]
+    adr x2, 0xf64
+    ldaddal w0, w2, [x2]
+    add w0, w0, w2
+    adr x2, 0xf64
+    str w0, [x1]
+    ldr w3, [x2]
+3:
+    and w4, w3, w0
+    mvn w4, w4
+    mov x5, x3
+    casal w5, w4, [x2]
+    cmp w5, w3
+    b.eq 4
+    mov x3, x5
+    b 3
+4:
+    eor w0, w0, w5
+    str w0, [x1]
+    adr x2, 0xf64
+    movz x3, #7
+    swpal w3, w2, [x2]
+    add w0, w0, w2
+    str w0, [x1]
+    movz x2, #65521
+    movk x2, #65535, lsl #16
+    adr x3, 0xf64
+    movz x4, #9
+    neg w4, w4
+    ldaddal w4, w3, [x3]
+    add w0, w0, w3
+    str w0, [x1]
+    adr x3, 0xf64
+    ldr w3, [x3]
+    eor w0, w3, w0
+    str w0, [x1]
+    udiv w1, w0, w2
+    msub w0, w1, w2, w0
+    mov w0, w0
+    add sp, sp, #16
+    ret
+=========== OPT LEVEL: none ===========
+main:
+    sub sp, sp, #16
+    add x1, sp, #0
+    movz x0, #255
+    str w0, [x1]
+    add x0, sp, #4
+    movz x2, #0
+    str w2, [x0]
+    ldr w3, [x0]
+    movz x2, #257
+    ldaddal w2, w2, [x1]
+    add w3, w3, w2
+    str w3, [x0]
+    movz x2, #16
+    neg w2, w2
+    ldadda w2, w2, [x1]
+    add w3, w3, w2
+    str w3, [x0]
+    movz x2, #61680
+    mvn w2, w2
+    ldclral w2, w2, [x1]
+    eor w3, w3, w2
+    str w3, [x0]
+    movz x2, #3
+    movk x2, #3840, lsl #16
+    ldsetl w2, w2, [x1]
+    add w3, w3, w2
+    str w3, [x0]
+    movz x2, #0
+    movk x2, #65535, lsl #16
+    ldeoral w2, w2, [x1]
+    eor w6, w3, w2
+    str w6, [x0]
+    ldr w2, [x1]
+    movz x5, #65280
+    movk x5, #255, lsl #16
+1:
+    and w3, w5, w2
+    mvn w4, w3
+    mov x3, x2
+    casal w3, w4, [x1]
+    cmp w3, w2
+    b.eq 2
+    mov x2, x3
+    b 1
+2:
+    add w3, w6, w3
+    str w3, [x0]
+    movz x2, #39903
+    movk x2, #4951, lsl #16
+    swp w2, w2, [x1]
+    eor w2, w3, w2
+    str w2, [x0]
+    ldar w1, [x1]
+    add w2, w2, w1
+    str w2, [x0]
+    adr x1, 0xf80
+    ldaddal w2, w1, [x1]
+    add w5, w2, w1
+    adr x4, 0xf80
+    str w5, [x0]
+    ldr w1, [x4]
+3:
+    and w2, w1, w5
+    mvn w3, w2
+    mov x2, x1
+    casal w2, w3, [x4]
+    cmp w2, w1
+    b.eq 4
+    mov x1, x2
+    b 3
+4:
+    eor w3, w5, w2
+    str w3, [x0]
+    adr x2, 0xf80
+    movz x1, #7
+    swpal w1, w1, [x2]
+    add w4, w3, w1
+    str w4, [x0]
+    movz x3, #65521
+    movk x3, #65535, lsl #16
+    adr x2, 0xf80
+    movz x1, #9
+    neg w1, w1
+    ldaddal w1, w1, [x2]
+    add w2, w4, w1
+    str w2, [x0]
+    adr x1, 0xf80
+    ldr w1, [x1]
+    eor w1, w1, w2
+    str w1, [x0]
+    udiv w0, w1, w3
+    msub w0, w0, w3, w1
+    mov w0, w0
+    add sp, sp, #16
+    ret
+=========== OPT LEVEL: moderate-quick ===========
+main:
+    sub sp, sp, #16
+    add x0, sp, #0
+    movz x1, #255
+    str w1, [x0]
+    add x1, sp, #4
+    movz x2, #0
+    str w2, [x1]
+    ldr w2, [x1]
+    movz x3, #257
+    ldaddal w3, w3, [x0]
+    add w2, w2, w3
+    str w2, [x1]
+    movz x3, #16
+    neg w3, w3
+    ldadda w3, w3, [x0]
+    add w2, w2, w3
+    str w2, [x1]
+    movz x3, #61680
+    mvn w3, w3
+    ldclral w3, w3, [x0]
+    eor w2, w2, w3
+    str w2, [x1]
+    movz x3, #3
+    movk x3, #3840, lsl #16
+    ldsetl w3, w3, [x0]
+    add w2, w2, w3
+    str w2, [x1]
+    movz x3, #0
+    movk x3, #65535, lsl #16
+    ldeoral w3, w3, [x0]
+    eor w2, w2, w3
+    str w2, [x1]
+    ldr w3, [x0]
+    movz x4, #65280
+    movk x4, #255, lsl #16
+1:
+    and w5, w4, w3
+    mvn w5, w5
+    mov x6, x3
+    casal w6, w5, [x0]
+    cmp w6, w3
+    b.eq 2
+    mov x3, x6
+    b 1
+2:
+    add w2, w2, w6
+    str w2, [x1]
+    movz x3, #39903
+    movk x3, #4951, lsl #16
+    swp w3, w3, [x0]
+    eor w2, w2, w3
+    str w2, [x1]
+    ldar w0, [x0]
+    add w0, w2, w0
+    str w0, [x1]
+    adr x2, 0xf64
+    ldaddal w0, w2, [x2]
+    add w0, w0, w2
+    adr x2, 0xf64
+    str w0, [x1]
+    ldr w3, [x2]
+3:
+    and w4, w3, w0
+    mvn w4, w4
+    mov x5, x3
+    casal w5, w4, [x2]
+    cmp w5, w3
+    b.eq 4
+    mov x3, x5
+    b 3
+4:
+    eor w0, w0, w5
+    str w0, [x1]
+    adr x2, 0xf64
+    movz x3, #7
+    swpal w3, w2, [x2]
+    add w0, w0, w2
+    str w0, [x1]
+    movz x2, #65521
+    movk x2, #65535, lsl #16
+    adr x3, 0xf64
+    movz x4, #9
+    neg w4, w4
+    ldaddal w4, w3, [x3]
+    add w0, w0, w3
+    str w0, [x1]
+    adr x3, 0xf64
+    ldr w3, [x3]
+    eor w0, w3, w0
+    str w0, [x1]
+    udiv w1, w0, w2
+    msub w0, w1, w2, w0
+    mov w0, w0
+    add sp, sp, #16
+    ret
+=========== OPT LEVEL: moderate ===========
+main:
+    sub sp, sp, #16
+    add x1, sp, #0
+    movz x0, #255
+    str w0, [x1]
+    add x0, sp, #4
+    movz x2, #0
+    str w2, [x0]
+    ldr w3, [x0]
+    movz x2, #257
+    ldaddal w2, w2, [x1]
+    add w3, w3, w2
+    str w3, [x0]
+    movz x2, #16
+    neg w2, w2
+    ldadda w2, w2, [x1]
+    add w3, w3, w2
+    str w3, [x0]
+    movz x2, #61680
+    mvn w2, w2
+    ldclral w2, w2, [x1]
+    eor w3, w3, w2
+    str w3, [x0]
+    movz x2, #3
+    movk x2, #3840, lsl #16
+    ldsetl w2, w2, [x1]
+    add w3, w3, w2
+    str w3, [x0]
+    movz x2, #0
+    movk x2, #65535, lsl #16
+    ldeoral w2, w2, [x1]
+    eor w6, w3, w2
+    str w6, [x0]
+    ldr w2, [x1]
+    movz x5, #65280
+    movk x5, #255, lsl #16
+1:
+    and w3, w5, w2
+    mvn w4, w3
+    mov x3, x2
+    casal w3, w4, [x1]
+    cmp w3, w2
+    b.eq 2
+    mov x2, x3
+    b 1
+2:
+    add w3, w6, w3
+    str w3, [x0]
+    movz x2, #39903
+    movk x2, #4951, lsl #16
+    swp w2, w2, [x1]
+    eor w2, w3, w2
+    str w2, [x0]
+    ldar w1, [x1]
+    add w2, w2, w1
+    str w2, [x0]
+    adr x1, 0xf80
+    ldaddal w2, w1, [x1]
+    add w5, w2, w1
+    adr x4, 0xf80
+    str w5, [x0]
+    ldr w1, [x4]
+3:
+    and w2, w1, w5
+    mvn w3, w2
+    mov x2, x1
+    casal w2, w3, [x4]
+    cmp w2, w1
+    b.eq 4
+    mov x1, x2
+    b 3
+4:
+    eor w3, w5, w2
+    str w3, [x0]
+    adr x2, 0xf80
+    movz x1, #7
+    swpal w1, w1, [x2]
+    add w4, w3, w1
+    str w4, [x0]
+    movz x3, #65521
+    movk x3, #65535, lsl #16
+    adr x2, 0xf80
+    movz x1, #9
+    neg w1, w1
+    ldaddal w1, w1, [x2]
+    add w2, w4, w1
+    str w2, [x0]
+    adr x1, 0xf80
+    ldr w1, [x1]
+    eor w1, w1, w2
+    str w1, [x0]
+    udiv w0, w1, w3
+    msub w0, w0, w3, w1
+    mov w0, w0
+    add sp, sp, #16
+    ret
+=========== OPT LEVEL: all ===========
+main:
+    sub sp, sp, #16
+    add x9, sp, #0
+    movz x0, #255
+    str w0, [x9]
+    movz x0, #257
+    ldaddal w0, w8, [x9]
+    movz x0, #16
+    neg w0, w0
+    ldadda w0, w7, [x9]
+    movz x0, #61680
+    mvn w0, w0
+    ldclral w0, w6, [x9]
+    movz x0, #3
+    movk x0, #3840, lsl #16
+    ldsetl w0, w5, [x9]
+    movz x0, #0
+    movk x0, #65535, lsl #16
+    ldeoral w0, w4, [x9]
+    ldr w0, [x9]
+    movz x2, #65280
+    movk x2, #255, lsl #16
+1:
+    and w1, w2, w0
+    mvn w1, w1
+    mov x3, x0
+    casal w3, w1, [x9]
+    cmp w3, w0
+    mov x0, x3
+    b.ne 1
+    movz x0, #39903
+    movk x0, #4951, lsl #16
+    swp w0, w2, [x9]
+    ldar w1, [x9]
+    add w0, w8, w7
+    eor w0, w0, w6
+    add w0, w0, w5
+    eor w0, w0, w4
+    add w0, w0, w3
+    eor w0, w0, w2
+    add w1, w0, w1
+    adr x0, 0xf80
+    ldaddal w1, w0, [x0]
+    add w5, w1, w0
+    adr x2, 0xf80
+    ldr w0, [x2]
+2:
+    and w1, w0, w5
+    mvn w1, w1
+    mov x4, x0
+    casal w4, w1, [x2]
+    cmp w4, w0
+    mov x0, x4
+    b.ne 2
+    adr x1, 0xf80
+    movz x0, #7
+    swpal w0, w3, [x1]
+    adr x1, 0xf80
+    movz x0, #9
+    neg w0, w0
+    ldaddal w0, w1, [x1]
+    movz x2, #65521
+    movk x2, #65535, lsl #16
+    eor w0, w5, w4
+    add w0, w0, w3
+    add w1, w0, w1
+    adr x0, 0xf80
+    ldr w0, [x0]
+    eor w1, w1, w0
+    udiv w0, w1, w2
+    msub w0, w0, w2, w1
+    mov w0, w0
+    add sp, sp, #16
+    ret
+=========== OPT LEVEL: aggresive ===========

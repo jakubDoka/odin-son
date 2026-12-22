@@ -1541,6 +1541,24 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 		if !d.is_mutable do break
 
 		if len(d.values) == 1 && len(d.names) > 1 {
+			call := d.values[0].derived.(^ast.Call_Expr)
+			if get_node_type(call.expr) == .Intrinsic {
+				want_ok := typecheck.src_of(ctx.file^, d.names[1]) != "_"
+				values: [2]Node_ID
+				values[0], values[1] = emit_atomic(ctx, call, want_ok)
+				types := [2]Type{get_node_type(call), .Bool}
+
+				for name_node, i in d.names {
+					name := typecheck.src_of(ctx.file^, name_node)
+					if name == "_" do continue
+					flags := typecheck.get_node_vflags(name_node)
+					get_node(ctx, values[i]).name = name
+					idx := push_scope_value(ctx, name_node, values[i], types[i])
+					add_var(ctx, {name, idx, types[i], name_node, flags})
+				}
+				break
+			}
+
 			prc_id, ok := call_proc_of(ctx, d.values[0])
 			assert(ok)
 			assert(len(ctx.procs[prc_id].rets) == len(d.names))
@@ -2610,6 +2628,9 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 				)
 				res = bac.add_bin_op(ctx, "fpm", .Or, dt, high, low)
 				break match
+			case .atomic_thread_fence ..= .atomic_compare_exchange_weak_explicit:
+				res, _ = emit_atomic(ctx, d)
+				break match
 			}
 		case base_ty == .Module:
 			panic("calling a module?")
@@ -2790,6 +2811,97 @@ emit_conversion :: proc(
 		op = .U_Conv
 	}
 	return bac.add_un_op(ctx, "cnv", op, dest_dt, arg)
+}
+
+// the ok of a compare exchange is only built on request, an unused node would
+// be left dangling in the graph
+emit_atomic :: proc(
+	ctx: ^Gen_Ctx,
+	call: ^ast.Call_Expr,
+	want_ok := false,
+) -> (
+	res: Node_ID,
+	ok: Node_ID,
+) {
+	intr := typecheck.get_node_meta(call.expr).lit.intrinsic
+	info := typecheck.ATOMIC_INTRINSICS[intr]
+
+	operands: [3]Node_ID
+	for &operand, i in operands[:info.operands] {
+		operand = emit_rvalue(ctx, {}, call.args[i])
+		bac.pin(ctx, operand)
+	}
+	defer for operand in operands[:info.operands] {
+		bac.unpin(ctx, operand)
+	}
+
+	orders := [2]bac.Memory_Order {
+		.Sequentially_Consistent,
+		.Sequentially_Consistent,
+	}
+	for &order, i in orders[:info.orders] {
+		meta := typecheck.get_node_meta(call.args[info.operands + i])
+		order = bac.Memory_Order(meta.int)
+	}
+
+	ctrl, mem := ctx_ctrl(ctx), ctx_mem(ctx)
+	ptr := operands[0]
+	dt := type_to_dt(get_node_type(call))
+
+	switch info.kind {
+	case .Fence:
+		if intr == .atomic_signal_fence do orders[0] = .Relaxed
+		mem = bac.add_fence(ctx, "fence", ctrl, mem, orders[0])
+	case .Load:
+		res, mem = ssa.make_atomic_load(
+			ctx,
+			"aload",
+			dt,
+			ctrl,
+			mem,
+			ptr,
+			orders[0],
+		)
+	case .Store:
+		mem = bac.add_atomic_store(
+			ctx,
+			"astore",
+			ctrl,
+			mem,
+			ptr,
+			operands[1],
+			orders[0],
+		)
+	case .Rmw:
+		res, mem = ssa.make_atomic_rmw(
+			ctx,
+			"armw",
+			info.op,
+			ctrl,
+			mem,
+			ptr,
+			operands[1],
+			orders[0],
+		)
+	case .Cas:
+		res, mem = ssa.make_atomic_cas(
+			ctx,
+			"acas",
+			ctrl,
+			mem,
+			ptr,
+			operands[1],
+			operands[2],
+			orders[0],
+			orders[1],
+		)
+		if want_ok {
+			ok = bac.add_bin_op(ctx, "acasok", .Eq, .I8, res, operands[1])
+		}
+	}
+
+	ctx_set_mem(ctx, mem)
+	return
 }
 
 call_proc_of :: proc(

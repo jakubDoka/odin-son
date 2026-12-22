@@ -1414,6 +1414,9 @@ regalloc_round :: proc(
 				is_internal := true
 				for out in bac.get_outputs(prc, m) {
 					if get_lrg(ctx, out.id) == &lrg do continue
+					// NOTE: the Mem projection of an atomic only orders the memory, it
+					// does not read the register, so none of the splits redirect it
+					if get_node(prc, out.id).itype == .Mem do continue
 					if get_node(prc, out.id).itype == .Split {
 						block, placement := get_node_block_and_idx(ctx, m)
 						if block.instrs[placement + 1] == out.id {
@@ -1438,6 +1441,7 @@ regalloc_round :: proc(
 
 				for out in outs {
 					out_node := get_node(prc, out.id)
+					if out_node.itype == .Mem do continue
 
 					split := id
 					if !is_split_point(ctx, out_node) {
@@ -1475,6 +1479,7 @@ regalloc_round :: proc(
 				redirect := m
 				for out in slice.clone(mnode.outs) {
 					onode := expand_node(prc, out.id)
+					if onode.itype == .Mem do continue
 
 					// NOTE: uses before the first kill in the def's block are not reached by it
 					if has_kill && before_kill(ctx, m, out.id, kill) do continue
@@ -1510,7 +1515,8 @@ regalloc_round :: proc(
 					}
 				}
 
-				for out in bac.get_outputs(prc, m) {
+				for out in slice.clone(bac.get_outputs(prc, m)) {
+					if get_node(prc, out.id).itype == .Mem do continue
 					if split == m {
 						split = split_after(ctx, "rcd", m)
 						inserted_splits += int(split != m)
@@ -1552,6 +1558,7 @@ regalloc_round :: proc(
 
 				for out in slice.clone(mnode.outs) {
 					onode := expand_node(prc, out.id)
+					if onode.itype == .Mem do continue
 					onode.must_spill = true
 					if !can_spill(ctx, &lrg) {
 						if redirect == m {

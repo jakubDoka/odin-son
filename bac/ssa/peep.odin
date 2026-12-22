@@ -1,6 +1,7 @@
 package bac_ssa
 
 import bac ".."
+import "../../utils/arna"
 import "../../utils/fmt"
 import "base:intrinsics"
 import "core:math"
@@ -1716,6 +1717,151 @@ peep :: proc(
 		if node.inps[2] == node.inps[3] {
 			return node.inps[1]
 		}
+	case .Atomic_Rmw:
+		if !is_complete do break
+
+		atomic := bac.get_extra(ctx, node, bac.Atomic)^
+
+		discarded := true
+		for out in node.outs {
+			discarded &&= get_node(ctx, out.id).itype == .Mem
+		}
+
+		native := discarded ? ctx.native_rmw_void : ctx.native_rmw
+		if atomic.op in native do break
+
+		// NOTE: the worklist lives in the current scratch and grows as we edit
+		context.allocator, _ = arna.scrath(ctx.temps, context.allocator)
+
+		ctrl, mem, addr, value :=
+			node.inps[0], node.inps[1], node.inps[2], node.inps[3]
+		assert(ctrl != 0)
+		fmt.assertf(node.dt in bac.INT_DTS, "%v", node)
+
+		successors: [dynamic]bac.Node_Output
+		for out in bac.get_outputs(ctx, ctrl) {
+			// NOTE: the debug scope is pinned to the control, it would pull the
+			// values it holds in front of the loop
+			if bac.is_cfg(ctx, out.id) || get_node(ctx, out.id).itype == .Dbg_Scope {
+				append(&successors, out)
+			}
+		}
+
+		initial := bac.add_load(ctx, "rmwi", node.dt, ctrl, mem, addr)
+		loop := bac.add_loop(ctx, "rmwl", ctrl)
+		expected := add_lazy_phi(ctx, "rmwe", node.dt, loop, initial)
+		lmem := add_lazy_phi(ctx, "rmwm", .Mem, loop, mem)
+
+		@(static, rodata)
+		RMW_OPS := #partial [bac.Atomic_Op]bac.Bin_Op {
+			.Add  = .Add,
+			.Sub  = .Sub,
+			.And  = .And,
+			.Nand = .And,
+			.Or   = .Or,
+			.Xor  = .Xor,
+		}
+
+		desired := value
+		if atomic.op != .Exchange {
+			desired = bac.add_bin_op(
+				ctx,
+				"rmwo",
+				RMW_OPS[atomic.op],
+				node.dt,
+				expected,
+				value,
+			)
+		}
+		if atomic.op == .Nand {
+			desired = bac.add_un_op(ctx, "rmwn", .Not, node.dt, desired)
+		}
+
+		@(static, rodata)
+		FAILURE_ORDER := [bac.Memory_Order]bac.Memory_Order {
+			.Relaxed                 = .Relaxed,
+			.Consume                 = .Consume,
+			.Acquire                 = .Acquire,
+			.Release                 = .Relaxed,
+			.Acquire_Release         = .Acquire,
+			.Sequentially_Consistent = .Sequentially_Consistent,
+		}
+
+		cas := bac.add_atomic_cas(
+			ctx,
+			"rmwc",
+			node.dt,
+			loop,
+			lmem,
+			addr,
+			expected,
+			desired,
+			atomic.order,
+			FAILURE_ORDER[atomic.order],
+		)
+		cmem := bac.add_mem(ctx, "rmwcm", cas)
+		swapped := bac.add_bin_op(ctx, "rmwok", .Eq, .I8, cas, expected)
+		branch := bac.add_if(ctx, "rmwif", loop, swapped)
+		exit := bac.add_then(ctx, "rmwx", branch)
+		bac.connect(ctx, loop, bac.add_else(ctx, "rmwb", branch))
+
+		phis := [2][2]Node_ID{{expected, cas}, {lmem, cmem}}
+		for p in phis {
+			bac.connect(ctx, p[0], p[1])
+			get_node(ctx, p[0]).itype = .Phi
+			interned := bac.intern(ctx, p[0])
+			assert(interned == p[0])
+		}
+
+		for s in successors {
+			bac.set_input(ctx, s.id, s.idx, exit)
+		}
+		bac.invalidate_idepth(ctx)
+
+		for out in slice.clone(node.outs) {
+			if get_node(ctx, out.id).itype == .Mem {
+				bac.peep_subsume(ctx, cmem, out.id)
+			}
+		}
+
+		// NOTE: memory ops that followed the rmw under the same control would be
+		// scheduled ahead of the loop, and a later expansion of one of them would
+		// place its loop before this one
+		visited: map[Node_ID]struct{}
+		stack: [dynamic]Node_ID
+		append(&stack, cmem)
+		for cursor in pop_safe(&stack) {
+			cursor_is_mem := get_node(ctx, cursor).dt == .Mem
+			for out in bac.get_outputs(ctx, cursor) {
+				onode := expand_node(ctx, out.id)
+				if out.id in visited do continue
+				if !cursor_is_mem && onode.itype != .Mem do continue
+
+				#partial switch onode.itype {
+				case .Mem, .Split_Mem, .Merge_Mem:
+				case .Phi:
+					continue
+				case:
+					if out.idx != 1 || bac.is_cfg(ctx, out.id) do continue
+					if onode.inps[0] == ctrl {
+						bac.set_input(ctx, out.id, 0, exit)
+					} else if onode.inps[0] != 0 {
+						continue
+					}
+					if !onode.is_store do continue
+				}
+
+				visited[out.id] = {}
+				append(&stack, out.id)
+			}
+		}
+
+		bac.worklist_add(ctx, ctx.worklist, initial)
+		bac.worklist_add(ctx, ctx.worklist, desired)
+		bac.worklist_add(ctx, ctx.worklist, cas)
+		bac.worklist_add(ctx, ctx.worklist, swapped)
+
+		return cas
 	}
 
 	return nil

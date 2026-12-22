@@ -99,6 +99,10 @@ Opt_Config :: struct {
 	smallest_type:   Node_Datatype,
 	min_popcnt_type: Node_Datatype,
 	min_ctz_type:    Node_Datatype,
+	// NOTE: the rest of the Atomic_Rmw ops are expanded to an Atomic_Cas loop
+	native_rmw:      bit_set[Atomic_Op],
+	// NOTE: superset of native_rmw, used when the old value is not used
+	native_rmw_void: bit_set[Atomic_Op],
 	flags:           bit_set[Opt_Config_Flags;int],
 }
 

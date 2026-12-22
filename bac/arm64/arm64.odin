@@ -58,6 +58,8 @@ OPT_HINTS := bac.Opt_Config {
 	select_types    = {.I8, .I16, .I32, .I64, .F32, .F64},
 	smallest_type   = .I32,
 	min_popcnt_type = .I64,
+	native_rmw      = {.Exchange, .Add, .Sub, .And, .Or, .Xor},
+	native_rmw_void = {.Exchange, .Add, .Sub, .And, .Or, .Xor},
 }
 
 @(tag = "api", rodata, export, link_name = "bac_arm64_CC_TABLE")
@@ -145,6 +147,7 @@ when SPEC_NOT_PRESENT {
 		Asrv,
 		Lsrv,
 		Bic,
+		Ldclr,
 	}
 }
 
@@ -322,6 +325,19 @@ peep :: proc(
 		)
 		bac.worklist_add(ctx, ctx.worklist, dv)
 		return add_msub(ctx, "rmms", node.dt, dv, node.inps[1], node.inps[0])
+	case .Atomic_Rmw:
+		atomic := bac.get_extra(ctx, node, bac.Atomic)^
+		fmt.assertf(atomic.op != .Nand, "ssa peeps should have expanded: %v", node)
+		if atomic.op != .Sub && atomic.op != .And do break
+
+		// NOTE: lse has no atomic sub, and the atomic and clears the set bits
+		inv, lowered := bac.Un_Op.Not, Node_Type.Ldclr
+		if atomic.op == .Sub do inv, lowered, atomic.op = .Neg, .Atomic_Rmw, .Add
+
+		inps := [4]Node_ID{node.inps[0], node.inps[1], node.inps[2], node.inps[3]}
+		inps[3] = bac.add_un_op(ctx, "rmwinv", inv, node.dt, inps[3])
+		bac.worklist_add(ctx, ctx.worklist, inps[3])
+		return bac.add_raw(ctx, "rmw", u16(lowered), node.dt, inps[:], &atomic)
 	}
 
 	return nil
@@ -390,8 +406,20 @@ meta_of :: #force_inline proc(
 		fallthrough
 	case .Nil ..= .Dbg_Scope, .Simd_Extract_Lsbs, .Simd_Extract_Msbs, .Popcnt:
 		fmt.panicf("should not reach this: %v", node)
-	case .Poison ..= .Global, .Jump, .Always, .Trap:
+	case .Poison ..= .Global, .Jump, .Always, .Trap, .Fence:
 		return {out = IOUT}
+	case .Atomic_Store:
+		return {out = IOUT, input_start = 2, masks = GPA_MASKS[:2]}
+	case .Atomic_Rmw, .Ldclr:
+		if rmw_result_ignored(prc, node) do out = IOUT
+		return {out = out, input_start = 2, masks = GPA_MASKS[:2]}
+	case .Atomic_Cas:
+		return {
+			out = out,
+			input_start = 2,
+			masks = GPA_MASKS[:3],
+			in_place_slot = 2,
+		}
 	case .Simd_Reduce_Add_Bisect, .Addv128, .Umov, .Cnt:
 		return {out = out, masks = VEC_MASKS[:1]}
 	case .Splat:
@@ -450,9 +478,34 @@ meta_of :: #force_inline proc(
 			input_start = 2,
 			masks = dup({GPA_MASK_IDX, masks[vkind][0]}),
 		}
-	case .Load:
+	case .Load, .Atomic_Load:
 		return {out = out, input_start = 2, masks = GPA_MASKS[:1]}
 	}
+}
+
+ACQUIRE_ORDERS :: bit_set[bac.Memory_Order] {
+	.Consume,
+	.Acquire,
+	.Acquire_Release,
+	.Sequentially_Consistent,
+}
+
+RELEASE_ORDERS :: bit_set[bac.Memory_Order] {
+	.Release,
+	.Acquire_Release,
+	.Sequentially_Consistent,
+}
+
+// NOTE: the lse ops writing to the zero register lose the acquire semantics
+rmw_result_ignored :: proc(
+	prc: ^bac.Proc,
+	node: $N/bac.Expanded_Node,
+) -> bool {
+	if bac.get_extra(prc, node, bac.Atomic).order in ACQUIRE_ORDERS do return false
+	for out in node.outs {
+		if get_node(prc, out.id).itype != .Mem do return false
+	}
+	return true
 }
 
 Ctx :: struct {
@@ -971,6 +1024,104 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: bac.Node_ID, is_consecutive: bool) {
 			ctx.code,
 			imm12_instr(op, reg_of(ctx, instr), reg_of(ctx, node.inps[2]), 0),
 		)
+	case .Atomic_Load:
+		fmt.assertf(node.dt in bac.INT_DTS, "%v", node)
+		rt := reg_of(ctx, instr)
+		rn := reg_of(ctx, node.inps[2])
+
+		if bac.get_extra(ctx, node, bac.Atomic).order == .Relaxed {
+			// ldr{b,h,} $rt(w/x), [$rn]
+			emit_op(ctx.code, imm12_instr(0b0011100101 | sz_pow << 8, rt, rn, 0))
+		} else {
+			// ldar{b,h,} $rt(w/x), [$rn]
+			emit_op(
+				ctx.code,
+				0x08DFFC00 | sz_pow << 30 | u32(rn.index) << 5 | u32(rt.index),
+			)
+		}
+	case .Atomic_Store:
+		vl := get_node(ctx, node.inps[3])
+		fmt.assertf(vl.dt in bac.INT_DTS, "%v", node)
+		sz_pow = intrinsics.count_trailing_zeros(u32(bac.DT_SIZE[vl.dt]))
+		rt := reg_of(ctx, node.inps[3])
+		rn := reg_of(ctx, node.inps[2])
+
+		if bac.get_extra(ctx, node, bac.Atomic).order == .Relaxed {
+			// str{b,h,} $rt(w/x), [$rn]
+			emit_op(ctx.code, imm12_instr(0b0011100100 | sz_pow << 8, rt, rn, 0))
+		} else {
+			// stlr{b,h,} $rt(w/x), [$rn]
+			emit_op(
+				ctx.code,
+				0x089FFC00 | sz_pow << 30 | u32(rn.index) << 5 | u32(rt.index),
+			)
+		}
+	case .Atomic_Rmw, .Ldclr:
+		@(static, rodata)
+		LSE_OPS := #partial [bac.Atomic_Op]u32 {
+			.Exchange = 0x38208000, // swp
+			.Add      = 0x38200000, // ldadd
+			.And      = 0x38201000, // ldclr
+			.Xor      = 0x38202000, // ldeor
+			.Or       = 0x38203000, // ldset
+		}
+
+		atomic := bac.get_extra(ctx, node, bac.Atomic)
+		fmt.assertf(node.dt in bac.INT_DTS, "%v", node)
+		fmt.assertf((kind == .Ldclr) == (atomic.op == .And), "%v", node)
+		fmt.assertf(LSE_OPS[atomic.op] != 0, "%v", node)
+
+		rt := XZR
+		if !rmw_result_ignored(ctx.prc, node) do rt = reg_of(ctx, instr)
+		rs := reg_of(ctx, node.inps[3])
+		rn := reg_of(ctx, node.inps[2])
+		acquire := atomic.order in ACQUIRE_ORDERS
+		release := atomic.order in RELEASE_ORDERS
+
+		// $op{a}{l}{b,h,} $rs(w/x), $rt(w/x), [$rn]
+		emit_op(
+			ctx.code,
+			LSE_OPS[atomic.op] |
+			sz_pow << 30 |
+			u32(acquire) << 23 |
+			u32(release) << 22 |
+			u32(rs.index) << 16 |
+			u32(rn.index) << 5 |
+			u32(rt.index),
+		)
+	case .Atomic_Cas:
+		atomic := bac.get_extra(ctx, node, bac.Atomic)
+		fmt.assertf(node.dt in bac.INT_DTS, "%v", node)
+
+		rs := reg_of(ctx, instr)
+		fmt.assertf(rs == reg_of(ctx, node.inps[3]), "%v", node)
+		rt := reg_of(ctx, node.inps[4])
+		rn := reg_of(ctx, node.inps[2])
+		acquire :=
+			atomic.order in ACQUIRE_ORDERS || atomic.failure in ACQUIRE_ORDERS
+		release := atomic.order in RELEASE_ORDERS
+
+		// cas{a}{l}{b,h,} $rs(w/x), $rt(w/x), [$rn]
+		emit_op(
+			ctx.code,
+			0x08A07C00 |
+			sz_pow << 30 |
+			u32(acquire) << 22 |
+			u32(rs.index) << 16 |
+			u32(release) << 15 |
+			u32(rn.index) << 5 |
+			u32(rt.index),
+		)
+	case .Fence:
+		#partial switch bac.get_extra(ctx, node, bac.Atomic).order {
+		case .Relaxed:
+		case .Consume, .Acquire:
+			// dmb ishld
+			emit_op(ctx.code, 0xD50339BF)
+		case:
+			// dmb ish
+			emit_op(ctx.code, 0xD5033BBF)
+		}
 	case .Split:
 		rd := reg_of(ctx, instr)
 		rm := reg_of(ctx, node.inps[0])

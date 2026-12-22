@@ -614,7 +614,8 @@ run_test :: proc(
 			{context.allocator = context.temp_allocator
 				disasm_wasm(dsb, module)}
 
-			if no_run {
+			// NOTE: wabt traps on atomic.fence as not implemented
+			if no_run || strings.contains(source, "atomic_thread_fence") {
 			} else {
 				vl, status := wabt.run_module(module, "main")
 				if status != 0 {
@@ -846,6 +847,7 @@ disasm :: proc(sb: ^strings.Builder, ctx: odinc.Gen_Ctx, ds: $DS) {
 	opts := x86.DEFAULT_PRINT_OPTIONS
 	opts.label_prefix = ""
 
+	start := len(sb.buf)
 	ds.sbprint(
 		sb,
 		decoded_instrs[:],
@@ -854,6 +856,32 @@ disasm :: proc(sb: ^strings.Builder, ctx: odinc.Gen_Ctx, ds: $DS) {
 		options = &opts,
 		label_names = &labels,
 	)
+
+	// NOTE: the printer drops the lock prefix, the atomics need it to be seen
+	when DS.Instruction == x86.Instruction {
+		locked := false
+		for instr in decoded_instrs do locked ||= instr.flags.lock
+		if !locked do return
+
+		text := strings.clone(string(sb.buf[start:]), context.temp_allocator)
+		resize(&sb.buf, start)
+
+		idx := 0
+		for line in strings.split_lines_iterator(&text) {
+			INDENT :: "    "
+			if strings.has_prefix(line, INDENT) {
+				if decoded_instrs[idx].flags.lock {
+					fmt.sbprintf(sb, "%vlock %v\n", INDENT, line[len(INDENT):])
+				} else {
+					fmt.sbprintln(sb, line)
+				}
+				idx += 1
+			} else {
+				fmt.sbprintln(sb, line)
+			}
+		}
+		assert(idx == len(decoded_instrs))
+	}
 }
 
 highlight_disasm :: proc(disasm: string) -> string {

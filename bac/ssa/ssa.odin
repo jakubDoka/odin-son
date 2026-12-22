@@ -223,6 +223,83 @@ add_store :: proc(
 	return bac.add_store(prc, name, ctrl, mem, addr, value)
 }
 
+// NOTE: unlike add_load/add_store the atomics keep the control even for always
+// valid pointers, the rmw expansion needs a place in the cfg to put the loop to,
+// bac.add_atomic_store and bac.add_fence produce the memory directly
+
+@(tag = "api")
+make_atomic_load :: proc(
+	prc: ^Proc,
+	name: string,
+	dt: bac.Node_Datatype,
+	ctrl: Node_ID,
+	mem: Node_ID,
+	addr: Node_ID,
+	order: bac.Memory_Order,
+) -> (
+	value: Node_ID,
+	omem: Node_ID,
+) {
+	value = bac.add_atomic_load(prc, name, dt, ctrl, mem, addr, order)
+	omem = bac.add_mem(prc, name, value)
+	return
+}
+
+/// Returns the value at `addr` before the operation.
+@(tag = "api")
+make_atomic_rmw :: proc(
+	prc: ^Proc,
+	name: string,
+	op: bac.Atomic_Op,
+	ctrl: Node_ID,
+	mem: Node_ID,
+	addr: Node_ID,
+	value: Node_ID,
+	order: bac.Memory_Order,
+) -> (
+	old: Node_ID,
+	omem: Node_ID,
+) {
+	dt := get_node(prc, value).dt
+	old = bac.add_atomic_rmw(prc, name, dt, ctrl, mem, addr, value, op, order)
+	omem = bac.add_mem(prc, name, old)
+	return
+}
+
+/// Returns the value at `addr` before the operation, the swap happened if it
+/// equals `expected`.
+@(tag = "api")
+make_atomic_cas :: proc(
+	prc: ^Proc,
+	name: string,
+	ctrl: Node_ID,
+	mem: Node_ID,
+	addr: Node_ID,
+	expected: Node_ID,
+	desired: Node_ID,
+	order: bac.Memory_Order,
+	failure: bac.Memory_Order,
+) -> (
+	old: Node_ID,
+	omem: Node_ID,
+) {
+	dt := get_node(prc, desired).dt
+	old = bac.add_atomic_cas(
+		prc,
+		name,
+		dt,
+		ctrl,
+		mem,
+		addr,
+		expected,
+		desired,
+		order,
+		failure,
+	)
+	omem = bac.add_mem(prc, name, old)
+	return
+}
+
 ssa_extra_node :: #force_inline proc(
 	prc: ^bac.Proc,
 	node: ^bac.Node,

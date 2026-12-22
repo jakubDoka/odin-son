@@ -184,6 +184,12 @@ when SPEC_NOT_PRESENT {
 		Set,
 		Store,
 		Load,
+		// atomic ops
+		Atomic_Load,
+		Atomic_Store,
+		Atomic_Rmw,
+		Atomic_Cas,
+		Fence,
 		// unary Ops
 		Neg,
 		Not,
@@ -234,6 +240,31 @@ when SPEC_NOT_PRESENT {
 		dt: Node_Datatype,
 		on_true, on_false, condition: Node_ID,
 	) -> Node_ID {return 0}
+}
+
+Memory_Order :: enum u8 {
+	Relaxed,
+	Consume,
+	Acquire,
+	Release,
+	Acquire_Release,
+	Sequentially_Consistent,
+}
+
+Atomic_Op :: enum u8 {
+	Exchange,
+	Add,
+	Sub,
+	And,
+	Nand,
+	Or,
+	Xor,
+}
+
+Atomic :: struct #align (4) {
+	order:   Memory_Order,
+	failure: Memory_Order,
+	op:      Atomic_Op,
 }
 
 Dbg_Sym :: struct {

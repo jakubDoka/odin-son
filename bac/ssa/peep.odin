@@ -560,6 +560,10 @@ peep :: proc(
 				// the slot outside of the copied window would clobber whatever lives
 				// past the (possibly smaller) destination
 				copy_size := bac.get_extra(ctx, fnode.inps[4], CInt)
+				if copy_size == nil {
+					// NOTE: the size can still fold into a constant
+					bac.peep_ctx_add_trigger(ctx, fnode.inps[4], id)
+				}
 				if forward_offset != 0 || copy_size == nil || too_many_writes do break forward
 				window := int(copy_size.value)
 				for w in writes {
@@ -570,7 +574,11 @@ peep :: proc(
 				subs := get_node(ctx, bse)
 
 				VALID :: bit_set[bac.Node_Type]{.Local_Addr, .Param, .Global_Addr}
-				if subs.itype not_in VALID {break forward}
+				if subs.itype not_in VALID {
+					// NOTE: the base can still resolve, e.g. once an offset becomes constant
+					bac.peep_ctx_add_trigger(ctx, bse, id)
+					break forward
+				}
 
 				cursor := fnode.inps[1]
 				later := forward_candidate
@@ -1283,7 +1291,11 @@ peep :: proc(
 				val := get_node(ctx, cnode.inps[3])
 				if val.dt in bac.FLOAT_DTS do break
 				val_const := bac.get_extra(ctx, val, CInt)
-				if val_const == nil do break
+				if val_const == nil {
+					// NOTE: the value can still fold into a constant
+					if cursor != id do bac.peep_ctx_add_trigger(ctx, cursor, id)
+					break
+				}
 				base, offset := bac.base_and_offset(ctx, cnode.inps[2])
 				if base != common_base do break
 				if prev_offset - offset != bac.DT_SIZE[val.dt] do break
@@ -1579,8 +1591,10 @@ peep :: proc(
 					gap := offset - rev_offset
 					current_align := min(align, align_of(rev_offset))
 					assert(current_align != 0)
+					// NOTE: the gap ends at the next slot, which need not be aligned
+					fit := 1 << uint(63 - intrinsics.count_leading_zeros(gap))
 					fill := Slot {
-						size   = min(current_align, gap),
+						size   = min(current_align, fit),
 						offset = rev_offset,
 					}
 					assert(math.is_power_of_two(fill.size))

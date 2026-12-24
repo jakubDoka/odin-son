@@ -1065,6 +1065,7 @@ ordered_remove :: proc(ctx: ^bac.Proc, node: ^bac.Expanded_Node, i: int) {
 	nid := bac.intern(ctx, par)
 	if nid != par do bac.subsume(ctx, nid, par)
 	bac.remove_output(ctx, inp, {idx = i, id = par})
+	bac.worklist_add(ctx, ctx.worklist, inp)
 }
 
 @(tag = "api")

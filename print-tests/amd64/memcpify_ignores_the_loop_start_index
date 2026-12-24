@@ -246,22 +246,27 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 cpy:
-    sub rsp, 8
     cmp rdx, 2
-    jle 1
-    add rdi, 2
-    add rsi, 2
-    sub rdx, 2
-    call -0xc6
+    jle 2
+    mov r8, 2
 1:
-    add rsp, 8
+    mov rax, rsi
+    add rax, r8
+    movzx.b ecx, [rax]
+    mov rax, rdi
+    add rax, r8
+    mov.b [rax], cl
+    add r8, 1
+    cmp r8, rdx
+    jl 1
+2:
     ret
 main:
     sub rsp, 0x18
     mov.q [rsp], 0
     mov.q [rsp + 0x8], 0
     xor eax, eax
-3:
+4:
     mov rcx, rax
     mov rax, rcx
     add rax, 1
@@ -269,14 +274,14 @@ main:
     mov.b [rsp + rcx], sil
     mov.b [rsp + rcx + 0x8], 0x64
     cmp rax, 8
-    jl 3
+    jl 4
     lea rsi, [rsp]
     lea rdi, [rsp + 0x8]
     mov rdx, 8
     call cpy
     xor ecx, ecx
     xor eax, eax
-4:
+5:
     mov rdx, rax
     movzx.b edi, [rsp + rcx + 0x8]
     add rcx, 1
@@ -285,7 +290,7 @@ main:
     add rdx, rdi
     mov rax, rdx
     cmp rsi, 8
-    jl 4
+    jl 5
     mov rcx, 0xfb
     mov rax, rdx
     cqo

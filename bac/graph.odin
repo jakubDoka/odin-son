@@ -1099,13 +1099,7 @@ verify :: proc(prc: ^Proc) {
 					b,
 					len(chunk.elems),
 				)
-				check_entries(
-					prc,
-					&interned,
-					bucket,
-					bucket.elems[:],
-					cap(bucket.elems),
-				)
+				check_entries(prc, &interned, bucket, chunk.elems[:], cap(chunk.elems))
 			}
 		}
 
@@ -1653,6 +1647,64 @@ is_noalias_ops :: proc(prc: ^Proc, a, b: Node_ID) -> bool {
 	return is_noalias(prc, nodes[0], nodes[1], sizes[0], sizes[1])
 }
 
+is_noalias_ptrs :: proc(prc: ^Proc, a, b: Node_ID, as, bs: int) -> bool {
+	abase, aoffset := base_and_offset(prc, a)
+	bbase, boffset := base_and_offset(prc, b)
+
+	anode := get_node(prc, abase)
+	bnode := get_node(prc, bbase)
+
+	if anode == bnode {
+		aend, bend := aoffset + as, boffset + bs
+		return aoffset >= bend || boffset >= aend
+	}
+
+	return false
+}
+
+is_noalias_ptrs_hard :: proc(prc: ^Proc, a, b: Node_ID) -> bool {
+	state: Base_State
+	aptr, ac := base_ptr(prc, a, &state); if ac == .Poison do return false
+	bptr, bc := base_ptr(prc, b, &state); if bc == .Poison do return false
+
+	if ac == .Strong && bc == .Strong do return aptr != bptr
+
+	if ac == .Strong do return is_private_local(prc, aptr)
+	if bc == .Strong do return is_private_local(prc, bptr)
+
+	return false
+
+	is_private_local :: proc(prc: ^Proc, ptr: Node_ID) -> bool {
+		return get_node(prc, ptr).itype == .Local_Addr && !local_escapes(prc, ptr)
+	}
+
+	local_escapes :: proc(prc: ^Proc, local: Node_ID) -> bool {
+		walked: [dynamic; ANALISIS_LIMIT]Node_ID
+		work: [dynamic; ANALISIS_LIMIT]Node_ID
+		append(&walked, local)
+		append(&work, local)
+
+		for len(work) != 0 {
+			for out in get_outputs(prc, pop(&work)) {
+				#partial switch get_node(prc, out.id).itype {
+				case .Load, .Store, .Set:
+					if out.idx != 2 do return true
+				case .Copy:
+					if out.idx != 2 && out.idx != 3 do return true
+				case .Add, .Sub, .Phi:
+					if arna.simd_containt(walked[:], out.id) do continue
+					if append(&walked, out.id) == 0 do return true
+					append(&work, out.id)
+				case:
+					return true
+				}
+			}
+		}
+
+		return false
+	}
+}
+
 mem_op_dt :: proc(
 	prc: ^Proc,
 	n: Node_ID,
@@ -1688,21 +1740,6 @@ mem_op_size :: proc(prc: ^Proc, n: Node_ID) -> (size: int, ok: bool = true) {
 		return 0, false
 	}
 	return
-}
-
-is_noalias_ptrs :: proc(prc: ^Proc, a, b: Node_ID, as, bs: int) -> bool {
-	abase, aoffset := base_and_offset(prc, a)
-	bbase, boffset := base_and_offset(prc, b)
-
-	anode := get_node(prc, abase)
-	bnode := get_node(prc, bbase)
-
-	if anode == bnode {
-		aend, bend := aoffset + as, boffset + bs
-		return aoffset >= bend || boffset >= aend
-	}
-
-	return false
 }
 
 is_always_valid_ptr :: proc(prc: ^Proc, ptr: Node_ID) -> bool {
@@ -1761,12 +1798,20 @@ base_and_offset_proc :: proc(
 	base = node
 	for {
 		bnode := expand_node(prc, base)
-		if bnode.itype == .Add && bnode.dt in INT_DTS {
+
+		PTR_OPS :: bit_set[Node_Type] {
+			.Add, /*.Sub TODO: breaks something in wasm */
+		}
+
+		if bnode.itype in PTR_OPS && bnode.dt in INT_DTS {
 			lhs_const := get_extra(prc, bnode.inps[1], CInt)
-			if lhs_const == nil do return
-			base = bnode.inps[0]
-			off += int(lhs_const.value)
-			continue
+			if lhs_const != nil {
+				base = bnode.inps[0]
+				off += int(lhs_const.value) * (1 - 2 * int(bnode.itype == .Sub))
+				continue
+			} else {
+				break
+			}
 		}
 
 		if hbase, hoff, ok := offn(prc, bnode); ok {
@@ -1775,8 +1820,135 @@ base_and_offset_proc :: proc(
 			continue
 		}
 
+		break
+	}
+
+	return
+}
+
+Addr_Cata :: enum int {
+	Poison,
+	Offset,
+	Weak,
+	Strong,
+}
+
+// Good for vector search
+ANALISIS_LIMIT :: 16
+
+Base_State_Cache_Entry :: struct {
+	id:    Node_ID,
+	value: struct {
+		ptr:  Node_ID,
+		cata: Addr_Cata,
+	},
+}
+
+Base_State :: struct {
+	visit_cache_cursor: int,
+	visit_cache:        #soa[ANALISIS_LIMIT]Base_State_Cache_Entry,
+	stack:              [dynamic; ANALISIS_LIMIT]Node_ID,
+}
+
+base_ptr :: proc(
+	prc: ^Proc,
+	addr: Node_ID,
+	state: ^Base_State,
+) -> (
+	ptr: Node_ID,
+	c: Addr_Cata,
+) {
+	if append(&state.stack, addr) == 0 do return 0, .Poison
+	defer pop(&state.stack)
+
+	if idx, ok := arna.simd_search(state.visit_cache.id[:], addr);
+	   ok {return **state.visit_cache[idx].value}
+	defer {
+		next := state.visit_cache_cursor % len(state.visit_cache)
+		state.visit_cache[next] = {addr, {ptr, c}}
+		state.visit_cache_cursor += 1
+	}
+
+	anode := expand_node(prc, addr)
+	#partial switch anode.itype {
+	case .U_Conv, .Conv:
+		if anode.dt == .I64 &&
+		   node_dt(prc, anode.inps[0]) != .I64 {return 0, .Offset}
+	case .CInt:
+		return 0, .Offset
+	case .Local_Addr, .Global_Addr:
+		return addr, .Strong
+	case .Param, .Load, .Ret:
+		return addr, .Weak
+	case .Phi:
+		if get_node(prc, anode.inps[0]).itype != .Loop {
+			// TODO: we should ba able to do weak here
+			break
+		}
+		assert(len(anode.inps) == 3)
+
+		if arna.simd_containt(state.stack[:len(state.stack) - 1], addr) do break
+
+		benode := expand_node(prc, anode.inps[2])
+		if benode.itype != .Add && benode.itype != .Sub do break
+		idx := slice.linear_search(benode.inps, addr) or_break
+
+		if benode.itype == .Sub && idx != 0 do break
+
+		step := benode.inps[1 - idx]
+		if _, sc := base_ptr(prc, step, state); sc == .Strong do break
+
+		return binop_base(
+			prc,
+			anode.inps[1],
+			benode.inps[1 - idx],
+			state,
+			benode.itype == .Add,
+		)
+	case .Mul, .Shl:
+		_, lc := base_ptr(prc, anode.inps[0], state)
+		_, rc := base_ptr(prc, anode.inps[1], state)
+		if lc in INDEX_CATAS && rc in INDEX_CATAS do return 0, .Offset
+	case .Add, .Sub:
+		return binop_base(
+			prc,
+			anode.inps[0],
+			anode.inps[1],
+			state,
+			anode.itype == .Add,
+		)
+	}
+
+	return
+
+	binop_base :: proc(
+		prc: ^Proc,
+		a, b: Node_ID,
+		state: ^Base_State,
+		is_add: bool,
+	) -> (
+		n: Node_ID,
+		c: Addr_Cata,
+	) {
+		lptr, lc := base_ptr(prc, a, state); if lc == .Poison do return
+		rptr, rc := base_ptr(prc, b, state); if rc == .Poison do return
+
+		if lc == .Offset do return rptr, rc
+		if rc == .Offset do return lptr, lc
+
+		if is_add {
+			if lc == .Weak && rc == .Strong do return rptr, rc
+			if rc == .Weak && lc == .Strong do return lptr, lc
+		}
+
+		if lc == rc {
+			if lc == .Weak do return lptr, .Weak
+		}
+
 		return
 	}
+
+	INDEX_CATAS :: bit_set[Addr_Cata]{.Offset, .Weak}
 }
 
 Offset_Iter :: struct {
@@ -2171,6 +2343,8 @@ subsume :: proc(prc: ^Proc, with: Node_ID, target: Node_ID) {
 		for {
 			changed := false
 			for &out in tnode.outs {
+				// NOTE: subsuming an earlier user can delete this one
+				if get_node(prc, out.id).rtype == DEAD_NODE_KIND do continue
 
 				id := intern(prc, out.id)
 				if id != out.id {

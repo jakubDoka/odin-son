@@ -270,18 +270,19 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 cpy:
-    sub sp, sp, #16
-    stp x29, x30, [xzr]
     movz x3, #2
     cmp x2, x3
-    b.le 1
-    add x0, x0, x3
-    add x1, x1, x3
-    sub x2, x2, x3
-    bl 0xffffff80
+    b.le 2
+    movz x6, #1
 1:
-    ldp x29, x30, [xzr]
-    add sp, sp, #16
+    add x4, x1, x3
+    ldrb w5, [x4]
+    add x4, x0, x3
+    strb w5, [x4]
+    add x3, x6, x3
+    cmp x3, x2
+    b.lt 1
+2:
     ret
 main:
     sub sp, sp, #48
@@ -295,7 +296,6 @@ main:
     movz x5, #100
     movz x19, #1
     movz x0, #0
-3:
     add x4, x1, x0
     add x3, x0, x19
     uxtb w2, w3
@@ -306,7 +306,7 @@ main:
     movz x0, #8
     cmp x3, x0
     mov x0, x3
-    b.lt 0x2c
+    b.lt 2
     add x0, sp, #40
     movz x2, #8
     bl 0xffffffd0

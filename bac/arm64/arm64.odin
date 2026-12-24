@@ -262,9 +262,12 @@ peep :: proc(
 			return id
 		}
 	case .Simd_Extract_Lsbs:
+		lane_size := bac.LANE_SIZE[node.lane]
 		slot := bac.Small_Constant {
-			dt   = .V128,
-			u8x8 = {1, 2, 4, 8, 16, 32, 64, 128, 1, 2, 4, 8, 16, 32, 64, 128},
+			dt = .V128,
+		}
+		for i in 0 ..< 16 / lane_size {
+			slot.u8x8[i * lane_size] = 1 << uint(i % 8)
 		}
 
 		msk := bac.small_constant_as_global(ctx, slot)
@@ -303,17 +306,28 @@ peep :: proc(
 			mskld,
 			lane = node.lane,
 		)
-		ext := add_ext(
-			ctx,
-			"selxt",
-			and,
-			and,
-			u32(8 / bac.LANE_SIZE[node.lane]),
-			lane = node.lane,
-		)
-		zip1 := add_zip1(ctx, "selzp1", and, ext, lane = node.lane)
-		addv := add_addv128(ctx, "seldv", .F32, zip1, lane = .I16)
-		return bac.add_un_op(ctx, "selct", .Cast, .I16, addv)
+
+		bits: Node_ID
+		#partial switch node.lane {
+		case .I8:
+			ext := add_ext(ctx, "selxt", and, and, 8, lane = node.lane)
+			zip1 := add_zip1(ctx, "selzp1", and, ext, lane = node.lane)
+			addv := add_addv128(ctx, "seldv", .F32, zip1, lane = .I16)
+			return bac.add_un_op(ctx, "selct", .Cast, .I16, addv)
+		case .I16, .I32:
+			sum := add_addv128(ctx, "seldv", .F32, and, lane = node.lane)
+			bits = bac.add_un_op(ctx, "selct", .Cast, .I32, sum)
+		case .I64:
+			lo := add_umov(ctx, "sello", .I64, and, 0)
+			hi := add_umov(ctx, "selhi", .I64, and, 1)
+			bits = bac.add_bin_op(ctx, "selor", .Or, .I64, lo, hi)
+		case:
+			fmt.panicf("%v", node)
+		}
+
+		if get_node(ctx, bits).dt == node.dt do return bits
+		bac.worklist_add(ctx, ctx.worklist, bits)
+		return bac.add_un_op(ctx, "selcv", .U_Conv, node.dt, bits)
 	case .Rem, .U_Rem:
 		dv := bac.add_bin_op(
 			ctx,

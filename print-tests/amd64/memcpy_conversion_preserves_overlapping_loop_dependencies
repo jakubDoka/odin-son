@@ -120,12 +120,20 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 copy_forward:
-    sub rsp, 8
     cmp rdx, 0
-    jle 1
-    call -0xb1
+    jle 2
+    xor r8d, r8d
 1:
-    add rsp, 8
+    mov rax, rsi
+    add rax, r8
+    movzx.b ecx, [rax]
+    mov rax, rdi
+    add rax, r8
+    mov.b [rax], cl
+    add r8, 1
+    cmp r8, rdx
+    jl 1
+2:
     ret
 main:
     sub rsp, 8
@@ -142,15 +150,14 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    sub rsp, 8
     movabs rax, 0x807060504030201
-    mov.q [rsp], rax
-    lea rax, [rsp]
-    add rax, 1
-    mov rdx, 7
-    lea rsi, [rsp]
-    mov rdi, rax
-    call -0xcb
-    movzx.b eax, [rsp + 0x7]
-    add rsp, 8
+    mov.q [rsp - 0x8], rax
+    xor ecx, ecx
+1:
+    movzx.b eax, [rsp + rcx - 0x8]
+    mov.b [rsp + rcx - 0x7], al
+    movzx.b eax, [rsp - 0x1]
+    add rcx, 1
+    cmp rcx, 7
+    jl 1
     ret

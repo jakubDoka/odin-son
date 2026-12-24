@@ -115,10 +115,11 @@ peep :: proc(
 	#partial switch kind {
 	case .Simd_Extract_Lsbs:
 		assert(node.itype == .Simd_Extract_Lsbs)
+		// NOTE: the lane shifts take an i32 count, even for i64x2
 		lsbsmt := bac.add_c_int(
 			ctx,
 			"lsbsmt",
-			bac.LANE_TO_DT[node.lane],
+			min(bac.LANE_TO_DT[node.lane], .I32),
 			i64(bac.LANE_SIZE[node.lane] * 8 - 1),
 		)
 		lsbssh := bac.add_bin_op(

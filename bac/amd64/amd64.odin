@@ -1135,6 +1135,10 @@ post_schedule_peep :: proc(
 			if node.itype == .Mul || node.itype == .Div do break
 		}
 
+		// NOTE: legacy SSE memory operands fault when misaligned and the loads
+		// carry no alignment
+		if node.dt in bac.VECTOR_DTS do break matchx
+
 		rhs := expand_node(ctx, node.inps[1])
 		if atype(rhs) == .AMD64_Load && len(rhs.outs) == 1 {
 			mem_op := aextra(ctx, rhs, Mem_Op)

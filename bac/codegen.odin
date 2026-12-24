@@ -642,7 +642,9 @@ emit_dbg_locations :: proc(ctx: Codegen_Emit_Ctx) {
 					kind   = location_kind,
 				}
 
-				for out in get_outputs(ctx, block.tail) {
+				// NOTE: an If can lead straight to a join once its empty branch is
+				// gone, the other successor still has to be walked
+				successors: for out in get_outputs(ctx, block.tail) {
 					oblk := get_node(ctx, out.id)
 					if oblk.itype == .End do continue
 					if out.idx == 1 && oblk.itype == .Loop do continue
@@ -655,7 +657,7 @@ emit_dbg_locations :: proc(ctx: Codegen_Emit_Ctx) {
 							if out.id == blk.node {
 								blk.reached_count += 1
 								if blk.reached_count < oblk.input_count {
-									continue search
+									continue successors
 								}
 								ready = true
 							}
@@ -663,7 +665,7 @@ emit_dbg_locations :: proc(ctx: Codegen_Emit_Ctx) {
 
 						if !ready {
 							append(&join_blocks, Join_Block{out.id, 1})
-							continue search
+							continue successors
 						}
 					}
 

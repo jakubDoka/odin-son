@@ -307,15 +307,39 @@
   (type (;0;) (func (param i64 i64 i64)))
   (type (;1;) (func (result i64)))
   (func $copy_forward (type 0) (param i64 i64 i64)
-    local.get 2
-    i64.const 0
-    i64.le_s
-    if
-    else
-      local.get 0
-      local.get 1
-      local.get 2
-      call 2
+    (local i64 i64 i32)
+    block
+      block
+        i64.const 0
+        local.set 3
+        local.get 2
+        i64.const 0
+        i64.le_s
+        br_if 0
+        i64.const 1
+        local.set 4
+        loop
+          local.get 1
+          local.get 3
+          i64.add
+          i32.load8_u align=1
+          local.set 5
+          local.get 0
+          local.get 3
+          i64.add
+          local.get 5
+          i32.store8 align=1
+          local.get 3
+          local.get 4
+          i64.add
+          local.tee 3
+          local.get 2
+          i64.ge_s
+          i32.eqz
+          br_if 0
+        end
+        br 1
+      end
     end
     return
   )
@@ -364,7 +388,7 @@
 (module
   (type (;0;) (func (result i64)))
   (func $main (type 0) (result i64)
-    (local i64)
+    (local i64 i64 i64 i64 i64 i64 i64 i32)
     global.get 0
     i64.const 16
     i64.sub
@@ -372,21 +396,47 @@
     global.get 0
     i64.const 0
     i64.add
-    local.tee 0
+    local.tee 6
     i64.const 578437695752307201
     i64.store align=1
-    local.get 0
+    i64.const 7
+    local.set 5
+    i64.const 1
+    local.set 4
+    local.get 6
+    i64.const 7
+    i64.add
+    local.set 3
+    i64.const 0
+    local.set 0
+    local.get 6
     i64.const 1
     i64.add
-    local.get 0
-    i64.const 7
-    call 1
-    local.get 0
-    i64.const 7
-    i64.add
-    i64.load8_u align=1
-    local.set 0
-    local.get 0
+    local.set 2
+    loop
+      local.get 6
+      local.get 0
+      i64.add
+      i32.load8_u align=1
+      local.set 7
+      local.get 2
+      local.get 0
+      i64.add
+      local.get 7
+      i32.store8 align=1
+      local.get 3
+      i64.load8_u align=1
+      local.set 1
+      local.get 0
+      local.get 4
+      i64.add
+      local.tee 0
+      local.get 5
+      i64.ge_s
+      i32.eqz
+      br_if 0
+    end
+    local.get 1
     global.get 0
     i64.const 16
     i64.add

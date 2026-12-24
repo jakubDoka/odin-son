@@ -578,7 +578,8 @@ loopopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 						lok &&
 						vl.inps[1] == snode.inps[1] &&
 						loads[lidx].stride == store.stride &&
-						req_load_count == 1
+						req_load_count == 1 &&
+						copies_like_memmove(ctx, store.base, loads[lidx].base)
 					optimized |= can_memset | can_memcpy
 
 					size, dst, cpy: Node_ID
@@ -639,6 +640,16 @@ loopopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 					}
 				}
 			}
+		}
+
+		// NOTE: the loop copies front to back, a memmove only agrees with that when the
+		// destination does not start inside the source
+		copies_like_memmove :: proc(prc: ^Proc, dst, src: Node_ID) -> bool {
+			dbase, doff := bac.base_and_offset(prc, dst)
+			sbase, soff := bac.base_and_offset(prc, src)
+			if dbase == sbase do return doff <= soff
+
+			return bac.is_noalias_ptrs_hard(prc, dbase, sbase)
 		}
 
 		for ind in inductors {

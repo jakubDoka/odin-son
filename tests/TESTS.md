@@ -9323,10 +9323,9 @@ main :: proc() -> int {
 }
 ```
 
-<!-- bac/ssa/loopopt.odin loopopt: can_memcpy does not rule out aliasing
-between iterations. Replacing a forward byte loop with Copy changes its
-semantics when dst == src + 1: each iteration must read the previous store.
-Expected 1, got 7 on Wasm at all and aggresive, where Copy becomes memory.copy. -->
+<!-- Regression for bac/ssa/loopopt.odin copies_like_memmove: a forward byte
+loop with dst == src + 1 reads the previous iteration's store, so it must not
+become a Copy (memmove), which would return 7 instead of 1. -->
 
 #### memcpy conversion preserves overlapping loop dependencies
 ```odin

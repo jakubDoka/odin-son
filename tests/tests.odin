@@ -16340,10 +16340,7 @@ opt_level :: "none"
 
 V :: #simd[16]u8
 
-// COMPILER BUG: a #simd parameter passed by value crashes the argument lowering.
-// bits :: proc(h: V, n: u8) -> int {
-bits :: proc(hp: ^V, n: u8) -> int {
-	h := hp^
+bits :: proc(h: V, n: u8) -> int {
 	mask := intrinsics.simd_lanes_eq(h, V(n))
 	// COMPILER BUG: arm64 has no lowering for extracting the most significant bits.
 	// msbs := int(transmute(u16)intrinsics.simd_extract_msbs(mask))
@@ -16387,7 +16384,7 @@ main_ :: proc() -> int {
 	needles := [5]u8{7, 0x80, 0xff, 0, 200}
 	r := 0
 	for k := 0; k < 20; k += 1 {
-		r = r * 5 + bits(&hs[k / 5], needles[k % 5])
+		r = r * 5 + bits(hs[k / 5], needles[k % 5])
 	}
 	// COMPILER BUG: inlining first_lanes into a loop nests the loops again.
 	// for n in needles {
@@ -16408,10 +16405,7 @@ opt_level :: "none"
 
 V :: #simd[16]u8
 
-// COMPILER BUG: a #simd parameter passed by value crashes the argument lowering.
-// bits :: proc(h: V, n: u8) -> int {
-bits :: proc(hp: ^V, n: u8) -> int {
-	h := hp^
+bits :: proc(h: V, n: u8) -> int {
 	mask := intrinsics.simd_lanes_eq(h, V(n))
 	// COMPILER BUG: arm64 has no lowering for extracting the most significant bits.
 	// msbs := int(transmute(u16)intrinsics.simd_extract_msbs(mask))
@@ -16455,7 +16449,7 @@ main :: proc() -> int {
 	needles := [5]u8{7, 0x80, 0xff, 0, 200}
 	r := 0
 	for k := 0; k < 20; k += 1 {
-		r = r * 5 + bits(&hs[k / 5], needles[k % 5])
+		r = r * 5 + bits(hs[k / 5], needles[k % 5])
 	}
 	// COMPILER BUG: inlining first_lanes into a loop nests the loops again.
 	// for n in needles {
@@ -18511,6 +18505,46 @@ main :: proc() -> int {
 	a: [16]u8 = {1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 	v := transmute(#simd[16]u8)a
 	return int(transmute(u16)intrinsics.simd_extract_lsbs(v))
+}
+`, main_())
+}
+@(test) simd_word_mask_extracts_one_bit_per_lane :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	a: [8]u16 = {65535, 0, 65535, 0, 65535, 0, 65535, 0}
+	v := transmute(#simd[8]u16)a
+	return int(transmute(u8)intrinsics.simd_extract_lsbs(v))
+}
+
+run_test(t, `simd_word_mask_extracts_one_bit_per_lane`, `
+package main
+
+main :: proc() -> int {
+	a: [8]u16 = {65535, 0, 65535, 0, 65535, 0, 65535, 0}
+	v := transmute(#simd[8]u16)a
+	return int(transmute(u8)intrinsics.simd_extract_lsbs(v))
+}
+`, main_())
+}
+@(test) simd_byte_reduction_wraps_before_widening :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	a: [16]u8 = {200, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+	v := transmute(#simd[16]u8)a
+	return int(intrinsics.simd_reduce_add_bisect(v))
+}
+
+run_test(t, `simd_byte_reduction_wraps_before_widening`, `
+package main
+
+main :: proc() -> int {
+	a: [16]u8 = {200, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+	v := transmute(#simd[16]u8)a
+	return int(intrinsics.simd_reduce_add_bisect(v))
 }
 `, main_())
 }
@@ -26204,6 +26238,166 @@ main :: proc() -> int {
 }
 `, main_())
 }
+@(test) simd_word_lanes_compare_whole_words :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	a: [8]u16 = {0x102, 0x201, 0x102, 0x102, 0x7, 0x102, 0x0, 0x302}
+	n: u16 = 0x102
+	v := transmute(#simd[8]u16)a
+	m := intrinsics.simd_lanes_eq(v, (#simd[8]u16)(n))
+	return int(transmute(u8)intrinsics.simd_extract_lsbs(m))
+}
+
+run_test(t, `simd_word_lanes_compare_whole_words`, `
+package main
+
+main :: proc() -> int {
+	a: [8]u16 = {0x102, 0x201, 0x102, 0x102, 0x7, 0x102, 0x0, 0x302}
+	n: u16 = 0x102
+	v := transmute(#simd[8]u16)a
+	m := intrinsics.simd_lanes_eq(v, (#simd[8]u16)(n))
+	return int(transmute(u8)intrinsics.simd_extract_lsbs(m))
+}
+`, main_())
+}
+@(test) simd_dword_lanes_compare_whole_dwords :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	a: [4]u32 = {0x10002, 0x20002, 0x10002, 0x10003}
+	n: u32 = 0x10002
+	v := transmute(#simd[4]u32)a
+	m := intrinsics.simd_lanes_eq(v, (#simd[4]u32)(n))
+	return int(transmute(u8)intrinsics.simd_extract_lsbs(m))
+}
+
+run_test(t, `simd_dword_lanes_compare_whole_dwords`, `
+package main
+
+main :: proc() -> int {
+	a: [4]u32 = {0x10002, 0x20002, 0x10002, 0x10003}
+	n: u32 = 0x10002
+	v := transmute(#simd[4]u32)a
+	m := intrinsics.simd_lanes_eq(v, (#simd[4]u32)(n))
+	return int(transmute(u8)intrinsics.simd_extract_lsbs(m))
+}
+`, main_())
+}
+@(test) simd_qword_lanes_compare_whole_qwords :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	a: [2]u64 = {0x1_0000_0002, 0x2_0000_0002}
+	b: [2]u64 = {0x2_0000_0002, 0x2_0000_0002}
+	m := intrinsics.simd_lanes_eq(transmute(#simd[2]u64)a, transmute(#simd[2]u64)b)
+	return int(transmute(u8)intrinsics.simd_extract_lsbs(m))
+}
+
+run_test(t, `simd_qword_lanes_compare_whole_qwords`, `
+package main
+
+main :: proc() -> int {
+	a: [2]u64 = {0x1_0000_0002, 0x2_0000_0002}
+	b: [2]u64 = {0x2_0000_0002, 0x2_0000_0002}
+	m := intrinsics.simd_lanes_eq(transmute(#simd[2]u64)a, transmute(#simd[2]u64)b)
+	return int(transmute(u8)intrinsics.simd_extract_lsbs(m))
+}
+`, main_())
+}
+@(test) simd_byte_compare_mask_extracted_as_wider_lanes :: proc(t: ^testing.T) {
+
+
+
+main_ :: proc() -> int {
+	a: [16]u8 = {1, 2, 1, 9, 9, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0}
+	m := intrinsics.simd_lanes_eq(transmute(#simd[16]u8)a, (#simd[16]u8)(1))
+	words := int(transmute(u8)intrinsics.simd_extract_lsbs(transmute(#simd[8]u16)m))
+	dwords := int(transmute(u8)intrinsics.simd_extract_lsbs(transmute(#simd[4]u32)m))
+	return words + dwords * 0x100
+}
+
+run_test(t, `simd_byte_compare_mask_extracted_as_wider_lanes`, `
+package main
+
+main :: proc() -> int {
+	a: [16]u8 = {1, 2, 1, 9, 9, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0}
+	m := intrinsics.simd_lanes_eq(transmute(#simd[16]u8)a, (#simd[16]u8)(1))
+	words := int(transmute(u8)intrinsics.simd_extract_lsbs(transmute(#simd[8]u16)m))
+	dwords := int(transmute(u8)intrinsics.simd_extract_lsbs(transmute(#simd[4]u32)m))
+	return words + dwords * 0x100
+}
+`, main_())
+}
+@(test) simd_arithmetic_on_vectors_at_odd_offsets :: proc(t: ^testing.T) {
+
+
+
+V :: #simd[16]u8
+
+S :: struct {
+	pad: u8,
+	a:   [16]u8,
+	b:   [16]u8,
+}
+
+run :: proc(s: ^S) -> int {
+	x := transmute(V)s.a
+	y := transmute(V)s.b
+	z := x + y
+	w := z ~ x
+	m := intrinsics.simd_lanes_eq(z, (V)(0x10))
+	r := int(transmute(u16)intrinsics.simd_extract_lsbs(m))
+	r = r * 0x100 + int(intrinsics.simd_reduce_add_bisect(z))
+	r = r * 0x100 + int(intrinsics.simd_reduce_add_bisect(w))
+	return r
+}
+
+main_ :: proc() -> int {
+	s: S
+	for i in 0 ..< 16 {
+		s.a[i] = u8(i)
+		s.b[i] = u8(i * 3)
+	}
+	return run(&s)
+}
+
+run_test(t, `simd_arithmetic_on_vectors_at_odd_offsets`, `
+package main
+
+V :: #simd[16]u8
+
+S :: struct {
+	pad: u8,
+	a:   [16]u8,
+	b:   [16]u8,
+}
+
+run :: proc(s: ^S) -> int {
+	x := transmute(V)s.a
+	y := transmute(V)s.b
+	z := x + y
+	w := z ~ x
+	m := intrinsics.simd_lanes_eq(z, (V)(0x10))
+	r := int(transmute(u16)intrinsics.simd_extract_lsbs(m))
+	r = r * 0x100 + int(intrinsics.simd_reduce_add_bisect(z))
+	r = r * 0x100 + int(intrinsics.simd_reduce_add_bisect(w))
+	return r
+}
+
+main :: proc() -> int {
+	s: S
+	for i in 0 ..< 16 {
+		s.a[i] = u8(i)
+		s.b[i] = u8(i * 3)
+	}
+	return run(&s)
+}
+`, main_())
+}
 @(test) fuzz_0092546c2ab7b49f :: proc(t: ^testing.T) {
 run_test(t, "fuzz_0092546c2ab7b49f", string(#load("../fuzz/crashes/0092546c2ab7b49f.odin")), 0,
 				diff = false, no_run = true)
@@ -28115,6 +28309,8 @@ NAMES := []string{
 `count_trailing_zeros_of_a_narrow_zero_uses_its_own_width`,
 `count_ones_of_every_integer_width`,
 `simd_byte_mask_extracts_least_significant_bits`,
+`simd_word_mask_extracts_one_bit_per_lane`,
+`simd_byte_reduction_wraps_before_widening`,
 `memset_conversion_preserves_reads_inside_the_loop`,
 `global_compound_literals`,
 `global_absolute_pointers_and_zero_initialization`,
@@ -28218,6 +28414,11 @@ NAMES := []string{
 `conditional_volatile_ops_are_not_speculated`,
 `sccp_extension_ranges`,
 `folded_load_is_not_moved_into_the_loop_below_a_store`,
+`simd_word_lanes_compare_whole_words`,
+`simd_dword_lanes_compare_whole_dwords`,
+`simd_qword_lanes_compare_whole_qwords`,
+`simd_byte_compare_mask_extracted_as_wider_lanes`,
+`simd_arithmetic_on_vectors_at_odd_offsets`,
 `fuzz_0092546c2ab7b49f`,
 `fuzz_00f1be4a1ea4c499`,
 `fuzz_0203aad88c140351`,
@@ -36189,10 +36390,7 @@ opt_level :: "none"
 
 V :: #simd[16]u8
 
-// COMPILER BUG: a #simd parameter passed by value crashes the argument lowering.
-// bits :: proc(h: V, n: u8) -> int {
-bits :: proc(hp: ^V, n: u8) -> int {
-	h := hp^
+bits :: proc(h: V, n: u8) -> int {
 	mask := intrinsics.simd_lanes_eq(h, V(n))
 	// COMPILER BUG: arm64 has no lowering for extracting the most significant bits.
 	// msbs := int(transmute(u16)intrinsics.simd_extract_msbs(mask))
@@ -36236,7 +36434,7 @@ main :: proc() -> int {
 	needles := [5]u8{7, 0x80, 0xff, 0, 200}
 	r := 0
 	for k := 0; k < 20; k += 1 {
-		r = r * 5 + bits(&hs[k / 5], needles[k % 5])
+		r = r * 5 + bits(hs[k / 5], needles[k % 5])
 	}
 	// COMPILER BUG: inlining first_lanes into a loop nests the loops again.
 	// for n in needles {
@@ -37335,6 +37533,24 @@ main :: proc() -> int {
 	a: [16]u8 = {1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0}
 	v := transmute(#simd[16]u8)a
 	return int(transmute(u16)intrinsics.simd_extract_lsbs(v))
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	a: [8]u16 = {65535, 0, 65535, 0, 65535, 0, 65535, 0}
+	v := transmute(#simd[8]u16)a
+	return int(transmute(u8)intrinsics.simd_extract_lsbs(v))
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	a: [16]u8 = {200, 200, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+	v := transmute(#simd[16]u8)a
+	return int(intrinsics.simd_reduce_add_bisect(v))
 }
 `,
 `
@@ -41274,6 +41490,81 @@ main :: proc() -> int {
 	return run(&arr, 11) & 0x7f
 }
 `,
+`
+package main
+
+main :: proc() -> int {
+	a: [8]u16 = {0x102, 0x201, 0x102, 0x102, 0x7, 0x102, 0x0, 0x302}
+	n: u16 = 0x102
+	v := transmute(#simd[8]u16)a
+	m := intrinsics.simd_lanes_eq(v, (#simd[8]u16)(n))
+	return int(transmute(u8)intrinsics.simd_extract_lsbs(m))
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	a: [4]u32 = {0x10002, 0x20002, 0x10002, 0x10003}
+	n: u32 = 0x10002
+	v := transmute(#simd[4]u32)a
+	m := intrinsics.simd_lanes_eq(v, (#simd[4]u32)(n))
+	return int(transmute(u8)intrinsics.simd_extract_lsbs(m))
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	a: [2]u64 = {0x1_0000_0002, 0x2_0000_0002}
+	b: [2]u64 = {0x2_0000_0002, 0x2_0000_0002}
+	m := intrinsics.simd_lanes_eq(transmute(#simd[2]u64)a, transmute(#simd[2]u64)b)
+	return int(transmute(u8)intrinsics.simd_extract_lsbs(m))
+}
+`,
+`
+package main
+
+main :: proc() -> int {
+	a: [16]u8 = {1, 2, 1, 9, 9, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0}
+	m := intrinsics.simd_lanes_eq(transmute(#simd[16]u8)a, (#simd[16]u8)(1))
+	words := int(transmute(u8)intrinsics.simd_extract_lsbs(transmute(#simd[8]u16)m))
+	dwords := int(transmute(u8)intrinsics.simd_extract_lsbs(transmute(#simd[4]u32)m))
+	return words + dwords * 0x100
+}
+`,
+`
+package main
+
+V :: #simd[16]u8
+
+S :: struct {
+	pad: u8,
+	a:   [16]u8,
+	b:   [16]u8,
+}
+
+run :: proc(s: ^S) -> int {
+	x := transmute(V)s.a
+	y := transmute(V)s.b
+	z := x + y
+	w := z ~ x
+	m := intrinsics.simd_lanes_eq(z, (V)(0x10))
+	r := int(transmute(u16)intrinsics.simd_extract_lsbs(m))
+	r = r * 0x100 + int(intrinsics.simd_reduce_add_bisect(z))
+	r = r * 0x100 + int(intrinsics.simd_reduce_add_bisect(w))
+	return r
+}
+
+main :: proc() -> int {
+	s: S
+	for i in 0 ..< 16 {
+		s.a[i] = u8(i)
+		s.b[i] = u8(i * 3)
+	}
+	return run(&s)
+}
+`,
 `#load("../fuzz/crashes/0092546c2ab7b49f.odin")`,
 `#load("../fuzz/crashes/00f1be4a1ea4c499.odin")`,
 `#load("../fuzz/crashes/0203aad88c140351.odin")`,
@@ -41676,6 +41967,13 @@ main :: proc() -> int {
 `#load("../fuzz/crashes/regalloc_ioob.odin")`,
 }
 IS_FUZZ := []bool{
+false,
+false,
+false,
+false,
+false,
+false,
+false,
 false,
 false,
 false,

@@ -106,7 +106,7 @@ main :: proc() {
 			.AMD64_Neg ..= .AMD64_Not = AMD64_SIMPLE_UN_OP_SPEC,
 			.AMD64_Pcmpeq = {no_ctor = true, flags = {.Interned}},
 			.AMD64_Padd ..= .AMD64_Psub = AMD64_SIMPLE_BIN_OP_SPEC,
-			.AMD64_Psadbw = {args = {"lhs", "rhs"}},
+			.AMD64_Psadbw ..= .AMD64_Packsswb = {args = {"lhs", "rhs"}},
 			.AMD64_Pshufd = {id = amd64.Mem_Op, no_ctor = true},
 			.AMD64_Pshuflw = {id = amd64.Mem_Op, no_ctor = true},
 			.AMD64_Pshufb = {id = amd64.Mem_Op, no_ctor = true},

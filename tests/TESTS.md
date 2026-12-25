@@ -8115,10 +8115,7 @@ opt_level :: "none"
 
 V :: #simd[16]u8
 
-// COMPILER BUG: a #simd parameter passed by value crashes the argument lowering.
-// bits :: proc(h: V, n: u8) -> int {
-bits :: proc(hp: ^V, n: u8) -> int {
-	h := hp^
+bits :: proc(h: V, n: u8) -> int {
 	mask := intrinsics.simd_lanes_eq(h, V(n))
 	// COMPILER BUG: arm64 has no lowering for extracting the most significant bits.
 	// msbs := int(transmute(u16)intrinsics.simd_extract_msbs(mask))
@@ -8162,7 +8159,7 @@ main :: proc() -> int {
 	needles := [5]u8{7, 0x80, 0xff, 0, 200}
 	r := 0
 	for k := 0; k < 20; k += 1 {
-		r = r * 5 + bits(&hs[k / 5], needles[k % 5])
+		r = r * 5 + bits(hs[k / 5], needles[k % 5])
 	}
 	// COMPILER BUG: inlining first_lanes into a loop nests the loops again.
 	// for n in needles {
@@ -9472,7 +9469,7 @@ input reaches the .Ext assertion node.lane == .I8 in bac/arm64/arm64.odin becaus
 the mask-lowering peep propagates the I16 lane type to a byte-only operation. -->
 
 #### simd word mask extracts one bit per lane
-```!odin
+```odin
 package main
 
 main :: proc() -> int {
@@ -13684,5 +13681,94 @@ main :: proc() -> int {
 	@(static) arr: [8]int
 	for i in 0 ..< 8 do arr[i] = i * 0x11 + 3
 	return run(&arr, 11) & 0x7f
+}
+```
+
+#### simd word lanes compare whole words
+```odin
+package main
+
+main :: proc() -> int {
+	a: [8]u16 = {0x102, 0x201, 0x102, 0x102, 0x7, 0x102, 0x0, 0x302}
+	n: u16 = 0x102
+	v := transmute(#simd[8]u16)a
+	m := intrinsics.simd_lanes_eq(v, (#simd[8]u16)(n))
+	return int(transmute(u8)intrinsics.simd_extract_lsbs(m))
+}
+```
+
+#### simd dword lanes compare whole dwords
+```odin
+package main
+
+main :: proc() -> int {
+	a: [4]u32 = {0x10002, 0x20002, 0x10002, 0x10003}
+	n: u32 = 0x10002
+	v := transmute(#simd[4]u32)a
+	m := intrinsics.simd_lanes_eq(v, (#simd[4]u32)(n))
+	return int(transmute(u8)intrinsics.simd_extract_lsbs(m))
+}
+```
+
+#### simd qword lanes compare whole qwords
+```odin
+package main
+
+main :: proc() -> int {
+	a: [2]u64 = {0x1_0000_0002, 0x2_0000_0002}
+	b: [2]u64 = {0x2_0000_0002, 0x2_0000_0002}
+	m := intrinsics.simd_lanes_eq(transmute(#simd[2]u64)a, transmute(#simd[2]u64)b)
+	return int(transmute(u8)intrinsics.simd_extract_lsbs(m))
+}
+```
+
+<!-- bac/amd64/amd64.odin peep (.Simd_Extract_Lsbs) reused a byte compare mask
+for a wider extracted lane, extracting the sign of the high byte instead of the
+lowest bit of the lane. Expected 0x10b, got 0x20c. -->
+
+#### simd byte compare mask extracted as wider lanes
+```odin
+package main
+
+main :: proc() -> int {
+	a: [16]u8 = {1, 2, 1, 9, 9, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0}
+	m := intrinsics.simd_lanes_eq(transmute(#simd[16]u8)a, (#simd[16]u8)(1))
+	words := int(transmute(u8)intrinsics.simd_extract_lsbs(transmute(#simd[8]u16)m))
+	dwords := int(transmute(u8)intrinsics.simd_extract_lsbs(transmute(#simd[4]u32)m))
+	return words + dwords * 0x100
+}
+```
+
+#### simd arithmetic on vectors at odd offsets
+```odin
+package main
+
+V :: #simd[16]u8
+
+S :: struct {
+	pad: u8,
+	a:   [16]u8,
+	b:   [16]u8,
+}
+
+run :: proc(s: ^S) -> int {
+	x := transmute(V)s.a
+	y := transmute(V)s.b
+	z := x + y
+	w := z ~ x
+	m := intrinsics.simd_lanes_eq(z, (V)(0x10))
+	r := int(transmute(u16)intrinsics.simd_extract_lsbs(m))
+	r = r * 0x100 + int(intrinsics.simd_reduce_add_bisect(z))
+	r = r * 0x100 + int(intrinsics.simd_reduce_add_bisect(w))
+	return r
+}
+
+main :: proc() -> int {
+	s: S
+	for i in 0 ..< 16 {
+		s.a[i] = u8(i)
+		s.b[i] = u8(i * 3)
+	}
+	return run(&s)
 }
 ```

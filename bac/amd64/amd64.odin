@@ -190,6 +190,7 @@ when SPEC_NOT_PRESENT {
 		AMD64_Pshufd,
 		AMD64_Pshuflw,
 		AMD64_Psadbw,
+		AMD64_Packsswb,
 		AMD64_Pshufb,
 		AMD64_Pextr,
 		AMD64_Atomic_Load,
@@ -431,8 +432,11 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 		inp := expand_node(ctx, node.inps[0])
 		is_mask :=
 			.Eq <= inp.itype && inp.itype <= .U_Ge || atype(inp) == .AMD64_Pcmpeq
+		// NOTE: a narrower compare lane does not fill the wider extracted lane
+		is_mask &&= bac.LANE_SIZE[inp.lane] >= bac.LANE_SIZE[node.lane]
+		msbs: Node_ID
 		if is_mask && inp.dt == .V128 {
-			return bac.add_un_op(
+			msbs = bac.add_un_op(
 				ctx,
 				"msbs",
 				.Simd_Extract_Msbs,
@@ -440,8 +444,25 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 				node.inps[0],
 				lane = node.lane,
 			)
+		} else {
+			msbs = bac.lsbs_to_msbs(ctx, node)
 		}
-		return bac.lsbs_to_msbs(ctx, node)
+		bac.worklist_add(ctx, ctx.worklist, msbs)
+		return msbs
+	case .Simd_Extract_Msbs:
+		if node.lane != .I16 do break matchx
+		// NOTE: there is no word movmsk, saturating the words to bytes keeps the
+		// signs and the zero half keeps the bits above the lane count clear
+		zero := bac.add_c_int(ctx, "zro", .V128, 0)
+		bytes := add_amd64_packsswb(ctx, "packsswb", .V128, node.inps[0], zero)
+		return bac.add_un_op(
+			ctx,
+			"msbs",
+			.Simd_Extract_Msbs,
+			node.dt,
+			bytes,
+			lane = .I8,
+		)
 	case .Conv, .U_Conv:
 		inp := expand_node(ctx, node.inps[0])
 		assert(inp.dt != node.dt)
@@ -1324,6 +1345,7 @@ meta_of_raw :: proc(
 	     .AMD64_Padd,
 	     .AMD64_Psub,
 	     .AMD64_Psadbw,
+	     .AMD64_Packsswb,
 	     .AMD64_Pshufb,
 	     .Add ..=
 	     .Xor,
@@ -1920,11 +1942,24 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: Node_ID, is_consecutive: bool) {
 
 		emit_indirect_addr(ctx, val, bse, idx, scl, dis + sdis, id)
 	case .Simd_Extract_Msbs:
-		// pmovmskb $dst(gpr), $src(xmm)
+		Movmsk :: struct {
+			prefix, opcode: u8,
+		}
+		@(static, rodata)
+		MOVMSK := #partial [bac.Lane_Type]Movmsk {
+			.I8  = {0x66, 0xD7},
+			.I32 = {0x00, 0x50},
+			.I64 = {0x66, 0x50},
+		}
+		op := MOVMSK[node.lane]
+		fmt.assertf(op.opcode != 0, "%v", node)
+
 		dst := reg_of(ctx, instr)
 		src := reg_of(ctx, node.inps[0])
+		// pmovmskb/movmskps/movmskpd $dst(gpr), $src(xmm)
+		if op.prefix != 0 do emit(ctx.code, {op.prefix})
 		rx := rex(dst, src, RAX, false)
-		emit(ctx.code, {0x66, rx, 0x0f, 0xd7, mod_rm(.Direct, dst, src)})
+		emit(ctx.code, {rx, 0x0f, op.opcode, mod_rm(.Direct, dst, src)})
 	case .AMD64_Pshufd, .AMD64_Pshuflw:
 		dst := reg_of(ctx, instr)
 		src := reg_of(ctx, node.inps[0])
@@ -1959,6 +1994,15 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: Node_ID, is_consecutive: bool) {
 		// psadbw $dst, $rhs
 		rx := rex(dst, rhs, NO_INDEX, false)
 		emit(ctx.code, {0x66, rx, 0x0f, 0xF6, mod_rm(.Direct, dst, rhs)})
+	case .AMD64_Packsswb:
+		dst := reg_of(ctx, instr)
+		rhs := reg_of(ctx, node.inps[1])
+
+		assert(node.dt == .V128)
+
+		// packsswb $dst, $rhs
+		rx := rex(dst, rhs, NO_INDEX, false)
+		emit(ctx.code, {0x66, rx, 0x0f, 0x63, mod_rm(.Direct, dst, rhs)})
 	case .AMD64_Padd, .AMD64_Psub:
 		dst := reg_of(ctx, instr)
 		rhs := reg_of(ctx, node.inps[1])
@@ -2548,11 +2592,27 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: Node_ID, is_consecutive: bool) {
 		rhs := reg_of(ctx, node.inps[1])
 
 		assert(node.dt == .V128)
-		assert(node.lane == .I8)
 
-		// pcmpeq* $dst, $src
 		rx := rex(dst, rhs, RAX, false)
-		emit(ctx.code, {0x66, rx, 0x0f, 0x74, mod_rm(.Direct, dst, rhs)})
+		if node.lane == .I64 {
+			// pcmpeqq $dst, $rhs
+			emit(ctx.code, {0x66, rx, 0x0f, 0x38, 0x29, mod_rm(.Direct, dst, rhs)})
+			break
+		}
+
+		@(static, rodata)
+		PCMPEQ := #partial [bac.Lane_Type]u8 {
+			.I8  = 0x74,
+			.I16 = 0x75,
+			.I32 = 0x76,
+		}
+		fmt.assertf(PCMPEQ[node.lane] != 0, "%v", node)
+
+		// pcmpeqb/pcmpeqw/pcmpeqd $dst, $rhs
+		emit(
+			ctx.code,
+			{0x66, rx, 0x0f, PCMPEQ[node.lane], mod_rm(.Direct, dst, rhs)},
+		)
 	case .Eq ..= .U_Ge, .AMD64_Eq ..= .AMD64_U_Ge:
 		is_float := mem_op.dt in bac.FLOAT_DTS
 		#partial switch type {

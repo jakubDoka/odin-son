@@ -1,7 +1,6 @@
 =========== OPT LEVEL: none-quick ===========
 bits:
-    movups.x xmm0, [rdi]
-    movd xmm1, esi
+    movd xmm1, edi
     pxor xmm2, xmm2
     pshufb xmm1, xmm2
     pcmpeqb xmm0, xmm1
@@ -155,13 +154,14 @@ main:
     mov rax, r12
     cqo
     idiv rsi
-    imul rdi, rax, 0x10
-    lea rax, [rsp + 0x40]
-    add rdi, rax
+    imul rax, rax, 0x10
+    lea rdx, [rsp + 0x40]
+    add rax, rdx
+    movups.x xmm0, [rax]
     mov rax, r12
     cqo
     idiv rsi
-    movzx.b esi, [rsp + rdx + 0x80]
+    movzx.b edi, [rsp + rdx + 0x80]
     call bits
     add rax, r13
     mov rdx, r12
@@ -184,12 +184,11 @@ main:
     jmp 7
 =========== OPT LEVEL: none ===========
 bits:
-    movups.x xmm2, [rdi]
-    movd xmm1, esi
-    pxor xmm0, xmm0
-    pshufb xmm1, xmm0
-    pcmpeqb xmm2, xmm1
-    pmovmskb eax, xmm2
+    movd xmm2, edi
+    pxor xmm1, xmm1
+    pshufb xmm2, xmm1
+    pcmpeqb xmm0, xmm2
+    pmovmskb eax, xmm0
     movzx eax, ax
     ret
 first_lanes:
@@ -321,17 +320,18 @@ main:
     pop rbx
     ret
 9:
-    mov rcx, 5
+    mov rsi, 5
     mov rax, rbp
     cqo
-    idiv rcx
-    imul rdi, rax, 0x10
+    idiv rsi
+    imul rcx, rax, 0x10
     lea rax, [rsp + 0x40]
-    add rdi, rax
+    add rcx, rax
+    movups.x xmm0, [rcx]
     mov rax, rbp
     cqo
-    idiv rcx
-    movzx.b esi, [rsp + rdx + 0x80]
+    idiv rsi
+    movzx.b edi, [rsp + rdx + 0x80]
     call bits
     add rax, rbx
     mov rcx, rax
@@ -350,8 +350,7 @@ main:
     jmp 7
 =========== OPT LEVEL: moderate-quick ===========
 bits:
-    movups.x xmm0, [rdi]
-    movd xmm1, esi
+    movd xmm1, edi
     pxor xmm2, xmm2
     pshufb xmm1, xmm2
     pcmpeqb xmm0, xmm1
@@ -505,13 +504,14 @@ main:
     mov rax, r12
     cqo
     idiv rsi
-    imul rdi, rax, 0x10
-    lea rax, [rsp + 0x40]
-    add rdi, rax
+    imul rax, rax, 0x10
+    lea rdx, [rsp + 0x40]
+    add rax, rdx
+    movups.x xmm0, [rax]
     mov rax, r12
     cqo
     idiv rsi
-    movzx.b esi, [rsp + rdx + 0x80]
+    movzx.b edi, [rsp + rdx + 0x80]
     call bits
     add rax, r13
     mov rdx, r12
@@ -534,12 +534,11 @@ main:
     jmp 7
 =========== OPT LEVEL: moderate ===========
 bits:
-    movups.x xmm2, [rdi]
-    movd xmm1, esi
-    pxor xmm0, xmm0
-    pshufb xmm1, xmm0
-    pcmpeqb xmm2, xmm1
-    pmovmskb eax, xmm2
+    movd xmm2, edi
+    pxor xmm1, xmm1
+    pshufb xmm2, xmm1
+    pcmpeqb xmm0, xmm2
+    pmovmskb eax, xmm0
     movzx eax, ax
     ret
 first_lanes:
@@ -671,17 +670,18 @@ main:
     pop rbx
     ret
 9:
-    mov rcx, 5
+    mov rsi, 5
     mov rax, rbp
     cqo
-    idiv rcx
-    imul rdi, rax, 0x10
+    idiv rsi
+    imul rcx, rax, 0x10
     lea rax, [rsp + 0x40]
-    add rdi, rax
+    add rcx, rax
+    movups.x xmm0, [rcx]
     mov rax, rbp
     cqo
-    idiv rcx
-    movzx.b esi, [rsp + rdx + 0x80]
+    idiv rsi
+    movzx.b edi, [rsp + rdx + 0x80]
     call bits
     add rax, rbx
     mov rcx, rax
@@ -700,12 +700,11 @@ main:
     jmp 7
 =========== OPT LEVEL: all ===========
 bits:
-    movups.x xmm2, [rdi]
-    movd xmm1, esi
-    pxor xmm0, xmm0
-    pshufb xmm1, xmm0
-    pcmpeqb xmm2, xmm1
-    pmovmskb eax, xmm2
+    movd xmm2, edi
+    pxor xmm1, xmm1
+    pshufb xmm2, xmm1
+    pcmpeqb xmm0, xmm2
+    pmovmskb eax, xmm0
     movzx eax, ax
     ret
 first_lanes:
@@ -792,17 +791,18 @@ main:
 8:
     mov rbp, rcx
     mov rbx, rax
-    mov rcx, 5
+    mov rsi, 5
     mov rax, rbp
     cqo
-    idiv rcx
-    imul rdi, rax, 0x10
+    idiv rsi
+    imul rcx, rax, 0x10
     lea rax, [rsp + 0x40]
-    add rdi, rax
+    add rcx, rax
+    movups.x xmm0, [rcx]
     mov rax, rbp
     cqo
-    idiv rcx
-    movzx.b esi, [rsp + rdx + 0x80]
+    idiv rsi
+    movzx.b edi, [rsp + rdx + 0x80]
     call bits
     mov rcx, rbp
     add rcx, 1

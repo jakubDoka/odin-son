@@ -45,6 +45,7 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 		0b10000000000, // AMD64_Pshufd
 		0b10000000000, // AMD64_Pshuflw
 		0b100, // AMD64_Psadbw
+		0b100, // AMD64_Packsswb
 		0b10000000000, // AMD64_Pshufb
 		0b10000000000, // AMD64_Pextr
 		0b10000000000, // AMD64_Atomic_Load
@@ -87,6 +88,7 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 		3, // AMD64_Pshufd -> Mem_Op
 		3, // AMD64_Pshuflw -> Mem_Op
 		0, // AMD64_Psadbw -> No_Extra
+		0, // AMD64_Packsswb -> No_Extra
 		3, // AMD64_Pshufb -> Mem_Op
 		3, // AMD64_Pextr -> Mem_Op
 		3, // AMD64_Atomic_Load -> Mem_Op
@@ -129,6 +131,7 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 		{}, // AMD64_Pshufd
 		{}, // AMD64_Pshuflw
 		{}, // AMD64_Psadbw
+		{}, // AMD64_Packsswb
 		{}, // AMD64_Pshufb
 		{}, // AMD64_Pextr
 		{Class_Flag.Store}, // AMD64_Atomic_Load
@@ -170,6 +173,7 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 		Mem_Op,
 		Mem_Op,
 		Mem_Op,
+		bac.No_Extra,
 		bac.No_Extra,
 		Mem_Op,
 		Mem_Op,
@@ -298,6 +302,7 @@ Node_Type :: enum u16 {
 	AMD64_Pshufd,
 	AMD64_Pshuflw,
 	AMD64_Psadbw,
+	AMD64_Packsswb,
 	AMD64_Pshufb,
 	AMD64_Pextr,
 	AMD64_Atomic_Load,
@@ -314,6 +319,9 @@ collect_meta :: proc(ctx: ^bac.Proc,
 
 add_amd64_psadbw :: #force_inline proc(prc: ^bac.Proc, name: string, dt: bac.Node_Datatype, lhs: bac.Node_ID, rhs: bac.Node_ID) -> (_id: bac.Node_ID) {
 	return bac.add_raw(prc, name, u16(Node_Type.AMD64_Psadbw), dt, {lhs, rhs})
+}
+add_amd64_packsswb :: #force_inline proc(prc: ^bac.Proc, name: string, dt: bac.Node_Datatype, lhs: bac.Node_ID, rhs: bac.Node_ID) -> (_id: bac.Node_ID) {
+	return bac.add_raw(prc, name, u16(Node_Type.AMD64_Packsswb), dt, {lhs, rhs})
 }
 
 inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {

@@ -151,6 +151,14 @@ x86_reg_class_classify :: proc(
 
 	if size > MAX_SIZE * 8 do return
 
+	// NOTE: the vector is a single SSE + SSEUP pair, passed whole in one register
+	if _, is_simd := unpack_type(typecheck.strip_named(ty)).(^typecheck.Simd);
+	   is_simd && size == 16 {
+		append(&slots, bac.Node_Datatype.V128)
+		ok = true
+		return
+	}
+
 	classify(ty, class_slots[:]) or_return
 
 	relevant := class_slots[:(size + 7) / 8]

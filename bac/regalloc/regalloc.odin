@@ -1434,7 +1434,15 @@ regalloc_round :: proc(
 				outs := slice.clone(bac.get_outputs(prc, m))
 
 				if fnode.itype != .Split {
-					id = split_after(ctx, "sdef", m, must = is_internal)
+					rload: bool
+					id, rload = split_after(
+						ctx,
+						"sdef",
+						m,
+						must = is_internal,
+						is_spill = true,
+					)
+					if rload do continue
 					fnode = get_node(prc, id)
 					inserted_splits += 1
 				}
@@ -1560,6 +1568,7 @@ regalloc_round :: proc(
 					onode := expand_node(prc, out.id)
 					if onode.itype == .Mem do continue
 					onode.must_spill = true
+
 					if !can_spill(ctx, &lrg) {
 						if redirect == m {
 							redirect = split_after(
@@ -1858,6 +1867,9 @@ regalloc_round :: proc(
 
 	@(disabled = ODIN_DISABLE_ASSERT)
 	verify_alloc_integrity :: proc(ctx: Ctx, res: []bac.Reg) {
+		ctx := ctx
+		log_lrgs(&ctx)
+
 		seen := bit_arr.init(ctx.prc.gvn)
 		for &bb in ctx.sched.bbs {
 			if !ODIN_DISABLE_ASSERT {
@@ -2025,25 +2037,69 @@ regalloc_round :: proc(
 	split_after :: proc(
 		ctx: Ctx,
 		name: string,
-		use: Node_ID,
+		def: Node_ID,
 		must := false,
-	) -> Node_ID {
+		is_spill := false,
+	) -> (
+		n: Node_ID,
+		ok: bool,
+	) #optional_ok {
 		prc := ctx.prc
-		fnode := get_node(prc, use)
+		fnode := expand_node(prc, def)
 
-		if !must && should_clone(ctx, use) {
-			return use
+		if is_spill &&
+		   fnode.is_load &&
+		   !fnode.is_store &&
+		   !is_split_point(ctx, fnode) {
+			lca, ok := ctx.sched.lcas[def]
+			if ok {
+				pblock := get_node(ctx.prc, lca)
+				blck := &ctx.sched.bbs[int(pblock.gvn) - ctx.block_base]
+				cur_blck, idx := get_node_block_and_idx(ctx, def)
+
+				assert(lca == blck.head)
+
+				if blck != cur_blck {
+					ordered_remove(&cur_blck.instrs, idx)
+
+					idx := len(blck.instrs) - 1
+					for instr, i in blck.instrs {
+						inode := expand_node(ctx.prc, instr)
+						if inode.is_store &&
+						   1 < len(inode.inps) &&
+						   inode.inps[1] == fnode.inps[1] {
+							idx = i
+							break
+						}
+
+						if arna.simd_containt(inode.inps, def) {
+							idx = i
+							break
+						}
+					}
+
+					inject_at(&blck.instrs, idx, def)
+					ctx.instr_placement[fnode.gvn].block =
+						pblock.gvn - u32(ctx.block_base)
+
+					return def, true
+				}
+			}
+		}
+
+		if !must && should_clone(ctx, def) {
+			return def, false
 		}
 
 		umask := bac.rm_get(ctx.ra, ctx.gmetas[fnode.gvn].out)
 		if (bac.reg_mask_first_set(umask) or_else 0) >=
 		   ctx.ra.spill_boundary[prc.datatype_to_reg_kind[fnode.dt]] {
-			return use
+			return def, false
 		}
 
-		split := bac.add_split(prc, name, fnode.dt, use)
+		split := bac.add_split(prc, name, fnode.dt, def)
 
-		block, idx := get_node_block_and_idx(ctx, use)
+		block, idx := get_node_block_and_idx(ctx, def)
 		for {
 			nd := get_node(ctx.prc, block.instrs[idx + 1])
 			if nd.itype != .Phi && nd.itype != .Mem do break
@@ -2052,7 +2108,7 @@ regalloc_round :: proc(
 
 		inject_at(&block.instrs, idx + 1, split)
 
-		return split
+		return split, false
 	}
 
 	split_before :: proc(

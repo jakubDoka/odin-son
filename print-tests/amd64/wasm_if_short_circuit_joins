@@ -388,60 +388,64 @@ main:
 main:
     push rbx
     push rbp
-    mov.q rsi, [rip + 0xf5a]
-    sub rsi, 1
+    mov.q rdx, [rip + 0xf5a]
+    sub rdx, 1
     xor eax, eax
-    mov rcx, rsi
+    mov rcx, rdx
     add rcx, 1
     cmp rcx, 8
     jge 2
-    mov rdx, 0x11
+    mov rdi, rdx
 1:
-    mov rcx, rsi
+    mov r10, 0x11
+    mov rsi, 0x23
+    mov rdx, 0x35
+    mov rcx, rdi
     add rcx, 1
+    mov r9, rcx
+    and r9, 2
     mov r8, rcx
-    and r8, 2
-    mov rdi, rcx
-    and rdi, 4
+    and r8, 4
     cmp r8, 0
     setne bpl
     movzx ebp, bpl
-    cmp r8, rdi
-    mov rbx, 0x23
-    cmove rbx, rdx
-    cmp rdi, 0
-    setne r11b
-    movzx r11d, r11b
-    mov rdi, rcx
-    and rdi, 1
-    mov r10, rdi
-    mov rdi, rbp
-    test bpl, bpl
+    cmp r9, r8
+    cmove rsi, r10
+    cmp r9, 0
+    setne bl
+    movzx ebx, bl
+    mov r8, rcx
+    and r8, 1
+    mov r11, r8
+    mov r9, rbx
     mov r8, r11
-    cmovne r8d, edi
-    mov rdi, r10
-    test r10b, r10b
-    cmovne edi, r8d
-    test dil, dil
-    mov r9, 0x35
-    cmovne r9, rbx
-    mov r8, rbp
-    mov rdi, r10
-    test r10b, r10b
-    cmovne r8d, edi
-    imul r10, r9, 3
-    add r10, 1
-    imul r9, r9, 5
-    add r9, 2
-    mov rdi, r8
+    test r11b, r11b
+    cmovne r9d, r8d
+    mov r10, r9
+    mov r9, rbp
+    mov r8, rbx
+    test bl, bl
+    cmovne r9d, r8d
+    mov r8, r11
+    test r11b, r11b
+    cmovne r8d, r9d
     test r8b, r8b
-    cmovne edi, r11d
-    test dil, dil
-    cmovne r9, r10
-    add rsi, 2
+    cmovne rdx, rsi
+    imul r9, rdx, 5
+    add r9, 2
+    imul r8, rdx, 3
+    add r8, 1
+    mov rsi, rbp
+    mov rdx, r10
+    test r10b, r10b
+    cmovne edx, esi
+    test dl, dl
+    cmovne r9, r8
+    mov rdx, rdi
+    add rdx, 2
     add rax, r9
-    cmp rsi, 8
-    mov rsi, rcx
+    cmp rdx, 8
+    mov rdi, rcx
     jl 1
 2:
     pop rbp

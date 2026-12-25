@@ -2,36 +2,35 @@
 main:
     push rbx
     push rbp
-    movabs rax, 0x7fffffffffffffff
-    mov rcx, 5
+    mov rax, 5
+    xor ecx, ecx
     xor edx, edx
-    xor ebx, ebx
 1:
-    cmp rcx, 5
+    cmp rax, 5
     jg 3
-    mov rbp, rcx
-    add rbp, rdx
-    add rbp, rbx
-    cmp rax, rcx
+    mov rbx, rax
+    add rbx, rcx
+    add rbx, rdx
+    movabs rbp, 0x7fffffffffffffff
+    cmp rbp, rax
     je 2
-    mov rsi, rdx
-    add rsi, 1
-    add rcx, 1
-    mov rdx, rsi
-    mov rbx, rbp
+    mov rbp, rcx
+    add rbp, 1
+    add rax, 1
+    mov rcx, rbp
+    mov rdx, rbx
     jmp 1
 2:
-    mov rax, rbp
+    mov rax, rbx
     jmp 4
 3:
-    mov rax, rbx
+    mov rax, rdx
 4:
     pop rbp
     pop rbx
     ret
 =========== OPT LEVEL: none ===========
 main:
-    movabs rdi, 0x7fffffffffffffff
     mov rdx, 5
     xor ecx, ecx
     xor eax, eax
@@ -41,7 +40,8 @@ main:
     mov rsi, rdx
     add rsi, rcx
     add rsi, rax
-    cmp rdi, rdx
+    movabs rax, 0x7fffffffffffffff
+    cmp rax, rdx
     je 2
     add rcx, 1
     add rdx, 1
@@ -55,36 +55,35 @@ main:
 main:
     push rbx
     push rbp
-    movabs rax, 0x7fffffffffffffff
-    mov rcx, 5
+    mov rax, 5
+    xor ecx, ecx
     xor edx, edx
-    xor ebx, ebx
 1:
-    cmp rcx, 5
+    cmp rax, 5
     jg 3
-    mov rbp, rcx
-    add rbp, rdx
-    add rbp, rbx
-    cmp rax, rcx
+    mov rbx, rax
+    add rbx, rcx
+    add rbx, rdx
+    movabs rbp, 0x7fffffffffffffff
+    cmp rbp, rax
     je 2
-    mov rsi, rdx
-    add rsi, 1
-    add rcx, 1
-    mov rdx, rsi
-    mov rbx, rbp
+    mov rbp, rcx
+    add rbp, 1
+    add rax, 1
+    mov rcx, rbp
+    mov rdx, rbx
     jmp 1
 2:
-    mov rax, rbp
+    mov rax, rbx
     jmp 4
 3:
-    mov rax, rbx
+    mov rax, rdx
 4:
     pop rbp
     pop rbx
     ret
 =========== OPT LEVEL: moderate ===========
 main:
-    movabs rdi, 0x7fffffffffffffff
     mov rdx, 5
     xor ecx, ecx
     xor eax, eax
@@ -94,7 +93,8 @@ main:
     mov rsi, rdx
     add rsi, rcx
     add rsi, rax
-    cmp rdi, rdx
+    movabs rax, 0x7fffffffffffffff
+    cmp rax, rdx
     je 2
     add rcx, 1
     add rdx, 1
@@ -131,7 +131,6 @@ main:
     cmp rax, 3
     mov rax, rsi
     jl 2
-    movabs r8, 0x7fffffffffffffff
     mov rcx, 5
     xor eax, eax
 3:
@@ -140,10 +139,11 @@ main:
     mov rdi, rcx
     add rdi, rax
     add rdi, rdx
+    movabs rdx, 0x7fffffffffffffff
     add rax, 1
     mov rsi, rcx
     add rsi, 1
-    cmp r8, rcx
+    cmp rdx, rcx
     mov rdx, rdi
     mov rcx, rsi
     jne 3

@@ -2,7 +2,7 @@
 (module
   (type (;0;) (func (result i64)))
   (func $main (type 0) (result i64)
-    (local i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32)
+    (local i64 i64 i64 i64 i64 i64 i32 i32 i32)
     global.get 0
     i64.const 32
     i64.sub
@@ -39,10 +39,10 @@
     local.get 0
     i32.const 90
     i32.atomic.rmw8.and_u align=1
-    local.set 7
+    local.set 6
     local.get 4
     local.get 5
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -52,10 +52,10 @@
     local.get 0
     i32.const 129
     i32.atomic.rmw8.or_u align=1
-    local.set 7
+    local.set 6
     local.get 4
     local.get 5
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -65,10 +65,10 @@
     local.get 0
     i32.const 255
     i32.atomic.rmw8.xor_u align=1
-    local.set 7
+    local.set 6
     local.get 4
     local.get 5
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -77,21 +77,19 @@
     i64.store align=1
     global.get 0
     i32.load8_u offset=18 align=1
-    local.set 7
-    i32.const 15
-    local.set 8
-    i32.const -1
-    local.set 9
+    local.set 6
     block
       loop
-        local.get 0
-        local.get 7
         i32.const -1
-        local.get 7
+        local.set 7
+        local.get 0
+        local.get 6
+        i32.const -1
+        local.get 6
         i32.const 255
         i32.and
-        local.tee 10
-        local.get 8
+        local.tee 8
+        i32.const 15
         i32.and
         i32.const 255
         i32.and
@@ -101,11 +99,11 @@
         i32.const 255
         i32.and
         i32.atomic.rmw8.cmpxchg_u align=1
-        local.set 7
-        local.get 7
+        local.set 6
+        local.get 6
         i32.const 255
         i32.and
-        local.get 10
+        local.get 8
         i32.eq
         br_if 1
         br 0
@@ -113,7 +111,7 @@
     end
     local.get 4
     local.get 5
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -123,10 +121,10 @@
     local.get 0
     i32.const 240
     i32.atomic.rmw8.add_u align=1
-    local.set 7
+    local.set 6
     local.get 4
     local.get 5
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -136,10 +134,10 @@
     local.get 0
     i32.const 34
     i32.atomic.rmw8.sub_u align=1
-    local.set 7
+    local.set 6
     local.get 4
     local.get 5
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -158,10 +156,10 @@
     local.get 2
     i32.const 32
     i32.atomic.rmw16.add_u align=2
-    local.set 7
+    local.set 6
     local.get 4
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -170,10 +168,10 @@
     local.get 2
     i32.const -28672
     i32.atomic.rmw16.sub_u align=2
-    local.set 7
+    local.set 6
     local.get 4
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -181,19 +179,17 @@
     i64.store align=1
     global.get 0
     i32.load16_u offset=16 align=1
-    local.set 7
-    i32.const 4080
-    local.set 8
+    local.set 6
     block
       loop
         local.get 2
+        local.get 6
         local.get 7
-        local.get 9
-        local.get 7
+        local.get 6
         i32.const 65535
         i32.and
-        local.tee 10
-        local.get 8
+        local.tee 8
+        i32.const 4080
         i32.and
         i32.const 65535
         i32.and
@@ -203,11 +199,11 @@
         i32.const 65535
         i32.and
         i32.atomic.rmw16.cmpxchg_u align=2
-        local.set 7
-        local.get 7
+        local.set 6
+        local.get 6
         i32.const 65535
         i32.and
-        local.get 10
+        local.get 8
         i32.eq
         br_if 1
         br 0
@@ -215,7 +211,7 @@
     end
     local.get 4
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -224,10 +220,10 @@
     local.get 2
     i32.const 257
     i32.atomic.rmw16.or_u align=2
-    local.set 7
+    local.set 6
     local.get 4
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -269,31 +265,29 @@
     global.get 0
     i64.load align=1
     local.set 2
-    i64.const -256
-    local.set 5
     block
       loop
         local.get 3
         local.get 2
         local.get 1
         local.get 2
-        local.get 5
+        i64.const -256
         i64.and
         i64.xor
         i64.atomic.rmw.cmpxchg align=8
-        local.set 6
-        local.get 6
+        local.set 5
+        local.get 5
         local.get 2
         i64.eq
         br_if 1
-        local.get 6
+        local.get 5
         local.set 2
         br 0
       end
     end
     local.get 4
     local.get 0
-    local.get 6
+    local.get 5
     i64.const 8
     i64.shr_s
     i64.add
@@ -330,7 +324,7 @@
 (module
   (type (;0;) (func (result i64)))
   (func $main (type 0) (result i64)
-    (local i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32)
+    (local i64 i64 i64 i64 i64 i64 i32 i32 i32)
     global.get 0
     i64.const 32
     i64.sub
@@ -342,7 +336,7 @@
     i32.const 195
     i32.store8 align=1
     i64.const -1
-    local.set 6
+    local.set 5
     global.get 0
     i64.const 16
     i64.add
@@ -352,13 +346,13 @@
     global.get 0
     i64.const 0
     i64.add
-    local.tee 5
+    local.tee 4
     i64.const -1
     i64.store align=1
     global.get 0
     i64.const 8
     i64.add
-    local.tee 4
+    local.tee 3
     i64.const 0
     i64.store align=1
     global.get 0
@@ -367,10 +361,10 @@
     local.get 1
     i32.const 90
     i32.atomic.rmw8.and_u align=1
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -380,10 +374,10 @@
     local.get 1
     i32.const 129
     i32.atomic.rmw8.or_u align=1
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -393,10 +387,10 @@
     local.get 1
     i32.const 255
     i32.atomic.rmw8.xor_u align=1
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -405,21 +399,19 @@
     i64.store align=1
     global.get 0
     i32.load8_u offset=18 align=1
-    local.set 7
-    i32.const 15
-    local.set 9
-    i32.const -1
-    local.set 10
+    local.set 6
     block
       loop
-        local.get 1
-        local.get 7
         i32.const -1
-        local.get 7
+        local.set 8
+        local.get 1
+        local.get 6
+        i32.const -1
+        local.get 6
         i32.const 255
         i32.and
-        local.tee 8
-        local.get 9
+        local.tee 7
+        i32.const 15
         i32.and
         i32.const 255
         i32.and
@@ -429,19 +421,19 @@
         i32.const 255
         i32.and
         i32.atomic.rmw8.cmpxchg_u align=1
-        local.set 7
-        local.get 7
+        local.set 6
+        local.get 6
         i32.const 255
         i32.and
-        local.get 8
+        local.get 7
         i32.eq
         br_if 1
         br 0
       end
     end
-    local.get 4
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -451,10 +443,10 @@
     local.get 1
     i32.const 240
     i32.atomic.rmw8.add_u align=1
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -464,10 +456,10 @@
     local.get 1
     i32.const 34
     i32.atomic.rmw8.sub_u align=1
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -477,7 +469,7 @@
     global.get 0
     i64.load8_u offset=18 align=1
     local.set 0
-    local.get 4
+    local.get 3
     local.get 1
     local.get 0
     i64.add
@@ -486,10 +478,10 @@
     local.get 2
     i32.const 32
     i32.atomic.rmw16.add_u align=2
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -498,10 +490,10 @@
     local.get 2
     i32.const -28672
     i32.atomic.rmw16.sub_u align=2
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -509,19 +501,17 @@
     i64.store align=1
     global.get 0
     i32.load16_u offset=16 align=1
-    local.set 7
-    i32.const 4080
-    local.set 9
+    local.set 6
     block
       loop
         local.get 2
-        local.get 7
-        local.get 10
-        local.get 7
+        local.get 6
+        local.get 8
+        local.get 6
         i32.const 65535
         i32.and
-        local.tee 8
-        local.get 9
+        local.tee 7
+        i32.const 4080
         i32.and
         i32.const 65535
         i32.and
@@ -531,19 +521,19 @@
         i32.const 65535
         i32.and
         i32.atomic.rmw16.cmpxchg_u align=2
-        local.set 7
-        local.get 7
+        local.set 6
+        local.get 6
         i32.const 65535
         i32.and
-        local.get 8
+        local.get 7
         i32.eq
         br_if 1
         br 0
       end
     end
-    local.get 4
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -552,10 +542,10 @@
     local.get 2
     i32.const 257
     i32.atomic.rmw16.or_u align=2
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -564,17 +554,17 @@
     global.get 0
     i64.load16_s offset=16 align=1
     local.set 0
-    local.get 4
+    local.get 3
     local.get 1
     local.get 0
     i64.add
     local.tee 1
     i64.store align=1
-    local.get 5
+    local.get 4
     i64.const 9223372036854710272
     i64.atomic.rmw.and align=8
     local.set 0
-    local.get 4
+    local.get 3
     local.get 1
     local.get 0
     i64.const 32
@@ -582,30 +572,28 @@
     i64.add
     local.tee 1
     i64.store align=1
-    local.get 5
+    local.get 4
     i64.const 4294967296
     i64.atomic.rmw.xor align=8
     local.set 0
-    local.get 4
+    local.get 3
     local.get 1
     local.get 0
     i64.const 16
     i64.shr_s
     i64.add
-    local.tee 3
+    local.tee 2
     i64.store align=1
     global.get 0
     i64.load align=1
     local.set 0
-    i64.const -256
-    local.set 2
     block
       loop
+        local.get 4
+        local.get 0
         local.get 5
         local.get 0
-        local.get 6
-        local.get 0
-        local.get 2
+        i64.const -256
         i64.and
         i64.xor
         i64.atomic.rmw.cmpxchg align=8
@@ -619,8 +607,8 @@
         br 0
       end
     end
-    local.get 4
     local.get 3
+    local.get 2
     local.get 1
     i64.const 8
     i64.shr_s
@@ -630,7 +618,7 @@
     global.get 0
     i64.load align=1
     local.set 0
-    local.get 4
+    local.get 3
     local.get 1
     local.get 0
     i64.const 4
@@ -658,7 +646,7 @@
 (module
   (type (;0;) (func (result i64)))
   (func $main (type 0) (result i64)
-    (local i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32)
+    (local i64 i64 i64 i64 i64 i64 i32 i32 i32)
     global.get 0
     i64.const 32
     i64.sub
@@ -695,10 +683,10 @@
     local.get 0
     i32.const 90
     i32.atomic.rmw8.and_u align=1
-    local.set 7
+    local.set 6
     local.get 4
     local.get 5
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -708,10 +696,10 @@
     local.get 0
     i32.const 129
     i32.atomic.rmw8.or_u align=1
-    local.set 7
+    local.set 6
     local.get 4
     local.get 5
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -721,10 +709,10 @@
     local.get 0
     i32.const 255
     i32.atomic.rmw8.xor_u align=1
-    local.set 7
+    local.set 6
     local.get 4
     local.get 5
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -733,31 +721,29 @@
     i64.store align=1
     global.get 0
     i32.load8_u offset=18 align=1
-    local.set 7
-    i32.const 15
-    local.set 8
-    i32.const -1
-    local.set 9
+    local.set 6
     block
       loop
-        local.get 0
-        local.get 7
         i32.const -1
-        local.get 7
+        local.set 7
+        local.get 0
+        local.get 6
+        i32.const -1
+        local.get 6
         i32.const 255
         i32.and
-        local.tee 10
-        local.get 8
+        local.tee 8
+        i32.const 15
         i32.and
         i32.xor
         i32.const 255
         i32.and
         i32.atomic.rmw8.cmpxchg_u align=1
-        local.set 7
-        local.get 7
+        local.set 6
+        local.get 6
         i32.const 255
         i32.and
-        local.get 10
+        local.get 8
         i32.eq
         br_if 1
         br 0
@@ -765,7 +751,7 @@
     end
     local.get 4
     local.get 5
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -775,10 +761,10 @@
     local.get 0
     i32.const 240
     i32.atomic.rmw8.add_u align=1
-    local.set 7
+    local.set 6
     local.get 4
     local.get 5
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -788,10 +774,10 @@
     local.get 0
     i32.const 34
     i32.atomic.rmw8.sub_u align=1
-    local.set 7
+    local.set 6
     local.get 4
     local.get 5
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -810,10 +796,10 @@
     local.get 2
     i32.const 32
     i32.atomic.rmw16.add_u align=2
-    local.set 7
+    local.set 6
     local.get 4
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -822,10 +808,10 @@
     local.get 2
     i32.const -28672
     i32.atomic.rmw16.sub_u align=2
-    local.set 7
+    local.set 6
     local.get 4
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -833,29 +819,27 @@
     i64.store align=1
     global.get 0
     i32.load16_u offset=16 align=1
-    local.set 7
-    i32.const 4080
-    local.set 8
+    local.set 6
     block
       loop
         local.get 2
+        local.get 6
         local.get 7
-        local.get 9
-        local.get 7
+        local.get 6
         i32.const 65535
         i32.and
-        local.tee 10
-        local.get 8
+        local.tee 8
+        i32.const 4080
         i32.and
         i32.xor
         i32.const 65535
         i32.and
         i32.atomic.rmw16.cmpxchg_u align=2
-        local.set 7
-        local.get 7
+        local.set 6
+        local.get 6
         i32.const 65535
         i32.and
-        local.get 10
+        local.get 8
         i32.eq
         br_if 1
         br 0
@@ -863,7 +847,7 @@
     end
     local.get 4
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -872,10 +856,10 @@
     local.get 2
     i32.const 257
     i32.atomic.rmw16.or_u align=2
-    local.set 7
+    local.set 6
     local.get 4
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -917,31 +901,29 @@
     global.get 0
     i64.load align=1
     local.set 2
-    i64.const -256
-    local.set 5
     block
       loop
         local.get 3
         local.get 2
         local.get 1
         local.get 2
-        local.get 5
+        i64.const -256
         i64.and
         i64.xor
         i64.atomic.rmw.cmpxchg align=8
-        local.set 6
-        local.get 6
+        local.set 5
+        local.get 5
         local.get 2
         i64.eq
         br_if 1
-        local.get 6
+        local.get 5
         local.set 2
         br 0
       end
     end
     local.get 4
     local.get 0
-    local.get 6
+    local.get 5
     i64.const 8
     i64.shr_s
     i64.add
@@ -978,7 +960,7 @@
 (module
   (type (;0;) (func (result i64)))
   (func $main (type 0) (result i64)
-    (local i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32)
+    (local i64 i64 i64 i64 i64 i64 i32 i32 i32)
     global.get 0
     i64.const 32
     i64.sub
@@ -990,7 +972,7 @@
     i32.const 195
     i32.store8 align=1
     i64.const -1
-    local.set 6
+    local.set 5
     global.get 0
     i64.const 16
     i64.add
@@ -1000,13 +982,13 @@
     global.get 0
     i64.const 0
     i64.add
-    local.tee 5
+    local.tee 4
     i64.const -1
     i64.store align=1
     global.get 0
     i64.const 8
     i64.add
-    local.tee 4
+    local.tee 3
     i64.const 0
     i64.store align=1
     global.get 0
@@ -1015,10 +997,10 @@
     local.get 1
     i32.const 90
     i32.atomic.rmw8.and_u align=1
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -1028,10 +1010,10 @@
     local.get 1
     i32.const 129
     i32.atomic.rmw8.or_u align=1
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -1041,10 +1023,10 @@
     local.get 1
     i32.const 255
     i32.atomic.rmw8.xor_u align=1
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -1053,39 +1035,37 @@
     i64.store align=1
     global.get 0
     i32.load8_u offset=18 align=1
-    local.set 7
-    i32.const 15
-    local.set 9
-    i32.const -1
-    local.set 10
+    local.set 6
     block
       loop
-        local.get 1
-        local.get 7
         i32.const -1
-        local.get 7
+        local.set 8
+        local.get 1
+        local.get 6
+        i32.const -1
+        local.get 6
         i32.const 255
         i32.and
-        local.tee 8
-        local.get 9
+        local.tee 7
+        i32.const 15
         i32.and
         i32.xor
         i32.const 255
         i32.and
         i32.atomic.rmw8.cmpxchg_u align=1
-        local.set 7
-        local.get 7
+        local.set 6
+        local.get 6
         i32.const 255
         i32.and
-        local.get 8
+        local.get 7
         i32.eq
         br_if 1
         br 0
       end
     end
-    local.get 4
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -1095,10 +1075,10 @@
     local.get 1
     i32.const 240
     i32.atomic.rmw8.add_u align=1
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -1108,10 +1088,10 @@
     local.get 1
     i32.const 34
     i32.atomic.rmw8.sub_u align=1
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -1121,7 +1101,7 @@
     global.get 0
     i64.load8_u offset=18 align=1
     local.set 0
-    local.get 4
+    local.get 3
     local.get 1
     local.get 0
     i64.add
@@ -1130,10 +1110,10 @@
     local.get 2
     i32.const 32
     i32.atomic.rmw16.add_u align=2
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -1142,10 +1122,10 @@
     local.get 2
     i32.const -28672
     i32.atomic.rmw16.sub_u align=2
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -1153,37 +1133,35 @@
     i64.store align=1
     global.get 0
     i32.load16_u offset=16 align=1
-    local.set 7
-    i32.const 4080
-    local.set 9
+    local.set 6
     block
       loop
         local.get 2
-        local.get 7
-        local.get 10
-        local.get 7
+        local.get 6
+        local.get 8
+        local.get 6
         i32.const 65535
         i32.and
-        local.tee 8
-        local.get 9
+        local.tee 7
+        i32.const 4080
         i32.and
         i32.xor
         i32.const 65535
         i32.and
         i32.atomic.rmw16.cmpxchg_u align=2
-        local.set 7
-        local.get 7
+        local.set 6
+        local.get 6
         i32.const 65535
         i32.and
-        local.get 8
+        local.get 7
         i32.eq
         br_if 1
         br 0
       end
     end
-    local.get 4
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -1192,10 +1170,10 @@
     local.get 2
     i32.const 257
     i32.atomic.rmw16.or_u align=2
-    local.set 7
-    local.get 4
+    local.set 6
+    local.get 3
     local.get 0
-    local.get 7
+    local.get 6
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -1204,17 +1182,17 @@
     global.get 0
     i64.load16_s offset=16 align=1
     local.set 0
-    local.get 4
+    local.get 3
     local.get 1
     local.get 0
     i64.add
     local.tee 1
     i64.store align=1
-    local.get 5
+    local.get 4
     i64.const 9223372036854710272
     i64.atomic.rmw.and align=8
     local.set 0
-    local.get 4
+    local.get 3
     local.get 1
     local.get 0
     i64.const 32
@@ -1222,30 +1200,28 @@
     i64.add
     local.tee 1
     i64.store align=1
-    local.get 5
+    local.get 4
     i64.const 4294967296
     i64.atomic.rmw.xor align=8
     local.set 0
-    local.get 4
+    local.get 3
     local.get 1
     local.get 0
     i64.const 16
     i64.shr_s
     i64.add
-    local.tee 3
+    local.tee 2
     i64.store align=1
     global.get 0
     i64.load align=1
     local.set 0
-    i64.const -256
-    local.set 2
     block
       loop
+        local.get 4
+        local.get 0
         local.get 5
         local.get 0
-        local.get 6
-        local.get 0
-        local.get 2
+        i64.const -256
         i64.and
         i64.xor
         i64.atomic.rmw.cmpxchg align=8
@@ -1259,8 +1235,8 @@
         br 0
       end
     end
-    local.get 4
     local.get 3
+    local.get 2
     local.get 1
     i64.const 8
     i64.shr_s
@@ -1270,7 +1246,7 @@
     global.get 0
     i64.load align=1
     local.set 0
-    local.get 4
+    local.get 3
     local.get 1
     local.get 0
     i64.const 4
@@ -1298,7 +1274,7 @@
 (module
   (type (;0;) (func (result i64)))
   (func $main (type 0) (result i64)
-    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32 i32 i32 i32 i32 i32 i32 i32 i32)
+    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32 i32 i32 i32 i32 i32 i32 i32)
     global.get 0
     i64.const 16
     i64.sub
@@ -1310,7 +1286,7 @@
     i32.const 195
     i32.store8 align=1
     i64.const -1
-    local.set 9
+    local.set 8
     global.get 0
     i64.const 8
     i64.add
@@ -1320,47 +1296,45 @@
     global.get 0
     i64.const 0
     i64.add
-    local.tee 8
+    local.tee 7
     i64.const -1
     i64.store align=1
     local.get 1
     i32.const 90
     i32.atomic.rmw8.and_u align=1
-    local.set 21
+    local.set 19
     local.get 1
     i32.const 129
     i32.atomic.rmw8.or_u align=1
-    local.set 20
+    local.set 18
     local.get 1
     i32.const 255
     i32.atomic.rmw8.xor_u align=1
-    local.set 19
+    local.set 17
     global.get 0
     i32.load8_u offset=10 align=1
-    local.set 17
-    i32.const 15
-    local.set 11
-    i32.const -1
-    local.set 18
+    local.set 15
     loop
-      local.get 1
-      local.get 17
       i32.const -1
-      local.get 17
+      local.set 16
+      local.get 1
+      local.get 15
+      i32.const -1
+      local.get 15
       i32.const 255
       i32.and
-      local.tee 10
-      local.get 11
+      local.tee 9
+      i32.const 15
       i32.and
       i32.xor
       i32.const 255
       i32.and
       i32.atomic.rmw8.cmpxchg_u align=1
-      local.set 17
-      local.get 17
+      local.set 15
+      local.get 15
       i32.const 255
       i32.and
-      local.get 10
+      local.get 9
       i32.eq
       i32.eqz
       br_if 0
@@ -1368,46 +1342,44 @@
     local.get 1
     i32.const 240
     i32.atomic.rmw8.add_u align=1
-    local.set 16
+    local.set 14
     local.get 1
     i32.const 34
     i32.atomic.rmw8.sub_u align=1
-    local.set 15
+    local.set 13
     global.get 0
     i64.load8_u offset=10 align=1
-    local.set 7
+    local.set 6
     local.get 0
     i32.const 32
     i32.atomic.rmw16.add_u align=2
-    local.set 14
+    local.set 12
     local.get 0
     i32.const -28672
     i32.atomic.rmw16.sub_u align=2
-    local.set 13
+    local.set 11
     global.get 0
     i32.load16_u offset=8 align=1
-    local.set 11
-    i32.const 4080
-    local.set 12
+    local.set 10
     loop
       local.get 0
-      local.get 11
-      local.get 18
-      local.get 11
+      local.get 10
+      local.get 16
+      local.get 10
       i32.const 65535
       i32.and
-      local.tee 10
-      local.get 12
+      local.tee 9
+      i32.const 4080
       i32.and
       i32.xor
       i32.const 65535
       i32.and
       i32.atomic.rmw16.cmpxchg_u align=2
-      local.set 11
-      local.get 11
+      local.set 10
+      local.get 10
       i32.const 65535
       i32.and
-      local.get 10
+      local.get 9
       i32.eq
       i32.eqz
       br_if 0
@@ -1415,29 +1387,27 @@
     local.get 0
     i32.const 257
     i32.atomic.rmw16.or_u align=2
-    local.set 10
+    local.set 9
     global.get 0
     i64.load16_s offset=8 align=1
-    local.set 6
-    local.get 8
+    local.set 5
+    local.get 7
     i64.const 9223372036854710272
     i64.atomic.rmw.and align=8
-    local.set 5
-    local.get 8
+    local.set 4
+    local.get 7
     i64.const 4294967296
     i64.atomic.rmw.xor align=8
-    local.set 4
+    local.set 3
     global.get 0
     i64.load align=1
     local.set 0
-    i64.const -256
-    local.set 3
     loop
+      local.get 7
+      local.get 0
       local.get 8
       local.get 0
-      local.get 9
-      local.get 0
-      local.get 3
+      i64.const -256
       i64.and
       i64.xor
       i64.atomic.rmw.cmpxchg align=8
@@ -1453,16 +1423,11 @@
       i32.eqz
       br_if 0
     end
-    local.get 21
-    i32.const 255
-    i32.and
-    i64.extend_i32_u
-    local.get 20
-    i32.const 255
-    i32.and
-    i64.extend_i32_u
-    i64.add
     local.get 19
+    i32.const 255
+    i32.and
+    i64.extend_i32_u
+    local.get 18
     i32.const 255
     i32.and
     i64.extend_i32_u
@@ -1472,23 +1437,24 @@
     i32.and
     i64.extend_i32_u
     i64.add
-    local.get 16
-    i32.const 255
-    i32.and
-    i64.extend_i32_u
-    i64.add
     local.get 15
     i32.const 255
     i32.and
     i64.extend_i32_u
     i64.add
-    local.get 7
-    i64.add
     local.get 14
-    i32.extend16_s
-    i64.extend_i32_s
+    i32.const 255
+    i32.and
+    i64.extend_i32_u
     i64.add
     local.get 13
+    i32.const 255
+    i32.and
+    i64.extend_i32_u
+    i64.add
+    local.get 6
+    i64.add
+    local.get 12
     i32.extend16_s
     i64.extend_i32_s
     i64.add
@@ -1500,13 +1466,17 @@
     i32.extend16_s
     i64.extend_i32_s
     i64.add
-    local.get 6
+    local.get 9
+    i32.extend16_s
+    i64.extend_i32_s
     i64.add
     local.get 5
+    i64.add
+    local.get 4
     i64.const 32
     i64.shr_s
     i64.add
-    local.get 4
+    local.get 3
     i64.const 16
     i64.shr_s
     i64.add

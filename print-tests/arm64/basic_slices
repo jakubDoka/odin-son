@@ -20,7 +20,6 @@ main:
     add x5, x5, x2
     movz x6, #25
     str x6, [x5]
-    movz x19, #1
     add x6, sp, #48
     add x6, x6, x3
     movz x7, #8
@@ -48,6 +47,7 @@ main:
 1:
     mov x8, x6
     mov x9, x4
+    movz x19, #1
     movz x10, #8
     cmp x9, x10
     b.ge 2
@@ -62,43 +62,44 @@ main:
     mov x6, x10
     b 1
 2:
-    movz x4, #7
-    movz x6, #0
+    movz x4, #0
+    mov x6, x8
 3:
-    mov x9, x8
-    mov x10, x6
-    cmp x10, x4
+    mov x8, x6
+    mov x9, x4
+    movz x10, #7
+    cmp x9, x10
     b.ge 4
-    movz x11, #8
-    madd x11, x10, x11, xzr
-    add x11, x11, x1
-    ldr x11, [x11]
-    add x11, x9, x11
-    add x10, x10, x19
+    movz x10, #8
+    madd x10, x9, x10, xzr
+    add x10, x10, x1
+    ldr x10, [x10]
+    add x10, x8, x10
+    add x9, x9, x19
+    mov x4, x9
     mov x6, x10
-    mov x8, x11
     b 3
 4:
-    movz x4, #5
-    movz x6, #0
-    mov x8, x9
+    movz x4, #0
+    mov x6, x8
 5:
-    mov x9, x8
-    mov x10, x6
-    cmp x10, x4
+    mov x8, x6
+    mov x9, x4
+    movz x10, #5
+    cmp x9, x10
     b.ge 6
-    movz x11, #8
-    madd x11, x10, x11, xzr
-    add x11, x11, x1
-    ldr x11, [x11]
-    add x10, x10, x19
-    add x11, x9, x11
+    movz x10, #8
+    madd x10, x9, x10, xzr
+    add x10, x10, x1
+    ldr x10, [x10]
+    add x9, x9, x19
+    add x10, x8, x10
+    mov x4, x9
     mov x6, x10
-    mov x8, x11
     b 5
 6:
     movz x1, #0
-    mov x4, x9
+    mov x4, x8
 7:
     mov x6, x4
     mov x8, x1
@@ -124,33 +125,33 @@ main:
     str x7, [x2]
     add x2, x1, x3
     str x0, [x2]
-    movz x0, #4
-    movz x2, #0
-    mov x3, x6
+    movz x0, #0
+    mov x2, x6
 9:
-    mov x20, x3
-    mov x4, x2
-    cmp x4, x0
+    mov x20, x2
+    mov x3, x0
+    movz x4, #4
+    cmp x3, x4
     b.ge 10
-    movz x5, #8
-    madd x5, x4, x5, xzr
-    add x5, x5, x1
-    ldr x5, [x5]
-    add x5, x20, x5
-    add x4, x4, x19
+    movz x4, #8
+    madd x4, x3, x4, xzr
+    add x4, x4, x1
+    ldr x4, [x4]
+    add x4, x20, x4
+    add x3, x3, x19
+    mov x0, x3
     mov x2, x4
-    mov x3, x5
     b 9
 10:
     add x0, sp, #48
     movz x1, #8
     bl quick_sort
-    movz x21, #64
     movz x0, #0
     mov x1, x20
 11:
     mov x20, x1
     mov x2, x0
+    movz x21, #64
     movz x3, #8
     cmp x2, x3
     b.ge 12
@@ -214,11 +215,11 @@ bubble_sort:
     movz x0, #0
     movz x4, #8
     sub x5, x1, x3
-    movn x6, #0
-    add x7, x2, x4
-    str x1, [x7]
+    add x6, x2, x4
+    str x1, [x6]
     movz x1, #0
 16:
+    movn x6, #0
     movn x7, #0
     movn x8, #0
     mov x9, x1
@@ -257,12 +258,12 @@ bubble_sort:
 20:
     cmp x8, x6
     b.eq 0xcc
-    sub x7, x7, x3
-    cmp x7, x0
-    csel x7, x0, x7, lt
+    sub x6, x7, x3
+    cmp x6, x0
+    csel x6, x0, x6, lt
     mov x5, x8
-    mov x1, x7
-    b 0x2c
+    mov x1, x6
+    b 0x28
 21:
     add sp, sp, #16
     ret
@@ -367,7 +368,6 @@ main:
     add x4, x1, x3
     movz x1, #25
     str x1, [x4]
-    movz x19, #1
     add x1, sp, #48
     add x6, x1, x2
     movz x1, #8
@@ -393,6 +393,7 @@ main:
     movz x7, #0
     movz x6, #0
 1:
+    movz x19, #1
     movz x9, #8
     cmp x7, x9
     b.ge 2
@@ -405,10 +406,10 @@ main:
     add x6, x6, x8
     b 1
 2:
-    movz x10, #7
     movz x7, #0
 3:
-    cmp x7, x10
+    movz x9, #7
+    cmp x7, x9
     b.ge 4
     movz x9, #8
     madd x8, x7, x9, xzr
@@ -418,10 +419,10 @@ main:
     add x7, x7, x19
     b 3
 4:
-    movz x10, #5
     movz x7, #0
 5:
-    cmp x7, x10
+    movz x9, #5
+    cmp x7, x9
     b.ge 6
     movz x9, #8
     madd x8, x7, x9, xzr
@@ -454,11 +455,11 @@ main:
     str x1, [x3]
     add x1, x6, x2
     str x0, [x1]
-    movz x3, #4
     movz x0, #0
 9:
     mov x21, x5
-    cmp x0, x3
+    movz x2, #4
+    cmp x0, x2
     b.ge 10
     movz x2, #8
     madd x1, x0, x2, xzr
@@ -471,9 +472,9 @@ main:
     add x0, sp, #48
     movz x1, #8
     bl quick_sort
-    movz x20, #64
     movz x0, #0
 11:
+    movz x20, #64
     movz x2, #8
     cmp x0, x2
     b.ge 12
@@ -533,11 +534,11 @@ bubble_sort:
     movz x0, #0
     movz x12, #8
     sub x2, x1, x13
-    movn x11, #0
     add x3, x14, x12
     str x1, [x3]
     movz x1, #0
 16:
+    movn x11, #0
     movn x3, #0
     movn x4, #0
 17:
@@ -569,13 +570,12 @@ bubble_sort:
     b 0x34
 20:
     cmp x4, x11
-    b.eq 0xb0
+    b.eq 1
     sub x1, x3, x13
     cmp x1, x0
     csel x1, x0, x1, lt
     mov x2, x4
-    b 0x2c
-21:
+    b 0x28
     add sp, sp, #16
     ret
 quick_sort:
@@ -605,9 +605,9 @@ quick_sort:
     add x0, x4, x0
     ldr x9, [x0]
     movz x7, #0
-23:
+22:
     ldr x0, [x20]
-24:
+23:
     mov x21, x7
     madd x19, x21, x2, xzr
     add x8, x0, x19
@@ -616,18 +616,17 @@ quick_sort:
     add x7, x21, x1
     b.ge 0x8c
     b 0x6c
-25:
+24:
     mov x5, x3
-26:
+25:
     madd x3, x5, x2, xzr
     add x6, x3, x0
     ldr x3, [x6]
     cmp x9, x3
     sub x3, x5, x1
-    b.ge 0xb0
+    b.ge 1
     mov x5, x3
     b 0x90
-27:
     cmp x21, x5
     b.ge 0xd4
     ldr x0, [x8]
@@ -637,14 +636,14 @@ quick_sort:
     add x0, x0, x19
     str x4, [x0]
     b 0x68
-28:
+26:
     mov x1, x21
     bl main
     ldr x0, [x20]
     add x0, x0, x19
     sub x1, x22, x21
     bl main
-29:
+27:
     movz x0, #0
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
@@ -675,7 +674,6 @@ main:
     add x5, x5, x2
     movz x6, #25
     str x6, [x5]
-    movz x19, #1
     add x6, sp, #48
     add x6, x6, x3
     movz x7, #8
@@ -703,6 +701,7 @@ main:
 1:
     mov x8, x6
     mov x9, x4
+    movz x19, #1
     movz x10, #8
     cmp x9, x10
     b.ge 2
@@ -717,43 +716,44 @@ main:
     mov x6, x10
     b 1
 2:
-    movz x4, #7
-    movz x6, #0
+    movz x4, #0
+    mov x6, x8
 3:
-    mov x9, x8
-    mov x10, x6
-    cmp x10, x4
+    mov x8, x6
+    mov x9, x4
+    movz x10, #7
+    cmp x9, x10
     b.ge 4
-    movz x11, #8
-    madd x11, x10, x11, xzr
-    add x11, x11, x1
-    ldr x11, [x11]
-    add x11, x9, x11
-    add x10, x10, x19
+    movz x10, #8
+    madd x10, x9, x10, xzr
+    add x10, x10, x1
+    ldr x10, [x10]
+    add x10, x8, x10
+    add x9, x9, x19
+    mov x4, x9
     mov x6, x10
-    mov x8, x11
     b 3
 4:
-    movz x4, #5
-    movz x6, #0
-    mov x8, x9
+    movz x4, #0
+    mov x6, x8
 5:
-    mov x9, x8
-    mov x10, x6
-    cmp x10, x4
+    mov x8, x6
+    mov x9, x4
+    movz x10, #5
+    cmp x9, x10
     b.ge 6
-    movz x11, #8
-    madd x11, x10, x11, xzr
-    add x11, x11, x1
-    ldr x11, [x11]
-    add x10, x10, x19
-    add x11, x9, x11
+    movz x10, #8
+    madd x10, x9, x10, xzr
+    add x10, x10, x1
+    ldr x10, [x10]
+    add x9, x9, x19
+    add x10, x8, x10
+    mov x4, x9
     mov x6, x10
-    mov x8, x11
     b 5
 6:
     movz x1, #0
-    mov x4, x9
+    mov x4, x8
 7:
     mov x6, x4
     mov x8, x1
@@ -779,33 +779,33 @@ main:
     str x7, [x2]
     add x2, x1, x3
     str x0, [x2]
-    movz x0, #4
-    movz x2, #0
-    mov x3, x6
+    movz x0, #0
+    mov x2, x6
 9:
-    mov x20, x3
-    mov x4, x2
-    cmp x4, x0
+    mov x20, x2
+    mov x3, x0
+    movz x4, #4
+    cmp x3, x4
     b.ge 10
-    movz x5, #8
-    madd x5, x4, x5, xzr
-    add x5, x5, x1
-    ldr x5, [x5]
-    add x5, x20, x5
-    add x4, x4, x19
+    movz x4, #8
+    madd x4, x3, x4, xzr
+    add x4, x4, x1
+    ldr x4, [x4]
+    add x4, x20, x4
+    add x3, x3, x19
+    mov x0, x3
     mov x2, x4
-    mov x3, x5
     b 9
 10:
     add x0, sp, #48
     movz x1, #8
     bl quick_sort
-    movz x21, #64
     movz x0, #0
     mov x1, x20
 11:
     mov x20, x1
     mov x2, x0
+    movz x21, #64
     movz x3, #8
     cmp x2, x3
     b.ge 12
@@ -869,11 +869,11 @@ bubble_sort:
     movz x0, #0
     movz x4, #8
     sub x5, x1, x3
-    movn x6, #0
-    add x7, x2, x4
-    str x1, [x7]
+    add x6, x2, x4
+    str x1, [x6]
     movz x1, #0
 16:
+    movn x6, #0
     movn x7, #0
     movn x8, #0
     mov x9, x1
@@ -912,12 +912,12 @@ bubble_sort:
 20:
     cmp x8, x6
     b.eq 0xcc
-    sub x7, x7, x3
-    cmp x7, x0
-    csel x7, x0, x7, lt
+    sub x6, x7, x3
+    cmp x6, x0
+    csel x6, x0, x6, lt
     mov x5, x8
-    mov x1, x7
-    b 0x2c
+    mov x1, x6
+    b 0x28
 21:
     add sp, sp, #16
     ret
@@ -1022,7 +1022,6 @@ main:
     add x4, x1, x3
     movz x1, #25
     str x1, [x4]
-    movz x19, #1
     add x1, sp, #48
     add x6, x1, x2
     movz x1, #8
@@ -1048,6 +1047,7 @@ main:
     movz x7, #0
     movz x6, #0
 1:
+    movz x19, #1
     movz x9, #8
     cmp x7, x9
     b.ge 2
@@ -1060,10 +1060,10 @@ main:
     add x6, x6, x8
     b 1
 2:
-    movz x10, #7
     movz x7, #0
 3:
-    cmp x7, x10
+    movz x9, #7
+    cmp x7, x9
     b.ge 4
     movz x9, #8
     madd x8, x7, x9, xzr
@@ -1073,10 +1073,10 @@ main:
     add x7, x7, x19
     b 3
 4:
-    movz x10, #5
     movz x7, #0
 5:
-    cmp x7, x10
+    movz x9, #5
+    cmp x7, x9
     b.ge 6
     movz x9, #8
     madd x8, x7, x9, xzr
@@ -1109,11 +1109,11 @@ main:
     str x1, [x3]
     add x1, x6, x2
     str x0, [x1]
-    movz x3, #4
     movz x0, #0
 9:
     mov x21, x5
-    cmp x0, x3
+    movz x2, #4
+    cmp x0, x2
     b.ge 10
     movz x2, #8
     madd x1, x0, x2, xzr
@@ -1126,9 +1126,9 @@ main:
     add x0, sp, #48
     movz x1, #8
     bl quick_sort
-    movz x20, #64
     movz x0, #0
 11:
+    movz x20, #64
     movz x2, #8
     cmp x0, x2
     b.ge 12
@@ -1188,11 +1188,11 @@ bubble_sort:
     movz x0, #0
     movz x12, #8
     sub x2, x1, x13
-    movn x11, #0
     add x3, x14, x12
     str x1, [x3]
     movz x1, #0
 16:
+    movn x11, #0
     movn x3, #0
     movn x4, #0
 17:
@@ -1224,13 +1224,12 @@ bubble_sort:
     b 0x34
 20:
     cmp x4, x11
-    b.eq 0xb0
+    b.eq 1
     sub x1, x3, x13
     cmp x1, x0
     csel x1, x0, x1, lt
     mov x2, x4
-    b 0x2c
-21:
+    b 0x28
     add sp, sp, #16
     ret
 quick_sort:
@@ -1248,7 +1247,7 @@ quick_sort:
     str x22, [x3]
     movz x3, #2
     cmp x22, x3
-    b.lt 3
+    b.lt 0xe8
     movz x4, #63
     movz x1, #1
     asr x3, x22, x4
@@ -1260,9 +1259,9 @@ quick_sort:
     ldr x9, [x0]
     sub x4, x22, x1
     movz x7, #0
-23:
+22:
     ldr x0, [x20]
-24:
+23:
     mov x21, x7
     madd x19, x21, x2, xzr
     add x8, x0, x19
@@ -1271,7 +1270,7 @@ quick_sort:
     add x7, x21, x1
     b.ge 0x8c
     b 0x6c
-25:
+24:
     mov x6, x4
     madd x3, x6, x2, xzr
     add x5, x3, x0
@@ -1280,7 +1279,7 @@ quick_sort:
     sub x4, x6, x1
     b.ge 0xac
     b 0x8c
-26:
+25:
     cmp x21, x6
     b.ge 0xd0
     ldr x0, [x8]
@@ -1290,13 +1289,14 @@ quick_sort:
     add x0, x0, x19
     str x3, [x0]
     b 0x68
-27:
+26:
     mov x1, x21
     bl main
     ldr x0, [x20]
     add x0, x0, x19
     sub x1, x22, x21
     bl main
+27:
     movz x0, #0
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
@@ -1328,7 +1328,6 @@ main:
     add x4, x1, x3
     movz x1, #25
     str x1, [x4]
-    movz x19, #1
     movz x1, #2
     add x6, sp, #48
     add x7, x6, x2
@@ -1354,6 +1353,7 @@ main:
     movz x9, #0
     movz x7, #0
 1:
+    movz x19, #1
     movz x8, #8
     madd x8, x9, x8, xzr
     add x6, sp, #48
@@ -1365,28 +1365,28 @@ main:
     add x6, x7, x10
     mov x7, x6
     b.lt 1
-    movz x10, #7
     movz x8, #0
 2:
     movz x9, #8
     madd x7, x8, x9, xzr
     add x7, x7, x5
-    ldr x9, [x7]
+    ldr x10, [x7]
+    movz x9, #7
     add x8, x8, x19
-    cmp x8, x10
-    add x7, x6, x9
+    cmp x8, x9
+    add x7, x6, x10
     mov x6, x7
     b.lt 2
-    movz x10, #5
     movz x8, #0
 3:
     movz x9, #8
     madd x6, x8, x9, xzr
     add x6, x6, x5
-    ldr x9, [x6]
+    ldr x10, [x6]
+    movz x9, #5
     add x8, x8, x19
-    cmp x8, x10
-    add x6, x7, x9
+    cmp x8, x9
+    add x6, x7, x10
     mov x7, x6
     b.lt 3
     movz x7, #0
@@ -1410,22 +1410,21 @@ main:
     str x1, [x3]
     add x1, x6, x2
     str x0, [x1]
-    movz x3, #4
     movz x1, #0
 5:
     movz x2, #8
     madd x0, x1, x2, xzr
     add x0, x0, x6
-    ldr x2, [x0]
+    ldr x3, [x0]
+    movz x2, #4
     add x1, x1, x19
-    cmp x1, x3
-    add x22, x5, x2
+    cmp x1, x2
+    add x22, x5, x3
     mov x5, x22
     b.lt 5
     add x0, sp, #48
     movz x1, #8
     bl quick_sort
-    movz x20, #64
     movz x3, #0
 6:
     mov x0, x22
@@ -1435,6 +1434,7 @@ main:
     add x5, x2, x1
     ldr x4, [x5]
     lsl x2, x4, x3
+    movz x20, #64
     neg x1, x4
     str x1, [x5]
     cmp x3, x20
@@ -1477,24 +1477,24 @@ main:
     add sp, sp, #144
     ret
 bubble_sort:
-    mov x13, x0
-    movz x12, #1
+    mov x12, x0
+    movz x11, #1
     movz x0, #0
-    sub x1, x1, x12
-    movn x11, #0
-    movz x10, #8
+    sub x1, x1, x11
     movz x3, #0
 9:
+    movn x10, #0
     cmp x3, x1
     b.ge 0xa4
     movn x5, #0
     movn x4, #0
 10:
-    add x9, x3, x12
-    madd x6, x9, x10, xzr
-    add x8, x6, x13
-    madd x6, x3, x10, xzr
-    add x7, x6, x13
+    movz x7, #8
+    add x9, x3, x11
+    madd x6, x9, x7, xzr
+    add x8, x6, x12
+    madd x6, x3, x7, xzr
+    add x7, x6, x12
     ldr x6, [x7]
     ldr x2, [x8]
     cmp x6, x2
@@ -1507,7 +1507,7 @@ bubble_sort:
     ldr x2, [x7]
     str x2, [x8]
     str x5, [x7]
-    cmp x4, x11
+    cmp x4, x10
     csel x6, x3, x4, eq
     mov x2, x3
 12:
@@ -1515,9 +1515,9 @@ bubble_sort:
     mov x5, x2
     mov x4, x6
     mov x3, x9
-    b.lt 0x2c
-    sub x3, x6, x12
-    cmp x2, x11
+    b.lt 0x28
+    sub x3, x6, x11
+    cmp x2, x10
     cset w1, eq
     cmp x3, x0
     csel x3, x0, x3, lt
@@ -1529,7 +1529,7 @@ bubble_sort:
 14:
     cmp w1, #0
     mov x1, x2
-    b.eq 0x1c
+    b.eq 0x14
     ret
 quick_sort:
     sub sp, sp, #48
@@ -1616,7 +1616,6 @@ main:
     add x4, x1, x3
     movz x1, #25
     str x1, [x4]
-    movz x19, #1
     movz x1, #2
     add x6, sp, #32
     add x7, x6, x2
@@ -1642,6 +1641,7 @@ main:
     movz x9, #0
     movz x7, #0
 1:
+    movz x19, #1
     movz x8, #8
     madd x8, x9, x8, xzr
     add x6, sp, #32
@@ -1666,16 +1666,16 @@ main:
     add x7, x6, x10
     mov x6, x7
     b.lt 2
-    movz x10, #5
     movz x8, #0
 3:
     movz x9, #8
     madd x6, x8, x9, xzr
     add x6, x6, x5
-    ldr x9, [x6]
+    ldr x10, [x6]
+    movz x9, #5
     add x8, x8, x19
-    cmp x8, x10
-    add x6, x7, x9
+    cmp x8, x9
+    add x6, x7, x10
     mov x7, x6
     b.lt 3
     movz x7, #0
@@ -1699,31 +1699,31 @@ main:
     str x1, [x3]
     add x1, x6, x2
     str x0, [x1]
-    movz x3, #4
     movz x1, #0
 5:
     movz x2, #8
     madd x0, x1, x2, xzr
     add x0, x0, x6
-    ldr x2, [x0]
+    ldr x3, [x0]
+    movz x2, #4
     add x1, x1, x19
-    cmp x1, x3
-    add x20, x5, x2
+    cmp x1, x2
+    add x20, x5, x3
     mov x5, x20
     b.lt 5
     add x0, sp, #32
     movz x1, #8
     bl quick_sort
-    movz x0, #64
     movz x4, #0
 6:
     mov x1, x20
-    movz x3, #8
-    madd x3, x4, x3, xzr
-    add x2, sp, #32
-    add x7, x3, x2
+    movz x2, #8
+    madd x2, x4, x2, xzr
+    add x0, sp, #32
+    add x7, x2, x0
     ldr x6, [x7]
     lsl x3, x6, x4
+    movz x0, #64
     cmp x4, x0
     movz x2, #0
     csel x5, x3, x2, cc

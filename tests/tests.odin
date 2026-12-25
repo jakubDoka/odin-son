@@ -26136,6 +26136,74 @@ main :: proc() -> int {
 }
 `, main_())
 }
+@(test) folded_load_is_not_moved_into_the_loop_below_a_store :: proc(t: ^testing.T) {
+
+
+
+run :: proc(p: ^[8]int, n: int) -> int {
+	y0 := n - p[0]
+	y1 := n - p[1]
+	y2 := n - p[2]
+	y3 := n - p[3]
+	y4 := n - p[4]
+	y5 := n - p[5]
+	y6 := n - p[6]
+	y7 := n - p[7]
+	a, b, c, d, e, f, g, h: int = 1, 2, 3, 4, 5, 6, 7, 8
+	for it in 0 ..< n {
+		p[it & 7] = it * 0x100
+		a = a * 3 + y0
+		b = b * 5 + a + y1
+		c = c * 7 + b + y2
+		d = d * 3 + c + y3
+		e = e * 5 + d + y4
+		f = f * 7 + e + y5
+		g = g * 3 + f + y6
+		h = h * 5 + g + y7
+	}
+	return a ~ b ~ c ~ d ~ e ~ f ~ g ~ h
+}
+
+main_ :: proc() -> int {
+	@(static) arr: [8]int
+	for i in 0 ..< 8 do arr[i] = i * 0x11 + 3
+	return run(&arr, 11) & 0x7f
+}
+
+run_test(t, `folded_load_is_not_moved_into_the_loop_below_a_store`, `
+package main
+
+run :: proc(p: ^[8]int, n: int) -> int {
+	y0 := n - p[0]
+	y1 := n - p[1]
+	y2 := n - p[2]
+	y3 := n - p[3]
+	y4 := n - p[4]
+	y5 := n - p[5]
+	y6 := n - p[6]
+	y7 := n - p[7]
+	a, b, c, d, e, f, g, h: int = 1, 2, 3, 4, 5, 6, 7, 8
+	for it in 0 ..< n {
+		p[it & 7] = it * 0x100
+		a = a * 3 + y0
+		b = b * 5 + a + y1
+		c = c * 7 + b + y2
+		d = d * 3 + c + y3
+		e = e * 5 + d + y4
+		f = f * 7 + e + y5
+		g = g * 3 + f + y6
+		h = h * 5 + g + y7
+	}
+	return a ~ b ~ c ~ d ~ e ~ f ~ g ~ h
+}
+
+main :: proc() -> int {
+	@(static) arr: [8]int
+	for i in 0 ..< 8 do arr[i] = i * 0x11 + 3
+	return run(&arr, 11) & 0x7f
+}
+`, main_())
+}
 @(test) fuzz_0092546c2ab7b49f :: proc(t: ^testing.T) {
 run_test(t, "fuzz_0092546c2ab7b49f", string(#load("../fuzz/crashes/0092546c2ab7b49f.odin")), 0,
 				diff = false, no_run = true)
@@ -28149,6 +28217,7 @@ NAMES := []string{
 `volatile_ops_mixed_with_plain_loads_and_stores`,
 `conditional_volatile_ops_are_not_speculated`,
 `sccp_extension_ranges`,
+`folded_load_is_not_moved_into_the_loop_below_a_store`,
 `fuzz_0092546c2ab7b49f`,
 `fuzz_00f1be4a1ea4c499`,
 `fuzz_0203aad88c140351`,
@@ -41172,6 +41241,39 @@ main :: proc() -> int {
 	return r % 0xffff
 }
 `,
+`
+package main
+
+run :: proc(p: ^[8]int, n: int) -> int {
+	y0 := n - p[0]
+	y1 := n - p[1]
+	y2 := n - p[2]
+	y3 := n - p[3]
+	y4 := n - p[4]
+	y5 := n - p[5]
+	y6 := n - p[6]
+	y7 := n - p[7]
+	a, b, c, d, e, f, g, h: int = 1, 2, 3, 4, 5, 6, 7, 8
+	for it in 0 ..< n {
+		p[it & 7] = it * 0x100
+		a = a * 3 + y0
+		b = b * 5 + a + y1
+		c = c * 7 + b + y2
+		d = d * 3 + c + y3
+		e = e * 5 + d + y4
+		f = f * 7 + e + y5
+		g = g * 3 + f + y6
+		h = h * 5 + g + y7
+	}
+	return a ~ b ~ c ~ d ~ e ~ f ~ g ~ h
+}
+
+main :: proc() -> int {
+	@(static) arr: [8]int
+	for i in 0 ..< 8 do arr[i] = i * 0x11 + 3
+	return run(&arr, 11) & 0x7f
+}
+`,
 `#load("../fuzz/crashes/0092546c2ab7b49f.odin")`,
 `#load("../fuzz/crashes/00f1be4a1ea4c499.odin")`,
 `#load("../fuzz/crashes/0203aad88c140351.odin")`,
@@ -41574,6 +41676,7 @@ main :: proc() -> int {
 `#load("../fuzz/crashes/regalloc_ioob.odin")`,
 }
 IS_FUZZ := []bool{
+false,
 false,
 false,
 false,

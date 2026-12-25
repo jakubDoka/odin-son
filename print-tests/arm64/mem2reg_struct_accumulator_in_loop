@@ -15,21 +15,21 @@ main:
     str x20, [x21]
     movz x0, #5
     bl 0xfffffffc
-    movz x1, #1
 2:
-    ldr x2, [x19]
+    ldr x1, [x19]
     cmp x20, x0
     b.ge 0x60
-    add x3, x2, x20
-    str x3, [x19]
+    add x2, x1, x20
+    str x2, [x19]
+    movz x2, #1
     ldr x3, [x21]
-    add x3, x3, x1
+    add x3, x3, x2
     str x3, [x21]
-    add x20, x20, x1
-    b 0x38
+    add x20, x20, x2
+    b 0x34
 3:
     movz x0, #100
-    madd x0, x0, x2, xzr
+    madd x0, x0, x1, xzr
     ldr x1, [x21]
     add x0, x0, x1
     ldr x19, [xzr]
@@ -55,18 +55,18 @@ main:
     str x19, [x20]
     movz x0, #5
     bl 0xfffffffc
-    movz x2, #1
 2:
     ldr x1, [x21]
     cmp x19, x0
     b.ge 0x60
     add x1, x1, x19
     str x1, [x21]
+    movz x2, #1
     ldr x1, [x20]
     add x1, x1, x2
     str x1, [x20]
     add x19, x19, x2
-    b 0x38
+    b 0x34
 3:
     movz x0, #100
     madd x1, x0, x1, xzr
@@ -95,21 +95,21 @@ main:
     str x20, [x21]
     movz x0, #5
     bl 0xfffffffc
-    movz x1, #1
 2:
-    ldr x2, [x19]
+    ldr x1, [x19]
     cmp x20, x0
     b.ge 0x60
-    add x3, x2, x20
-    str x3, [x19]
+    add x2, x1, x20
+    str x2, [x19]
+    movz x2, #1
     ldr x3, [x21]
-    add x3, x3, x1
+    add x3, x3, x2
     str x3, [x21]
-    add x20, x20, x1
-    b 0x38
+    add x20, x20, x2
+    b 0x34
 3:
     movz x0, #100
-    madd x0, x0, x2, xzr
+    madd x0, x0, x1, xzr
     ldr x1, [x21]
     add x0, x0, x1
     ldr x19, [xzr]
@@ -135,18 +135,18 @@ main:
     str x19, [x20]
     movz x0, #5
     bl 0xfffffffc
-    movz x2, #1
 2:
     ldr x1, [x21]
     cmp x19, x0
     b.ge 0x60
     add x1, x1, x19
     str x1, [x21]
+    movz x2, #1
     ldr x1, [x20]
     add x1, x1, x2
     str x1, [x20]
     add x19, x19, x2
-    b 0x38
+    b 0x34
 3:
     movz x0, #100
     madd x1, x0, x1, xzr
@@ -166,19 +166,19 @@ main:
     stp x29, x30, [xzr]
     movz x0, #5
     bl 0xfffffffc
-    movz x7, #1
     movz x1, #0
     movz x2, #0
     movz x3, #0
 2:
     mov x6, x3
     mov x5, x2
+    movz x2, #1
     cmp x1, x0
-    add x4, x1, x7
-    add x3, x6, x7
+    add x4, x1, x2
+    add x3, x6, x2
     add x2, x1, x5
     mov x1, x4
-    b.lt 0x20
+    b.lt 0x1c
     movz x0, #100
     madd x0, x0, x5, xzr
     add x0, x0, x6
@@ -187,17 +187,17 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    movz x7, #5
-    movz x6, #1
     movz x0, #0
     movz x1, #0
     movz x2, #0
 1:
     mov x5, x2
     mov x4, x1
-    cmp x0, x7
-    add x3, x0, x6
-    add x2, x5, x6
+    movz x2, #1
+    movz x1, #5
+    cmp x0, x1
+    add x3, x0, x2
+    add x2, x5, x2
     add x1, x0, x4
     mov x0, x3
     b.lt 1

@@ -98,12 +98,11 @@ main:
     jl 10
     mov.d [rsp + 0x80], 0xff8007
     mov.b [rsp + 0x84], -0x38
-    mov rbp, 5
+    xor ebp, ebp
     xor r8d, r8d
-    xor r9d, r9d
 8:
-    mov r12, r9
-    imul r13, r8, 5
+    mov r12, r8
+    imul r13, rbp, 5
     cmp r12, 0x14
     jl 9
     mov dl, 7
@@ -152,22 +151,23 @@ main:
     pop rbx
     ret
 9:
+    mov rsi, 5
     mov rax, r12
     cqo
-    idiv rbp
+    idiv rsi
     imul rdi, rax, 0x10
     lea rax, [rsp + 0x40]
     add rdi, rax
     mov rax, r12
     cqo
-    idiv rbp
+    idiv rsi
     movzx.b esi, [rsp + rdx + 0x80]
     call bits
     add rax, r13
     mov rdx, r12
     add rdx, 1
-    mov r8, rax
-    mov r9, rdx
+    mov rbp, rax
+    mov r8, rdx
     jmp 8
 10:
     imul rax, rbx, 0x10
@@ -271,13 +271,12 @@ main:
     jl 10
     mov.d [rsp + 0x80], 0xff8007
     mov.b [rsp + 0x84], -0x38
-    mov rbp, 5
     xor ecx, ecx
     xor eax, eax
 8:
-    mov r12, rax
+    mov rbp, rax
     imul rbx, rcx, 5
-    cmp r12, 0x14
+    cmp rbp, 0x14
     jl 9
     mov dl, 7
     lea rdi, [rsp + 0x40]
@@ -322,20 +321,21 @@ main:
     pop rbx
     ret
 9:
-    mov rax, r12
+    mov rcx, 5
+    mov rax, rbp
     cqo
-    idiv rbp
+    idiv rcx
     imul rdi, rax, 0x10
     lea rax, [rsp + 0x40]
     add rdi, rax
-    mov rax, r12
+    mov rax, rbp
     cqo
-    idiv rbp
+    idiv rcx
     movzx.b esi, [rsp + rdx + 0x80]
     call bits
     add rax, rbx
     mov rcx, rax
-    mov rax, r12
+    mov rax, rbp
     add rax, 1
     jmp 8
 10:
@@ -448,12 +448,11 @@ main:
     jl 10
     mov.d [rsp + 0x80], 0xff8007
     mov.b [rsp + 0x84], -0x38
-    mov rbp, 5
+    xor ebp, ebp
     xor r8d, r8d
-    xor r9d, r9d
 8:
-    mov r12, r9
-    imul r13, r8, 5
+    mov r12, r8
+    imul r13, rbp, 5
     cmp r12, 0x14
     jl 9
     mov dl, 7
@@ -502,22 +501,23 @@ main:
     pop rbx
     ret
 9:
+    mov rsi, 5
     mov rax, r12
     cqo
-    idiv rbp
+    idiv rsi
     imul rdi, rax, 0x10
     lea rax, [rsp + 0x40]
     add rdi, rax
     mov rax, r12
     cqo
-    idiv rbp
+    idiv rsi
     movzx.b esi, [rsp + rdx + 0x80]
     call bits
     add rax, r13
     mov rdx, r12
     add rdx, 1
-    mov r8, rax
-    mov r9, rdx
+    mov rbp, rax
+    mov r8, rdx
     jmp 8
 10:
     imul rax, rbx, 0x10
@@ -621,13 +621,12 @@ main:
     jl 10
     mov.d [rsp + 0x80], 0xff8007
     mov.b [rsp + 0x84], -0x38
-    mov rbp, 5
     xor ecx, ecx
     xor eax, eax
 8:
-    mov r12, rax
+    mov rbp, rax
     imul rbx, rcx, 5
-    cmp r12, 0x14
+    cmp rbp, 0x14
     jl 9
     mov dl, 7
     lea rdi, [rsp + 0x40]
@@ -672,20 +671,21 @@ main:
     pop rbx
     ret
 9:
-    mov rax, r12
+    mov rcx, 5
+    mov rax, rbp
     cqo
-    idiv rbp
+    idiv rcx
     imul rdi, rax, 0x10
     lea rax, [rsp + 0x40]
     add rdi, rax
-    mov rax, r12
+    mov rax, rbp
     cqo
-    idiv rbp
+    idiv rcx
     movzx.b esi, [rsp + rdx + 0x80]
     call bits
     add rax, rbx
     mov rcx, rax
-    mov rax, r12
+    mov rax, rbp
     add rax, 1
     jmp 8
 10:
@@ -787,26 +787,26 @@ main:
     jl 9
     mov.d [rsp + 0x80], 0xff8007
     mov.b [rsp + 0x84], -0x38
-    mov rbx, 5
     xor ecx, ecx
     xor eax, eax
 8:
-    mov r12, rcx
-    mov rbp, rax
-    mov rax, r12
+    mov rbp, rcx
+    mov rbx, rax
+    mov rcx, 5
+    mov rax, rbp
     cqo
-    idiv rbx
+    idiv rcx
     imul rdi, rax, 0x10
     lea rax, [rsp + 0x40]
     add rdi, rax
-    mov rax, r12
+    mov rax, rbp
     cqo
-    idiv rbx
+    idiv rcx
     movzx.b esi, [rsp + rdx + 0x80]
     call bits
-    mov rcx, r12
+    mov rcx, rbp
     add rcx, 1
-    imul rdx, rbp, 5
+    imul rdx, rbx, 5
     add rdx, rax
     mov r14, rdx
     cmp rcx, 0x14
@@ -944,10 +944,10 @@ main:
     jl 8
     mov.d [rsp + 0x80], 0xff8007
     mov.b [rsp + 0x84], -0x38
-    mov rdi, 5
     xor ecx, ecx
     xor esi, esi
 7:
+    mov rdi, 5
     mov rax, rcx
     cqo
     idiv rdi

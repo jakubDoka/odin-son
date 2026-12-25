@@ -48,19 +48,19 @@ main:
     ldclral w0, w2, [x2]
     add x0, sp, #64
     ldr w0, [x0]
-    movz x3, #3855
-    movk x3, #3855, lsl #16
 2:
-    mov x4, x0
-    and w5, w3, w4
-    mvn w5, w5
-    add x6, sp, #64
-    mov x7, x4
-    casal w7, w5, [x6]
-    cmp w7, w4
+    mov x3, x0
+    movz x4, #3855
+    movk x4, #3855, lsl #16
+    and w4, w4, w3
+    mvn w4, w4
+    add x5, sp, #64
+    mov x6, x3
+    casal w6, w4, [x5]
+    cmp w6, w3
     b.eq 0xa4
-    mov x0, x7
-    b 0x7c
+    mov x0, x6
+    b 0x74
 3:
     add x0, sp, #64
     ldar w0, [x0]
@@ -80,19 +80,19 @@ main:
     invalid
     invalid
     ldrb w9, [x0]
-    movz x10, #60
 4:
+    uxtb w10, w9
+    movz x11, #60
+    and w11, w11, w10
+    uxtb w11, w11
+    uxtb w11, w11
+    mvn w11, w11
+    uxtb w11, w11
+    casb w9, w11, [x0]
     uxtb w11, w9
-    and w12, w10, w11
-    uxtb w12, w12
-    uxtb w12, w12
-    mvn w12, w12
-    uxtb w12, w12
-    casb w9, w12, [x0]
-    uxtb w12, w9
-    cmp w12, w11
+    cmp w11, w10
     b.eq 0x11c
-    b 0xf0
+    b 0xec
 5:
     adr x9, 0xf46
     movn x10, #255
@@ -108,19 +108,19 @@ main:
     movz x14, #21845
     invalid
     ldrh w15, [x9]
-    movz x16, #80
 6:
+    uxth w16, w15
+    movz x17, #80
+    and w17, w17, w16
+    uxth w17, w17
+    uxth w17, w17
+    mvn w17, w17
+    uxth w17, w17
+    casalh w15, w17, [x9]
     uxth w17, w15
-    and w18, w16, w17
-    uxth w18, w18
-    uxth w18, w18
-    mvn w18, w18
-    uxth w18, w18
-    casalh w15, w18, [x9]
-    uxth w18, w15
-    cmp w18, w17
+    cmp w17, w16
     b.eq 0x184
-    b 0x158
+    b 0x154
 7:
     adr x15, 0xf4c
     movz x16, #0
@@ -138,30 +138,30 @@ main:
     movk x19, #255, lsl #32
     mvn x19, x19
     ldclral x19, x19, [x15]
-    movz x20, #255
-    movk x20, #255, lsl #16
-    movk x20, #255, lsl #32
-    movk x20, #255, lsl #48
-    movn x21, #65534
-    movk x21, #0, lsl #16
-    movk x21, #0, lsl #32
-    movk x21, #32768, lsl #48
-    ldeoral x21, x21, [x15]
-    ldr x22, [x15]
+    movn x20, #65534
+    movk x20, #0, lsl #16
+    movk x20, #0, lsl #32
+    movk x20, #32768, lsl #48
+    ldeoral x20, x20, [x15]
+    ldr x21, [x15]
 8:
-    and x23, x20, x22
-    mvn x23, x23
-    mov x24, x22
-    casal x24, x23, [x15]
-    cmp x24, x22
-    b.eq 8
-    mov x22, x24
-    b 0x1ec
+    movz x22, #255
+    movk x22, #255, lsl #16
+    movk x22, #255, lsl #32
+    movk x22, #255, lsl #48
+    and x22, x22, x21
+    mvn x22, x22
+    mov x23, x21
+    casal x23, x22, [x15]
+    cmp x23, x21
+    b.eq 0x20c
+    mov x21, x23
+    b 0x1dc
 9:
-    ldr x20, [x15]
+    ldr x21, [x15]
     movz x22, #1
-    add x20, x20, x22
-    swpa x20, x20, [x15]
+    add x21, x21, x22
+    swpa x21, x21, [x15]
     movz x22, #65521
     movk x22, #65535, lsl #16
     add x23, sp, #64
@@ -234,10 +234,10 @@ main:
     ldclral w1, w0, [x0]
     add x0, sp, #16
     ldr w0, [x0]
-    movz x4, #3855
-    movk x4, #3855, lsl #16
 2:
-    and w1, w4, w0
+    movz x1, #3855
+    movk x1, #3855, lsl #16
+    and w1, w1, w0
     mvn w3, w1
     add x2, sp, #16
     mov x1, x0
@@ -245,7 +245,7 @@ main:
     cmp w1, w0
     b.eq 0x88
     mov x0, x1
-    b 0x64
+    b 0x5c
 3:
     add x0, sp, #16
     ldar w0, [x0]
@@ -264,20 +264,20 @@ main:
     mvn w0, w0
     invalid
     invalid
-    ldrb w4, [x2]
-    movz x3, #60
+    ldrb w3, [x2]
 4:
-    uxtb w1, w4
-    and w0, w3, w1
+    uxtb w1, w3
+    movz x0, #60
+    and w0, w0, w1
     uxtb w0, w0
     uxtb w0, w0
     mvn w0, w0
     uxtb w0, w0
-    casb w4, w0, [x2]
-    uxtb w0, w4
+    casb w3, w0, [x2]
+    uxtb w0, w3
     cmp w0, w1
     b.eq 0x100
-    b 0xd4
+    b 0xd0
 5:
     adr x1, 0xf62
     movn x0, #255
@@ -292,20 +292,20 @@ main:
     invalid
     movz x0, #21845
     invalid
-    ldrh w5, [x1]
-    movz x4, #80
+    ldrh w4, [x1]
 6:
-    uxth w3, w5
-    and w0, w4, w3
+    uxth w3, w4
+    movz x0, #80
+    and w0, w0, w3
     uxth w0, w0
     uxth w0, w0
     mvn w0, w0
     uxth w0, w0
-    casalh w5, w0, [x1]
-    uxth w0, w5
+    casalh w4, w0, [x1]
+    uxth w0, w4
     cmp w0, w3
     b.eq 0x168
-    b 0x13c
+    b 0x138
 7:
     adr x0, 0xf68
     movz x3, #0
@@ -323,10 +323,6 @@ main:
     movk x3, #255, lsl #32
     mvn x3, x3
     ldclral x3, x3, [x0]
-    movz x6, #255
-    movk x6, #255, lsl #16
-    movk x6, #255, lsl #32
-    movk x6, #255, lsl #48
     movn x3, #65534
     movk x3, #0, lsl #16
     movk x3, #0, lsl #32
@@ -334,14 +330,18 @@ main:
     ldeoral x3, x3, [x0]
     ldr x3, [x0]
 8:
-    and x4, x6, x3
+    movz x4, #255
+    movk x4, #255, lsl #16
+    movk x4, #255, lsl #32
+    movk x4, #255, lsl #48
+    and x4, x4, x3
     mvn x5, x4
     mov x4, x3
     casal x4, x5, [x0]
     cmp x4, x3
-    b.eq 8
+    b.eq 0x1f0
     mov x3, x4
-    b 0x1d0
+    b 0x1c0
 9:
     ldr x4, [x0]
     movz x3, #1
@@ -419,19 +419,19 @@ main:
     ldclral w0, w2, [x2]
     add x0, sp, #64
     ldr w0, [x0]
-    movz x3, #3855
-    movk x3, #3855, lsl #16
 2:
-    mov x4, x0
-    and w5, w3, w4
-    mvn w5, w5
-    add x6, sp, #64
-    mov x7, x4
-    casal w7, w5, [x6]
-    cmp w7, w4
+    mov x3, x0
+    movz x4, #3855
+    movk x4, #3855, lsl #16
+    and w4, w4, w3
+    mvn w4, w4
+    add x5, sp, #64
+    mov x6, x3
+    casal w6, w4, [x5]
+    cmp w6, w3
     b.eq 0xa4
-    mov x0, x7
-    b 0x7c
+    mov x0, x6
+    b 0x74
 3:
     add x0, sp, #64
     ldar w0, [x0]
@@ -451,17 +451,17 @@ main:
     invalid
     invalid
     ldrb w9, [x0]
-    movz x10, #60
 4:
+    uxtb w10, w9
+    movz x11, #60
+    and w11, w11, w10
+    mvn w11, w11
+    uxtb w11, w11
+    casb w9, w11, [x0]
     uxtb w11, w9
-    and w12, w10, w11
-    mvn w12, w12
-    uxtb w12, w12
-    casb w9, w12, [x0]
-    uxtb w12, w9
-    cmp w12, w11
+    cmp w11, w10
     b.eq 0x114
-    b 0xf0
+    b 0xec
 5:
     adr x9, 0xf46
     movn x10, #255
@@ -477,17 +477,17 @@ main:
     movz x14, #21845
     invalid
     ldrh w15, [x9]
-    movz x16, #80
 6:
+    uxth w16, w15
+    movz x17, #80
+    and w17, w17, w16
+    mvn w17, w17
+    uxth w17, w17
+    casalh w15, w17, [x9]
     uxth w17, w15
-    and w18, w16, w17
-    mvn w18, w18
-    uxth w18, w18
-    casalh w15, w18, [x9]
-    uxth w18, w15
-    cmp w18, w17
+    cmp w17, w16
     b.eq 0x174
-    b 0x150
+    b 0x14c
 7:
     adr x15, 0xf4c
     movz x16, #0
@@ -505,30 +505,30 @@ main:
     movk x19, #255, lsl #32
     mvn x19, x19
     ldclral x19, x19, [x15]
-    movz x20, #255
-    movk x20, #255, lsl #16
-    movk x20, #255, lsl #32
-    movk x20, #255, lsl #48
-    movn x21, #65534
-    movk x21, #0, lsl #16
-    movk x21, #0, lsl #32
-    movk x21, #32768, lsl #48
-    ldeoral x21, x21, [x15]
-    ldr x22, [x15]
+    movn x20, #65534
+    movk x20, #0, lsl #16
+    movk x20, #0, lsl #32
+    movk x20, #32768, lsl #48
+    ldeoral x20, x20, [x15]
+    ldr x21, [x15]
 8:
-    and x23, x20, x22
-    mvn x23, x23
-    mov x24, x22
-    casal x24, x23, [x15]
-    cmp x24, x22
-    b.eq 8
-    mov x22, x24
-    b 0x1dc
+    movz x22, #255
+    movk x22, #255, lsl #16
+    movk x22, #255, lsl #32
+    movk x22, #255, lsl #48
+    and x22, x22, x21
+    mvn x22, x22
+    mov x23, x21
+    casal x23, x22, [x15]
+    cmp x23, x21
+    b.eq 0x1fc
+    mov x21, x23
+    b 0x1cc
 9:
-    ldr x20, [x15]
+    ldr x21, [x15]
     movz x22, #1
-    add x20, x20, x22
-    swpa x20, x20, [x15]
+    add x21, x21, x22
+    swpa x21, x21, [x15]
     movz x22, #65521
     movk x22, #65535, lsl #16
     add x23, sp, #64
@@ -601,10 +601,10 @@ main:
     ldclral w1, w0, [x0]
     add x0, sp, #16
     ldr w0, [x0]
-    movz x4, #3855
-    movk x4, #3855, lsl #16
 2:
-    and w1, w4, w0
+    movz x1, #3855
+    movk x1, #3855, lsl #16
+    and w1, w1, w0
     mvn w3, w1
     add x2, sp, #16
     mov x1, x0
@@ -612,7 +612,7 @@ main:
     cmp w1, w0
     b.eq 0x88
     mov x0, x1
-    b 0x64
+    b 0x5c
 3:
     add x0, sp, #16
     ldar w0, [x0]
@@ -631,18 +631,18 @@ main:
     mvn w0, w0
     invalid
     invalid
-    ldrb w4, [x2]
-    movz x3, #60
+    ldrb w3, [x2]
 4:
-    uxtb w1, w4
-    and w0, w3, w1
+    uxtb w1, w3
+    movz x0, #60
+    and w0, w0, w1
     mvn w0, w0
     uxtb w0, w0
-    casb w4, w0, [x2]
-    uxtb w0, w4
+    casb w3, w0, [x2]
+    uxtb w0, w3
     cmp w0, w1
     b.eq 0xf8
-    b 0xd4
+    b 0xd0
 5:
     adr x1, 0xf62
     movn x0, #255
@@ -657,18 +657,18 @@ main:
     invalid
     movz x0, #21845
     invalid
-    ldrh w5, [x1]
-    movz x4, #80
+    ldrh w4, [x1]
 6:
-    uxth w3, w5
-    and w0, w4, w3
+    uxth w3, w4
+    movz x0, #80
+    and w0, w0, w3
     mvn w0, w0
     uxth w0, w0
-    casalh w5, w0, [x1]
-    uxth w0, w5
+    casalh w4, w0, [x1]
+    uxth w0, w4
     cmp w0, w3
     b.eq 0x158
-    b 0x134
+    b 0x130
 7:
     adr x0, 0xf68
     movz x3, #0
@@ -686,10 +686,6 @@ main:
     movk x3, #255, lsl #32
     mvn x3, x3
     ldclral x3, x3, [x0]
-    movz x6, #255
-    movk x6, #255, lsl #16
-    movk x6, #255, lsl #32
-    movk x6, #255, lsl #48
     movn x3, #65534
     movk x3, #0, lsl #16
     movk x3, #0, lsl #32
@@ -697,14 +693,18 @@ main:
     ldeoral x3, x3, [x0]
     ldr x3, [x0]
 8:
-    and x4, x6, x3
+    movz x4, #255
+    movk x4, #255, lsl #16
+    movk x4, #255, lsl #32
+    movk x4, #255, lsl #48
+    and x4, x4, x3
     mvn x5, x4
     mov x4, x3
     casal x4, x5, [x0]
     cmp x4, x3
-    b.eq 8
+    b.eq 0x1e0
     mov x3, x4
-    b 0x1c0
+    b 0x1b0
 9:
     ldr x4, [x0]
     movz x3, #1
@@ -776,17 +776,17 @@ main:
     ldclral w1, w0, [x0]
     add x0, sp, #16
     ldr w0, [x0]
-    movz x4, #3855
-    movk x4, #3855, lsl #16
 2:
     mov x3, x0
-    and w0, w4, w3
+    movz x0, #3855
+    movk x0, #3855, lsl #16
+    and w0, w0, w3
     mvn w2, w0
     add x1, sp, #16
     mov x0, x3
     casal w0, w2, [x1]
     cmp w0, w3
-    b.ne 0x64
+    b.ne 0x5c
     add x0, sp, #16
     ldar w0, [x0]
     mvn w1, w0
@@ -804,17 +804,17 @@ main:
     mvn w0, w0
     invalid
     invalid
-    ldrb w4, [x1]
-    movz x3, #60
+    ldrb w3, [x1]
 3:
-    uxtb w2, w4
-    and w0, w3, w2
+    uxtb w2, w3
+    movz x0, #60
+    and w0, w0, w2
     mvn w0, w0
     uxtb w0, w0
-    casb w4, w0, [x1]
-    uxtb w0, w4
+    casb w3, w0, [x1]
+    uxtb w0, w3
     cmp w0, w2
-    b.ne 0xd0
+    b.ne 0xcc
     adr x2, 0xf62
     movn x0, #255
     invalid
@@ -828,17 +828,17 @@ main:
     invalid
     movz x0, #21845
     invalid
-    ldrh w5, [x2]
-    movz x4, #80
+    ldrh w4, [x2]
 4:
-    uxth w3, w5
-    and w0, w4, w3
+    uxth w3, w4
+    movz x0, #80
+    and w0, w0, w3
     mvn w0, w0
     uxth w0, w0
-    casalh w5, w0, [x2]
-    uxth w0, w5
+    casalh w4, w0, [x2]
+    uxth w0, w4
     cmp w0, w3
-    b.ne 0x12c
+    b.ne 0x128
     adr x0, 0xf68
     movz x3, #0
     movk x3, #1, lsl #32
@@ -855,10 +855,6 @@ main:
     movk x3, #255, lsl #32
     mvn x3, x3
     ldclral x3, x3, [x0]
-    movz x6, #255
-    movk x6, #255, lsl #16
-    movk x6, #255, lsl #32
-    movk x6, #255, lsl #48
     movn x3, #65534
     movk x3, #0, lsl #16
     movk x3, #0, lsl #32
@@ -866,14 +862,18 @@ main:
     ldeoral x3, x3, [x0]
     ldr x3, [x0]
 5:
-    and x4, x6, x3
+    movz x4, #255
+    movk x4, #255, lsl #16
+    movk x4, #255, lsl #32
+    movk x4, #255, lsl #48
+    and x4, x4, x3
     mvn x4, x4
     mov x5, x3
     casal x5, x4, [x0]
     ldr x4, [x0]
     cmp x5, x3
     mov x3, x5
-    b.ne 0x1b4
+    b.ne 0x1a4
     movz x3, #1
     add x3, x4, x3
     swpa x3, x3, [x0]
@@ -937,10 +937,10 @@ main:
     mvn w0, w0
     ldclral w0, w0, [x3]
     ldr w0, [x3]
-    movz x4, #3855
-    movk x4, #3855, lsl #16
 1:
-    and w1, w4, w0
+    movz x1, #3855
+    movk x1, #3855, lsl #16
+    and w1, w1, w0
     mvn w2, w1
     mov x1, x0
     casal w1, w2, [x3]
@@ -962,15 +962,15 @@ main:
     mvn w0, w0
     invalid
     invalid
-    ldrb w5, [x1]
-    movz x4, #60
+    ldrb w4, [x1]
 2:
-    uxtb w2, w5
-    and w0, w4, w2
+    uxtb w2, w4
+    movz x0, #60
+    and w0, w0, w2
     mvn w0, w0
     uxtb w0, w0
-    casb w5, w0, [x1]
-    uxtb w0, w5
+    casb w4, w0, [x1]
+    uxtb w0, w4
     cmp w0, w2
     b.ne 2
     adr x2, 0xf82
@@ -986,15 +986,15 @@ main:
     invalid
     movz x0, #21845
     invalid
-    ldrh w6, [x2]
-    movz x5, #80
+    ldrh w5, [x2]
 3:
-    uxth w4, w6
-    and w0, w5, w4
+    uxth w4, w5
+    movz x0, #80
+    and w0, w0, w4
     mvn w0, w0
     uxth w0, w0
-    casalh w6, w0, [x2]
-    uxth w0, w6
+    casalh w5, w0, [x2]
+    uxth w0, w5
     cmp w0, w4
     b.ne 3
     adr x0, 0xf88
@@ -1013,10 +1013,6 @@ main:
     movk x4, #255, lsl #32
     mvn x4, x4
     ldclral x4, x4, [x0]
-    movz x7, #255
-    movk x7, #255, lsl #16
-    movk x7, #255, lsl #32
-    movk x7, #255, lsl #48
     movn x4, #65534
     movk x4, #0, lsl #16
     movk x4, #0, lsl #32
@@ -1024,7 +1020,11 @@ main:
     ldeoral x4, x4, [x0]
     ldr x4, [x0]
 4:
-    and x5, x7, x4
+    movz x5, #255
+    movk x5, #255, lsl #16
+    movk x5, #255, lsl #32
+    movk x5, #255, lsl #48
+    and x5, x5, x4
     mvn x5, x5
     mov x6, x4
     casal x6, x5, [x0]

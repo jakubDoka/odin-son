@@ -93,65 +93,55 @@ is_hex:
     csel w0, w1, w2, ne
     ret
 skip_ws:
-    sub sp, sp, #80
+    sub sp, sp, #32
     str x19, [xzr]
     str x20, [xzr, #8]
-    str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    str x25, [xzr, #48]
-    stp x29, x30, [xzr, #56]
+    stp x29, x30, [xzr, #16]
     mov x19, x0
     movz x0, #16
     add x20, x0, x19
-    movz x21, #1
-    movz x22, #13
-    movz x23, #32
-    movz x24, #9
-    movz x25, #10
 7:
     mov x0, x19
     bl 0xfffffea4
     uxtb w0, w0
-    cmp w23, w0
+    movz x1, #32
+    cmp w1, w0
     cset w1, eq
     uxtb w1, w1
-    cmp w24, w0
+    movz x2, #9
+    cmp w2, w0
     cset w2, eq
     uxtb w2, w2
     orr w1, w1, w2
     uxtb w1, w1
     uxtb w1, w1
-    cmp w25, w0
+    movz x2, #10
+    cmp w2, w0
     cset w2, eq
     uxtb w2, w2
     orr w1, w1, w2
     uxtb w1, w1
     uxtb w1, w1
-    cmp w22, w0
+    movz x2, #13
+    cmp w2, w0
     cset w0, eq
     uxtb w0, w0
     orr w0, w1, w0
     uxtb w0, w0
     cmp w0, #0
-    b.ne 0xd4
+    b.ne 0xa8
     movz x0, #1
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
-    ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldr x25, [xzr, #48]
-    ldp x29, x30, [xzr, #56]
-    add sp, sp, #80
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
     ret
 8:
     ldr x0, [x20]
-    add x0, x0, x21
+    movz x1, #1
+    add x0, x0, x1
     str x0, [x20]
-    b 0x44
+    b 0x1c
 parse_lit:
     sub sp, sp, #80
     str x19, [xzr]
@@ -159,8 +149,7 @@ parse_lit:
     str x21, [xzr, #16]
     str x22, [xzr, #24]
     str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    stp x29, x30, [xzr, #48]
+    stp x29, x30, [xzr, #40]
     mov x19, x0
     add x20, sp, #64
     movz x0, #16
@@ -168,30 +157,30 @@ parse_lit:
     movz x0, #8
     add x22, x0, x20
     str x1, [x20]
-    str x2, [x22]
     movz x23, #0
-    movz x24, #1
+    str x2, [x22]
 10:
     ldr x0, [x22]
     cmp x23, x0
-    b.ge 0x94
+    b.ge 0x90
     mov x0, x19
-    bl 0xfffffdc0
+    bl 0xfffffde8
     uxtb w0, w0
     ldr x1, [x20]
     add x1, x1, x23
     ldrb w1, [x1]
     uxtb w1, w1
     cmp w0, w1
-    b.ne 0x8c
+    b.ne 0x88
     ldr x0, [x21]
-    add x0, x0, x24
-    add x23, x23, x24
+    movz x1, #1
+    add x0, x0, x1
     str x0, [x21]
-    b 0x48
+    add x23, x23, x1
+    b 0x40
 11:
     movz x0, #0
-    b 0x98
+    b 0x94
 12:
     movz x0, #1
 13:
@@ -200,110 +189,98 @@ parse_lit:
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldp x29, x30, [xzr, #48]
+    ldp x29, x30, [xzr, #40]
     add sp, sp, #80
     ret
 parse_string:
-    sub sp, sp, #112
+    sub sp, sp, #48
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    str x25, [xzr, #48]
-    str x26, [xzr, #56]
-    str x27, [xzr, #64]
-    str x28, [xzr, #72]
-    stp x29, x30, [xzr, #80]
-    str x0, [xzr, #96]
-    ldr x0, [xzr, #96]
-    bl 0xfffffd40
+    stp x29, x30, [xzr, #32]
+    mov x19, x0
+    mov x0, x19
+    bl 0xfffffd70
+    movz x20, #34
     uxtb w0, w0
-    movz x1, #34
-    cmp w0, w1
-    b.ne 0x16c
-    movz x19, #0
-    movz x20, #32
-    movz x21, #117
-    movz x22, #47
-    movz x23, #98
-    movz x24, #102
-    movz x25, #110
-    movz x26, #114
-    movz x27, #116
-    movz x28, #1
-15:
-    ldr x0, [xzr, #96]
-    bl 0xfffffd40
-    uxtb w0, w0
-    movz x1, #34
-    cmp w1, w0
-    b.eq 0x164
-    cmp w0, w19
-    b.eq skip_ws
-    movz x1, #92
-    cmp w1, w0
-    b.eq 0xb4
     cmp w0, w20
-    b.cc 0xac
-    b 0x158
+    b.ne 0x140
+    mov x0, x19
+    bl 0xfffffd70
+    uxtb w0, w0
+    cmp w0, w20
+    b.eq 0x138
+    movz x21, #0
+    cmp w0, w21
+    b.eq 0x130
+    movz x22, #92
+    cmp w0, w22
+    b.eq 0x78
+    movz x1, #32
+    cmp w0, w1
+    b.cc 0x70
+    b 0x12c
+15:
+    movz x1, #0
+    b 0x144
 16:
+    mov x0, x19
+    bl 0xfffffd70
+    uxtb w0, w0
+    cmp w0, w20
+    b.eq 0x12c
+    cmp w0, w22
+    b.eq 0x12c
+    movz x2, #47
+    cmp w2, w0
+    b.eq 0x12c
+    movz x2, #98
+    cmp w2, w0
+    b.eq 0x12c
+    movz x2, #102
+    cmp w2, w0
+    b.eq 0x12c
+    movz x2, #110
+    cmp w2, w0
+    b.eq 0x12c
+    movz x2, #114
+    cmp w2, w0
+    b.eq 0x12c
+    movz x2, #116
+    cmp w2, w0
+    b.eq 0x12c
+    movz x2, #117
+    cmp w2, w0
+    b.eq 0xf0
     movz x1, #0
-    b 0x170
+    b 0x144
 17:
-    ldr x0, [xzr, #96]
-    bl 0xfffffd40
-    uxtb w0, w0
-    movz x2, #34
-    cmp w2, w0
-    b.eq 0x158
-    movz x2, #92
-    cmp w2, w0
-    b.eq 0x158
-    cmp w22, w0
-    b.eq 0x158
-    cmp w23, w0
-    b.eq 0x158
-    cmp w24, w0
-    b.eq 0x158
-    cmp w25, w0
-    b.eq 0x158
-    cmp w26, w0
-    b.eq 0x158
-    cmp w27, w0
-    b.eq 0x158
-    cmp w21, w0
-    b.eq 0x118
-    movz x1, #0
-    b 0x170
+    movz x22, #0
 18:
-    movz x2, #0
-19:
-    mov x29, x2
     movz x0, #4
-    cmp x29, x0
-    b.ge 0x158
-    ldr x0, [xzr, #96]
-    bl 0xfffffd40
-    bl 0xfffffdc0
+    cmp x22, x0
+    b.ge 0x12c
+    mov x0, x19
+    bl 0xfffffd70
+    bl 0xfffffdf0
     uxtb w0, w0
-    cmp w0, w19
-    b.eq 0x150
-    add x0, x28, x29
-    mov x2, x0
-    b 0x11c
+    cmp w0, w21
+    b.eq 0x124
+    movz x0, #1
+    add x22, x22, x0
+    b 0xf4
+19:
+    movz x1, #0
+    b 0x144
 20:
-    movz x1, #0
-    b 0x170
+    b 1
 21:
-    b 0x74
     movz x1, #0
-    b 0x170
+    b 0x144
 22:
     movz x1, #1
-    b 0x170
+    b 0x144
 23:
     movz x1, #0
 24:
@@ -312,14 +289,8 @@ parse_string:
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldr x25, [xzr, #48]
-    ldr x26, [xzr, #56]
-    ldr x27, [xzr, #64]
-    ldr x28, [xzr, #72]
-    ldp x29, x30, [xzr, #80]
-    add sp, sp, #112
+    ldp x29, x30, [xzr, #32]
+    add sp, sp, #48
     ret
 parse_number:
     sub sp, sp, #64
@@ -331,7 +302,7 @@ parse_number:
     stp x29, x30, [xzr, #40]
     mov x19, x0
     mov x0, x19
-    bl 0xfffffb5c
+    bl 0xfffffbd0
     movz x1, #16
     add x20, x1, x19
     movz x21, #45
@@ -346,7 +317,7 @@ parse_number:
     str x0, [x20]
 27:
     mov x0, x19
-    bl 0xfffffb5c
+    bl 0xfffffbd0
     uxtb w0, w0
     movz x23, #0
     movz x1, #48
@@ -372,8 +343,8 @@ parse_number:
     str x0, [x20]
 29:
     mov x0, x19
-    bl 0xfffffb5c
-    bl 0xfffffbd8
+    bl 0xfffffbd0
+    bl 0xfffffc4c
     uxtb w0, w0
     cmp w0, w23
     b.eq 0xe8
@@ -387,7 +358,7 @@ parse_number:
     str x0, [x20]
 31:
     mov x0, x19
-    bl 0xfffffb5c
+    bl 0xfffffbd0
     uxtb w0, w0
     movz x2, #46
     cmp w0, w2
@@ -398,15 +369,15 @@ parse_number:
     add x0, x0, x22
     str x0, [x20]
     mov x0, x19
-    bl 0xfffffb5c
-    bl 0xfffffbd8
+    bl 0xfffffbd0
+    bl 0xfffffc4c
     uxtb w0, w0
     cmp w0, w23
     b.eq 0x238
 33:
     mov x0, x19
-    bl 0xfffffb5c
-    bl 0xfffffbd8
+    bl 0xfffffbd0
+    bl 0xfffffc4c
     uxtb w0, w0
     cmp w0, w23
     b.eq 0x150
@@ -416,7 +387,7 @@ parse_number:
     b 0x128
 34:
     mov x0, x19
-    bl 0xfffffb5c
+    bl 0xfffffbd0
     uxtb w0, w0
     movz x2, #101
     cmp w2, w0
@@ -437,7 +408,7 @@ parse_number:
     add x0, x0, x22
     str x0, [x20]
     mov x0, x19
-    bl 0xfffffb5c
+    bl 0xfffffbd0
     uxtb w0, w0
     movz x2, #43
     cmp w2, w0
@@ -457,15 +428,15 @@ parse_number:
     str x0, [x20]
 37:
     mov x0, x19
-    bl 0xfffffb5c
-    bl 0xfffffbd8
+    bl 0xfffffbd0
+    bl 0xfffffc4c
     uxtb w0, w0
     cmp w0, w23
-    b.eq 8
+    b.eq 0x230
 38:
     mov x0, x19
-    bl 0xfffffb5c
-    bl 0xfffffbd8
+    bl 0xfffffbd0
+    bl 0xfffffc4c
     uxtb w0, w0
     cmp w0, w23
     b.eq 0x228
@@ -476,11 +447,12 @@ parse_number:
 39:
     movz x1, #1
     b 0x23c
-    movz x1, #0
-    b 0x23c
 40:
     movz x1, #0
+    b 0x23c
 41:
+    movz x1, #0
+42:
     mov x0, x1
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
@@ -491,155 +463,148 @@ parse_number:
     add sp, sp, #64
     ret
 parse_array:
+    sub sp, sp, #32
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    stp x29, x30, [xzr, #16]
+    mov x19, x0
+    mov x0, x19
+    bl 0xfffff9ac
+    uxtb w0, w0
+    movz x1, #91
+    cmp w0, w1
+    b.ne 0xc8
+    mov x0, x19
+    bl 0xfffffacc
+    mov x0, x19
+    bl 0xfffff970
+    movz x20, #93
+    uxtb w0, w0
+    cmp w0, w20
+    b.eq 0xa8
+44:
+    mov x0, x19
+    bl 0x234
+    uxtb w0, w0
+    movz x1, #0
+    cmp w0, w1
+    b.eq 0xa0
+    mov x0, x19
+    bl 0xfffffacc
+    mov x0, x19
+    bl 0xfffff9ac
+    uxtb w0, w0
+    cmp w0, w20
+    b.eq 0x98
+    movz x1, #44
+    cmp w1, w0
+    b.ne 0x90
+    b 0x4c
+45:
+    movz x0, #0
+    b 0xcc
+46:
+    movz x0, #1
+    b 0xcc
+47:
+    movz x0, #0
+    b 0xcc
+48:
+    movz x1, #16
+    add x1, x1, x19
+    ldr x2, [x1]
+    movz x3, #1
+    add x2, x2, x3
+    str x2, [x1]
+    movz x0, #1
+    b 0xcc
+49:
+    movz x0, #0
+50:
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
+    ret
+parse_object:
     sub sp, sp, #48
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    stp x29, x30, [xzr, #32]
+    stp x29, x30, [xzr, #24]
     mov x19, x0
     mov x0, x19
-    bl 0xfffff938
-    uxtb w0, w0
-    movz x1, #91
-    cmp w0, w1
-    b.ne 0xd0
-    mov x0, x19
-    bl 0xfffffa58
-    mov x0, x19
-    bl 0xfffff8fc
-    movz x20, #93
-    uxtb w0, w0
-    cmp w0, w20
-    b.eq 0xb0
-    movz x21, #0
-    movz x22, #44
-43:
-    mov x0, x19
-    bl 0x25c
-    uxtb w0, w0
-    cmp w0, w21
-    b.eq 0xa8
-    mov x0, x19
-    bl 0xfffffa58
-    mov x0, x19
-    bl 0xfffff938
-    uxtb w0, w0
-    cmp w0, w20
-    b.eq 0xa0
-    cmp w22, w0
-    b.ne 0x98
-    b 0x5c
-44:
-    movz x0, #0
-    b 0xd4
-45:
-    movz x0, #1
-    b 0xd4
-46:
-    movz x0, #0
-    b 0xd4
-47:
-    movz x1, #16
-    add x1, x1, x19
-    ldr x2, [x1]
-    movz x3, #1
-    add x2, x2, x3
-    str x2, [x1]
-    movz x0, #1
-    b 0xd4
-48:
-    movz x0, #0
-49:
-    ldr x19, [xzr]
-    ldr x20, [xzr, #8]
-    ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldp x29, x30, [xzr, #32]
-    add sp, sp, #48
-    ret
-parse_object:
-    sub sp, sp, #64
-    str x19, [xzr]
-    str x20, [xzr, #8]
-    str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    stp x29, x30, [xzr, #48]
-    mov x19, x0
-    mov x0, x19
-    bl 0xfffff848
+    bl 0xfffff8cc
     uxtb w0, w0
     movz x1, #123
     cmp w0, w1
-    b.ne 0x144
+    b.ne 0x138
     mov x0, x19
-    bl 0xfffff968
+    bl 0xfffff9ec
     mov x0, x19
-    bl 0xfffff80c
+    bl 0xfffff890
     movz x20, #125
     uxtb w0, w0
     cmp w0, w20
-    b.eq 0x124
-    movz x21, #34
-    movz x22, #0
-    movz x23, #58
-    movz x24, #44
-51:
+    b.eq 0x118
+52:
     mov x0, x19
-    bl 0xfffff968
+    bl 0xfffff9ec
     mov x0, x19
-    bl 0xfffff80c
+    bl 0xfffff890
+    uxtb w0, w0
+    movz x1, #34
+    cmp w0, w1
+    b.ne 0x110
+    mov x0, x19
+    bl 0xfffffb5c
+    movz x21, #0
     uxtb w0, w0
     cmp w0, w21
-    b.ne 0x11c
+    b.eq 0x108
     mov x0, x19
-    bl 0xfffffb08
+    bl 0xfffff9ec
+    mov x0, x19
+    bl 0xfffff8cc
     uxtb w0, w0
-    cmp w0, w22
-    b.eq 0x114
+    movz x1, #58
+    cmp w0, w1
+    b.ne 0x100
     mov x0, x19
-    bl 0xfffff968
-    mov x0, x19
-    bl 0xfffff848
+    bl 0x154
     uxtb w0, w0
-    cmp w0, w23
-    b.ne 0x10c
+    cmp w0, w21
+    b.eq 0xf8
     mov x0, x19
-    bl 0x16c
-    uxtb w0, w0
-    cmp w0, w22
-    b.eq 0x104
+    bl 0xfffff9ec
     mov x0, x19
-    bl 0xfffff968
-    mov x0, x19
-    bl 0xfffff848
+    bl 0xfffff8cc
     uxtb w0, w0
     cmp w0, w20
-    b.eq 0xfc
-    cmp w24, w0
-    b.ne 0xf4
-    b 0x6c
-52:
-    movz x0, #0
-    b 0x148
+    b.eq 0xf0
+    movz x1, #44
+    cmp w1, w0
+    b.ne 0xe8
+    b 0x50
 53:
-    movz x0, #1
-    b 0x148
-54:
     movz x0, #0
-    b 0x148
+    b 0x13c
+54:
+    movz x0, #1
+    b 0x13c
 55:
     movz x0, #0
-    b 0x148
+    b 0x13c
 56:
     movz x0, #0
-    b 0x148
+    b 0x13c
 57:
     movz x0, #0
-    b 0x148
+    b 0x13c
 58:
+    movz x0, #0
+    b 0x13c
+59:
     movz x1, #16
     add x1, x1, x19
     ldr x2, [x1]
@@ -647,18 +612,15 @@ parse_object:
     add x2, x2, x3
     str x2, [x1]
     movz x0, #1
-    b 0x148
-59:
-    movz x0, #0
+    b 0x13c
 60:
+    movz x0, #0
+61:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldp x29, x30, [xzr, #48]
-    add sp, sp, #64
+    ldp x29, x30, [xzr, #24]
+    add sp, sp, #48
     ret
 parse_value:
     sub sp, sp, #32
@@ -667,9 +629,9 @@ parse_value:
     stp x29, x30, [xzr, #16]
     mov x19, x0
     mov x0, x19
-    bl 0xfffff7fc
+    bl 0xfffff898
     mov x0, x19
-    bl 0xfffff6a0
+    bl 0xfffff73c
     uxtb w20, w0
     movz x1, #123
     cmp w1, w20
@@ -689,7 +651,7 @@ parse_value:
     movz x1, #110
     cmp w1, w20
     b.eq 0xb0
-    bl 0xfffff71c
+    bl 0xfffff7b8
     movz x1, #45
     cmp w1, w20
     cset w1, eq
@@ -701,47 +663,47 @@ parse_value:
     b.ne 0xa0
     movz x3, #0
     b 0x124
-62:
-    mov x0, x19
-    bl 0xfffffb44
-    mov x3, x0
-    b 0x124
 63:
-    adr x1, 0x60d
     mov x0, x19
-    movz x2, #4
-    bl 0xfffff8e0
+    bl 0xfffffb6c
     mov x3, x0
     b 0x124
 64:
-    adr x1, 0x608
-    movz x2, #5
+    adr x1, 0x6a9
     mov x0, x19
-    bl 0xfffff8e0
+    movz x2, #4
+    bl 0xfffff954
     mov x3, x0
     b 0x124
 65:
-    adr x1, 0x604
+    adr x1, 0x6a4
+    movz x2, #5
     mov x0, x19
-    movz x2, #4
-    bl 0xfffff8e0
+    bl 0xfffff954
     mov x3, x0
     b 0x124
 66:
+    adr x1, 0x6a0
     mov x0, x19
-    bl 0xfffff99c
+    movz x2, #4
+    bl 0xfffff954
     mov x3, x0
     b 0x124
 67:
     mov x0, x19
-    bl 0xfffffda4
+    bl 0xfffffa08
     mov x3, x0
     b 0x124
 68:
     mov x0, x19
-    bl 0xfffffe94
+    bl 0xfffffdcc
     mov x3, x0
+    b 0x124
 69:
+    mov x0, x19
+    bl 0xfffffeac
+    mov x3, x0
+70:
     mov x0, x3
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
@@ -765,7 +727,7 @@ validate:
     movz x0, #0
     str x0, [x20]
     add x0, sp, #32
-    bl 0xfffff6c0
+    bl 0xfffff75c
     add x0, sp, #32
     bl 0xfffffec4
     uxtb w0, w0
@@ -773,7 +735,7 @@ validate:
     cmp w0, w1
     b.eq 0x80
     add x0, sp, #32
-    bl 0xfffff6c0
+    bl 0xfffff75c
     movz x0, #1
     ldr x1, [x20]
     ldr x2, [x19]
@@ -781,9 +743,9 @@ validate:
     movz x1, #0
     csel w0, w1, w0, ne
     b 0x84
-71:
-    movz x0, #0
 72:
+    movz x0, #0
+73:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldp x29, x30, [xzr, #16]
@@ -802,75 +764,75 @@ main:
     str x27, [xzr, #64]
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
-    adr x0, 0x43d
+    adr x0, 0x4d9
     movz x1, #4
     bl 0xffffff68
     mov x19, x0
-    adr x0, 0x441
+    adr x0, 0x4dd
     movz x1, #5
     bl 0xffffff68
     mov x20, x0
-    adr x0, 0x446
+    adr x0, 0x4e2
     movz x1, #4
     bl 0xffffff68
     mov x21, x0
-    adr x0, 0x44a
+    adr x0, 0x4e6
     movz x1, #3
     bl 0xffffff68
     mov x22, x0
-    adr x0, 0x44d
+    adr x0, 0x4e9
     movz x1, #7
     bl 0xffffff68
     mov x23, x0
-    adr x0, 21
+    adr x0, 0x4f0
     movz x1, #7
     bl 0xffffff68
     mov x24, x0
-    adr x0, 0x45b
+    adr x0, 0x4f7
     movz x1, #9
     bl 0xffffff68
     mov x25, x0
-    adr x0, 0x464
+    adr x0, 0x500
     movz x1, #27
     bl 0xffffff68
     mov x26, x0
-    adr x0, 0x47f
+    adr x0, 0x51b
     movz x1, #8
     bl 0xffffff68
     mov x27, x0
-    adr x0, 0x487
+    adr x0, 0x523
     movz x1, #2
     bl 0xffffff68
     mov x28, x0
-    adr x0, 0x489
+    adr x0, 0x525
     movz x1, #0
     bl 0xffffff68
     mov x29, x0
-    adr x0, 0x489
+    adr x0, 0x525
     movz x1, #1
     bl 0xffffff68
     str x0, [xzr, #96]
-    adr x0, 0x48a
+    adr x0, 0x526
     movz x1, #4
     bl 0xffffff68
     str x0, [xzr, #104]
-    adr x0, 0x48e
+    adr x0, 0x52a
     movz x1, #5
     bl 0xffffff68
     str x0, [xzr, #112]
-    adr x0, 0x493
+    adr x0, 0x52f
     movz x1, #2
     bl 0xffffff68
     str x0, [xzr, #120]
-    adr x0, 0x495
+    adr x0, 0x531
     movz x1, #6
     bl 0xffffff68
     str x0, [xzr, #128]
-    adr x0, 0x49b
+    adr x0, 0x537
     movz x1, #7
     bl 0xffffff68
     str x0, [xzr, #136]
-    adr x0, 0x4a2
+    adr x0, 0x53e
     movz x1, #3
     bl 0xffffff68
     cmp w19, #0
@@ -1070,65 +1032,55 @@ is_hex:
     csel w0, w1, w2, ne
     ret
 skip_ws:
-    sub sp, sp, #80
+    sub sp, sp, #32
     str x19, [xzr]
     str x20, [xzr, #8]
-    str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    str x25, [xzr, #48]
-    stp x29, x30, [xzr, #56]
-    mov x25, x0
+    stp x29, x30, [xzr, #16]
+    mov x20, x0
     movz x1, #16
-    add x24, x1, x25
-    movz x23, #1
-    movz x22, #13
-    movz x21, #32
-    movz x20, #9
-    movz x19, #10
+    add x19, x1, x20
 7:
-    mov x0, x25
+    mov x0, x20
     bl 0xfffffea4
     uxtb w2, w0
-    cmp w21, w2
+    movz x0, #32
+    cmp w0, w2
     cset w0, eq
     uxtb w1, w0
-    cmp w20, w2
-    cset w0, eq
-    uxtb w0, w0
-    orr w0, w1, w0
-    uxtb w0, w0
-    uxtb w1, w0
-    cmp w19, w2
+    movz x0, #9
+    cmp w0, w2
     cset w0, eq
     uxtb w0, w0
     orr w0, w1, w0
     uxtb w0, w0
     uxtb w1, w0
-    cmp w22, w2
+    movz x0, #10
+    cmp w0, w2
+    cset w0, eq
+    uxtb w0, w0
+    orr w0, w1, w0
+    uxtb w0, w0
+    uxtb w1, w0
+    movz x0, #13
+    cmp w0, w2
     cset w0, eq
     uxtb w0, w0
     orr w0, w1, w0
     uxtb w0, w0
     cmp w0, #0
-    b.ne 0xd4
+    b.ne 0xa8
     movz x0, #1
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
-    ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldr x25, [xzr, #48]
-    ldp x29, x30, [xzr, #56]
-    add sp, sp, #80
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
     ret
 8:
-    ldr x0, [x24]
-    add x0, x0, x23
-    str x0, [x24]
-    b 0x44
+    ldr x1, [x19]
+    movz x0, #1
+    add x0, x1, x0
+    str x0, [x19]
+    b 0x1c
 parse_lit:
     sub sp, sp, #80
     str x19, [xzr]
@@ -1136,39 +1088,38 @@ parse_lit:
     str x21, [xzr, #16]
     str x22, [xzr, #24]
     str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    stp x29, x30, [xzr, #48]
-    mov x24, x0
-    add x23, sp, #64
+    stp x29, x30, [xzr, #40]
+    mov x23, x0
+    add x22, sp, #64
     movz x3, #16
-    add x22, x3, x24
+    add x21, x3, x23
     movz x0, #8
-    add x19, x0, x23
-    str x1, [x23]
-    str x2, [x19]
+    add x19, x0, x22
+    str x1, [x22]
     movz x20, #0
-    movz x21, #1
+    str x2, [x19]
 10:
     ldr x0, [x19]
     cmp x20, x0
-    b.ge 0x94
-    mov x0, x24
-    bl 0xfffffdc0
+    b.ge 0x90
+    mov x0, x23
+    bl 0xfffffde8
     uxtb w1, w0
-    ldr x0, [x23]
+    ldr x0, [x22]
     add x0, x0, x20
     ldrb w0, [x0]
     uxtb w0, w0
     cmp w1, w0
-    b.ne 0x8c
-    ldr x0, [x22]
-    add x0, x0, x21
-    add x20, x20, x21
-    str x0, [x22]
-    b 0x48
+    b.ne 0x88
+    ldr x0, [x21]
+    movz x1, #1
+    add x0, x0, x1
+    str x0, [x21]
+    add x20, x20, x1
+    b 0x40
 11:
     movz x0, #0
-    b 0x98
+    b 0x94
 12:
     movz x0, #1
 13:
@@ -1177,108 +1128,98 @@ parse_lit:
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldp x29, x30, [xzr, #48]
+    ldp x29, x30, [xzr, #40]
     add sp, sp, #80
     ret
 parse_string:
-    sub sp, sp, #112
+    sub sp, sp, #48
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    str x25, [xzr, #48]
-    str x26, [xzr, #56]
-    str x27, [xzr, #64]
-    str x28, [xzr, #72]
-    stp x29, x30, [xzr, #80]
-    str x0, [xzr, #96]
-    ldr x0, [xzr, #96]
-    bl 0xfffffd40
+    stp x29, x30, [xzr, #32]
+    mov x22, x0
+    mov x0, x22
+    bl 0xfffffd70
+    movz x20, #34
+    uxtb w0, w0
+    cmp w0, w20
+    b.ne 0x140
+    mov x0, x22
+    bl 0xfffffd70
     uxtb w1, w0
-    movz x0, #34
+    cmp w1, w20
+    b.eq 0x138
+    movz x19, #0
+    cmp w1, w19
+    b.eq 0x130
+    movz x21, #92
+    cmp w1, w21
+    b.eq 0x78
+    movz x0, #32
     cmp w1, w0
-    b.ne 0x164
-    movz x28, #92
-    movz x27, #4
-    movz x26, #0
-    movz x25, #32
-    movz x29, #117
-    movz x24, #47
-    movz x23, #98
-    movz x22, #110
-    movz x21, #116
-    movz x20, #1
+    b.cc 0x70
+    b 0x12c
 15:
-    ldr x0, [xzr, #96]
-    bl 0xfffffd40
-    uxtb w1, w0
-    movz x0, #34
-    cmp w0, w1
-    b.eq skip_ws
-    cmp w1, w26
-    b.eq 0x154
-    cmp w1, w28
-    b.eq 0xb0
-    cmp w1, w25
-    b.cc 0xa8
-    b 0x150
-16:
     movz x0, #0
-    b 0x168
-17:
-    ldr x0, [xzr, #96]
-    bl 0xfffffd40
+    b 0x144
+16:
+    mov x0, x22
+    bl 0xfffffd70
     uxtb w1, w0
-    movz x0, #34
+    cmp w1, w20
+    b.eq 0x12c
+    cmp w1, w21
+    b.eq 0x12c
+    movz x0, #47
     cmp w0, w1
-    b.eq 0x150
-    cmp w1, w28
-    b.eq 0x150
-    cmp w24, w1
-    b.eq 0x150
-    cmp w23, w1
-    b.eq 0x150
+    b.eq 0x12c
+    movz x0, #98
+    cmp w0, w1
+    b.eq 0x12c
     movz x0, #102
     cmp w0, w1
-    b.eq 0x150
-    cmp w22, w1
-    b.eq 0x150
+    b.eq 0x12c
+    movz x0, #110
+    cmp w0, w1
+    b.eq 0x12c
     movz x0, #114
     cmp w0, w1
-    b.eq 0x150
-    cmp w21, w1
-    b.eq 0x150
-    cmp w29, w1
-    b.eq 0x118
+    b.eq 0x12c
+    movz x0, #116
+    cmp w0, w1
+    b.eq 0x12c
+    movz x0, #117
+    cmp w0, w1
+    b.eq 0xf0
     movz x0, #0
-    b 0x168
+    b 0x144
+17:
+    movz x21, #0
 18:
-    movz x0, #0
-19:
-    mov x19, x0
-    cmp x19, x27
-    b.ge 0x150
-    ldr x0, [xzr, #96]
-    bl 0xfffffd40
-    bl 0xfffffdc0
+    movz x0, #4
+    cmp x21, x0
+    b.ge 0x12c
+    mov x0, x22
+    bl 0xfffffd70
+    bl 0xfffffdf0
     uxtb w0, w0
-    cmp w0, w26
-    b.eq 0x148
-    add x0, x20, x19
-    b 0x11c
-20:
-    movz x0, #0
-    b 0x168
-21:
-    b 0x74
-22:
-    movz x0, #0
-    b 0x168
+    cmp w0, w19
+    b.eq 0x124
     movz x0, #1
-    b 0x168
+    add x21, x21, x0
+    b 0xf4
+19:
+    movz x0, #0
+    b 0x144
+20:
+    b 1
+21:
+    movz x0, #0
+    b 0x144
+22:
+    movz x0, #1
+    b 0x144
 23:
     movz x0, #0
 24:
@@ -1286,14 +1227,8 @@ parse_string:
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldr x25, [xzr, #48]
-    ldr x26, [xzr, #56]
-    ldr x27, [xzr, #64]
-    ldr x28, [xzr, #72]
-    ldp x29, x30, [xzr, #80]
-    add sp, sp, #112
+    ldp x29, x30, [xzr, #32]
+    add sp, sp, #48
     ret
 parse_number:
     sub sp, sp, #64
@@ -1305,7 +1240,7 @@ parse_number:
     stp x29, x30, [xzr, #40]
     mov x23, x0
     mov x0, x23
-    bl 0xfffffb68
+    bl 0xfffffbd4
     movz x2, #16
     add x21, x2, x23
     movz x22, #45
@@ -1320,7 +1255,7 @@ parse_number:
     str x0, [x21]
 27:
     mov x0, x23
-    bl 0xfffffb68
+    bl 0xfffffbd4
     uxtb w2, w0
     movz x19, #0
     movz x0, #48
@@ -1346,8 +1281,8 @@ parse_number:
     str x0, [x21]
 29:
     mov x0, x23
-    bl 0xfffffb68
-    bl 0xfffffbe4
+    bl 0xfffffbd4
+    bl 0xfffffc50
     uxtb w0, w0
     cmp w0, w19
     b.eq 0xe8
@@ -1361,7 +1296,7 @@ parse_number:
     str x0, [x21]
 31:
     mov x0, x23
-    bl 0xfffffb68
+    bl 0xfffffbd4
     uxtb w1, w0
     movz x0, #46
     cmp w1, w0
@@ -1372,15 +1307,15 @@ parse_number:
     add x0, x0, x20
     str x0, [x21]
     mov x0, x23
-    bl 0xfffffb68
-    bl 0xfffffbe4
+    bl 0xfffffbd4
+    bl 0xfffffc50
     uxtb w0, w0
     cmp w0, w19
     b.eq 0x238
 33:
     mov x0, x23
-    bl 0xfffffb68
-    bl 0xfffffbe4
+    bl 0xfffffbd4
+    bl 0xfffffc50
     uxtb w0, w0
     cmp w0, w19
     b.eq 0x150
@@ -1390,7 +1325,7 @@ parse_number:
     b 0x128
 34:
     mov x0, x23
-    bl 0xfffffb68
+    bl 0xfffffbd4
     uxtb w2, w0
     movz x0, #101
     cmp w0, w2
@@ -1411,7 +1346,7 @@ parse_number:
     add x0, x0, x20
     str x0, [x21]
     mov x0, x23
-    bl 0xfffffb68
+    bl 0xfffffbd4
     uxtb w2, w0
     movz x0, #43
     cmp w0, w2
@@ -1431,15 +1366,15 @@ parse_number:
     str x0, [x21]
 37:
     mov x0, x23
-    bl 0xfffffb68
-    bl 0xfffffbe4
+    bl 0xfffffbd4
+    bl 0xfffffc50
     uxtb w0, w0
     cmp w0, w19
-    b.eq 8
+    b.eq 0x230
 38:
     mov x0, x23
-    bl 0xfffffb68
-    bl 0xfffffbe4
+    bl 0xfffffbd4
+    bl 0xfffffc50
     uxtb w0, w0
     cmp w0, w19
     b.eq 0x228
@@ -1450,11 +1385,12 @@ parse_number:
 39:
     movz x0, #1
     b 0x23c
-    movz x0, #0
-    b 0x23c
 40:
     movz x0, #0
+    b 0x23c
 41:
+    movz x0, #0
+42:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -1464,55 +1400,53 @@ parse_number:
     add sp, sp, #64
     ret
 parse_array:
-    sub sp, sp, #48
+    sub sp, sp, #32
     str x19, [xzr]
     str x20, [xzr, #8]
-    str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    stp x29, x30, [xzr, #32]
+    stp x29, x30, [xzr, #16]
     mov x19, x0
     mov x0, x19
-    bl 0xfffff948
+    bl 0xfffff9b4
     uxtb w1, w0
     movz x0, #91
     cmp w1, w0
-    b.ne 0xd0
+    b.ne 0xc8
     mov x0, x19
-    bl 0xfffffa68
+    bl 0xfffffad4
     mov x0, x19
-    bl 0xfffff90c
-    movz x22, #93
+    bl 0xfffff978
+    movz x20, #93
     uxtb w0, w0
-    cmp w0, w22
-    b.eq 0xb0
-    movz x21, #0
-    movz x20, #44
-43:
-    mov x0, x19
-    bl 0x25c
-    uxtb w0, w0
-    cmp w0, w21
+    cmp w0, w20
     b.eq 0xa8
-    mov x0, x19
-    bl 0xfffffa68
-    mov x0, x19
-    bl 0xfffff948
-    uxtb w0, w0
-    cmp w0, w22
-    b.eq 0xa0
-    cmp w20, w0
-    b.ne 0x98
-    b 0x5c
 44:
+    mov x0, x19
+    bl 0x234
+    uxtb w1, w0
     movz x0, #0
-    b 0xd4
+    cmp w1, w0
+    b.eq 0xa0
+    mov x0, x19
+    bl 0xfffffad4
+    mov x0, x19
+    bl 0xfffff9b4
+    uxtb w1, w0
+    cmp w1, w20
+    b.eq 0x98
+    movz x0, #44
+    cmp w0, w1
+    b.ne 0x90
+    b 0x4c
 45:
-    movz x0, #1
-    b 0xd4
-46:
     movz x0, #0
-    b 0xd4
+    b 0xcc
+46:
+    movz x0, #1
+    b 0xcc
 47:
+    movz x0, #0
+    b 0xcc
+48:
     movz x0, #16
     add x2, x0, x19
     ldr x1, [x2]
@@ -1520,118 +1454,110 @@ parse_array:
     add x0, x1, x0
     str x0, [x2]
     movz x0, #1
-    b 0xd4
-48:
-    movz x0, #0
+    b 0xcc
 49:
+    movz x0, #0
+50:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
-    ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldp x29, x30, [xzr, #32]
-    add sp, sp, #48
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
     ret
 parse_object:
-    sub sp, sp, #64
+    sub sp, sp, #48
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    stp x29, x30, [xzr, #48]
-    mov x24, x0
-    mov x0, x24
-    bl 0xfffff858
+    stp x29, x30, [xzr, #24]
+    mov x21, x0
+    mov x0, x21
+    bl 0xfffff8d4
     uxtb w1, w0
     movz x0, #123
     cmp w1, w0
-    b.ne 0x144
-    mov x0, x24
-    bl 0xfffff978
-    mov x0, x24
-    bl 0xfffff81c
+    b.ne 0x138
+    mov x0, x21
+    bl 0xfffff9f4
+    mov x0, x21
+    bl 0xfffff898
     movz x19, #125
     uxtb w0, w0
     cmp w0, w19
-    b.eq 0x124
-    movz x23, #34
-    movz x22, #0
-    movz x21, #58
-    movz x20, #44
-51:
-    mov x0, x24
-    bl 0xfffff978
-    mov x0, x24
-    bl 0xfffff81c
-    uxtb w0, w0
-    cmp w0, w23
-    b.ne 0x11c
-    mov x0, x24
-    bl 0xfffffb18
-    uxtb w0, w0
-    cmp w0, w22
-    b.eq 0x114
-    mov x0, x24
-    bl 0xfffff978
-    mov x0, x24
-    bl 0xfffff858
-    uxtb w0, w0
-    cmp w0, w21
-    b.ne 0x10c
-    mov x0, x24
-    bl 0x16c
-    uxtb w0, w0
-    cmp w0, w22
-    b.eq 0x104
-    mov x0, x24
-    bl 0xfffff978
-    mov x0, x24
-    bl 0xfffff858
-    uxtb w0, w0
-    cmp w0, w19
-    b.eq 0xfc
-    cmp w20, w0
-    b.ne 0xf4
-    b 0x6c
+    b.eq 0x118
 52:
-    movz x0, #0
-    b 0x148
+    mov x0, x21
+    bl 0xfffff9f4
+    mov x0, x21
+    bl 0xfffff898
+    uxtb w1, w0
+    movz x0, #34
+    cmp w1, w0
+    b.ne 0x110
+    mov x0, x21
+    bl 0xfffffb64
+    movz x20, #0
+    uxtb w0, w0
+    cmp w0, w20
+    b.eq 0x108
+    mov x0, x21
+    bl 0xfffff9f4
+    mov x0, x21
+    bl 0xfffff8d4
+    uxtb w1, w0
+    movz x0, #58
+    cmp w1, w0
+    b.ne 0x100
+    mov x0, x21
+    bl 0x154
+    uxtb w0, w0
+    cmp w0, w20
+    b.eq 0xf8
+    mov x0, x21
+    bl 0xfffff9f4
+    mov x0, x21
+    bl 0xfffff8d4
+    uxtb w1, w0
+    cmp w1, w19
+    b.eq 0xf0
+    movz x0, #44
+    cmp w0, w1
+    b.ne 0xe8
+    b 0x50
 53:
-    movz x0, #1
-    b 0x148
-54:
     movz x0, #0
-    b 0x148
+    b 0x13c
+54:
+    movz x0, #1
+    b 0x13c
 55:
     movz x0, #0
-    b 0x148
+    b 0x13c
 56:
     movz x0, #0
-    b 0x148
+    b 0x13c
 57:
     movz x0, #0
-    b 0x148
+    b 0x13c
 58:
+    movz x0, #0
+    b 0x13c
+59:
     movz x1, #16
-    add x2, x1, x24
+    add x2, x1, x21
     ldr x1, [x2]
     movz x0, #1
     add x0, x1, x0
     str x0, [x2]
     movz x0, #1
-    b 0x148
-59:
-    movz x0, #0
+    b 0x13c
 60:
+    movz x0, #0
+61:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldp x29, x30, [xzr, #48]
-    add sp, sp, #64
+    ldp x29, x30, [xzr, #24]
+    add sp, sp, #48
     ret
 parse_value:
     sub sp, sp, #32
@@ -1640,9 +1566,9 @@ parse_value:
     stp x29, x30, [xzr, #16]
     mov x20, x0
     mov x0, x20
-    bl 0xfffff80c
+    bl 0xfffff8a0
     mov x0, x20
-    bl 0xfffff6b0
+    bl 0xfffff744
     uxtb w19, w0
     movz x1, #123
     cmp w1, w19
@@ -1663,7 +1589,7 @@ parse_value:
     movz x1, #110
     cmp w1, w19
     b.eq 0xb0
-    bl 0xfffff72c
+    bl 0xfffff7c0
     movz x1, #45
     cmp w1, w19
     cset w1, eq
@@ -1675,38 +1601,38 @@ parse_value:
     b.ne 0xa4
     movz x0, #0
     b 0x104
-62:
-    mov x0, x20
-    bl 0xfffffb48
-    b 0x104
 63:
-    adr x1, 0x639
     mov x0, x20
-    bl 0xfffff8f0
+    bl 0xfffffb70
     b 0x104
 64:
-    adr x1, 0x634
-    movz x2, #5
+    adr x1, 0x6cd
     mov x0, x20
-    bl 0xfffff8f0
+    bl 0xfffff95c
     b 0x104
 65:
-    adr x1, 0x630
+    adr x1, 0x6c8
+    movz x2, #5
     mov x0, x20
-    bl 0xfffff8f0
+    bl 0xfffff95c
     b 0x104
 66:
+    adr x1, 0x6c4
     mov x0, x20
-    bl 0xfffff9ac
+    bl 0xfffff95c
     b 0x104
 67:
     mov x0, x20
-    bl 0xfffffda4
+    bl 0xfffffa10
     b 0x104
 68:
     mov x0, x20
-    bl 0xfffffe94
+    bl 0xfffffdcc
+    b 0x104
 69:
+    mov x0, x20
+    bl 0xfffffeac
+70:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldp x29, x30, [xzr, #16]
@@ -1729,7 +1655,7 @@ validate:
     movz x0, #0
     str x0, [x19]
     add x0, sp, #32
-    bl 0xfffff6f4
+    bl 0xfffff788
     add x0, sp, #32
     bl 0xfffffee8
     uxtb w1, w0
@@ -1737,7 +1663,7 @@ validate:
     cmp w1, w0
     b.eq 0x80
     add x0, sp, #32
-    bl 0xfffff6f4
+    bl 0xfffff788
     movz x2, #1
     ldr x1, [x19]
     ldr x0, [x20]
@@ -1745,9 +1671,9 @@ validate:
     movz x0, #0
     csel w0, w0, w2, ne
     b 0x84
-71:
-    movz x0, #0
 72:
+    movz x0, #0
+73:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldp x29, x30, [xzr, #16]
@@ -1766,75 +1692,75 @@ main:
     str x27, [xzr, #64]
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
-    adr x0, 0x48d
+    adr x0, 0x521
     movz x1, #4
     bl 0xffffff68
     str x0, [xzr, #136]
-    adr x0, 0x491
+    adr x0, 0x525
     movz x1, #5
     bl 0xffffff68
     str x0, [xzr, #128]
-    adr x0, 0x496
+    adr x0, 0x52a
     movz x1, #4
     bl 0xffffff68
     str x0, [xzr, #120]
-    adr x0, 0x49a
+    adr x0, 0x52e
     movz x1, #3
     bl 0xffffff68
     str x0, [xzr, #112]
-    adr x0, 0x49d
+    adr x0, 0x531
     movz x1, #7
     bl 0xffffff68
     str x0, [xzr, #104]
-    adr x0, 0x4a4
+    adr x0, 0x538
     movz x1, #7
     bl 0xffffff68
     str x0, [xzr, #96]
-    adr x0, 0x4ab
+    adr x0, 0x53f
     movz x1, #9
     bl 0xffffff68
     mov x29, x0
-    adr x0, 0x4b4
+    adr x0, 0x548
     movz x1, #27
     bl 0xffffff68
     mov x28, x0
-    adr x0, 0x4cf
+    adr x0, 0x563
     movz x1, #8
     bl 0xffffff68
     mov x27, x0
-    adr x0, 0x4d7
+    adr x0, 0x56b
     movz x1, #2
     bl 0xffffff68
     mov x26, x0
-    adr x0, 0x4d9
+    adr x0, 0x56d
     movz x1, #0
     bl 0xffffff68
     mov x25, x0
-    adr x0, 0x4d9
+    adr x0, 0x56d
     movz x1, #1
     bl 0xffffff68
     mov x24, x0
-    adr x0, 0x4da
+    adr x0, 0x56e
     movz x1, #4
     bl 0xffffff68
     mov x23, x0
-    adr x0, 0x4de
+    adr x0, 0x572
     movz x1, #5
     bl 0xffffff68
     mov x22, x0
-    adr x0, 0x4e3
+    adr x0, 0x577
     movz x1, #2
     bl 0xffffff68
     mov x21, x0
-    adr x0, 0x4e5
+    adr x0, 0x579
     movz x1, #6
     bl 0xffffff68
     mov x20, x0
-    adr x0, 0x4eb
+    adr x0, 0x57f
     movz x1, #7
     bl 0xffffff68
     mov x19, x0
-    adr x0, 0x4f2
+    adr x0, 0x586
     movz x1, #3
     bl 0xffffff68
     str x17, [xzr, #-16]!
@@ -2046,61 +1972,51 @@ is_hex:
     csel w0, w1, w2, ne
     ret
 skip_ws:
-    sub sp, sp, #80
+    sub sp, sp, #32
     str x19, [xzr]
     str x20, [xzr, #8]
-    str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    str x25, [xzr, #48]
-    stp x29, x30, [xzr, #56]
+    stp x29, x30, [xzr, #16]
     mov x19, x0
     movz x0, #16
     add x20, x0, x19
-    movz x21, #1
-    movz x22, #13
-    movz x23, #32
-    movz x24, #9
-    movz x25, #10
 7:
     mov x0, x19
     bl 0xfffffea4
     uxtb w0, w0
-    cmp w23, w0
+    movz x1, #32
+    cmp w1, w0
     cset w1, eq
     uxtb w1, w1
-    cmp w24, w0
+    movz x2, #9
+    cmp w2, w0
     cset w2, eq
     uxtb w2, w2
     orr w1, w1, w2
-    cmp w25, w0
+    movz x2, #10
+    cmp w2, w0
     cset w2, eq
     uxtb w2, w2
     orr w1, w1, w2
-    cmp w22, w0
+    movz x2, #13
+    cmp w2, w0
     cset w0, eq
     uxtb w0, w0
     orr w0, w1, w0
     uxtb w0, w0
     cmp w0, #0
-    b.ne 0xc4
+    b.ne 0x98
     movz x0, #1
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
-    ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldr x25, [xzr, #48]
-    ldp x29, x30, [xzr, #56]
-    add sp, sp, #80
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
     ret
 8:
     ldr x0, [x20]
-    add x0, x0, x21
+    movz x1, #1
+    add x0, x0, x1
     str x0, [x20]
-    b 0x44
+    b 0x1c
 parse_lit:
     sub sp, sp, #80
     str x19, [xzr]
@@ -2108,8 +2024,7 @@ parse_lit:
     str x21, [xzr, #16]
     str x22, [xzr, #24]
     str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    stp x29, x30, [xzr, #48]
+    stp x29, x30, [xzr, #40]
     mov x19, x0
     add x20, sp, #64
     movz x0, #16
@@ -2117,30 +2032,30 @@ parse_lit:
     movz x0, #8
     add x22, x0, x20
     str x1, [x20]
-    str x2, [x22]
     movz x23, #0
-    movz x24, #1
+    str x2, [x22]
 10:
     ldr x0, [x22]
     cmp x23, x0
-    b.ge 0x94
+    b.ge 0x90
     mov x0, x19
-    bl 0xfffffdd0
+    bl 0xfffffdf8
     uxtb w0, w0
     ldr x1, [x20]
     add x1, x1, x23
     ldrb w1, [x1]
     uxtb w1, w1
     cmp w0, w1
-    b.ne 0x8c
+    b.ne 0x88
     ldr x0, [x21]
-    add x0, x0, x24
-    add x23, x23, x24
+    movz x1, #1
+    add x0, x0, x1
     str x0, [x21]
-    b 0x48
+    add x23, x23, x1
+    b 0x40
 11:
     movz x0, #0
-    b 0x98
+    b 0x94
 12:
     movz x0, #1
 13:
@@ -2149,110 +2064,98 @@ parse_lit:
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldp x29, x30, [xzr, #48]
+    ldp x29, x30, [xzr, #40]
     add sp, sp, #80
     ret
 parse_string:
-    sub sp, sp, #112
+    sub sp, sp, #48
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    str x25, [xzr, #48]
-    str x26, [xzr, #56]
-    str x27, [xzr, #64]
-    str x28, [xzr, #72]
-    stp x29, x30, [xzr, #80]
-    str x0, [xzr, #96]
-    ldr x0, [xzr, #96]
-    bl 0xfffffd50
+    stp x29, x30, [xzr, #32]
+    mov x19, x0
+    mov x0, x19
+    bl 0xfffffd80
+    movz x20, #34
     uxtb w0, w0
-    movz x1, #34
-    cmp w0, w1
-    b.ne 0x16c
-    movz x19, #0
-    movz x20, #32
-    movz x21, #117
-    movz x22, #47
-    movz x23, #98
-    movz x24, #102
-    movz x25, #110
-    movz x26, #114
-    movz x27, #116
-    movz x28, #1
-15:
-    ldr x0, [xzr, #96]
-    bl 0xfffffd50
-    uxtb w0, w0
-    movz x1, #34
-    cmp w1, w0
-    b.eq 0x164
-    cmp w0, w19
-    b.eq skip_ws
-    movz x1, #92
-    cmp w1, w0
-    b.eq 0xb4
     cmp w0, w20
-    b.cc 0xac
-    b 0x158
+    b.ne 0x140
+    mov x0, x19
+    bl 0xfffffd80
+    uxtb w0, w0
+    cmp w0, w20
+    b.eq 0x138
+    movz x21, #0
+    cmp w0, w21
+    b.eq 0x130
+    movz x22, #92
+    cmp w0, w22
+    b.eq 0x78
+    movz x1, #32
+    cmp w0, w1
+    b.cc 0x70
+    b 0x12c
+15:
+    movz x1, #0
+    b 0x144
 16:
+    mov x0, x19
+    bl 0xfffffd80
+    uxtb w0, w0
+    cmp w0, w20
+    b.eq 0x12c
+    cmp w0, w22
+    b.eq 0x12c
+    movz x2, #47
+    cmp w2, w0
+    b.eq 0x12c
+    movz x2, #98
+    cmp w2, w0
+    b.eq 0x12c
+    movz x2, #102
+    cmp w2, w0
+    b.eq 0x12c
+    movz x2, #110
+    cmp w2, w0
+    b.eq 0x12c
+    movz x2, #114
+    cmp w2, w0
+    b.eq 0x12c
+    movz x2, #116
+    cmp w2, w0
+    b.eq 0x12c
+    movz x2, #117
+    cmp w2, w0
+    b.eq 0xf0
     movz x1, #0
-    b 0x170
+    b 0x144
 17:
-    ldr x0, [xzr, #96]
-    bl 0xfffffd50
-    uxtb w0, w0
-    movz x2, #34
-    cmp w2, w0
-    b.eq 0x158
-    movz x2, #92
-    cmp w2, w0
-    b.eq 0x158
-    cmp w22, w0
-    b.eq 0x158
-    cmp w23, w0
-    b.eq 0x158
-    cmp w24, w0
-    b.eq 0x158
-    cmp w25, w0
-    b.eq 0x158
-    cmp w26, w0
-    b.eq 0x158
-    cmp w27, w0
-    b.eq 0x158
-    cmp w21, w0
-    b.eq 0x118
-    movz x1, #0
-    b 0x170
+    movz x22, #0
 18:
-    movz x2, #0
-19:
-    mov x29, x2
     movz x0, #4
-    cmp x29, x0
-    b.ge 0x158
-    ldr x0, [xzr, #96]
-    bl 0xfffffd50
-    bl 0xfffffdd0
+    cmp x22, x0
+    b.ge 0x12c
+    mov x0, x19
+    bl 0xfffffd80
+    bl 0xfffffe00
     uxtb w0, w0
-    cmp w0, w19
-    b.eq 0x150
-    add x0, x28, x29
-    mov x2, x0
-    b 0x11c
+    cmp w0, w21
+    b.eq 0x124
+    movz x0, #1
+    add x22, x22, x0
+    b 0xf4
+19:
+    movz x1, #0
+    b 0x144
 20:
-    movz x1, #0
-    b 0x170
+    b 1
 21:
-    b 0x74
     movz x1, #0
-    b 0x170
+    b 0x144
 22:
     movz x1, #1
-    b 0x170
+    b 0x144
 23:
     movz x1, #0
 24:
@@ -2261,14 +2164,8 @@ parse_string:
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldr x25, [xzr, #48]
-    ldr x26, [xzr, #56]
-    ldr x27, [xzr, #64]
-    ldr x28, [xzr, #72]
-    ldp x29, x30, [xzr, #80]
-    add sp, sp, #112
+    ldp x29, x30, [xzr, #32]
+    add sp, sp, #48
     ret
 parse_number:
     sub sp, sp, #64
@@ -2280,7 +2177,7 @@ parse_number:
     stp x29, x30, [xzr, #40]
     mov x19, x0
     mov x0, x19
-    bl 0xfffffb6c
+    bl 0xfffffbe0
     movz x1, #16
     add x20, x1, x19
     movz x21, #45
@@ -2295,7 +2192,7 @@ parse_number:
     str x0, [x20]
 27:
     mov x0, x19
-    bl 0xfffffb6c
+    bl 0xfffffbe0
     uxtb w0, w0
     movz x23, #0
     movz x1, #48
@@ -2321,8 +2218,8 @@ parse_number:
     str x0, [x20]
 29:
     mov x0, x19
-    bl 0xfffffb6c
-    bl 0xfffffbe8
+    bl 0xfffffbe0
+    bl 0xfffffc5c
     uxtb w0, w0
     cmp w0, w23
     b.eq 0xe8
@@ -2336,7 +2233,7 @@ parse_number:
     str x0, [x20]
 31:
     mov x0, x19
-    bl 0xfffffb6c
+    bl 0xfffffbe0
     uxtb w0, w0
     movz x2, #46
     cmp w0, w2
@@ -2347,15 +2244,15 @@ parse_number:
     add x0, x0, x22
     str x0, [x20]
     mov x0, x19
-    bl 0xfffffb6c
-    bl 0xfffffbe8
+    bl 0xfffffbe0
+    bl 0xfffffc5c
     uxtb w0, w0
     cmp w0, w23
     b.eq 0x238
 33:
     mov x0, x19
-    bl 0xfffffb6c
-    bl 0xfffffbe8
+    bl 0xfffffbe0
+    bl 0xfffffc5c
     uxtb w0, w0
     cmp w0, w23
     b.eq 0x150
@@ -2365,7 +2262,7 @@ parse_number:
     b 0x128
 34:
     mov x0, x19
-    bl 0xfffffb6c
+    bl 0xfffffbe0
     uxtb w0, w0
     movz x2, #101
     cmp w2, w0
@@ -2386,7 +2283,7 @@ parse_number:
     add x0, x0, x22
     str x0, [x20]
     mov x0, x19
-    bl 0xfffffb6c
+    bl 0xfffffbe0
     uxtb w0, w0
     movz x2, #43
     cmp w2, w0
@@ -2406,15 +2303,15 @@ parse_number:
     str x0, [x20]
 37:
     mov x0, x19
-    bl 0xfffffb6c
-    bl 0xfffffbe8
+    bl 0xfffffbe0
+    bl 0xfffffc5c
     uxtb w0, w0
     cmp w0, w23
-    b.eq parse_lit
+    b.eq 0x230
 38:
     mov x0, x19
-    bl 0xfffffb6c
-    bl 0xfffffbe8
+    bl 0xfffffbe0
+    bl 0xfffffc5c
     uxtb w0, w0
     cmp w0, w23
     b.eq 0x228
@@ -2425,11 +2322,12 @@ parse_number:
 39:
     movz x1, #1
     b 0x23c
-    movz x1, #0
-    b 0x23c
 40:
     movz x1, #0
+    b 0x23c
 41:
+    movz x1, #0
+42:
     mov x0, x1
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
@@ -2440,155 +2338,148 @@ parse_number:
     add sp, sp, #64
     ret
 parse_array:
+    sub sp, sp, #32
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    stp x29, x30, [xzr, #16]
+    mov x19, x0
+    mov x0, x19
+    bl 0xfffff9bc
+    uxtb w0, w0
+    movz x1, #91
+    cmp w0, w1
+    b.ne 0xc8
+    mov x0, x19
+    bl 0xfffffadc
+    mov x0, x19
+    bl 0xfffff980
+    movz x20, #93
+    uxtb w0, w0
+    cmp w0, w20
+    b.eq 0xa8
+44:
+    mov x0, x19
+    bl 0x234
+    uxtb w0, w0
+    movz x1, #0
+    cmp w0, w1
+    b.eq 0xa0
+    mov x0, x19
+    bl 0xfffffadc
+    mov x0, x19
+    bl 0xfffff9bc
+    uxtb w0, w0
+    cmp w0, w20
+    b.eq 0x98
+    movz x1, #44
+    cmp w1, w0
+    b.ne 0x90
+    b 0x4c
+45:
+    movz x0, #0
+    b 0xcc
+46:
+    movz x0, #1
+    b 0xcc
+47:
+    movz x0, #0
+    b 0xcc
+48:
+    movz x1, #16
+    add x1, x1, x19
+    ldr x2, [x1]
+    movz x3, #1
+    add x2, x2, x3
+    str x2, [x1]
+    movz x0, #1
+    b 0xcc
+49:
+    movz x0, #0
+50:
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
+    ret
+parse_object:
     sub sp, sp, #48
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    stp x29, x30, [xzr, #32]
+    stp x29, x30, [xzr, #24]
     mov x19, x0
     mov x0, x19
-    bl 0xfffff948
-    uxtb w0, w0
-    movz x1, #91
-    cmp w0, w1
-    b.ne 0xd0
-    mov x0, x19
-    bl 0xfffffa68
-    mov x0, x19
-    bl 0xfffff90c
-    movz x20, #93
-    uxtb w0, w0
-    cmp w0, w20
-    b.eq 0xb0
-    movz x21, #0
-    movz x22, #44
-43:
-    mov x0, x19
-    bl 0x25c
-    uxtb w0, w0
-    cmp w0, w21
-    b.eq 0xa8
-    mov x0, x19
-    bl 0xfffffa68
-    mov x0, x19
-    bl 0xfffff948
-    uxtb w0, w0
-    cmp w0, w20
-    b.eq 0xa0
-    cmp w22, w0
-    b.ne 0x98
-    b 0x5c
-44:
-    movz x0, #0
-    b 0xd4
-45:
-    movz x0, #1
-    b 0xd4
-46:
-    movz x0, #0
-    b 0xd4
-47:
-    movz x1, #16
-    add x1, x1, x19
-    ldr x2, [x1]
-    movz x3, #1
-    add x2, x2, x3
-    str x2, [x1]
-    movz x0, #1
-    b 0xd4
-48:
-    movz x0, #0
-49:
-    ldr x19, [xzr]
-    ldr x20, [xzr, #8]
-    ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldp x29, x30, [xzr, #32]
-    add sp, sp, #48
-    ret
-parse_object:
-    sub sp, sp, #64
-    str x19, [xzr]
-    str x20, [xzr, #8]
-    str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    stp x29, x30, [xzr, #48]
-    mov x19, x0
-    mov x0, x19
-    bl 0xfffff858
+    bl 0xfffff8dc
     uxtb w0, w0
     movz x1, #123
     cmp w0, w1
-    b.ne 0x144
+    b.ne 0x138
     mov x0, x19
-    bl 0xfffff978
+    bl 0xfffff9fc
     mov x0, x19
-    bl 0xfffff81c
+    bl 0xfffff8a0
     movz x20, #125
     uxtb w0, w0
     cmp w0, w20
-    b.eq 0x124
-    movz x21, #34
-    movz x22, #0
-    movz x23, #58
-    movz x24, #44
-51:
+    b.eq 0x118
+52:
     mov x0, x19
-    bl 0xfffff978
+    bl 0xfffff9fc
     mov x0, x19
-    bl 0xfffff81c
+    bl 0xfffff8a0
+    uxtb w0, w0
+    movz x1, #34
+    cmp w0, w1
+    b.ne 0x110
+    mov x0, x19
+    bl 0xfffffb5c
+    movz x21, #0
     uxtb w0, w0
     cmp w0, w21
-    b.ne 0x11c
+    b.eq 0x108
     mov x0, x19
-    bl 0xfffffb08
+    bl 0xfffff9fc
+    mov x0, x19
+    bl 0xfffff8dc
     uxtb w0, w0
-    cmp w0, w22
-    b.eq 0x114
+    movz x1, #58
+    cmp w0, w1
+    b.ne 0x100
     mov x0, x19
-    bl 0xfffff978
-    mov x0, x19
-    bl 0xfffff858
+    bl 0x154
     uxtb w0, w0
-    cmp w0, w23
-    b.ne 0x10c
+    cmp w0, w21
+    b.eq 0xf8
     mov x0, x19
-    bl 0x16c
-    uxtb w0, w0
-    cmp w0, w22
-    b.eq 0x104
+    bl 0xfffff9fc
     mov x0, x19
-    bl 0xfffff978
-    mov x0, x19
-    bl 0xfffff858
+    bl 0xfffff8dc
     uxtb w0, w0
     cmp w0, w20
-    b.eq 0xfc
-    cmp w24, w0
-    b.ne 0xf4
-    b 0x6c
-52:
-    movz x0, #0
-    b 0x148
+    b.eq 0xf0
+    movz x1, #44
+    cmp w1, w0
+    b.ne 0xe8
+    b 0x50
 53:
-    movz x0, #1
-    b 0x148
-54:
     movz x0, #0
-    b 0x148
+    b 0x13c
+54:
+    movz x0, #1
+    b 0x13c
 55:
     movz x0, #0
-    b 0x148
+    b 0x13c
 56:
     movz x0, #0
-    b 0x148
+    b 0x13c
 57:
     movz x0, #0
-    b 0x148
+    b 0x13c
 58:
+    movz x0, #0
+    b 0x13c
+59:
     movz x1, #16
     add x1, x1, x19
     ldr x2, [x1]
@@ -2596,18 +2487,15 @@ parse_object:
     add x2, x2, x3
     str x2, [x1]
     movz x0, #1
-    b 0x148
-59:
-    movz x0, #0
+    b 0x13c
 60:
+    movz x0, #0
+61:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldp x29, x30, [xzr, #48]
-    add sp, sp, #64
+    ldp x29, x30, [xzr, #24]
+    add sp, sp, #48
     ret
 parse_value:
     sub sp, sp, #32
@@ -2616,9 +2504,9 @@ parse_value:
     stp x29, x30, [xzr, #16]
     mov x19, x0
     mov x0, x19
-    bl 0xfffff80c
+    bl 0xfffff8a8
     mov x0, x19
-    bl 0xfffff6b0
+    bl 0xfffff74c
     uxtb w20, w0
     movz x1, #123
     cmp w1, w20
@@ -2638,7 +2526,7 @@ parse_value:
     movz x1, #110
     cmp w1, w20
     b.eq 0xb0
-    bl 0xfffff72c
+    bl 0xfffff7c8
     movz x1, #45
     cmp w1, w20
     cset w1, eq
@@ -2650,47 +2538,47 @@ parse_value:
     b.ne 0xa0
     movz x3, #0
     b 0x124
-62:
-    mov x0, x19
-    bl 0xfffffb44
-    mov x3, x0
-    b 0x124
 63:
-    adr x1, 0x61d
     mov x0, x19
-    movz x2, #4
-    bl 0xfffff8e0
+    bl 0xfffffb6c
     mov x3, x0
     b 0x124
 64:
-    adr x1, 0x618
-    movz x2, #5
+    adr x1, 0x6b9
     mov x0, x19
-    bl 0xfffff8e0
+    movz x2, #4
+    bl 0xfffff954
     mov x3, x0
     b 0x124
 65:
-    adr x1, 0x614
+    adr x1, 0x6b4
+    movz x2, #5
     mov x0, x19
-    movz x2, #4
-    bl 0xfffff8e0
+    bl 0xfffff954
     mov x3, x0
     b 0x124
 66:
+    adr x1, 0x6b0
     mov x0, x19
-    bl 0xfffff99c
+    movz x2, #4
+    bl 0xfffff954
     mov x3, x0
     b 0x124
 67:
     mov x0, x19
-    bl 0xfffffda4
+    bl 0xfffffa08
     mov x3, x0
     b 0x124
 68:
     mov x0, x19
-    bl 0xfffffe94
+    bl 0xfffffdcc
     mov x3, x0
+    b 0x124
 69:
+    mov x0, x19
+    bl 0xfffffeac
+    mov x3, x0
+70:
     mov x0, x3
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
@@ -2714,7 +2602,7 @@ validate:
     movz x0, #0
     str x0, [x20]
     add x0, sp, #32
-    bl 0xfffff6d0
+    bl 0xfffff76c
     add x0, sp, #32
     bl 0xfffffec4
     uxtb w0, w0
@@ -2722,7 +2610,7 @@ validate:
     cmp w0, w1
     b.eq 0x80
     add x0, sp, #32
-    bl 0xfffff6d0
+    bl 0xfffff76c
     movz x0, #1
     ldr x1, [x20]
     ldr x2, [x19]
@@ -2730,9 +2618,9 @@ validate:
     movz x1, #0
     csel w0, w1, w0, ne
     b 0x84
-71:
-    movz x0, #0
 72:
+    movz x0, #0
+73:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldp x29, x30, [xzr, #16]
@@ -2751,75 +2639,75 @@ main:
     str x27, [xzr, #64]
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
-    adr x0, 0x44d
+    adr x0, 0x4e9
     movz x1, #4
     bl 0xffffff68
     mov x19, x0
-    adr x0, 0x451
+    adr x0, 0x4ed
     movz x1, #5
     bl 0xffffff68
     mov x20, x0
-    adr x0, 0x456
+    adr x0, 0x4f2
     movz x1, #4
     bl 0xffffff68
     mov x21, x0
-    adr x0, 0x45a
+    adr x0, 0x4f6
     movz x1, #3
     bl 0xffffff68
     mov x22, x0
-    adr x0, 0x45d
+    adr x0, 0x4f9
     movz x1, #7
     bl 0xffffff68
     mov x23, x0
-    adr x0, 0x464
+    adr x0, 0x500
     movz x1, #7
     bl 0xffffff68
     mov x24, x0
-    adr x0, 0x46b
+    adr x0, 0x507
     movz x1, #9
     bl 0xffffff68
     mov x25, x0
-    adr x0, 0x474
+    adr x0, 0x510
     movz x1, #27
     bl 0xffffff68
     mov x26, x0
-    adr x0, 0x48f
+    adr x0, 0x52b
     movz x1, #8
     bl 0xffffff68
     mov x27, x0
-    adr x0, 0x497
+    adr x0, 0x533
     movz x1, #2
     bl 0xffffff68
     mov x28, x0
-    adr x0, 0x499
+    adr x0, 0x535
     movz x1, #0
     bl 0xffffff68
     mov x29, x0
-    adr x0, 0x499
+    adr x0, 0x535
     movz x1, #1
     bl 0xffffff68
     str x0, [xzr, #96]
-    adr x0, 0x49a
+    adr x0, 0x536
     movz x1, #4
     bl 0xffffff68
     str x0, [xzr, #104]
-    adr x0, 0x49e
+    adr x0, 0x53a
     movz x1, #5
     bl 0xffffff68
     str x0, [xzr, #112]
-    adr x0, 0x4a3
+    adr x0, 0x53f
     movz x1, #2
     bl 0xffffff68
     str x0, [xzr, #120]
-    adr x0, 0x4a5
+    adr x0, 0x541
     movz x1, #6
     bl 0xffffff68
     str x0, [xzr, #128]
-    adr x0, 0x4ab
+    adr x0, 0x547
     movz x1, #7
     bl 0xffffff68
     str x0, [xzr, #136]
-    adr x0, 0x4b2
+    adr x0, 0x54e
     movz x1, #3
     bl 0xffffff68
     cmp w19, #0
@@ -3019,61 +2907,51 @@ is_hex:
     csel w0, w1, w2, ne
     ret
 skip_ws:
-    sub sp, sp, #80
+    sub sp, sp, #32
     str x19, [xzr]
     str x20, [xzr, #8]
-    str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    str x25, [xzr, #48]
-    stp x29, x30, [xzr, #56]
-    mov x25, x0
+    stp x29, x30, [xzr, #16]
+    mov x20, x0
     movz x1, #16
-    add x24, x1, x25
-    movz x23, #1
-    movz x22, #13
-    movz x21, #32
-    movz x20, #9
-    movz x19, #10
+    add x19, x1, x20
 7:
-    mov x0, x25
+    mov x0, x20
     bl 0xfffffea4
     uxtb w2, w0
-    cmp w21, w2
+    movz x0, #32
+    cmp w0, w2
     cset w0, eq
     uxtb w1, w0
-    cmp w20, w2
+    movz x0, #9
+    cmp w0, w2
     cset w0, eq
     uxtb w0, w0
     orr w1, w1, w0
-    cmp w19, w2
+    movz x0, #10
+    cmp w0, w2
     cset w0, eq
     uxtb w0, w0
     orr w1, w1, w0
-    cmp w22, w2
+    movz x0, #13
+    cmp w0, w2
     cset w0, eq
     uxtb w0, w0
     orr w0, w1, w0
     uxtb w0, w0
     cmp w0, #0
-    b.ne 0xc4
+    b.ne 0x98
     movz x0, #1
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
-    ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldr x25, [xzr, #48]
-    ldp x29, x30, [xzr, #56]
-    add sp, sp, #80
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
     ret
 8:
-    ldr x0, [x24]
-    add x0, x0, x23
-    str x0, [x24]
-    b 0x44
+    ldr x1, [x19]
+    movz x0, #1
+    add x0, x1, x0
+    str x0, [x19]
+    b 0x1c
 parse_lit:
     sub sp, sp, #80
     str x19, [xzr]
@@ -3081,39 +2959,38 @@ parse_lit:
     str x21, [xzr, #16]
     str x22, [xzr, #24]
     str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    stp x29, x30, [xzr, #48]
-    mov x24, x0
-    add x23, sp, #64
+    stp x29, x30, [xzr, #40]
+    mov x23, x0
+    add x22, sp, #64
     movz x3, #16
-    add x22, x3, x24
+    add x21, x3, x23
     movz x0, #8
-    add x19, x0, x23
-    str x1, [x23]
-    str x2, [x19]
+    add x19, x0, x22
+    str x1, [x22]
     movz x20, #0
-    movz x21, #1
+    str x2, [x19]
 10:
     ldr x0, [x19]
     cmp x20, x0
-    b.ge 0x94
-    mov x0, x24
-    bl 0xfffffdd0
+    b.ge 0x90
+    mov x0, x23
+    bl 0xfffffdf8
     uxtb w1, w0
-    ldr x0, [x23]
+    ldr x0, [x22]
     add x0, x0, x20
     ldrb w0, [x0]
     uxtb w0, w0
     cmp w1, w0
-    b.ne 0x8c
-    ldr x0, [x22]
-    add x0, x0, x21
-    add x20, x20, x21
-    str x0, [x22]
-    b 0x48
+    b.ne 0x88
+    ldr x0, [x21]
+    movz x1, #1
+    add x0, x0, x1
+    str x0, [x21]
+    add x20, x20, x1
+    b 0x40
 11:
     movz x0, #0
-    b 0x98
+    b 0x94
 12:
     movz x0, #1
 13:
@@ -3122,108 +2999,98 @@ parse_lit:
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldp x29, x30, [xzr, #48]
+    ldp x29, x30, [xzr, #40]
     add sp, sp, #80
     ret
 parse_string:
-    sub sp, sp, #112
+    sub sp, sp, #48
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    str x25, [xzr, #48]
-    str x26, [xzr, #56]
-    str x27, [xzr, #64]
-    str x28, [xzr, #72]
-    stp x29, x30, [xzr, #80]
-    str x0, [xzr, #96]
-    ldr x0, [xzr, #96]
-    bl 0xfffffd50
+    stp x29, x30, [xzr, #32]
+    mov x22, x0
+    mov x0, x22
+    bl 0xfffffd80
+    movz x20, #34
+    uxtb w0, w0
+    cmp w0, w20
+    b.ne 0x140
+    mov x0, x22
+    bl 0xfffffd80
     uxtb w1, w0
-    movz x0, #34
+    cmp w1, w20
+    b.eq 0x138
+    movz x19, #0
+    cmp w1, w19
+    b.eq 0x130
+    movz x21, #92
+    cmp w1, w21
+    b.eq 0x78
+    movz x0, #32
     cmp w1, w0
-    b.ne 0x164
-    movz x28, #92
-    movz x27, #4
-    movz x26, #0
-    movz x25, #32
-    movz x29, #117
-    movz x24, #47
-    movz x23, #98
-    movz x22, #110
-    movz x21, #116
-    movz x20, #1
+    b.cc 0x70
+    b 0x12c
 15:
-    ldr x0, [xzr, #96]
-    bl 0xfffffd50
-    uxtb w1, w0
-    movz x0, #34
-    cmp w0, w1
-    b.eq skip_ws
-    cmp w1, w26
-    b.eq 0x154
-    cmp w1, w28
-    b.eq 0xb0
-    cmp w1, w25
-    b.cc 0xa8
-    b 0x150
-16:
     movz x0, #0
-    b 0x168
-17:
-    ldr x0, [xzr, #96]
-    bl 0xfffffd50
+    b 0x144
+16:
+    mov x0, x22
+    bl 0xfffffd80
     uxtb w1, w0
-    movz x0, #34
+    cmp w1, w20
+    b.eq 0x12c
+    cmp w1, w21
+    b.eq 0x12c
+    movz x0, #47
     cmp w0, w1
-    b.eq 0x150
-    cmp w1, w28
-    b.eq 0x150
-    cmp w24, w1
-    b.eq 0x150
-    cmp w23, w1
-    b.eq 0x150
+    b.eq 0x12c
+    movz x0, #98
+    cmp w0, w1
+    b.eq 0x12c
     movz x0, #102
     cmp w0, w1
-    b.eq 0x150
-    cmp w22, w1
-    b.eq 0x150
+    b.eq 0x12c
+    movz x0, #110
+    cmp w0, w1
+    b.eq 0x12c
     movz x0, #114
     cmp w0, w1
-    b.eq 0x150
-    cmp w21, w1
-    b.eq 0x150
-    cmp w29, w1
-    b.eq 0x118
+    b.eq 0x12c
+    movz x0, #116
+    cmp w0, w1
+    b.eq 0x12c
+    movz x0, #117
+    cmp w0, w1
+    b.eq 0xf0
     movz x0, #0
-    b 0x168
+    b 0x144
+17:
+    movz x21, #0
 18:
-    movz x0, #0
-19:
-    mov x19, x0
-    cmp x19, x27
-    b.ge 0x150
-    ldr x0, [xzr, #96]
-    bl 0xfffffd50
-    bl 0xfffffdd0
+    movz x0, #4
+    cmp x21, x0
+    b.ge 0x12c
+    mov x0, x22
+    bl 0xfffffd80
+    bl 0xfffffe00
     uxtb w0, w0
-    cmp w0, w26
-    b.eq 0x148
-    add x0, x20, x19
-    b 0x11c
-20:
-    movz x0, #0
-    b 0x168
-21:
-    b 0x74
-22:
-    movz x0, #0
-    b 0x168
+    cmp w0, w19
+    b.eq 0x124
     movz x0, #1
-    b 0x168
+    add x21, x21, x0
+    b 0xf4
+19:
+    movz x0, #0
+    b 0x144
+20:
+    b 1
+21:
+    movz x0, #0
+    b 0x144
+22:
+    movz x0, #1
+    b 0x144
 23:
     movz x0, #0
 24:
@@ -3231,14 +3098,8 @@ parse_string:
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldr x25, [xzr, #48]
-    ldr x26, [xzr, #56]
-    ldr x27, [xzr, #64]
-    ldr x28, [xzr, #72]
-    ldp x29, x30, [xzr, #80]
-    add sp, sp, #112
+    ldp x29, x30, [xzr, #32]
+    add sp, sp, #48
     ret
 parse_number:
     sub sp, sp, #64
@@ -3250,7 +3111,7 @@ parse_number:
     stp x29, x30, [xzr, #40]
     mov x23, x0
     mov x0, x23
-    bl 0xfffffb78
+    bl 0xfffffbe4
     movz x2, #16
     add x21, x2, x23
     movz x22, #45
@@ -3265,7 +3126,7 @@ parse_number:
     str x0, [x21]
 27:
     mov x0, x23
-    bl 0xfffffb78
+    bl 0xfffffbe4
     uxtb w2, w0
     movz x19, #0
     movz x0, #48
@@ -3291,8 +3152,8 @@ parse_number:
     str x0, [x21]
 29:
     mov x0, x23
-    bl 0xfffffb78
-    bl 0xfffffbf4
+    bl 0xfffffbe4
+    bl 0xfffffc60
     uxtb w0, w0
     cmp w0, w19
     b.eq 0xe8
@@ -3306,7 +3167,7 @@ parse_number:
     str x0, [x21]
 31:
     mov x0, x23
-    bl 0xfffffb78
+    bl 0xfffffbe4
     uxtb w1, w0
     movz x0, #46
     cmp w1, w0
@@ -3317,15 +3178,15 @@ parse_number:
     add x0, x0, x20
     str x0, [x21]
     mov x0, x23
-    bl 0xfffffb78
-    bl 0xfffffbf4
+    bl 0xfffffbe4
+    bl 0xfffffc60
     uxtb w0, w0
     cmp w0, w19
     b.eq 0x238
 33:
     mov x0, x23
-    bl 0xfffffb78
-    bl 0xfffffbf4
+    bl 0xfffffbe4
+    bl 0xfffffc60
     uxtb w0, w0
     cmp w0, w19
     b.eq 0x150
@@ -3335,7 +3196,7 @@ parse_number:
     b 0x128
 34:
     mov x0, x23
-    bl 0xfffffb78
+    bl 0xfffffbe4
     uxtb w2, w0
     movz x0, #101
     cmp w0, w2
@@ -3356,7 +3217,7 @@ parse_number:
     add x0, x0, x20
     str x0, [x21]
     mov x0, x23
-    bl 0xfffffb78
+    bl 0xfffffbe4
     uxtb w2, w0
     movz x0, #43
     cmp w0, w2
@@ -3376,15 +3237,15 @@ parse_number:
     str x0, [x21]
 37:
     mov x0, x23
-    bl 0xfffffb78
-    bl 0xfffffbf4
+    bl 0xfffffbe4
+    bl 0xfffffc60
     uxtb w0, w0
     cmp w0, w19
-    b.eq parse_lit
+    b.eq 0x230
 38:
     mov x0, x23
-    bl 0xfffffb78
-    bl 0xfffffbf4
+    bl 0xfffffbe4
+    bl 0xfffffc60
     uxtb w0, w0
     cmp w0, w19
     b.eq 0x228
@@ -3395,11 +3256,12 @@ parse_number:
 39:
     movz x0, #1
     b 0x23c
-    movz x0, #0
-    b 0x23c
 40:
     movz x0, #0
+    b 0x23c
 41:
+    movz x0, #0
+42:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -3409,55 +3271,53 @@ parse_number:
     add sp, sp, #64
     ret
 parse_array:
-    sub sp, sp, #48
+    sub sp, sp, #32
     str x19, [xzr]
     str x20, [xzr, #8]
-    str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    stp x29, x30, [xzr, #32]
+    stp x29, x30, [xzr, #16]
     mov x19, x0
     mov x0, x19
-    bl 0xfffff958
+    bl 0xfffff9c4
     uxtb w1, w0
     movz x0, #91
     cmp w1, w0
-    b.ne 0xd0
+    b.ne 0xc8
     mov x0, x19
-    bl 0xfffffa78
+    bl 0xfffffae4
     mov x0, x19
-    bl 0xfffff91c
-    movz x22, #93
+    bl 0xfffff988
+    movz x20, #93
     uxtb w0, w0
-    cmp w0, w22
-    b.eq 0xb0
-    movz x21, #0
-    movz x20, #44
-43:
-    mov x0, x19
-    bl 0x25c
-    uxtb w0, w0
-    cmp w0, w21
+    cmp w0, w20
     b.eq 0xa8
-    mov x0, x19
-    bl 0xfffffa78
-    mov x0, x19
-    bl 0xfffff958
-    uxtb w0, w0
-    cmp w0, w22
-    b.eq 0xa0
-    cmp w20, w0
-    b.ne 0x98
-    b 0x5c
 44:
+    mov x0, x19
+    bl 0x234
+    uxtb w1, w0
     movz x0, #0
-    b 0xd4
+    cmp w1, w0
+    b.eq 0xa0
+    mov x0, x19
+    bl 0xfffffae4
+    mov x0, x19
+    bl 0xfffff9c4
+    uxtb w1, w0
+    cmp w1, w20
+    b.eq 0x98
+    movz x0, #44
+    cmp w0, w1
+    b.ne 0x90
+    b 0x4c
 45:
-    movz x0, #1
-    b 0xd4
-46:
     movz x0, #0
-    b 0xd4
+    b 0xcc
+46:
+    movz x0, #1
+    b 0xcc
 47:
+    movz x0, #0
+    b 0xcc
+48:
     movz x0, #16
     add x2, x0, x19
     ldr x1, [x2]
@@ -3465,118 +3325,110 @@ parse_array:
     add x0, x1, x0
     str x0, [x2]
     movz x0, #1
-    b 0xd4
-48:
-    movz x0, #0
+    b 0xcc
 49:
+    movz x0, #0
+50:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
-    ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldp x29, x30, [xzr, #32]
-    add sp, sp, #48
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
     ret
 parse_object:
-    sub sp, sp, #64
+    sub sp, sp, #48
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    stp x29, x30, [xzr, #48]
-    mov x24, x0
-    mov x0, x24
-    bl 0xfffff868
+    stp x29, x30, [xzr, #24]
+    mov x21, x0
+    mov x0, x21
+    bl 0xfffff8e4
     uxtb w1, w0
     movz x0, #123
     cmp w1, w0
-    b.ne 0x144
-    mov x0, x24
-    bl 0xfffff988
-    mov x0, x24
-    bl 0xfffff82c
+    b.ne 0x138
+    mov x0, x21
+    bl 0xfffffa04
+    mov x0, x21
+    bl 0xfffff8a8
     movz x19, #125
     uxtb w0, w0
     cmp w0, w19
-    b.eq 0x124
-    movz x23, #34
-    movz x22, #0
-    movz x21, #58
-    movz x20, #44
-51:
-    mov x0, x24
-    bl 0xfffff988
-    mov x0, x24
-    bl 0xfffff82c
-    uxtb w0, w0
-    cmp w0, w23
-    b.ne 0x11c
-    mov x0, x24
-    bl 0xfffffb18
-    uxtb w0, w0
-    cmp w0, w22
-    b.eq 0x114
-    mov x0, x24
-    bl 0xfffff988
-    mov x0, x24
-    bl 0xfffff868
-    uxtb w0, w0
-    cmp w0, w21
-    b.ne 0x10c
-    mov x0, x24
-    bl 0x16c
-    uxtb w0, w0
-    cmp w0, w22
-    b.eq 0x104
-    mov x0, x24
-    bl 0xfffff988
-    mov x0, x24
-    bl 0xfffff868
-    uxtb w0, w0
-    cmp w0, w19
-    b.eq 0xfc
-    cmp w20, w0
-    b.ne 0xf4
-    b 0x6c
+    b.eq 0x118
 52:
-    movz x0, #0
-    b 0x148
+    mov x0, x21
+    bl 0xfffffa04
+    mov x0, x21
+    bl 0xfffff8a8
+    uxtb w1, w0
+    movz x0, #34
+    cmp w1, w0
+    b.ne 0x110
+    mov x0, x21
+    bl 0xfffffb64
+    movz x20, #0
+    uxtb w0, w0
+    cmp w0, w20
+    b.eq 0x108
+    mov x0, x21
+    bl 0xfffffa04
+    mov x0, x21
+    bl 0xfffff8e4
+    uxtb w1, w0
+    movz x0, #58
+    cmp w1, w0
+    b.ne 0x100
+    mov x0, x21
+    bl 0x154
+    uxtb w0, w0
+    cmp w0, w20
+    b.eq 0xf8
+    mov x0, x21
+    bl 0xfffffa04
+    mov x0, x21
+    bl 0xfffff8e4
+    uxtb w1, w0
+    cmp w1, w19
+    b.eq 0xf0
+    movz x0, #44
+    cmp w0, w1
+    b.ne 0xe8
+    b 0x50
 53:
-    movz x0, #1
-    b 0x148
-54:
     movz x0, #0
-    b 0x148
+    b 0x13c
+54:
+    movz x0, #1
+    b 0x13c
 55:
     movz x0, #0
-    b 0x148
+    b 0x13c
 56:
     movz x0, #0
-    b 0x148
+    b 0x13c
 57:
     movz x0, #0
-    b 0x148
+    b 0x13c
 58:
+    movz x0, #0
+    b 0x13c
+59:
     movz x1, #16
-    add x2, x1, x24
+    add x2, x1, x21
     ldr x1, [x2]
     movz x0, #1
     add x0, x1, x0
     str x0, [x2]
     movz x0, #1
-    b 0x148
-59:
-    movz x0, #0
+    b 0x13c
 60:
+    movz x0, #0
+61:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldp x29, x30, [xzr, #48]
-    add sp, sp, #64
+    ldp x29, x30, [xzr, #24]
+    add sp, sp, #48
     ret
 parse_value:
     sub sp, sp, #32
@@ -3585,9 +3437,9 @@ parse_value:
     stp x29, x30, [xzr, #16]
     mov x20, x0
     mov x0, x20
-    bl 0xfffff81c
+    bl 0xfffff8b0
     mov x0, x20
-    bl 0xfffff6c0
+    bl 0xfffff754
     uxtb w19, w0
     movz x1, #123
     cmp w1, w19
@@ -3608,7 +3460,7 @@ parse_value:
     movz x1, #110
     cmp w1, w19
     b.eq 0xb0
-    bl 0xfffff73c
+    bl 0xfffff7d0
     movz x1, #45
     cmp w1, w19
     cset w1, eq
@@ -3620,38 +3472,38 @@ parse_value:
     b.ne 0xa4
     movz x0, #0
     b 0x104
-62:
-    mov x0, x20
-    bl 0xfffffb48
-    b 0x104
 63:
-    adr x1, 0x649
     mov x0, x20
-    bl 0xfffff8f0
+    bl 0xfffffb70
     b 0x104
 64:
-    adr x1, 0x644
-    movz x2, #5
+    adr x1, 0x6dd
     mov x0, x20
-    bl 0xfffff8f0
+    bl 0xfffff95c
     b 0x104
 65:
-    adr x1, 0x640
+    adr x1, 0x6d8
+    movz x2, #5
     mov x0, x20
-    bl 0xfffff8f0
+    bl 0xfffff95c
     b 0x104
 66:
+    adr x1, 0x6d4
     mov x0, x20
-    bl 0xfffff9ac
+    bl 0xfffff95c
     b 0x104
 67:
     mov x0, x20
-    bl 0xfffffda4
+    bl 0xfffffa10
     b 0x104
 68:
     mov x0, x20
-    bl 0xfffffe94
+    bl 0xfffffdcc
+    b 0x104
 69:
+    mov x0, x20
+    bl 0xfffffeac
+70:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldp x29, x30, [xzr, #16]
@@ -3674,7 +3526,7 @@ validate:
     movz x0, #0
     str x0, [x19]
     add x0, sp, #32
-    bl 0xfffff704
+    bl 0xfffff798
     add x0, sp, #32
     bl 0xfffffee8
     uxtb w1, w0
@@ -3682,7 +3534,7 @@ validate:
     cmp w1, w0
     b.eq 0x80
     add x0, sp, #32
-    bl 0xfffff704
+    bl 0xfffff798
     movz x2, #1
     ldr x1, [x19]
     ldr x0, [x20]
@@ -3690,9 +3542,9 @@ validate:
     movz x0, #0
     csel w0, w0, w2, ne
     b 0x84
-71:
-    movz x0, #0
 72:
+    movz x0, #0
+73:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldp x29, x30, [xzr, #16]
@@ -3711,75 +3563,75 @@ main:
     str x27, [xzr, #64]
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
-    adr x0, 0x49d
+    adr x0, 0x531
     movz x1, #4
     bl 0xffffff68
     str x0, [xzr, #136]
-    adr x0, 0x4a1
+    adr x0, 0x535
     movz x1, #5
     bl 0xffffff68
     str x0, [xzr, #128]
-    adr x0, 0x4a6
+    adr x0, 0x53a
     movz x1, #4
     bl 0xffffff68
     str x0, [xzr, #120]
-    adr x0, 0x4aa
+    adr x0, 0x53e
     movz x1, #3
     bl 0xffffff68
     str x0, [xzr, #112]
-    adr x0, 0x4ad
+    adr x0, 0x541
     movz x1, #7
     bl 0xffffff68
     str x0, [xzr, #104]
-    adr x0, 0x4b4
+    adr x0, 0x548
     movz x1, #7
     bl 0xffffff68
     str x0, [xzr, #96]
-    adr x0, 0x4bb
+    adr x0, 0x54f
     movz x1, #9
     bl 0xffffff68
     mov x29, x0
-    adr x0, 0x4c4
+    adr x0, 0x558
     movz x1, #27
     bl 0xffffff68
     mov x28, x0
-    adr x0, 0x4df
+    adr x0, 0x573
     movz x1, #8
     bl 0xffffff68
     mov x27, x0
-    adr x0, 0x4e7
+    adr x0, 0x57b
     movz x1, #2
     bl 0xffffff68
     mov x26, x0
-    adr x0, 0x4e9
+    adr x0, 0x57d
     movz x1, #0
     bl 0xffffff68
     mov x25, x0
-    adr x0, 0x4e9
+    adr x0, 0x57d
     movz x1, #1
     bl 0xffffff68
     mov x24, x0
-    adr x0, 0x4ea
+    adr x0, 0x57e
     movz x1, #4
     bl 0xffffff68
     mov x23, x0
-    adr x0, 0x4ee
+    adr x0, 0x582
     movz x1, #5
     bl 0xffffff68
     mov x22, x0
-    adr x0, 0x4f3
+    adr x0, 0x587
     movz x1, #2
     bl 0xffffff68
     mov x21, x0
-    adr x0, 0x4f5
+    adr x0, 0x589
     movz x1, #6
     bl 0xffffff68
     mov x20, x0
-    adr x0, 0x4fb
+    adr x0, 0x58f
     movz x1, #7
     bl 0xffffff68
     mov x19, x0
-    adr x0, 0x502
+    adr x0, 0x596
     movz x1, #3
     bl 0xffffff68
     str x17, [xzr, #-16]!
@@ -3991,61 +3843,51 @@ is_hex:
     csel w0, w1, w2, ne
     ret
 skip_ws:
-    sub sp, sp, #80
+    sub sp, sp, #32
     str x19, [xzr]
     str x20, [xzr, #8]
-    str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    str x25, [xzr, #48]
-    stp x29, x30, [xzr, #56]
-    mov x25, x0
+    stp x29, x30, [xzr, #16]
+    mov x20, x0
     movz x1, #16
-    add x24, x1, x25
-    movz x23, #1
-    movz x22, #13
-    movz x21, #32
-    movz x20, #9
-    movz x19, #10
+    add x19, x1, x20
 7:
-    mov x0, x25
+    mov x0, x20
     bl 0xfffffea4
     uxtb w2, w0
-    cmp w21, w2
+    movz x0, #32
+    cmp w0, w2
     cset w0, eq
     uxtb w1, w0
-    cmp w20, w2
+    movz x0, #9
+    cmp w0, w2
     cset w0, eq
     uxtb w0, w0
     orr w1, w1, w0
-    cmp w19, w2
+    movz x0, #10
+    cmp w0, w2
     cset w0, eq
     uxtb w0, w0
     orr w1, w1, w0
-    cmp w22, w2
+    movz x0, #13
+    cmp w0, w2
     cset w0, eq
     uxtb w0, w0
     orr w0, w1, w0
     uxtb w0, w0
     cmp w0, #0
-    b.ne 0xc4
+    b.ne 0x98
     movz x0, #1
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
-    ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldr x25, [xzr, #48]
-    ldp x29, x30, [xzr, #56]
-    add sp, sp, #80
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
     ret
 8:
-    ldr x0, [x24]
-    add x0, x0, x23
-    str x0, [x24]
-    b 0x44
+    ldr x1, [x19]
+    movz x0, #1
+    add x0, x1, x0
+    str x0, [x19]
+    b 0x1c
 parse_lit:
     sub sp, sp, #64
     str x19, [xzr]
@@ -4053,161 +3895,142 @@ parse_lit:
     str x21, [xzr, #16]
     str x22, [xzr, #24]
     str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    stp x29, x30, [xzr, #48]
-    mov x24, x0
-    mov x23, x1
-    mov x22, x2
+    stp x29, x30, [xzr, #40]
+    mov x23, x0
+    mov x22, x1
+    mov x21, x2
     movz x19, #0
-    cmp x22, x19
-    b.le 0x8c
+    cmp x21, x19
+    b.le 0x88
     movz x1, #16
-    add x21, x1, x24
-    movz x20, #1
-10:
-    mov x0, x24
-    bl 0xfffffdd0
+    add x20, x1, x23
+    mov x0, x23
+    bl 0xfffffdf8
     uxtb w1, w0
-    add x0, x23, x19
+    add x0, x22, x19
     ldrb w0, [x0]
     uxtb w0, w0
     cmp w1, w0
-    b.ne 0x84
-    add x19, x19, x20
-    ldr x0, [x21]
-    add x0, x0, x20
-    str x0, [x21]
-    cmp x19, x22
-    b.lt 0x44
+    b.ne 0x80
+    movz x1, #1
+    ldr x0, [x20]
+    add x19, x19, x1
+    add x0, x0, x1
+    str x0, [x20]
+    cmp x19, x21
+    b.lt advance
     movz x0, #1
-    b 0x90
-11:
+    b 0x8c
+10:
     movz x0, #0
-    b 0x90
-12:
+    b 0x8c
+11:
     movz x0, #1
-13:
+12:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldp x29, x30, [xzr, #48]
+    ldp x29, x30, [xzr, #40]
     add sp, sp, #64
     ret
 parse_string:
-    sub sp, sp, #112
+    sub sp, sp, #48
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    str x25, [xzr, #48]
-    str x26, [xzr, #56]
-    str x27, [xzr, #64]
-    str x28, [xzr, #72]
-    stp x29, x30, [xzr, #80]
-    str x0, [xzr, #96]
-    ldr x0, [xzr, #96]
-    bl 0xfffffd58
+    stp x29, x30, [xzr, #32]
+    mov x22, x0
+    mov x0, x22
+    bl 0xfffffd88
+    movz x20, #34
+    uxtb w0, w0
+    cmp w0, w20
+    b.ne 0x13c
+    mov x0, x22
+    bl 0xfffffd88
     uxtb w1, w0
-    movz x0, #34
+    cmp w1, w20
+    b.eq 0x134
+    movz x19, #0
+    cmp w1, w19
+    b.eq 0x12c
+    movz x21, #92
+    cmp w1, w21
+    b.eq 0x78
+    movz x0, #32
     cmp w1, w0
-    b.ne 0x160
-    movz x28, #92
-    movz x27, #4
-    movz x26, #0
-    movz x25, #32
-    movz x29, #117
-    movz x24, #47
-    movz x23, #98
-    movz x22, #110
-    movz x21, #116
-    movz x20, #1
-15:
-    ldr x0, [xzr, #96]
-    bl 0xfffffd58
-    uxtb w1, w0
-    movz x0, #34
-    cmp w0, w1
-    b.eq 0x158
-    cmp w1, w26
-    b.eq 0x150
-    cmp w1, w28
-    b.eq 0xb0
-    cmp w1, w25
-    b.cc 0xa8
-    b 0x14c
-16:
+    b.cc 0x70
+    b 0x128
+14:
     movz x0, #0
-    b 0x164
-17:
-    ldr x0, [xzr, #96]
-    bl 0xfffffd58
+    b 0x140
+15:
+    mov x0, x22
+    bl 0xfffffd88
     uxtb w1, w0
-    movz x0, #34
+    cmp w1, w20
+    b.eq 0x128
+    cmp w1, w21
+    b.eq 0x128
+    movz x0, #47
     cmp w0, w1
-    b.eq 0x14c
-    cmp w1, w28
-    b.eq 0x14c
-    cmp w24, w1
-    b.eq 0x14c
-    cmp w23, w1
-    b.eq 0x14c
+    b.eq 0x128
+    movz x0, #98
+    cmp w0, w1
+    b.eq 0x128
     movz x0, #102
     cmp w0, w1
-    b.eq 0x14c
-    cmp w22, w1
-    b.eq 0x14c
+    b.eq 0x128
+    movz x0, #110
+    cmp w0, w1
+    b.eq 0x128
     movz x0, #114
     cmp w0, w1
-    b.eq 0x14c
-    cmp w21, w1
-    b.eq 0x14c
-    cmp w29, w1
-    b.eq 0x118
+    b.eq 0x128
+    movz x0, #116
+    cmp w0, w1
+    b.eq 0x128
+    movz x0, #117
+    cmp w0, w1
+    b.eq 0xf0
     movz x0, #0
-    b 0x164
+    b 0x140
+16:
+    movz x21, #0
+17:
+    movz x0, #4
+    cmp x21, x0
+    b.ge 0x128
+    mov x0, x22
+    bl 0xfffffd88
+    bl 0xfffffe08
+    movz x1, #1
+    uxtb w0, w0
+    add x21, x21, x1
+    cmp w0, w19
+    b.ne 0xf4
+    movz x0, #0
+    b 0x140
 18:
-    movz x0, #0
+    b 1
 19:
-    mov x19, x0
-    cmp x19, x27
-    b.ge 0x14c
-    ldr x0, [xzr, #96]
-    bl 0xfffffd58
-    bl 0xfffffdd8
-    uxtb w1, w0
-    add x0, x20, x19
-    cmp w1, w26
-    b.ne 0x11c
     movz x0, #0
-    b 0x164
+    b 0x140
 20:
-    b 0x74
+    movz x0, #1
+    b 0x140
 21:
     movz x0, #0
-    b 0x164
 22:
-    movz x0, #1
-    b 0x164
-23:
-    movz x0, #0
-24:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldr x25, [xzr, #48]
-    ldr x26, [xzr, #56]
-    ldr x27, [xzr, #64]
-    ldr x28, [xzr, #72]
-    ldp x29, x30, [xzr, #80]
-    add sp, sp, #112
+    ldp x29, x30, [xzr, #32]
+    add sp, sp, #48
     ret
 parse_number:
     sub sp, sp, #64
@@ -4219,7 +4042,7 @@ parse_number:
     stp x29, x30, [xzr, #40]
     mov x23, x0
     mov x0, x23
-    bl 0xfffffb84
+    bl 0xfffffbf0
     movz x2, #16
     add x21, x2, x23
     movz x22, #45
@@ -4228,13 +4051,13 @@ parse_number:
     cmp w0, w22
     b.eq 0x48
     b 0x54
-26:
+24:
     ldr x0, [x21]
     add x0, x0, x20
     str x0, [x21]
-27:
+25:
     mov x0, x23
-    bl 0xfffffb84
+    bl 0xfffffbf0
     uxtb w2, w0
     movz x19, #0
     movz x0, #48
@@ -4254,14 +4077,14 @@ parse_number:
     b.ne 0xa8
     movz x0, #0
     b 0x23c
-28:
+26:
     ldr x0, [x21]
     add x0, x0, x20
     str x0, [x21]
-29:
+27:
     mov x0, x23
-    bl 0xfffffb84
-    bl 0xfffffc00
+    bl 0xfffffbf0
+    bl 0xfffffc6c
     uxtb w0, w0
     cmp w0, w19
     b.eq 0xe8
@@ -4269,32 +4092,32 @@ parse_number:
     add x0, x0, x20
     str x0, [x21]
     b 0xb4
-30:
+28:
     ldr x0, [x21]
     add x0, x0, x20
     str x0, [x21]
-31:
+29:
     mov x0, x23
-    bl 0xfffffb84
+    bl 0xfffffbf0
     uxtb w1, w0
     movz x0, #46
     cmp w1, w0
     b.eq 0x104
     b 0x150
-32:
+30:
     ldr x0, [x21]
     add x0, x0, x20
     str x0, [x21]
     mov x0, x23
-    bl 0xfffffb84
-    bl 0xfffffc00
+    bl 0xfffffbf0
+    bl 0xfffffc6c
     uxtb w0, w0
     cmp w0, w19
     b.eq 0x238
-33:
+31:
     mov x0, x23
-    bl 0xfffffb84
-    bl 0xfffffc00
+    bl 0xfffffbf0
+    bl 0xfffffc6c
     uxtb w0, w0
     cmp w0, w19
     b.eq 0x150
@@ -4302,9 +4125,9 @@ parse_number:
     add x0, x0, x20
     str x0, [x21]
     b 0x128
-34:
+32:
     mov x0, x23
-    bl 0xfffffb84
+    bl 0xfffffbf0
     uxtb w2, w0
     movz x0, #101
     cmp w0, w2
@@ -4320,12 +4143,12 @@ parse_number:
     b.ne 0x194
     movz x0, #1
     b 0x23c
-35:
+33:
     ldr x0, [x21]
     add x0, x0, x20
     str x0, [x21]
     mov x0, x23
-    bl 0xfffffb84
+    bl 0xfffffbf0
     uxtb w2, w0
     movz x0, #43
     cmp w0, w2
@@ -4339,21 +4162,21 @@ parse_number:
     cmp w0, #0
     b.ne 0x1dc
     b 0x1e8
-36:
+34:
     ldr x0, [x21]
     add x0, x0, x20
     str x0, [x21]
-37:
+35:
     mov x0, x23
-    bl 0xfffffb84
-    bl 0xfffffc00
+    bl 0xfffffbf0
+    bl 0xfffffc6c
     uxtb w0, w0
     cmp w0, w19
-    b.eq parse_lit
-38:
+    b.eq 0x230
+36:
     mov x0, x23
-    bl 0xfffffb84
-    bl 0xfffffc00
+    bl 0xfffffbf0
+    bl 0xfffffc6c
     uxtb w0, w0
     cmp w0, w19
     b.eq 0x228
@@ -4361,14 +4184,15 @@ parse_number:
     add x0, x0, x20
     str x0, [x21]
     b 0x200
-39:
+37:
     movz x0, #1
     b 0x23c
+38:
     movz x0, #0
     b 0x23c
-40:
+39:
     movz x0, #0
-41:
+40:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -4378,53 +4202,51 @@ parse_number:
     add sp, sp, #64
     ret
 parse_array:
-    sub sp, sp, #48
+    sub sp, sp, #32
     str x19, [xzr]
     str x20, [xzr, #8]
-    str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    stp x29, x30, [xzr, #32]
+    stp x29, x30, [xzr, #16]
     mov x19, x0
     mov x0, x19
-    bl 0xfffff964
+    bl 0xfffff9d0
     uxtb w1, w0
     movz x0, #91
     cmp w1, w0
-    b.ne 0xcc
+    b.ne 0xc4
     mov x0, x19
-    bl 0xfffffa84
+    bl 0xfffffaf0
     mov x0, x19
-    bl 0xfffff928
-    movz x22, #93
-    uxtb w0, w0
-    cmp w0, w22
-    b.eq 0xac
-    movz x21, #44
-    movz x20, #0
-43:
-    mov x0, x19
-    bl 0x254
+    bl 0xfffff994
+    movz x20, #93
     uxtb w0, w0
     cmp w0, w20
     b.eq 0xa4
+42:
     mov x0, x19
-    bl 0xfffffa84
-    mov x0, x19
-    bl 0xfffff964
-    uxtb w0, w0
-    cmp w0, w22
+    bl 0x22c
+    uxtb w1, w0
+    movz x0, #0
+    cmp w1, w0
     b.eq 0x9c
-    cmp w21, w0
-    b.eq 0x5c
+    mov x0, x19
+    bl 0xfffffaf0
+    mov x0, x19
+    bl 0xfffff9d0
+    uxtb w1, w0
+    cmp w1, w20
+    b.eq 0x94
+    movz x0, #44
+    cmp w0, w1
+    b.eq 0x4c
     movz x0, #0
-    b 0xd0
-44:
+    b 0xc8
+43:
     movz x0, #1
-    b 0xd0
-45:
+    b 0xc8
+44:
     movz x0, #0
-    b 0xd0
-46:
+    b 0xc8
+45:
     movz x0, #16
     add x2, x0, x19
     ldr x1, [x2]
@@ -4432,116 +4254,108 @@ parse_array:
     add x0, x1, x0
     str x0, [x2]
     movz x0, #1
-    b 0xd0
-47:
+    b 0xc8
+46:
     movz x0, #0
-48:
+47:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
-    ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldp x29, x30, [xzr, #32]
-    add sp, sp, #48
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
     ret
 parse_object:
-    sub sp, sp, #64
+    sub sp, sp, #48
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    stp x29, x30, [xzr, #48]
-    mov x24, x0
-    mov x0, x24
-    bl 0xfffff878
+    stp x29, x30, [xzr, #24]
+    mov x21, x0
+    mov x0, x21
+    bl 0xfffff8f4
     uxtb w1, w0
     movz x0, #123
     cmp w1, w0
-    b.ne 0x140
-    mov x0, x24
-    bl 0xfffff998
-    mov x0, x24
-    bl 0xfffff83c
+    b.ne 0x134
+    mov x0, x21
+    bl 0xfffffa14
+    mov x0, x21
+    bl 0xfffff8b8
     movz x19, #125
     uxtb w0, w0
     cmp w0, w19
-    b.eq 0x120
-    movz x23, #44
-    movz x22, #34
-    movz x21, #0
-    movz x20, #58
-50:
-    mov x0, x24
-    bl 0xfffff998
-    mov x0, x24
-    bl 0xfffff83c
-    uxtb w0, w0
-    cmp w0, w22
-    b.ne 0x118
-    mov x0, x24
-    bl 0xfffffb20
-    uxtb w0, w0
-    cmp w0, w21
-    b.eq 0x110
-    mov x0, x24
-    bl 0xfffff998
-    mov x0, x24
-    bl 0xfffff878
+    b.eq 0x114
+49:
+    mov x0, x21
+    bl 0xfffffa14
+    mov x0, x21
+    bl 0xfffff8b8
+    uxtb w1, w0
+    movz x0, #34
+    cmp w1, w0
+    b.ne 0x10c
+    mov x0, x21
+    bl 0xfffffb6c
+    movz x20, #0
     uxtb w0, w0
     cmp w0, w20
-    b.ne 0x108
-    mov x0, x24
-    bl 0x168
+    b.eq 0x104
+    mov x0, x21
+    bl 0xfffffa14
+    mov x0, x21
+    bl 0xfffff8f4
+    uxtb w1, w0
+    movz x0, #58
+    cmp w1, w0
+    b.ne 0xfc
+    mov x0, x21
+    bl 0x150
     uxtb w0, w0
-    cmp w0, w21
-    b.eq 0x100
-    mov x0, x24
-    bl 0xfffff998
-    mov x0, x24
-    bl 0xfffff878
-    uxtb w0, w0
-    cmp w0, w19
-    b.eq 0xf8
-    cmp w23, w0
-    b.eq 0x6c
+    cmp w0, w20
+    b.eq 0xf4
+    mov x0, x21
+    bl 0xfffffa14
+    mov x0, x21
+    bl 0xfffff8f4
+    uxtb w1, w0
+    cmp w1, w19
+    b.eq 0xec
+    movz x0, #44
+    cmp w0, w1
+    b.eq 0x50
     movz x0, #0
-    b 0x144
-51:
+    b 0x138
+50:
     movz x0, #1
-    b 0x144
+    b 0x138
+51:
+    movz x0, #0
+    b 0x138
 52:
     movz x0, #0
-    b 0x144
+    b 0x138
 53:
     movz x0, #0
-    b 0x144
+    b 0x138
 54:
     movz x0, #0
-    b 0x144
+    b 0x138
 55:
-    movz x0, #0
-    b 0x144
-56:
     movz x1, #16
-    add x2, x1, x24
+    add x2, x1, x21
     ldr x1, [x2]
     movz x0, #1
     add x0, x1, x0
     str x0, [x2]
     movz x0, #1
-    b 0x144
-57:
+    b 0x138
+56:
     movz x0, #0
-58:
+57:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldp x29, x30, [xzr, #48]
-    add sp, sp, #64
+    ldp x29, x30, [xzr, #24]
+    add sp, sp, #48
     ret
 parse_value:
     sub sp, sp, #32
@@ -4550,9 +4364,9 @@ parse_value:
     stp x29, x30, [xzr, #16]
     mov x20, x0
     mov x0, x20
-    bl 0xfffff830
+    bl 0xfffff8c4
     mov x0, x20
-    bl 0xfffff6d4
+    bl 0xfffff768
     uxtb w19, w0
     movz x1, #123
     cmp w1, w19
@@ -4573,7 +4387,7 @@ parse_value:
     movz x1, #110
     cmp w1, w19
     b.eq 0xb0
-    bl 0xfffff750
+    bl 0xfffff7e4
     movz x1, #45
     cmp w1, w19
     cset w1, eq
@@ -4585,38 +4399,38 @@ parse_value:
     b.ne 0xa4
     movz x0, #0
     b 0x104
-60:
+59:
     mov x0, x20
-    bl 0xfffffb50
+    bl 0xfffffb78
+    b 0x104
+60:
+    adr x1, 0x6f1
+    mov x0, x20
+    bl 0xfffff970
     b 0x104
 61:
-    adr x1, 0x65d
-    mov x0, x20
-    bl 0xfffff904
-    b 0x104
-62:
-    adr x1, 36
+    adr x1, 0x6ec
     movz x2, #5
     mov x0, x20
-    bl 0xfffff904
+    bl 0xfffff970
+    b 0x104
+62:
+    adr x1, 0x6e8
+    mov x0, x20
+    bl 0xfffff970
     b 0x104
 63:
-    adr x1, 0x654
     mov x0, x20
-    bl 0xfffff904
+    bl 0xfffffa1c
     b 0x104
 64:
     mov x0, x20
-    bl 0xfffff9b8
+    bl 0xfffffdd4
     b 0x104
 65:
     mov x0, x20
-    bl 0xfffffdac
-    b 0x104
+    bl 0xfffffeb0
 66:
-    mov x0, x20
-    bl 0xfffffe98
-67:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldp x29, x30, [xzr, #16]
@@ -4639,7 +4453,7 @@ validate:
     movz x0, #0
     str x0, [x19]
     add x0, sp, #32
-    bl 0xfffff718
+    bl 0xfffff7ac
     add x0, sp, #32
     bl 0xfffffee8
     uxtb w1, w0
@@ -4647,7 +4461,7 @@ validate:
     cmp w1, w0
     b.eq 0x80
     add x0, sp, #32
-    bl 0xfffff718
+    bl 0xfffff7ac
     movz x2, #1
     ldr x1, [x19]
     ldr x0, [x20]
@@ -4655,9 +4469,9 @@ validate:
     movz x0, #0
     csel w0, w0, w2, ne
     b 0x84
-69:
+68:
     movz x0, #0
-70:
+69:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldp x29, x30, [xzr, #16]
@@ -4676,75 +4490,75 @@ main:
     str x27, [xzr, #64]
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
-    adr x0, 0x4b1
+    adr x0, 0x545
     movz x1, #4
     bl 0xffffff68
     str x0, [xzr, #136]
-    adr x0, 0x4b5
+    adr x0, 0x549
     movz x1, #5
     bl 0xffffff68
     str x0, [xzr, #128]
-    adr x0, 0x4ba
+    adr x0, 0x54e
     movz x1, #4
     bl 0xffffff68
     str x0, [xzr, #120]
-    adr x0, 0x4be
+    adr x0, 0x552
     movz x1, #3
     bl 0xffffff68
     str x0, [xzr, #112]
-    adr x0, 0x4c1
+    adr x0, 0x555
     movz x1, #7
     bl 0xffffff68
     str x0, [xzr, #104]
-    adr x0, 0x4c8
+    adr x0, 0x55c
     movz x1, #7
     bl 0xffffff68
     str x0, [xzr, #96]
-    adr x0, 0x4cf
+    adr x0, 0x563
     movz x1, #9
     bl 0xffffff68
     mov x29, x0
-    adr x0, 0x4d8
+    adr x0, 0x56c
     movz x1, #27
     bl 0xffffff68
     mov x28, x0
-    adr x0, 0x4f3
+    adr x0, 0x587
     movz x1, #8
     bl 0xffffff68
     mov x27, x0
-    adr x0, 0x4fb
+    adr x0, 0x58f
     movz x1, #2
     bl 0xffffff68
     mov x26, x0
-    adr x0, 0x4fd
+    adr x0, 0x591
     movz x1, #0
     bl 0xffffff68
     mov x25, x0
-    adr x0, 0x4fd
+    adr x0, 0x591
     movz x1, #1
     bl 0xffffff68
     mov x24, x0
-    adr x0, 0x4fe
+    adr x0, 0x592
     movz x1, #4
     bl 0xffffff68
     mov x23, x0
-    adr x0, 0x502
+    adr x0, 0x596
     movz x1, #5
     bl 0xffffff68
     mov x22, x0
-    adr x0, 0x507
+    adr x0, 0x59b
     movz x1, #2
     bl 0xffffff68
     mov x21, x0
-    adr x0, 0x509
+    adr x0, 0x59d
     movz x1, #6
     bl 0xffffff68
     mov x20, x0
-    adr x0, 0x50f
+    adr x0, 0x5a3
     movz x1, #7
     bl 0xffffff68
     mov x19, x0
-    adr x0, 0x516
+    adr x0, 0x5aa
     movz x1, #3
     bl 0xffffff68
     str x17, [xzr, #-16]!
@@ -4915,61 +4729,51 @@ is_digit:
     csel w0, w4, w2, ne
     ret
 skip_ws:
-    sub sp, sp, #80
+    sub sp, sp, #32
     str x19, [xzr]
     str x20, [xzr, #8]
-    str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    str x25, [xzr, #48]
-    stp x29, x30, [xzr, #56]
-    mov x25, x0
+    stp x29, x30, [xzr, #16]
+    mov x20, x0
     movz x1, #16
-    add x24, x1, x25
-    movz x23, #1
-    movz x22, #13
-    movz x21, #32
-    movz x20, #9
-    movz x19, #10
+    add x19, x1, x20
 6:
-    mov x0, x25
+    mov x0, x20
     bl 0xffffff44
     uxtb w2, w0
-    cmp w21, w2
+    movz x0, #32
+    cmp w0, w2
     cset w0, eq
     uxtb w1, w0
-    cmp w20, w2
+    movz x0, #9
+    cmp w0, w2
     cset w0, eq
     uxtb w0, w0
     orr w1, w1, w0
-    cmp w19, w2
+    movz x0, #10
+    cmp w0, w2
     cset w0, eq
     uxtb w0, w0
     orr w1, w1, w0
-    cmp w22, w2
+    movz x0, #13
+    cmp w0, w2
     cset w0, eq
     uxtb w0, w0
     orr w0, w1, w0
     uxtb w0, w0
     cmp w0, #0
-    b.ne 0xc4
+    b.ne 0x98
     movz x0, #1
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
-    ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldr x25, [xzr, #48]
-    ldp x29, x30, [xzr, #56]
-    add sp, sp, #80
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
     ret
 7:
-    ldr x0, [x24]
-    add x0, x0, x23
-    str x0, [x24]
-    b 0x44
+    ldr x1, [x19]
+    movz x0, #1
+    add x0, x1, x0
+    str x0, [x19]
+    b 0x1c
 parse_lit:
     sub sp, sp, #64
     str x19, [xzr]
@@ -4977,131 +4781,117 @@ parse_lit:
     str x21, [xzr, #16]
     str x22, [xzr, #24]
     str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    stp x29, x30, [xzr, #48]
-    mov x24, x0
-    mov x23, x1
-    mov x22, x2
+    stp x29, x30, [xzr, #40]
+    mov x23, x0
+    mov x22, x1
+    mov x21, x2
     movz x19, #0
-    cmp x22, x19
-    b.le 0x8c
+    cmp x21, x19
+    b.le 0x88
     movz x1, #16
-    add x21, x1, x24
-    movz x20, #1
-9:
-    mov x0, x24
-    bl 0xfffffe70
+    add x20, x1, x23
+    mov x0, x23
+    bl 0xfffffe98
     uxtb w1, w0
-    add x0, x23, x19
+    add x0, x22, x19
     ldrb w0, [x0]
     uxtb w0, w0
     cmp w1, w0
-    b.ne 0x84
-    add x19, x19, x20
-    ldr x0, [x21]
-    add x0, x0, x20
-    str x0, [x21]
-    cmp x19, x22
-    b.lt 0x44
+    b.ne 0x80
+    movz x1, #1
+    ldr x0, [x20]
+    add x19, x19, x1
+    add x0, x0, x1
+    str x0, [x20]
+    cmp x19, x21
+    b.lt advance
     movz x0, #1
-    b 0x90
-10:
+    b 0x8c
+9:
     movz x0, #0
-    b 0x90
-11:
+    b 0x8c
+10:
     movz x0, #1
-12:
+11:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldp x29, x30, [xzr, #48]
+    ldp x29, x30, [xzr, #40]
     add sp, sp, #64
     ret
 parse_string:
-    sub sp, sp, #112
+    sub sp, sp, #64
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     str x22, [xzr, #24]
     str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    str x25, [xzr, #48]
-    str x26, [xzr, #56]
-    str x27, [xzr, #64]
-    str x28, [xzr, #72]
-    stp x29, x30, [xzr, #80]
-    str x0, [xzr, #96]
-    ldr x0, [xzr, #96]
-    bl 0xfffffdf8
+    stp x29, x30, [xzr, #40]
+    mov x23, x0
+    mov x0, x23
+    bl 0xfffffe28
+    movz x22, #34
+    uxtb w0, w0
+    cmp w0, w22
+    b.ne 0x1dc
+    mov x0, x23
+    bl 0xfffffe28
     uxtb w1, w0
-    movz x0, #34
+    cmp w1, w22
+    b.eq 0x1d4
+    movz x21, #0
+    cmp w1, w21
+    b.eq 0x1cc
+    movz x19, #92
+    cmp w1, w19
+    b.eq is_digit
+    movz x0, #32
     cmp w1, w0
-    b.ne 0x200
-    movz x28, #92
-    movz x27, #4
-    movz x26, #0
-    movz x25, #32
-    movz x24, #117
-    movz x29, #47
-    movz x23, #110
-    movz x22, #114
-    movz x21, #116
-    movz x20, #1
-14:
-    ldr x0, [xzr, #96]
-    bl 0xfffffdf8
-    uxtb w1, w0
-    movz x0, #34
-    cmp w0, w1
-    b.eq 0x1f8
-    cmp w1, w26
-    b.eq 0x1f0
-    cmp w1, w28
-    b.eq 0xb0
-    cmp w1, w25
-    b.cc 0xa8
-    b 0x1ec
-15:
+    b.cc 0x74
+    b 0x1c8
+13:
     movz x0, #0
-    b 0x204
-16:
-    ldr x0, [xzr, #96]
-    bl 0xfffffdf8
+    b 0x1e0
+    mov x0, x23
+    bl 0xfffffe28
     uxtb w1, w0
-    movz x0, #34
+    cmp w1, w22
+    b.eq 0x1c8
+    cmp w1, w19
+    b.eq 0x1c8
+    movz x0, #47
     cmp w0, w1
-    b.eq 0x1ec
-    cmp w1, w28
-    b.eq 0x1ec
-    cmp w29, w1
-    b.eq 0x1ec
+    b.eq 0x1c8
     movz x0, #98
     cmp w0, w1
-    b.eq 0x1ec
-    movz x0, #102
+    b.eq 0x1c8
+    movz x20, #102
+    cmp w1, w20
+    b.eq 0x1c8
+    movz x0, #110
     cmp w0, w1
-    b.eq 0x1ec
-    cmp w23, w1
-    b.eq 0x1ec
-    cmp w22, w1
-    b.eq 0x1ec
-    cmp w21, w1
-    b.eq 0x1ec
-    cmp w24, w1
-    b.eq 0x118
+    b.eq 0x1c8
+    movz x0, #114
+    cmp w0, w1
+    b.eq 0x1c8
+    movz x0, #116
+    cmp w0, w1
+    b.eq 0x1c8
+    movz x0, #117
+    cmp w0, w1
+    b.eq 0xf4
     movz x0, #0
-    b 0x204
-17:
-    movz x0, #0
-18:
-    mov x19, x0
-    cmp x19, x27
-    b.ge 0x1ec
-    ldr x0, [xzr, #96]
-    bl 0xfffffdf8
+    b 0x1e0
+14:
+    movz x19, #0
+15:
+    movz x0, #4
+    cmp x19, x0
+    b.ge 0x1c8
+    mov x0, x23
+    bl 0xfffffe28
     uxtb w1, w0
     movz x0, #65
     cmp w1, w0
@@ -5110,7 +4900,12 @@ parse_string:
     movz x0, #48
     cmp w1, w0
     cset w0, cs
-    uxtb w0, w0
+    uxtb w6, w0
+    movz x0, #97
+    cmp w1, w0
+    cset w0, cs
+    uxtb w5, w0
+    movz x0, #1
     movz x2, #70
     cmp w1, w2
     cset w2, ls
@@ -5121,15 +4916,10 @@ parse_string:
     movz x2, #1
     cmp w4, #0
     csel w4, w2, w3, ne
-    movz x2, #97
-    cmp w1, w2
-    cset w2, cs
-    uxtb w3, w2
-    movz x2, #102
-    cmp w1, w2
+    cmp w1, w20
     cset w2, ls
     uxtb w2, w2
-    and w2, w3, w2
+    and w2, w5, w2
     uxtb w3, w2
     movz x2, #1
     cmp w3, #0
@@ -5138,89 +4928,82 @@ parse_string:
     cmp w1, w2
     cset w1, ls
     uxtb w1, w1
-    and w0, w0, w1
-    uxtb w1, w0
-    movz x0, #1
-    cmp w1, #0
-    csel w0, w0, w3, ne
-    uxtb w1, w0
-    add x0, x20, x19
-    cmp w1, w26
-    b.ne 0x11c
+    and w1, w6, w1
+    uxtb w2, w1
+    movz x1, #1
+    cmp w2, #0
+    csel w1, w1, w3, ne
+    uxtb w1, w1
+    add x19, x19, x0
+    cmp w1, w21
+    b.ne 0xf8
     movz x0, #0
-    b 0x204
+    b 0x1e0
+16:
+    b 2
+17:
+    movz x0, #0
+    b 0x1e0
+18:
+    movz x0, #1
+    b 0x1e0
 19:
-    b 0x74
+    movz x0, #0
 20:
-    movz x0, #0
-    b 0x204
-21:
-    movz x0, #1
-    b 0x204
-22:
-    movz x0, #0
-23:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldr x25, [xzr, #48]
-    ldr x26, [xzr, #56]
-    ldr x27, [xzr, #64]
-    ldr x28, [xzr, #72]
-    ldp x29, x30, [xzr, #80]
-    add sp, sp, #112
+    ldp x29, x30, [xzr, #40]
+    add sp, sp, #64
     ret
 parse_array:
-    sub sp, sp, #48
+    sub sp, sp, #32
     str x19, [xzr]
     str x20, [xzr, #8]
-    str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    stp x29, x30, [xzr, #32]
+    stp x29, x30, [xzr, #16]
     mov x19, x0
     mov x0, x19
-    bl 0xfffffbc0
+    bl 0xfffffc28
     uxtb w1, w0
     movz x0, #91
     cmp w1, w0
-    b.ne 0xcc
+    b.ne 0xc4
     mov x0, x19
-    bl 0xfffffc40
+    bl 0xfffffca8
     mov x0, x19
-    bl 0xfffffb84
-    movz x22, #93
-    uxtb w0, w0
-    cmp w0, w22
-    b.eq 0xac
-    movz x21, #44
-    movz x20, #0
-25:
-    mov x0, x19
-    bl 0x254
+    bl 0xfffffbec
+    movz x20, #93
     uxtb w0, w0
     cmp w0, w20
     b.eq 0xa4
+22:
     mov x0, x19
-    bl 0xfffffc40
-    mov x0, x19
-    bl 0xfffffbc0
-    uxtb w0, w0
-    cmp w0, w22
+    bl 0x22c
+    uxtb w1, w0
+    movz x0, #0
+    cmp w1, w0
     b.eq 0x9c
-    cmp w21, w0
-    b.eq 0x5c
+    mov x0, x19
+    bl 0xfffffca8
+    mov x0, x19
+    bl 0xfffffc28
+    uxtb w1, w0
+    cmp w1, w20
+    b.eq 0x94
+    movz x0, #44
+    cmp w0, w1
+    b.eq 0x4c
     movz x0, #0
-    b 0xd0
-26:
+    b 0xc8
+23:
     movz x0, #1
-    b 0xd0
-27:
+    b 0xc8
+24:
     movz x0, #0
-    b 0xd0
-28:
+    b 0xc8
+25:
     movz x0, #16
     add x2, x0, x19
     ldr x1, [x2]
@@ -5228,115 +5011,108 @@ parse_array:
     add x0, x1, x0
     str x0, [x2]
     movz x0, #1
-    b 0xd0
-29:
+    b 0xc8
+26:
     movz x0, #0
-30:
+27:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
-    ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldp x29, x30, [xzr, #32]
-    add sp, sp, #48
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
     ret
 parse_object:
-    sub sp, sp, #64
+    sub sp, sp, #48
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
-    str x22, [xzr, #24]
-    str x23, [xzr, #32]
-    str x24, [xzr, #40]
-    stp x29, x30, [xzr, #48]
-    mov x24, x0
-    mov x0, x24
-    bl 0xfffffad4
+    stp x29, x30, [xzr, #24]
+    mov x21, x0
+    mov x0, x21
+    bl 0xfffffb4c
     uxtb w1, w0
     movz x0, #123
     cmp w1, w0
-    b.ne 0x140
-    mov x0, x24
-    bl 0xfffffb54
-    mov x0, x24
-    bl 0xfffffa98
+    b.ne 0x134
+    mov x0, x21
+    bl 0xfffffbcc
+    mov x0, x21
+    bl 0xfffffb10
     movz x19, #125
     uxtb w0, w0
     cmp w0, w19
-    b.eq 0x120
-    movz x23, #44
-    movz x22, #34
-    movz x21, #0
-    movz x20, #58
-32:
-    mov x0, x24
-    bl 0xfffffb54
-    mov x0, x24
-    bl 0xfffffa98
-    uxtb w0, w0
-    cmp w0, w22
-    b.ne 0x118
-    mov x0, x24
-    bl 0xfffffcdc
-    uxtb w0, w0
-    cmp w0, w21
-    b.eq 0x110
-    mov x0, x24
-    bl 0xfffffb54
-    mov x0, x24
-    bl 0xfffffad4
+    b.eq 0x114
+29:
+    mov x0, x21
+    bl 0xfffffbcc
+    mov x0, x21
+    bl 0xfffffb10
+    uxtb w1, w0
+    movz x0, #34
+    cmp w1, w0
+    b.ne 0x10c
+    mov x0, x21
+    bl 0xfffffd24
+    movz x20, #0
     uxtb w0, w0
     cmp w0, w20
-    b.ne 0x108
-    mov x0, x24
-    bl 0x168
+    b.eq 0x104
+    mov x0, x21
+    bl 0xfffffbcc
+    mov x0, x21
+    bl 0xfffffb4c
+    uxtb w1, w0
+    movz x0, #58
+    cmp w1, w0
+    b.ne 0xfc
+    mov x0, x21
+    bl 0x150
     uxtb w0, w0
-    cmp w0, w21
-    b.eq 6
-    mov x0, x24
-    bl 0xfffffb54
-    mov x0, x24
-    bl 0xfffffad4
-    uxtb w0, w0
-    cmp w0, w19
-    b.eq 0xf8
-    cmp w23, w0
-    b.eq 0x6c
+    cmp w0, w20
+    b.eq 0xf4
+    mov x0, x21
+    bl 0xfffffbcc
+    mov x0, x21
+    bl 0xfffffb4c
+    uxtb w1, w0
+    cmp w1, w19
+    b.eq 0xec
+    movz x0, #44
+    cmp w0, w1
+    b.eq 0x50
     movz x0, #0
-    b 0x144
-33:
+    b 0x138
+30:
     movz x0, #1
-    b 0x144
+    b 0x138
+31:
     movz x0, #0
-    b 0x144
+    b 0x138
+32:
+    movz x0, #0
+    b 0x138
+33:
+    movz x0, #0
+    b 0x138
 34:
     movz x0, #0
-    b 0x144
+    b 0x138
 35:
-    movz x0, #0
-    b 0x144
-36:
-    movz x0, #0
-    b 0x144
-37:
     movz x1, #16
-    add x2, x1, x24
+    add x2, x1, x21
     ldr x1, [x2]
     movz x0, #1
     add x0, x1, x0
     str x0, [x2]
     movz x0, #1
-    b 0x144
-38:
+    b 0x138
+36:
     movz x0, #0
-39:
+37:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
-    ldr x23, [xzr, #32]
-    ldr x24, [xzr, #40]
-    ldp x29, x30, [xzr, #48]
-    add sp, sp, #64
+    ldp x29, x30, [xzr, #24]
+    add sp, sp, #48
     ret
 parse_value:
     sub sp, sp, #64
@@ -5348,16 +5124,16 @@ parse_value:
     stp x29, x30, [xzr, #40]
     mov x23, x0
     mov x0, x23
-    bl 0xfffff9ec
+    bl 0xfffffa7c
     mov x0, x23
-    bl 0xfffff930
+    bl 0xfffff9c0
     uxtb w19, w0
     movz x1, #123
     cmp w1, w19
     b.eq 0x318
     movz x1, #91
     cmp w1, w19
-    b.eq 0x30c
+    b.eq 15
     movz x1, #34
     cmp w1, w19
     b.eq 0x300
@@ -5371,7 +5147,7 @@ parse_value:
     movz x1, #110
     cmp w1, w19
     b.eq 0x2cc
-    bl 0xfffff9ac
+    bl 0xfffffa3c
     movz x22, #45
     cmp w19, w22
     cset w1, eq
@@ -5383,9 +5159,9 @@ parse_value:
     b.ne 0xb0
     movz x0, #0
     b 0x320
-41:
+39:
     mov x0, x23
-    bl 0xfffff930
+    bl 0xfffff9c0
     movz x2, #16
     add x21, x2, x23
     movz x20, #1
@@ -5393,18 +5169,18 @@ parse_value:
     cmp w0, w22
     b.eq 0xd4
     b 0xe0
-42:
+40:
     ldr x0, [x21]
     add x0, x0, x20
     str x0, [x21]
-43:
+41:
     mov x0, x23
-    bl 0xfffff930
+    bl 0xfffff9c0
     uxtb w2, w0
     movz x19, #0
     movz x0, #48
     cmp w0, w2
-    b.eq 0x168
+    b.eq parse_lit
     movz x0, #49
     cmp w2, w0
     cset w0, cs
@@ -5419,14 +5195,14 @@ parse_value:
     b.ne 0x134
     movz x0, #0
     b 0x320
-44:
+42:
     ldr x0, [x21]
     add x0, x0, x20
     str x0, [x21]
-45:
+43:
     mov x0, x23
-    bl 0xfffff930
-    bl 0xfffff9ac
+    bl 0xfffff9c0
+    bl 0xfffffa3c
     uxtb w0, w0
     cmp w0, w19
     b.eq 0x174
@@ -5434,31 +5210,31 @@ parse_value:
     add x0, x0, x20
     str x0, [x21]
     b 0x140
-46:
     ldr x0, [x21]
     add x0, x0, x20
     str x0, [x21]
-47:
+44:
     mov x0, x23
-    bl 0xfffff930
+    bl 0xfffff9c0
     uxtb w1, w0
     movz x0, #46
     cmp w1, w0
-    b.eq parse_lit
+    b.eq 0x190
     b 0x1dc
+45:
     ldr x0, [x21]
     add x0, x0, x20
     str x0, [x21]
     mov x0, x23
-    bl 0xfffff930
-    bl 0xfffff9ac
+    bl 0xfffff9c0
+    bl 0xfffffa3c
     uxtb w0, w0
     cmp w0, w19
     b.eq 0x2c4
-48:
+46:
     mov x0, x23
-    bl 0xfffff930
-    bl 0xfffff9ac
+    bl 0xfffff9c0
+    bl 0xfffffa3c
     uxtb w0, w0
     cmp w0, w19
     b.eq 0x1dc
@@ -5466,9 +5242,9 @@ parse_value:
     add x0, x0, x20
     str x0, [x21]
     b 0x1b4
-49:
+47:
     mov x0, x23
-    bl 0xfffff930
+    bl 0xfffff9c0
     uxtb w2, w0
     movz x0, #101
     cmp w0, w2
@@ -5481,14 +5257,15 @@ parse_value:
     orr w0, w1, w0
     uxtb w0, w0
     cmp w0, #0
-    b.ne 12
+    b.ne 0x220
     movz x0, #1
     b 0x320
+48:
     ldr x0, [x21]
     add x0, x0, x20
     str x0, [x21]
     mov x0, x23
-    bl 0xfffff930
+    bl 0xfffff9c0
     uxtb w2, w0
     movz x0, #43
     cmp w0, w2
@@ -5502,21 +5279,21 @@ parse_value:
     cmp w0, #0
     b.ne 0x268
     b 0x274
-50:
+49:
     ldr x0, [x21]
     add x0, x0, x20
     str x0, [x21]
-51:
+50:
     mov x0, x23
-    bl 0xfffff930
-    bl 0xfffff9ac
+    bl 0xfffff9c0
+    bl 0xfffffa3c
     uxtb w0, w0
     cmp w0, w19
     b.eq 0x2bc
-52:
+51:
     mov x0, x23
-    bl 0xfffff930
-    bl 0xfffff9ac
+    bl 0xfffff9c0
+    bl 0xfffffa3c
     uxtb w0, w0
     cmp w0, w19
     b.eq 0x2b4
@@ -5524,43 +5301,42 @@ parse_value:
     add x0, x0, x20
     str x0, [x21]
     b 0x28c
-53:
+52:
     movz x0, #1
+    b 0x320
+53:
+    movz x0, #0
     b 0x320
 54:
     movz x0, #0
     b 0x320
 55:
-    movz x0, #0
+    adr x1, 0x949
+    mov x0, x23
+    bl 0xfffffb28
     b 0x320
 56:
-    adr x1, 0x8b9
-    mov x0, x23
-    bl 0xfffffac0
-    b 0x320
-57:
-    adr x1, 0x8b4
+    adr x1, 0x944
     movz x2, #5
     mov x0, x23
-    bl 0xfffffac0
+    bl 0xfffffb28
+    b 0x320
+57:
+    adr x1, 58
+    mov x0, x23
+    bl 0xfffffb28
     b 0x320
 58:
-    adr x1, 0x8b0
     mov x0, x23
-    bl 0xfffffac0
+    bl 0xfffffbd4
+    b 0x320
+    mov x0, x23
+    bl 0xfffffdd4
     b 0x320
 59:
     mov x0, x23
-    bl 0xfffffb74
-    b 0x320
+    bl 0xfffffeb0
 60:
-    mov x0, x23
-    bl 0xfffffdac
-    b 0x320
-61:
-    mov x0, x23
-    bl 0xfffffe98
-62:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -5586,7 +5362,7 @@ validate:
     movz x0, #0
     str x0, [x19]
     add x0, sp, #32
-    bl 0xfffff6ac
+    bl 0xfffff73c
     add x0, sp, #32
     bl 0xfffffcc0
     uxtb w1, w0
@@ -5594,7 +5370,7 @@ validate:
     cmp w1, w0
     b.eq 0x80
     add x0, sp, #32
-    bl 0xfffff6ac
+    bl 0xfffff73c
     movz x2, #1
     ldr x1, [x19]
     ldr x0, [x20]
@@ -5602,9 +5378,9 @@ validate:
     movz x0, #0
     csel w0, w0, w2, ne
     b 0x84
-64:
+62:
     movz x0, #0
-65:
+63:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldp x29, x30, [xzr, #16]
@@ -5623,75 +5399,75 @@ main:
     str x27, [xzr, #64]
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
-    adr x0, 0x4e5
+    adr x0, 0x575
     movz x1, #4
     bl 0xffffff68
     str x0, [xzr, #136]
-    adr x0, 0x4e9
+    adr x0, 0x579
     movz x1, #5
     bl 0xffffff68
     str x0, [xzr, #128]
-    adr x0, 0x4ee
+    adr x0, 0x57e
     movz x1, #4
     bl 0xffffff68
     str x0, [xzr, #120]
-    adr x0, 0x4f2
+    adr x0, 0x582
     movz x1, #3
     bl 0xffffff68
     str x0, [xzr, #112]
-    adr x0, 0x4f5
+    adr x0, 0x585
     movz x1, #7
     bl 0xffffff68
     str x0, [xzr, #104]
-    adr x0, 0x4fc
+    adr x0, 0x58c
     movz x1, #7
     bl 0xffffff68
     str x0, [xzr, #96]
-    adr x0, 0x503
+    adr x0, 0x593
     movz x1, #9
     bl 0xffffff68
     mov x29, x0
-    adr x0, 0x50c
+    adr x0, 0x59c
     movz x1, #27
     bl 0xffffff68
     mov x28, x0
-    adr x0, 0x527
+    adr x0, 0x5b7
     movz x1, #8
     bl 0xffffff68
     mov x27, x0
-    adr x0, 0x52f
+    adr x0, 0x5bf
     movz x1, #2
     bl 0xffffff68
     mov x26, x0
-    adr x0, 0x531
+    adr x0, 0x5c1
     movz x1, #0
     bl 0xffffff68
     mov x25, x0
-    adr x0, 0x531
+    adr x0, 0x5c1
     movz x1, #1
     bl 0xffffff68
     mov x24, x0
-    adr x0, 0x532
+    adr x0, 0x5c2
     movz x1, #4
     bl 0xffffff68
     mov x23, x0
-    adr x0, 0x536
+    adr x0, 0x5c6
     movz x1, #5
     bl 0xffffff68
     mov x22, x0
-    adr x0, 0x53b
+    adr x0, 0x5cb
     movz x1, #2
     bl 0xffffff68
     mov x21, x0
-    adr x0, 0x53d
+    adr x0, 0x5cd
     movz x1, #6
     bl 0xffffff68
     mov x20, x0
-    adr x0, 0x543
+    adr x0, 0x5d3
     movz x1, #7
     bl 0xffffff68
     mov x19, x0
-    adr x0, 0x54a
+    adr x0, 0x5da
     movz x1, #3
     bl 0xffffff68
     str x17, [xzr, #-16]!

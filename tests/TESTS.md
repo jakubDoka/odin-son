@@ -13651,3 +13651,38 @@ main :: proc() -> int {
 	return r % 0xffff
 }
 ```
+
+#### folded load is not moved into the loop below a store
+```odin
+package main
+
+run :: proc(p: ^[8]int, n: int) -> int {
+	y0 := n - p[0]
+	y1 := n - p[1]
+	y2 := n - p[2]
+	y3 := n - p[3]
+	y4 := n - p[4]
+	y5 := n - p[5]
+	y6 := n - p[6]
+	y7 := n - p[7]
+	a, b, c, d, e, f, g, h: int = 1, 2, 3, 4, 5, 6, 7, 8
+	for it in 0 ..< n {
+		p[it & 7] = it * 0x100
+		a = a * 3 + y0
+		b = b * 5 + a + y1
+		c = c * 7 + b + y2
+		d = d * 3 + c + y3
+		e = e * 5 + d + y4
+		f = f * 7 + e + y5
+		g = g * 3 + f + y6
+		h = h * 5 + g + y7
+	}
+	return a ~ b ~ c ~ d ~ e ~ f ~ g ~ h
+}
+
+main :: proc() -> int {
+	@(static) arr: [8]int
+	for i in 0 ..< 8 do arr[i] = i * 0x11 + 3
+	return run(&arr, 11) & 0x7f
+}
+```

@@ -493,9 +493,8 @@ main:
     jne 2
     mov.d edx, [rsp - 0x8]
 3:
-    mov rax, rdx
     movabs rsi, 0xffff0000
-    xor esi, eax
+    xor esi, edx
     mov rax, rdx
     lock cmpxchg.d [rsp - 0x8], esi
     mov r8, rax
@@ -524,28 +523,28 @@ main:
     xor edx, edi
     add edx, esi
     mov rax, rdx
-    lock xadd.d [rip + 0xe5f], eax
+    lock xadd.d [rip + 0xe62], eax
     add edx, eax
-    mov.d ecx, [rip + 0xe55]
+    mov.d ecx, [rip + 0xe58]
 5:
     mov rax, rdx
     mov rsi, rcx
     and esi, eax
     not esi
     mov rax, rcx
-    lock cmpxchg.d [rip + 0xe3d], esi
+    lock cmpxchg.d [rip + 0xe40], esi
     cmp eax, ecx
     mov rcx, rax
     jne 5
     mov rsi, 7
-    xchg.d [rip + 0xe23], esi
+    xchg.d [rip + 0xe26], esi
     mov rcx, 9
     neg ecx
-    lock xadd.d [rip + 0xe10], ecx
+    lock xadd.d [rip + 0xe13], ecx
     xor edx, eax
     add edx, esi
     add edx, ecx
-    xor.d edx, [rip + 0xe00]
+    xor.d edx, [rip + 0xe03]
     movabs rcx, 0xfffffff1
     mov rax, rdx
     xor rdx, rdx

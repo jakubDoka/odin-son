@@ -44,17 +44,17 @@ main:
     add x4, x5, x4
     str x4, [x2]
     ldrb w5, [x0]
-    movz x6, #15
 1:
+    uxtb w6, w5
+    movz x7, #15
+    and w7, w7, w6
+    uxtb w7, w7
+    uxtb w7, w7
+    mvn w7, w7
+    uxtb w7, w7
+    casalb w5, w7, [x0]
     uxtb w7, w5
-    and w8, w6, w7
-    uxtb w8, w8
-    uxtb w8, w8
-    mvn w8, w8
-    uxtb w8, w8
-    casalb w5, w8, [x0]
-    uxtb w8, w5
-    cmp w8, w7
+    cmp w7, w6
     b.eq 2
     b 1
 2:
@@ -88,17 +88,17 @@ main:
     add x0, x4, x0
     str x0, [x2]
     ldrh w4, [x1]
-    movz x5, #4080
 3:
+    uxth w5, w4
+    movz x6, #4080
+    and w6, w6, w5
+    uxth w6, w6
+    uxth w6, w6
+    mvn w6, w6
+    uxth w6, w6
+    casalh w4, w6, [x1]
     uxth w6, w4
-    and w7, w5, w6
-    uxth w7, w7
-    uxth w7, w7
-    mvn w7, w7
-    uxth w7, w7
-    casalh w4, w7, [x1]
-    uxth w7, w4
-    cmp w7, w6
+    cmp w6, w5
     b.eq 4
     b 3
 4:
@@ -132,20 +132,20 @@ main:
     add x0, x1, x0
     str x0, [x2]
     ldr x1, [x3]
-    movn x4, #255
 5:
-    mov x5, x1
-    and x6, x4, x5
-    mvn x6, x6
-    mov x7, x5
-    casal x7, x6, [x3]
-    cmp x7, x5
+    mov x4, x1
+    movn x5, #255
+    and x5, x5, x4
+    mvn x5, x5
+    mov x6, x4
+    casal x6, x5, [x3]
+    cmp x6, x4
     b.eq 6
-    mov x1, x7
+    mov x1, x6
     b 5
 6:
     movz x1, #8
-    asr x1, x7, x1
+    asr x1, x6, x1
     add x0, x1, x0
     str x0, [x2]
     ldr x1, [x3]
@@ -198,25 +198,25 @@ main:
     movz x4, #255
     invalid
     uxtb w4, w4
-    add x8, x4, x5
-    str x8, [x1]
-    ldrb w7, [x3]
-    movz x6, #15
+    add x7, x4, x5
+    str x7, [x1]
+    ldrb w6, [x3]
 1:
-    uxtb w5, w7
-    and w4, w6, w5
+    uxtb w5, w6
+    movz x4, #15
+    and w4, w4, w5
     uxtb w4, w4
     uxtb w4, w4
     mvn w4, w4
     uxtb w4, w4
-    casalb w7, w4, [x3]
-    uxtb w4, w7
+    casalb w6, w4, [x3]
+    uxtb w4, w6
     cmp w4, w5
     b.eq 2
     b 1
 2:
-    uxtb w4, w7
-    add x5, x4, x8
+    uxtb w4, w6
+    add x5, x4, x7
     str x5, [x1]
     movz x4, #240
     invalid
@@ -242,25 +242,25 @@ main:
     neg w3, w3
     invalid
     invalid
-    add x7, x3, x4
-    str x7, [x1]
-    ldrh w6, [x2]
-    movz x5, #4080
+    add x6, x3, x4
+    str x6, [x1]
+    ldrh w5, [x2]
 3:
-    uxth w4, w6
-    and w3, w5, w4
+    uxth w4, w5
+    movz x3, #4080
+    and w3, w3, w4
     uxth w3, w3
     uxth w3, w3
     mvn w3, w3
     uxth w3, w3
-    casalh w6, w3, [x2]
-    uxth w3, w6
+    casalh w5, w3, [x2]
+    uxth w3, w5
     cmp w3, w4
     b.eq 4
     b 3
 4:
     invalid
-    add x4, x3, x7
+    add x4, x3, x6
     str x4, [x1]
     movz x3, #257
     invalid
@@ -286,12 +286,12 @@ main:
     ldeoral x2, x3, [x0]
     movz x2, #16
     asr x2, x3, x2
-    add x6, x2, x4
-    str x6, [x1]
+    add x5, x2, x4
+    str x5, [x1]
     ldr x2, [x0]
-    movn x5, #255
 5:
-    and x3, x5, x2
+    movn x3, #255
+    and x3, x3, x2
     mvn x4, x3
     mov x3, x2
     casal x3, x4, [x0]
@@ -302,7 +302,7 @@ main:
 6:
     movz x2, #8
     asr x2, x3, x2
-    add x3, x2, x6
+    add x3, x2, x5
     str x3, [x1]
     ldr x2, [x0]
     movz x0, #4
@@ -357,15 +357,15 @@ main:
     add x4, x5, x4
     str x4, [x2]
     ldrb w5, [x0]
-    movz x6, #15
 1:
+    uxtb w6, w5
+    movz x7, #15
+    and w7, w7, w6
+    mvn w7, w7
+    uxtb w7, w7
+    casalb w5, w7, [x0]
     uxtb w7, w5
-    and w8, w6, w7
-    mvn w8, w8
-    uxtb w8, w8
-    casalb w5, w8, [x0]
-    uxtb w8, w5
-    cmp w8, w7
+    cmp w7, w6
     b.eq 2
     b 1
 2:
@@ -399,15 +399,15 @@ main:
     add x0, x4, x0
     str x0, [x2]
     ldrh w4, [x1]
-    movz x5, #4080
 3:
+    uxth w5, w4
+    movz x6, #4080
+    and w6, w6, w5
+    mvn w6, w6
+    uxth w6, w6
+    casalh w4, w6, [x1]
     uxth w6, w4
-    and w7, w5, w6
-    mvn w7, w7
-    uxth w7, w7
-    casalh w4, w7, [x1]
-    uxth w7, w4
-    cmp w7, w6
+    cmp w6, w5
     b.eq 4
     b 3
 4:
@@ -441,20 +441,20 @@ main:
     add x0, x1, x0
     str x0, [x2]
     ldr x1, [x3]
-    movn x4, #255
 5:
-    mov x5, x1
-    and x6, x4, x5
-    mvn x6, x6
-    mov x7, x5
-    casal x7, x6, [x3]
-    cmp x7, x5
+    mov x4, x1
+    movn x5, #255
+    and x5, x5, x4
+    mvn x5, x5
+    mov x6, x4
+    casal x6, x5, [x3]
+    cmp x6, x4
     b.eq 6
-    mov x1, x7
+    mov x1, x6
     b 5
 6:
     movz x1, #8
-    asr x1, x7, x1
+    asr x1, x6, x1
     add x0, x1, x0
     str x0, [x2]
     ldr x1, [x3]
@@ -507,23 +507,23 @@ main:
     movz x4, #255
     invalid
     uxtb w4, w4
-    add x8, x4, x5
-    str x8, [x1]
-    ldrb w7, [x3]
-    movz x6, #15
+    add x7, x4, x5
+    str x7, [x1]
+    ldrb w6, [x3]
 1:
-    uxtb w5, w7
-    and w4, w6, w5
+    uxtb w5, w6
+    movz x4, #15
+    and w4, w4, w5
     mvn w4, w4
     uxtb w4, w4
-    casalb w7, w4, [x3]
-    uxtb w4, w7
+    casalb w6, w4, [x3]
+    uxtb w4, w6
     cmp w4, w5
     b.eq 2
     b 1
 2:
-    uxtb w4, w7
-    add x5, x4, x8
+    uxtb w4, w6
+    add x5, x4, x7
     str x5, [x1]
     movz x4, #240
     invalid
@@ -549,23 +549,23 @@ main:
     neg w3, w3
     invalid
     invalid
-    add x7, x3, x4
-    str x7, [x1]
-    ldrh w6, [x2]
-    movz x5, #4080
+    add x6, x3, x4
+    str x6, [x1]
+    ldrh w5, [x2]
 3:
-    uxth w4, w6
-    and w3, w5, w4
+    uxth w4, w5
+    movz x3, #4080
+    and w3, w3, w4
     mvn w3, w3
     uxth w3, w3
-    casalh w6, w3, [x2]
-    uxth w3, w6
+    casalh w5, w3, [x2]
+    uxth w3, w5
     cmp w3, w4
     b.eq 4
     b 3
 4:
     invalid
-    add x4, x3, x7
+    add x4, x3, x6
     str x4, [x1]
     movz x3, #257
     invalid
@@ -591,12 +591,12 @@ main:
     ldeoral x2, x3, [x0]
     movz x2, #16
     asr x2, x3, x2
-    add x6, x2, x4
-    str x6, [x1]
+    add x5, x2, x4
+    str x5, [x1]
     ldr x2, [x0]
-    movn x5, #255
 5:
-    and x3, x5, x2
+    movn x3, #255
+    and x3, x3, x2
     mvn x4, x3
     mov x3, x2
     casal x3, x4, [x0]
@@ -607,7 +607,7 @@ main:
 6:
     movz x2, #8
     asr x2, x3, x2
-    add x3, x2, x6
+    add x3, x2, x5
     str x3, [x1]
     ldr x2, [x0]
     movz x0, #4
@@ -632,9 +632,9 @@ Error{inst_idx = 356, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 364, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 main:
     sub sp, sp, #16
-    add x4, sp, #10
+    add x3, sp, #10
     movz x0, #195
-    strb w0, [x4]
+    strb w0, [x3]
     add x0, sp, #8
     movz x1, #32752
     strh w1, [x0]
@@ -648,14 +648,14 @@ main:
     invalid
     movz x1, #255
     invalid
-    ldrb w12, [x4]
-    movz x3, #15
+    ldrb w12, [x3]
 1:
     uxtb w2, w12
-    and w1, w3, w2
+    movz x1, #15
+    and w1, w1, w2
     mvn w1, w1
     uxtb w1, w1
-    casalb w12, w1, [x4]
+    casalb w12, w1, [x3]
     uxtb w1, w12
     cmp w1, w2
     b.ne 1
@@ -664,17 +664,17 @@ main:
     movz x1, #34
     neg w1, w1
     invalid
-    ldrb w9, [x4]
+    ldrb w9, [x3]
     movz x1, #32
     invalid
     movn x1, #28671
     neg w1, w1
     invalid
     ldrh w6, [x0]
-    movz x3, #4080
 2:
     uxth w2, w6
-    and w1, w3, w2
+    movz x1, #4080
+    and w1, w1, w2
     mvn w1, w1
     uxth w1, w1
     casalh w6, w1, [x0]
@@ -694,9 +694,9 @@ main:
     movk x0, #1, lsl #32
     ldeoral x0, x2, [x16]
     ldr x17, [x16]
-    movn x18, #255
 3:
-    and x0, x18, x17
+    movn x0, #255
+    and x0, x0, x17
     mvn x0, x0
     mov x1, x17
     casal x1, x0, [x16]

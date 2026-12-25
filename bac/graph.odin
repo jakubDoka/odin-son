@@ -1247,6 +1247,10 @@ schedule_peeps :: proc(prc: ^Proc, schedule: ^Schedule) {
 			if new_node == 0 do continue
 			if new_node == instr do continue
 			subsume(prc, new_node, instr)
+
+			if _, v := delete_key(&schedule.lcas, instr); v != 0 {
+				schedule.lcas[new_node] = v
+			}
 			instr = new_node
 		}
 	}

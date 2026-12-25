@@ -31,31 +31,32 @@ main:
     mov rdx, rax
     jmp 2
 3:
-    movabs rax, 0x7fffffffffffffff
-    mov rcx, 3
-    mov rdx, 4
-    xor ebp, ebp
+    mov rax, 3
+    xor ecx, ecx
+    mov rdx, rbx
 4:
-    mov rsi, rbx
-    mov rdi, rbp
-    cmp rdi, rcx
+    mov rbx, rdx
+    mov rbp, rcx
+    cmp rbp, rax
     jg 6
-    mov r8, rdi
-    add r8, rsi
-    cmp rax, rdi
+    mov rsi, rbp
+    add rsi, rbx
+    movabs rdi, 0x7fffffffffffffff
+    cmp rdi, rbp
     je 5
-    mov r9, rdi
-    add rdi, 1
-    cmp r9, 1
-    cmove rcx, rdx
-    mov rbp, rdi
-    mov rbx, r8
+    mov rdi, 4
+    mov r8, rbp
+    add rbp, 1
+    cmp r8, 1
+    cmove rax, rdi
+    mov rcx, rbp
+    mov rdx, rsi
     jmp 4
 5:
-    mov rax, r8
+    mov rax, rsi
     jmp 7
 6:
-    mov rax, rsi
+    mov rax, rbx
 7:
     mov.q rcx, [rsp]
     imul rcx, rcx, 0x64
@@ -96,17 +97,17 @@ main:
     add rbp, 1
     jmp 2
 3:
-    movabs r8, 0x7fffffffffffffff
     mov rdi, 3
-    mov rsi, 4
     xor eax, eax
 4:
     cmp rax, rdi
     jg 5
     mov rcx, rax
     add rcx, rbx
-    cmp r8, rax
+    movabs rsi, 0x7fffffffffffffff
+    cmp rsi, rax
     je 6
+    mov rsi, 4
     mov rdx, rax
     add rax, 1
     cmp rdx, 1
@@ -160,31 +161,32 @@ main:
     mov rdx, rax
     jmp 2
 3:
-    movabs rax, 0x7fffffffffffffff
-    mov rcx, 3
-    mov rdx, 4
-    xor ebp, ebp
+    mov rax, 3
+    xor ecx, ecx
+    mov rdx, rbx
 4:
-    mov rsi, rbx
-    mov rdi, rbp
-    cmp rdi, rcx
+    mov rbx, rdx
+    mov rbp, rcx
+    cmp rbp, rax
     jg 6
-    mov r8, rdi
-    add r8, rsi
-    cmp rax, rdi
+    mov rsi, rbp
+    add rsi, rbx
+    movabs rdi, 0x7fffffffffffffff
+    cmp rdi, rbp
     je 5
-    mov r9, rdi
-    add rdi, 1
-    cmp r9, 1
-    cmove rcx, rdx
-    mov rbp, rdi
-    mov rbx, r8
+    mov rdi, 4
+    mov r8, rbp
+    add rbp, 1
+    cmp r8, 1
+    cmove rax, rdi
+    mov rcx, rbp
+    mov rdx, rsi
     jmp 4
 5:
-    mov rax, r8
+    mov rax, rsi
     jmp 7
 6:
-    mov rax, rsi
+    mov rax, rbx
 7:
     mov.q rcx, [rsp]
     imul rcx, rcx, 0x64
@@ -225,17 +227,17 @@ main:
     add rbp, 1
     jmp 2
 3:
-    movabs r8, 0x7fffffffffffffff
     mov rdi, 3
-    mov rsi, 4
     xor eax, eax
 4:
     cmp rax, rdi
     jg 5
     mov rcx, rax
     add rcx, rbx
-    cmp r8, rax
+    movabs rsi, 0x7fffffffffffffff
+    cmp rsi, rax
     je 6
+    mov rsi, 4
     mov rdx, rax
     add rax, 1
     cmp rdx, 1
@@ -288,20 +290,20 @@ main:
     cmp rbp, rsi
     mov rbp, r8
     jl 2
-    movabs r10, 0x7fffffffffffffff
     mov r9, 3
-    mov r8, 4
     xor esi, esi
 3:
     cmp rsi, r9
     jg 4
     mov rdx, rsi
     add rdx, rbx
+    mov r8, 4
     cmp rsi, 1
     cmove r9, r8
+    movabs r8, 0x7fffffffffffffff
     mov rdi, rsi
     add rdi, 1
-    cmp r10, rsi
+    cmp r8, rsi
     mov rsi, rdi
     mov rbx, rdx
     jne 3
@@ -327,28 +329,28 @@ main:
     mov rcx, rdx
     mov rdx, rcx
     add rdx, rax
-    mov r9, rsi
-    add r9, 1
+    mov r8, rsi
+    add r8, 1
     mov rdi, rax
     add rdi, 1
     cmp rax, 5
-    mov rsi, r9
+    mov rsi, r8
     mov rax, rdi
     jl 1
-    movabs r8, 0x7fffffffffffffff
     mov rdi, 3
-    mov rsi, 4
     xor edx, edx
 2:
     cmp rdx, rdi
     jg 3
     mov rax, rdx
     add rax, rcx
+    mov rcx, 4
     cmp rdx, 1
-    cmove rdi, rsi
+    cmove rdi, rcx
+    movabs rsi, 0x7fffffffffffffff
     mov rcx, rdx
     add rcx, 1
-    cmp r8, rdx
+    cmp rsi, rdx
     mov rdx, rcx
     mov rcx, rax
     jne 2
@@ -357,6 +359,6 @@ main:
     mov rax, rcx
 4:
     add rax, 0x64
-    imul rcx, r9, 0xa
+    imul rcx, r8, 0xa
     add rax, rcx
     ret

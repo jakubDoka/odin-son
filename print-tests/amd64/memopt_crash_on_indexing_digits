@@ -329,12 +329,12 @@ f:
     je 2
     xor ecx, ecx
 1:
+    lea rdi, [rip + 0xf28]
     mov rax, rbx
     xor rdx, rdx
     div rbp
-    lea rax, [rip + 0xf1f]
-    add rax, rdx
-    movzx.b edx, [rax]
+    add rdi, rdx
+    movzx.b edx, [rdi]
     mov.b [rsp + rcx], dl
     mov rax, rbx
     xor rdx, rdx
@@ -407,11 +407,11 @@ main:
     xor ecx, ecx
     mov rax, 0xff
 1:
-    mov rsi, rax
-    and rsi, 0xf
-    lea rdx, [rip + 0xf1c]
-    add rdx, rsi
-    movzx.b edx, [rdx]
+    lea rsi, [rip + 0xf26]
+    mov rdx, rax
+    and rdx, 0xf
+    add rsi, rdx
+    movzx.b edx, [rsi]
     mov.b [rsp + rcx + 0x41], dl
     shr rax, 4
     mov rsi, rcx

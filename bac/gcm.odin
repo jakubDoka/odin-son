@@ -15,7 +15,8 @@ Basic_Block :: struct {
 }
 
 Schedule :: struct {
-	bbs: [dynamic]Basic_Block,
+	bbs:  [dynamic]Basic_Block,
+	lcas: map[Node_ID]Node_ID,
 }
 
 Loop_Tree :: struct {
@@ -387,6 +388,8 @@ schedule_graph :: proc(
 	ctx.extra_outputs = make([]u16, prc.gvn)
 	ctx.seen_during_inference = bit_arr.init(prc.gvn)
 
+	gs.lcas = make(map[Node_ID]Node_ID, scratch)
+
 	for id in cfg_rpos {
 		ctrl := expand_node(prc, id)
 		ctx.early_schedules[ctrl.gvn] = id
@@ -532,7 +535,9 @@ schedule_graph :: proc(
 			fmt.assertf(lca != 0, "%v", node)
 		}
 
+		plca := lca
 		if free {
+			clonable := has_flag(prc, node, .Clonable)
 			for cursor := lca; cursor != ctx.early_schedules[node.gvn]; {
 				if cursor == 0 do break
 				fmt.assertf(
@@ -543,8 +548,14 @@ schedule_graph :: proc(
 					ctx.early_schedules[node.gvn],
 				)
 				cursor = get_idom(ctx.prc, cursor)
-				lca = better(ctx, lctx, lca, cursor)
+				lca = better(ctx, lctx, lca, cursor, clonable)
 			}
+		}
+
+		// NOTE: only loads respect the antideps in plca, other nodes can still
+		// get a load folded in by post_schedule_peep
+		if plca != lca && node.is_load && !node.is_store {
+			gs.lcas[n] = plca
 		}
 
 		assert(has_flag(prc, lca, .Is_Basic_Block_Start))
@@ -610,13 +621,15 @@ schedule_graph :: proc(
 			ctx: Ctx,
 			lctx: Loop_Ctx,
 			current, next: Node_ID,
+			clonable: bool,
 		) -> Node_ID {
 			if !has_flag(ctx.prc, next, .Is_Basic_Block_Start) {
 				return current
 			}
 
-			if tree_depth(lctx.loop_trees[get_node(ctx.prc, current).gvn]) >
-			   tree_depth(lctx.loop_trees[get_node(ctx.prc, next).gvn]) {
+			if !clonable &&
+			   tree_depth(lctx.loop_trees[get_node(ctx.prc, current).gvn]) >
+				   tree_depth(lctx.loop_trees[get_node(ctx.prc, next).gvn]) {
 				return next
 			}
 

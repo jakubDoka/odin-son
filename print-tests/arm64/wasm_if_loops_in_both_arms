@@ -6,30 +6,29 @@ choose:
     movz x5, #3
     cmp x0, x2
     b.ne 2
-    movz x0, #5
 1:
     add x4, x4, x3
     cmp x4, x1
-    b.ge 4
+    b.ge 3
     cmp x4, x5
-    b.eq 4
-    madd x6, x0, x2, xzr
-    add x6, x6, x4
-    add x2, x6, x3
+    b.eq 3
+    movz x0, #5
+    madd x0, x0, x2, xzr
+    add x0, x0, x4
+    add x2, x0, x3
     b 1
 2:
-    movz x0, #2
-3:
     add x4, x4, x3
     cmp x4, x1
-    b.ge 4
-    madd x6, x2, x5, xzr
-    add x6, x6, x4
-    add x6, x6, x3
-    cmp x0, x4
-    csel x2, x2, x6, eq
-    b 3
-4:
+    b.ge 3
+    madd x0, x2, x5, xzr
+    add x0, x0, x4
+    add x0, x0, x3
+    movz x6, #2
+    cmp x6, x4
+    csel x2, x2, x0, eq
+    b 2
+3:
     movz x0, #256
     add x0, x2, x0
     ret
@@ -72,30 +71,29 @@ choose:
     movz x5, #3
     cmp x0, x3
     b.ne 2
-    movz x2, #5
 1:
     add x4, x4, x6
     cmp x4, x1
-    b.ge 4
+    b.ge 3
     cmp x4, x5
-    b.eq 4
-    madd x0, x2, x3, xzr
+    b.eq 3
+    movz x0, #5
+    madd x0, x0, x3, xzr
     add x0, x0, x4
     add x3, x0, x6
     b 1
 2:
-    movz x2, #2
-3:
     add x4, x4, x6
     cmp x4, x1
-    b.ge 4
+    b.ge 3
     madd x0, x3, x5, xzr
     add x0, x0, x4
-    add x0, x0, x6
-    cmp x2, x4
-    csel x3, x3, x0, eq
-    b 3
-4:
+    add x2, x0, x6
+    movz x0, #2
+    cmp x0, x4
+    csel x3, x3, x2, eq
+    b 2
+3:
     movz x0, #256
     add x0, x3, x0
     ret
@@ -138,30 +136,29 @@ choose:
     movz x5, #3
     cmp x0, x2
     b.ne 2
-    movz x0, #5
 1:
     add x4, x4, x3
     cmp x4, x1
-    b.ge 4
+    b.ge 3
     cmp x4, x5
-    b.eq 4
-    madd x6, x0, x2, xzr
-    add x6, x6, x4
-    add x2, x6, x3
+    b.eq 3
+    movz x0, #5
+    madd x0, x0, x2, xzr
+    add x0, x0, x4
+    add x2, x0, x3
     b 1
 2:
-    movz x0, #2
-3:
     add x4, x4, x3
     cmp x4, x1
-    b.ge 4
-    madd x6, x2, x5, xzr
-    add x6, x6, x4
-    add x6, x6, x3
-    cmp x0, x4
-    csel x2, x2, x6, eq
-    b 3
-4:
+    b.ge 3
+    madd x0, x2, x5, xzr
+    add x0, x0, x4
+    add x0, x0, x3
+    movz x6, #2
+    cmp x6, x4
+    csel x2, x2, x0, eq
+    b 2
+3:
     movz x0, #256
     add x0, x2, x0
     ret
@@ -204,30 +201,29 @@ choose:
     movz x5, #3
     cmp x0, x3
     b.ne 2
-    movz x2, #5
 1:
     add x4, x4, x6
     cmp x4, x1
-    b.ge 4
+    b.ge 3
     cmp x4, x5
-    b.eq 4
-    madd x0, x2, x3, xzr
+    b.eq 3
+    movz x0, #5
+    madd x0, x0, x3, xzr
     add x0, x0, x4
     add x3, x0, x6
     b 1
 2:
-    movz x2, #2
-3:
     add x4, x4, x6
     cmp x4, x1
-    b.ge 4
+    b.ge 3
     madd x0, x3, x5, xzr
     add x0, x0, x4
-    add x0, x0, x6
-    cmp x2, x4
-    csel x3, x3, x0, eq
-    b 3
-4:
+    add x2, x0, x6
+    movz x0, #2
+    cmp x0, x4
+    csel x3, x3, x2, eq
+    b 2
+3:
     movz x0, #256
     add x0, x3, x0
     ret
@@ -270,30 +266,30 @@ choose:
     movz x5, #3
     cmp x0, x2
     b.ne 2
-    movz x3, #5
     movz x0, #0
 1:
     mov x2, x0
     add x4, x4, x6
     cmp x4, x1
     b.ge 4
-    madd x0, x3, x2, xzr
+    movz x0, #5
+    madd x0, x0, x2, xzr
     add x0, x0, x4
     add x0, x0, x6
     cmp x4, x5
     b.ne 1
     b 4
 2:
-    movz x3, #2
     movz x0, #0
 3:
     mov x2, x0
     madd x0, x2, x5, xzr
     add x4, x4, x6
     add x0, x0, x4
-    add x0, x0, x6
-    cmp x3, x4
-    csel x0, x2, x0, eq
+    add x3, x0, x6
+    movz x0, #2
+    cmp x0, x4
+    csel x0, x2, x3, eq
     cmp x4, x1
     b.lt 3
 4:

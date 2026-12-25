@@ -280,48 +280,43 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    push rbx
-    push rbp
-    mov.q rdx, [rip + 0xf5a]
-    sub rdx, 1
+    mov.q rcx, [rip + 0xf5e]
+    sub rcx, 1
     xor eax, eax
-    mov rcx, rdx
-    add rcx, 1
-    cmp rcx, 8
+    mov rdx, rcx
+    add rdx, 1
+    cmp rdx, 8
     jge 2
-    mov rbp, 0x35
-    mov rbx, 0x11
-    mov rcx, rdx
 1:
-    mov r11, rcx
-    add r11, 1
-    mov r10, r11
-    and r10, 2
-    mov r9, r11
-    and r9, 4
-    cmp r10, 0
-    mov r8, 0x23
-    cmovne r8, rbx
-    add r8, 0x40
-    mov rdi, r11
+    mov rsi, 0x11
+    mov r11, 0x23
+    mov r10, rcx
+    add r10, 1
+    mov r9, r10
+    and r9, 2
+    mov r8, r10
+    and r8, 4
+    mov rdi, r10
     and rdi, 1
+    mov rdx, 0x35
     cmp r9, 0
-    mov rdx, 0x47
-    cmovne rdx, rbp
-    add rdx, 0x80
-    mov rsi, rdi
-    test sil, sil
-    cmovne rdx, r8
-    imul rdx, rdx, 3
+    cmovne r11, rsi
+    add r11, 0x40
+    mov rsi, 0x47
+    cmp r8, 0
+    cmovne rsi, rdx
+    add rsi, 0x80
+    mov rdx, rdi
+    test dl, dl
+    cmovne rsi, r11
+    imul rdx, rsi, 3
     add rdx, rdi
-    add rdx, r10
     add rdx, r9
+    add rdx, r8
     add rcx, 2
     add rax, rdx
     cmp rcx, 8
-    mov rcx, r11
+    mov rcx, r10
     jl 1
 2:
-    pop rbp
-    pop rbx
     ret

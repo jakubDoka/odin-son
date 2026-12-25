@@ -505,11 +505,11 @@ main:
     xor ebx, ebx
 10:
     mov r12, rcx
+    lea rdi, [rsp]
     mov rax, r12
     add rax, 1
     mov rbp, rax
     mov rsi, rbp
-    lea rdi, [rsp]
     call choose
     mov.q rsi, [rsp]
     imul rdx, rbx, 0x101
@@ -531,51 +531,51 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    mov.q rdi, [rip + 0xf5e]
-    sub rdi, 1
+    mov.q rdx, [rip + 0xf5e]
+    sub rdx, 1
     xor eax, eax
-    mov rcx, rdi
+    mov rcx, rdx
     add rcx, 1
     cmp rcx, 0x10
     jge 2
-    mov rsi, 0x12
-    mov rdx, 0x56
 1:
-    mov rcx, rdi
+    mov r8, 0x12
+    mov rdi, 0x13
+    mov r9, 0x56
+    mov rcx, rdx
     add rcx, 1
-    mov r8, rcx
-    and r8, 2
-    cmp r8, 0
-    mov r8, 0x13
-    cmovne r8, rsi
-    imul r10, r8, 0x10
-    add r10, 4
-    mov r8, rcx
-    and r8, 4
-    cmp r8, 0
-    mov r8, 0x57
-    cmovne r8, rdx
-    imul r9, r8, 0x10
-    add r9, 8
-    mov r8, rcx
-    and r8, 1
-    test r8b, r8b
-    cmovne r9, r10
-    imul r8, r9, 0x10
-    mov r10, r8
-    add r10, 9
-    add r8, 0xa
-    mov r9, rcx
-    and r9, 8
-    cmp r9, 0
-    cmovne r8, r10
-    imul rax, rax, 0x101
-    add rax, r8
-    add rdi, 2
-    and rax, 0x7fffffff
-    cmp rdi, 0x10
+    mov rsi, rcx
+    and rsi, 2
+    cmp rsi, 0
+    cmovne rdi, r8
+    imul r8, rdi, 0x10
+    add r8, 4
+    mov rdi, 0x57
+    mov rsi, rcx
+    and rsi, 4
+    cmp rsi, 0
+    cmovne rdi, r9
+    imul rdi, rdi, 0x10
+    add rdi, 8
+    mov rsi, rcx
+    and rsi, 1
+    test sil, sil
+    cmovne rdi, r8
+    imul r8, rdi, 0x10
+    mov rsi, r8
+    add rsi, 0xa
+    add r8, 9
     mov rdi, rcx
+    and rdi, 8
+    cmp rdi, 0
+    cmovne rsi, r8
+    imul rax, rax, 0x101
+    add rax, rsi
+    add rdx, 2
+    and rax, 0x7fffffff
+    cmp rdx, 0x10
+    mov rdx, rcx
     jl 1
-    add rax, r8
+    add rax, rsi
 2:
     ret

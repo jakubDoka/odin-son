@@ -12,7 +12,7 @@ Error{inst_idx = 112, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 132, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 152, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 main:
-    sub sp, sp, #240
+    sub sp, sp, #224
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -24,7 +24,7 @@ main:
     str x27, [xzr, #64]
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
-    add x19, sp, #128
+    add x19, sp, #112
     movz x0, #0
     str x0, [x19]
     movz x20, #8
@@ -33,10 +33,8 @@ main:
     str x21, [x0]
     movz x0, #16
     add x0, x0, x19
-    movz x22, #14
     movz x1, #104
     add x1, x1, x19
-    movz x23, #3
     movn x2, #0
     str x2, [x0]
     movz x0, #24
@@ -88,67 +86,67 @@ main:
     movz x1, #0
     movz x2, #0
 1:
-    mov x24, x2
-    mov x25, x1
-    cmp x25, x22
+    mov x22, x2
+    mov x23, x1
+    movz x0, #14
+    cmp x23, x0
     b.ge 2
-    madd x0, x25, x20, xzr
-    add x26, x0, x19
-    ldr x0, [x26]
+    madd x0, x23, x20, xzr
+    add x24, x0, x19
+    ldr x0, [x24]
     uxtb w0, w0
     bl signed i8
-    mov x27, x0
-    ldr x0, [x26]
+    mov x25, x0
+    ldr x0, [x24]
     uxth w0, w0
     bl signed i16
-    mov x28, x0
-    ldr x0, [x26]
+    mov x26, x0
+    ldr x0, [x24]
     mov w0, w0
     bl signed i32
-    mov x29, x0
-    ldr x0, [x26]
+    mov x27, x0
+    ldr x0, [x24]
     bl signed i64
-    str x0, [xzr, #96]
-    ldr x0, [x26]
+    mov x28, x0
+    ldr x0, [x24]
     uxtb w0, w0
     bl unsigned u8
-    str x0, [xzr, #104]
-    ldr x0, [x26]
+    mov x29, x0
+    ldr x0, [x24]
     uxth w0, w0
     bl unsigned u16
-    str x0, [xzr, #112]
-    ldr x0, [x26]
+    str x0, [xzr, #96]
+    ldr x0, [x24]
     mov w0, w0
     bl unsigned u32
-    str x0, [xzr, #120]
-    ldr x0, [x26]
+    str x0, [xzr, #104]
+    ldr x0, [x24]
     bl unsigned u64
-    madd x3, x24, x23, xzr
-    add x3, x3, x27
-    madd x3, x3, x23, xzr
-    add x3, x3, x28
-    madd x3, x3, x23, xzr
-    add x3, x3, x29
-    madd x3, x3, x23, xzr
-    ldr x4, [xzr, #96]
-    add x3, x3, x4
-    madd x3, x3, x23, xzr
-    ldr x4, [xzr, #104]
-    add x3, x3, x4
-    madd x3, x3, x23, xzr
-    ldr x4, [xzr, #112]
-    add x3, x3, x4
-    madd x3, x3, x23, xzr
-    ldr x4, [xzr, #120]
-    add x3, x3, x4
-    madd x3, x3, x23, xzr
-    add x4, x25, x21
+    movz x3, #3
+    madd x4, x22, x3, xzr
+    add x4, x4, x25
+    madd x4, x4, x3, xzr
+    add x4, x4, x26
+    madd x4, x4, x3, xzr
+    add x4, x4, x27
+    madd x4, x4, x3, xzr
+    add x4, x4, x28
+    madd x4, x4, x3, xzr
+    add x4, x4, x29
+    madd x4, x4, x3, xzr
+    ldr x5, [xzr, #96]
+    add x4, x4, x5
+    madd x4, x4, x3, xzr
+    ldr x5, [xzr, #104]
+    add x4, x4, x5
+    madd x3, x4, x3, xzr
+    add x4, x23, x21
     add x0, x3, x0
     mov x1, x4
     mov x2, x0
     b 1
 2:
-    mov x0, x24
+    mov x0, x22
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -160,7 +158,7 @@ main:
     ldr x27, [xzr, #64]
     ldr x28, [xzr, #72]
     ldp x29, x30, [xzr, #80]
-    add sp, sp, #240
+    add sp, sp, #224
     ret
 signed i8:
     sxtb w0, w0
@@ -489,7 +487,7 @@ Error{inst_idx = 112, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 132, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 152, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 main:
-    sub sp, sp, #240
+    sub sp, sp, #224
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -501,50 +499,48 @@ main:
     str x27, [xzr, #64]
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
-    add x23, sp, #128
+    add x21, sp, #112
     movz x0, #0
-    str x0, [x23]
-    movz x22, #8
-    movz x21, #1
-    add x0, x23, x22
-    str x21, [x0]
+    str x0, [x21]
+    movz x20, #8
+    movz x19, #1
+    add x0, x21, x20
+    str x19, [x0]
     movz x0, #16
-    add x2, x0, x23
-    movz x20, #14
+    add x2, x0, x21
     movz x0, #104
-    add x0, x0, x23
-    movz x19, #3
+    add x0, x0, x21
     movn x1, #0
     str x1, [x2]
     movz x1, #24
-    add x3, x1, x23
+    add x3, x1, x21
     movz x1, #32
-    add x2, x1, x23
+    add x2, x1, x21
     movz x1, #7
     str x1, [x3]
     movn x1, #6
     str x1, [x2]
     movz x1, #48
-    add x3, x1, x23
+    add x3, x1, x21
     movz x1, #40
-    add x1, x1, x23
-    str x22, [x1]
+    add x1, x1, x21
+    str x20, [x1]
     movz x1, #56
-    add x2, x1, x23
+    add x2, x1, x21
     movz x1, #64
-    add x6, x1, x23
+    add x6, x1, x21
     movz x1, #72
-    add x5, x1, x23
+    add x5, x1, x21
     movn x1, #7
     str x1, [x3]
     movz x1, #80
-    add x4, x1, x23
+    add x4, x1, x21
     movz x1, #88
-    add x3, x1, x23
+    add x3, x1, x21
     movz x1, #127
     str x1, [x2]
     movz x1, #96
-    add x2, x1, x23
+    add x2, x1, x21
     movn x1, #127
     str x1, [x6]
     movz x1, #32767
@@ -565,66 +561,66 @@ main:
     movz x1, #0
     movz x0, #0
 1:
-    str x0, [xzr, #120]
-    mov x25, x1
-    cmp x25, x20
+    str x0, [xzr, #104]
+    mov x23, x1
+    movz x1, #14
+    cmp x23, x1
     b.ge 2
-    madd x0, x25, x22, xzr
-    add x24, x0, x23
-    ldr x0, [x24]
+    madd x0, x23, x20, xzr
+    add x22, x0, x21
+    ldr x0, [x22]
     uxtb w0, w0
     bl signed i8
-    str x0, [xzr, #112]
-    ldr x0, [x24]
+    str x0, [xzr, #96]
+    ldr x0, [x22]
     uxth w0, w0
     bl signed i16
-    str x0, [xzr, #104]
-    ldr x0, [x24]
+    mov x29, x0
+    ldr x0, [x22]
     mov w0, w0
     bl signed i32
-    str x0, [xzr, #96]
-    ldr x0, [x24]
+    mov x28, x0
+    ldr x0, [x22]
     bl signed i64
-    mov x29, x0
-    ldr x0, [x24]
+    mov x27, x0
+    ldr x0, [x22]
     uxtb w0, w0
     bl unsigned u8
-    mov x28, x0
-    ldr x0, [x24]
+    mov x26, x0
+    ldr x0, [x22]
     uxth w0, w0
     bl unsigned u16
-    mov x27, x0
-    ldr x0, [x24]
+    mov x25, x0
+    ldr x0, [x22]
     mov w0, w0
     bl unsigned u32
-    mov x26, x0
-    ldr x0, [x24]
+    mov x24, x0
+    ldr x0, [x22]
     bl unsigned u64
     mov x3, x0
-    ldr x0, [xzr, #120]
-    madd x1, x0, x19, xzr
-    ldr x0, [xzr, #112]
-    add x0, x1, x0
-    madd x1, x0, x19, xzr
-    ldr x0, [xzr, #104]
-    add x0, x1, x0
-    madd x1, x0, x19, xzr
-    ldr x0, [xzr, #96]
-    add x0, x1, x0
-    madd x1, x0, x19, xzr
-    add x0, x1, x29
-    madd x1, x0, x19, xzr
-    add x0, x1, x28
-    madd x1, x0, x19, xzr
-    add x0, x1, x27
-    madd x1, x0, x19, xzr
-    add x0, x1, x26
-    madd x2, x0, x19, xzr
-    add x1, x25, x21
+    movz x0, #3
+    ldr x1, [xzr, #104]
+    madd x2, x1, x0, xzr
+    ldr x1, [xzr, #96]
+    add x1, x2, x1
+    madd x2, x1, x0, xzr
+    add x1, x2, x29
+    madd x2, x1, x0, xzr
+    add x1, x2, x28
+    madd x2, x1, x0, xzr
+    add x1, x2, x27
+    madd x2, x1, x0, xzr
+    add x1, x2, x26
+    madd x2, x1, x0, xzr
+    add x1, x2, x25
+    madd x2, x1, x0, xzr
+    add x1, x2, x24
+    madd x2, x1, x0, xzr
+    add x1, x23, x19
     add x0, x2, x3
     b 1
 2:
-    ldr x0, [xzr, #120]
+    ldr x0, [xzr, #104]
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -636,7 +632,7 @@ main:
     ldr x27, [xzr, #64]
     ldr x28, [xzr, #72]
     ldp x29, x30, [xzr, #80]
-    add sp, sp, #240
+    add sp, sp, #224
     ret
 signed i8:
     sxtb w3, w0
@@ -965,7 +961,7 @@ Error{inst_idx = 176, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 200, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 264, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 main:
-    sub sp, sp, #240
+    sub sp, sp, #224
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -977,7 +973,7 @@ main:
     str x27, [xzr, #64]
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
-    add x19, sp, #128
+    add x19, sp, #112
     movz x0, #0
     str x0, [x19]
     movz x20, #8
@@ -986,10 +982,8 @@ main:
     str x21, [x0]
     movz x0, #16
     add x0, x0, x19
-    movz x22, #14
     movz x1, #104
     add x1, x1, x19
-    movz x23, #3
     movn x2, #0
     str x2, [x0]
     movz x0, #24
@@ -1041,67 +1035,67 @@ main:
     movz x1, #0
     movz x2, #0
 1:
-    mov x24, x2
-    mov x25, x1
-    cmp x25, x22
+    mov x22, x2
+    mov x23, x1
+    movz x0, #14
+    cmp x23, x0
     b.ge 2
-    madd x0, x25, x20, xzr
-    add x26, x0, x19
-    ldr x0, [x26]
+    madd x0, x23, x20, xzr
+    add x24, x0, x19
+    ldr x0, [x24]
     uxtb w0, w0
     bl signed i8
-    mov x27, x0
-    ldr x0, [x26]
+    mov x25, x0
+    ldr x0, [x24]
     uxth w0, w0
     bl signed i16
-    mov x28, x0
-    ldr x0, [x26]
+    mov x26, x0
+    ldr x0, [x24]
     mov w0, w0
     bl signed i32
-    mov x29, x0
-    ldr x0, [x26]
+    mov x27, x0
+    ldr x0, [x24]
     bl signed i64
-    str x0, [xzr, #96]
-    ldr x0, [x26]
+    mov x28, x0
+    ldr x0, [x24]
     uxtb w0, w0
     bl unsigned u8
-    str x0, [xzr, #104]
-    ldr x0, [x26]
+    mov x29, x0
+    ldr x0, [x24]
     uxth w0, w0
     bl unsigned u16
-    str x0, [xzr, #112]
-    ldr x0, [x26]
+    str x0, [xzr, #96]
+    ldr x0, [x24]
     mov w0, w0
     bl unsigned u32
-    str x0, [xzr, #120]
-    ldr x0, [x26]
+    str x0, [xzr, #104]
+    ldr x0, [x24]
     bl unsigned u64
-    madd x3, x24, x23, xzr
-    add x3, x3, x27
-    madd x3, x3, x23, xzr
-    add x3, x3, x28
-    madd x3, x3, x23, xzr
-    add x3, x3, x29
-    madd x3, x3, x23, xzr
-    ldr x4, [xzr, #96]
-    add x3, x3, x4
-    madd x3, x3, x23, xzr
-    ldr x4, [xzr, #104]
-    add x3, x3, x4
-    madd x3, x3, x23, xzr
-    ldr x4, [xzr, #112]
-    add x3, x3, x4
-    madd x3, x3, x23, xzr
-    ldr x4, [xzr, #120]
-    add x3, x3, x4
-    madd x3, x3, x23, xzr
-    add x4, x25, x21
+    movz x3, #3
+    madd x4, x22, x3, xzr
+    add x4, x4, x25
+    madd x4, x4, x3, xzr
+    add x4, x4, x26
+    madd x4, x4, x3, xzr
+    add x4, x4, x27
+    madd x4, x4, x3, xzr
+    add x4, x4, x28
+    madd x4, x4, x3, xzr
+    add x4, x4, x29
+    madd x4, x4, x3, xzr
+    ldr x5, [xzr, #96]
+    add x4, x4, x5
+    madd x4, x4, x3, xzr
+    ldr x5, [xzr, #104]
+    add x4, x4, x5
+    madd x3, x4, x3, xzr
+    add x4, x23, x21
     add x0, x3, x0
     mov x1, x4
     mov x2, x0
     b 1
 2:
-    mov x0, x24
+    mov x0, x22
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -1113,7 +1107,7 @@ main:
     ldr x27, [xzr, #64]
     ldr x28, [xzr, #72]
     ldp x29, x30, [xzr, #80]
-    add sp, sp, #240
+    add sp, sp, #224
     ret
 signed i8:
     uxtb w1, w0
@@ -1476,7 +1470,7 @@ Error{inst_idx = 176, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 200, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 264, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 main:
-    sub sp, sp, #240
+    sub sp, sp, #224
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -1488,50 +1482,48 @@ main:
     str x27, [xzr, #64]
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
-    add x23, sp, #128
+    add x21, sp, #112
     movz x0, #0
-    str x0, [x23]
-    movz x22, #8
-    movz x21, #1
-    add x0, x23, x22
-    str x21, [x0]
+    str x0, [x21]
+    movz x20, #8
+    movz x19, #1
+    add x0, x21, x20
+    str x19, [x0]
     movz x0, #16
-    add x2, x0, x23
-    movz x20, #14
+    add x2, x0, x21
     movz x0, #104
-    add x0, x0, x23
-    movz x19, #3
+    add x0, x0, x21
     movn x1, #0
     str x1, [x2]
     movz x1, #24
-    add x3, x1, x23
+    add x3, x1, x21
     movz x1, #32
-    add x2, x1, x23
+    add x2, x1, x21
     movz x1, #7
     str x1, [x3]
     movn x1, #6
     str x1, [x2]
     movz x1, #48
-    add x3, x1, x23
+    add x3, x1, x21
     movz x1, #40
-    add x1, x1, x23
-    str x22, [x1]
+    add x1, x1, x21
+    str x20, [x1]
     movz x1, #56
-    add x2, x1, x23
+    add x2, x1, x21
     movz x1, #64
-    add x6, x1, x23
+    add x6, x1, x21
     movz x1, #72
-    add x5, x1, x23
+    add x5, x1, x21
     movn x1, #7
     str x1, [x3]
     movz x1, #80
-    add x4, x1, x23
+    add x4, x1, x21
     movz x1, #88
-    add x3, x1, x23
+    add x3, x1, x21
     movz x1, #127
     str x1, [x2]
     movz x1, #96
-    add x2, x1, x23
+    add x2, x1, x21
     movn x1, #127
     str x1, [x6]
     movz x1, #32767
@@ -1552,66 +1544,66 @@ main:
     movz x1, #0
     movz x0, #0
 1:
-    str x0, [xzr, #120]
-    mov x25, x1
-    cmp x25, x20
+    str x0, [xzr, #104]
+    mov x23, x1
+    movz x1, #14
+    cmp x23, x1
     b.ge 2
-    madd x0, x25, x22, xzr
-    add x24, x0, x23
-    ldr x0, [x24]
+    madd x0, x23, x20, xzr
+    add x22, x0, x21
+    ldr x0, [x22]
     uxtb w0, w0
     bl signed i8
-    str x0, [xzr, #112]
-    ldr x0, [x24]
+    str x0, [xzr, #96]
+    ldr x0, [x22]
     uxth w0, w0
     bl signed i16
-    str x0, [xzr, #104]
-    ldr x0, [x24]
+    mov x29, x0
+    ldr x0, [x22]
     mov w0, w0
     bl signed i32
-    str x0, [xzr, #96]
-    ldr x0, [x24]
+    mov x28, x0
+    ldr x0, [x22]
     bl signed i64
-    mov x29, x0
-    ldr x0, [x24]
+    mov x27, x0
+    ldr x0, [x22]
     uxtb w0, w0
     bl unsigned u8
-    mov x28, x0
-    ldr x0, [x24]
+    mov x26, x0
+    ldr x0, [x22]
     uxth w0, w0
     bl unsigned u16
-    mov x27, x0
-    ldr x0, [x24]
+    mov x25, x0
+    ldr x0, [x22]
     mov w0, w0
     bl unsigned u32
-    mov x26, x0
-    ldr x0, [x24]
+    mov x24, x0
+    ldr x0, [x22]
     bl unsigned u64
     mov x3, x0
-    ldr x0, [xzr, #120]
-    madd x1, x0, x19, xzr
-    ldr x0, [xzr, #112]
-    add x0, x1, x0
-    madd x1, x0, x19, xzr
-    ldr x0, [xzr, #104]
-    add x0, x1, x0
-    madd x1, x0, x19, xzr
-    ldr x0, [xzr, #96]
-    add x0, x1, x0
-    madd x1, x0, x19, xzr
-    add x0, x1, x29
-    madd x1, x0, x19, xzr
-    add x0, x1, x28
-    madd x1, x0, x19, xzr
-    add x0, x1, x27
-    madd x1, x0, x19, xzr
-    add x0, x1, x26
-    madd x2, x0, x19, xzr
-    add x1, x25, x21
+    movz x0, #3
+    ldr x1, [xzr, #104]
+    madd x2, x1, x0, xzr
+    ldr x1, [xzr, #96]
+    add x1, x2, x1
+    madd x2, x1, x0, xzr
+    add x1, x2, x29
+    madd x2, x1, x0, xzr
+    add x1, x2, x28
+    madd x2, x1, x0, xzr
+    add x1, x2, x27
+    madd x2, x1, x0, xzr
+    add x1, x2, x26
+    madd x2, x1, x0, xzr
+    add x1, x2, x25
+    madd x2, x1, x0, xzr
+    add x1, x2, x24
+    madd x2, x1, x0, xzr
+    add x1, x23, x19
     add x0, x2, x3
     b 1
 2:
-    ldr x0, [xzr, #120]
+    ldr x0, [xzr, #104]
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -1623,7 +1615,7 @@ main:
     ldr x27, [xzr, #64]
     ldr x28, [xzr, #72]
     ldp x29, x30, [xzr, #80]
-    add sp, sp, #240
+    add sp, sp, #224
     ret
 signed i8:
     uxtb w2, w0
@@ -1986,7 +1978,7 @@ Error{inst_idx = 176, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 200, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 264, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 main:
-    sub sp, sp, #240
+    sub sp, sp, #224
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -1998,50 +1990,48 @@ main:
     str x27, [xzr, #64]
     str x28, [xzr, #72]
     stp x29, x30, [xzr, #80]
-    add x23, sp, #128
+    add x21, sp, #112
     movz x0, #0
-    str x0, [x23]
-    movz x22, #8
-    movz x21, #1
-    add x0, x23, x22
-    str x21, [x0]
+    str x0, [x21]
+    movz x20, #8
+    movz x19, #1
+    add x0, x21, x20
+    str x19, [x0]
     movz x0, #16
-    add x2, x0, x23
-    movz x20, #14
+    add x2, x0, x21
     movz x0, #104
-    add x0, x0, x23
-    movz x19, #3
+    add x0, x0, x21
     movn x1, #0
     str x1, [x2]
     movz x1, #24
-    add x3, x1, x23
+    add x3, x1, x21
     movz x1, #32
-    add x2, x1, x23
+    add x2, x1, x21
     movz x1, #7
     str x1, [x3]
     movn x1, #6
     str x1, [x2]
     movz x1, #48
-    add x3, x1, x23
+    add x3, x1, x21
     movz x1, #40
-    add x1, x1, x23
-    str x22, [x1]
+    add x1, x1, x21
+    str x20, [x1]
     movz x1, #56
-    add x2, x1, x23
+    add x2, x1, x21
     movz x1, #64
-    add x6, x1, x23
+    add x6, x1, x21
     movz x1, #72
-    add x5, x1, x23
+    add x5, x1, x21
     movn x1, #7
     str x1, [x3]
     movz x1, #80
-    add x4, x1, x23
+    add x4, x1, x21
     movz x1, #88
-    add x3, x1, x23
+    add x3, x1, x21
     movz x1, #127
     str x1, [x2]
     movz x1, #96
-    add x2, x1, x23
+    add x2, x1, x21
     movn x1, #127
     str x1, [x6]
     movz x1, #32767
@@ -2062,64 +2052,64 @@ main:
     movz x1, #0
     movz x0, #0
 1:
-    str x0, [xzr, #120]
-    str x1, [xzr, #112]
-    ldr x0, [xzr, #112]
-    madd x0, x0, x22, xzr
-    add x24, x0, x23
-    ldr x0, [x24]
+    str x0, [xzr, #104]
+    str x1, [xzr, #96]
+    ldr x0, [xzr, #96]
+    madd x0, x0, x20, xzr
+    add x22, x0, x21
+    ldr x0, [x22]
     uxtb w0, w0
     bl signed i8
-    str x0, [xzr, #104]
-    ldr x0, [x24]
+    mov x29, x0
+    ldr x0, [x22]
     uxth w0, w0
     bl signed i16
-    str x0, [xzr, #96]
-    ldr x0, [x24]
+    mov x28, x0
+    ldr x0, [x22]
     mov w0, w0
     bl signed i32
-    mov x29, x0
-    ldr x0, [x24]
+    mov x27, x0
+    ldr x0, [x22]
     bl signed i64
-    mov x28, x0
-    ldr x0, [x24]
+    mov x26, x0
+    ldr x0, [x22]
     uxtb w0, w0
     bl unsigned u8
-    mov x27, x0
-    ldr x0, [x24]
+    mov x25, x0
+    ldr x0, [x22]
     uxth w0, w0
     bl unsigned u16
-    mov x26, x0
-    ldr x0, [x24]
+    mov x24, x0
+    ldr x0, [x22]
     mov w0, w0
     bl unsigned u32
-    mov x25, x0
-    ldr x0, [x24]
+    mov x23, x0
+    ldr x0, [x22]
     bl unsigned u64
-    mov x2, x0
-    ldr x0, [xzr, #112]
-    add x0, x0, x21
-    mov x3, x0
-    ldr x0, [xzr, #120]
-    madd x1, x0, x19, xzr
-    ldr x0, [xzr, #104]
-    add x0, x1, x0
-    madd x1, x0, x19, xzr
-    ldr x0, [xzr, #96]
-    add x0, x1, x0
-    madd x1, x0, x19, xzr
-    add x0, x1, x29
-    madd x1, x0, x19, xzr
-    add x0, x1, x28
-    madd x1, x0, x19, xzr
-    add x0, x1, x27
-    madd x1, x0, x19, xzr
-    add x0, x1, x26
-    madd x1, x0, x19, xzr
-    add x0, x1, x25
-    madd x1, x0, x19, xzr
-    add x2, x1, x2
-    cmp x3, x20
+    mov x4, x0
+    movz x0, #3
+    ldr x1, [xzr, #96]
+    add x1, x1, x19
+    mov x3, x1
+    ldr x1, [xzr, #104]
+    madd x2, x1, x0, xzr
+    add x1, x2, x29
+    madd x2, x1, x0, xzr
+    add x1, x2, x28
+    madd x2, x1, x0, xzr
+    add x1, x2, x27
+    madd x2, x1, x0, xzr
+    add x1, x2, x26
+    madd x2, x1, x0, xzr
+    add x1, x2, x25
+    madd x2, x1, x0, xzr
+    add x1, x2, x24
+    madd x2, x1, x0, xzr
+    add x1, x2, x23
+    madd x1, x1, x0, xzr
+    add x2, x1, x4
+    movz x1, #14
+    cmp x3, x1
     mov x1, x3
     mov x0, x2
     b.lt 1
@@ -2135,7 +2125,7 @@ main:
     ldr x27, [xzr, #64]
     ldr x28, [xzr, #72]
     ldp x29, x30, [xzr, #80]
-    add sp, sp, #240
+    add sp, sp, #224
     ret
 signed i8:
     uxtb w2, w0
@@ -2485,20 +2475,20 @@ unsigned u64:
     add x0, x1, x0
     ret
 =========== OPT LEVEL: aggresive ===========
-Error{inst_idx = 728, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 880, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 1144, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 1176, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 776, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 1000, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 1128, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 1160, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 1212, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 1240, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 1268, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 1364, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 1400, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 1432, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 1484, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 1540, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 1572, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 1316, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 1380, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 1408, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 1436, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 1488, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 1516, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 main:
-    sub sp, sp, #192
+    sub sp, sp, #208
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -2510,58 +2500,58 @@ main:
     str x27, [xzr, #64]
     str x28, [xzr, #72]
     movz x1, #0
-    add x0, sp, #80
+    add x0, sp, #96
     str x1, [x0]
-    add x1, sp, #80
+    add x1, sp, #96
     movz x0, #8
     add x1, x1, x0
     movz x0, #1
     str x0, [x1]
     movz x1, #16
-    add x0, sp, #80
+    add x0, sp, #96
     add x1, x1, x0
     movn x0, #0
     str x0, [x1]
     movz x1, #104
-    add x0, sp, #80
+    add x0, sp, #96
     add x0, x1, x0
     movz x2, #32
-    add x1, sp, #80
+    add x1, sp, #96
     add x3, x2, x1
     movz x2, #24
-    add x1, sp, #80
+    add x1, sp, #96
     add x2, x2, x1
     movz x1, #7
     str x1, [x2]
     movn x1, #6
     str x1, [x3]
     movz x2, #40
-    add x1, sp, #80
+    add x1, sp, #96
     add x2, x2, x1
     movz x1, #8
     str x1, [x2]
     movz x2, #56
-    add x1, sp, #80
+    add x1, sp, #96
     add x7, x2, x1
     movz x2, #64
-    add x1, sp, #80
+    add x1, sp, #96
     add x6, x2, x1
     movz x2, #48
-    add x1, sp, #80
+    add x1, sp, #96
     add x2, x2, x1
     movn x1, #7
     str x1, [x2]
     movz x2, #72
-    add x1, sp, #80
+    add x1, sp, #96
     add x5, x2, x1
     movz x2, #80
-    add x1, sp, #80
+    add x1, sp, #96
     add x4, x2, x1
     movz x2, #88
-    add x1, sp, #80
+    add x1, sp, #96
     add x3, x2, x1
     movz x2, #96
-    add x1, sp, #80
+    add x1, sp, #96
     add x2, x2, x1
     movz x1, #127
     str x1, [x7]
@@ -2582,382 +2572,361 @@ main:
     movk x1, #0, lsl #32
     movk x1, #32768, lsl #48
     str x1, [x0]
-    movn x8, #7
-    movz x7, #2
-    movz x6, #252
-    movz x5, #5
-    movz x4, #6
-    movz x3, #13
-    movz x2, #14
     movz x1, #0
-    movz x9, #0
+    movz x4, #0
 1:
+    str x1, [xzr, #88]
+    movz x1, #8
+    ldr x0, [xzr, #88]
+    madd x1, x0, x1, xzr
+    add x0, sp, #96
+    add x0, x1, x0
+    ldr x0, [x0]
+    str x0, [xzr, #80]
+    ldr x0, [xzr, #80]
+    uxth w0, w0
+    ldr x1, [xzr, #80]
+    mov w24, w1
+    movz x9, #63
+    ldr x1, [xzr, #80]
+    asr x2, x1, x9
+    ldr x1, [xzr, #80]
+    uxtb w3, w1
+    movz x1, #3
+    madd x23, x4, x1, xzr
+    movz x4, #1
+    ldr x1, [xzr, #80]
+    lsr x4, x1, x4
+    movz x1, #3
+    madd x7, x4, x1, xzr
+    uxtb w22, w3
+    movz x6, #7
+    uxth w21, w0
+    movz x5, #31
+    asr w4, w24, w5
+    movz x20, #15
+    movz x19, #1
+    movz x18, #4
+    movz x1, #62
+    lsr x8, x2, x1
+    ldr x1, [xzr, #80]
+    add x17, x8, x1
+    movz x16, #17
+    lsr x8, x2, x9
+    ldr x1, [xzr, #80]
+    add x1, x8, x1
+    movz x8, #61
+    lsr x8, x2, x8
+    ldr x2, [xzr, #80]
+    add x2, x8, x2
+    movz x15, #5
+    movz x14, #11
+    movz x9, #1
+    ldr x8, [xzr, #80]
+    and x8, x8, x9
+    madd x8, x8, x15, xzr
+    add x9, x7, x8
+    sxtb w3, w3
+    asr w3, w3, w6
+    uxtb w3, w3
+    uxtb w3, w3
+    movz x8, #4
+    ldr x7, [xzr, #80]
+    lsr x8, x7, x8
+    movz x7, #7
+    madd x7, x8, x7, xzr
+    add x13, x9, x7
+    lsr w6, w3, w6
+    uxtb w6, w6
+    uxtb w6, w6
+    add w27, w6, w22
+    sxth w0, w0
+    asr w0, w0, w20
+    uxth w0, w0
+    uxth w0, w0
+    movz x6, #30
+    lsr w6, w4, w6
+    add w12, w6, w24
+    lsr w5, w4, w5
+    add w28, w5, w24
+    movz x11, #3
+    movz x5, #29
+    lsr w4, w4, w5
+    add w10, w4, w24
+    movz x9, #2
+    movz x4, #1
+    asr x5, x1, x4
+    movz x4, #3
+    madd x5, x5, x4, xzr
+    movn x4, #1
+    and x4, x4, x1
+    ldr x1, [xzr, #80]
+    sub x1, x1, x4
+    madd x1, x1, x15, xzr
+    add x5, x5, x1
+    movz x1, #3
+    asr x4, x2, x1
+    movz x1, #7
+    madd x1, x4, x1, xzr
+    add x4, x5, x1
+    movn x1, #7
+    and x2, x1, x2
+    ldr x1, [xzr, #80]
+    sub x1, x1, x2
+    madd x1, x1, x14, xzr
+    add x1, x4, x1
+    lsr w2, w24, w19
+    mov w4, w2
+    movz x2, #3
+    madd x2, x4, x2, xzr
+    uxtb w4, w27
+    sxtb w4, w4
+    asr w4, w4, w19
+    uxtb w4, w4
+    invalid
+    movz x4, #3
+    madd x25, x5, x4, xzr
+    movz x4, #5
+    lsr w4, w3, w4
+    uxtb w4, w4
+    uxtb w4, w4
+    add w8, w4, w22
+    movz x4, #6
+    lsr w3, w3, w4
+    uxtb w3, w3
+    uxtb w3, w3
+    add w7, w3, w22
+    lsr w3, w0, w20
+    uxth w3, w3
+    uxth w3, w3
+    add w6, w3, w21
+    movz x3, #13
+    lsr w3, w0, w3
+    uxth w3, w3
+    uxth w3, w3
+    add w5, w3, w21
+    movz x3, #14
+    lsr w0, w0, w3
+    uxth w0, w0
+    uxth w0, w0
+    add w4, w0, w21
+    asr w0, w28, w19
+    sxtw x3, w0
     movz x0, #3
-    madd x21, x9, x0, xzr
-    movz x0, #8
-    madd x9, x0, x1, xzr
-    add x0, sp, #80
-    add x0, x9, x0
-    ldr x20, [x0]
-    uxth w9, w20
-    mov w19, w20
-    movz x0, #63
-    asr x12, x20, x0
-    movz x0, #63
-    lsr x0, x12, x0
-    add x11, x0, x20
-    movz x0, #61
-    lsr x0, x12, x0
-    add x0, x0, x20
-    movz x10, #62
-    lsr x10, x12, x10
-    add x18, x10, x20
-    uxtb w10, w20
-    uxtb w17, w10
-    movz x12, #1
-    lsr x13, x20, x12
-    movz x12, #3
-    madd x12, x13, x12, xzr
-    uxth w16, w9
-    movz x13, #31
-    asr w14, w19, w13
-    movz x13, #31
-    lsr w13, w14, w13
-    add w24, w13, w19
-    movz x13, #29
-    lsr w13, w14, w13
-    add w15, w13, w19
-    movz x13, #30
-    lsr w13, w14, w13
-    add w14, w13, w19
-    movz x13, #1
-    and x22, x13, x20
-    movz x13, #5
-    madd x13, x22, x13, xzr
-    add x12, x12, x13
-    sxtb w13, w10
-    movz x10, #7
-    asr w10, w13, w10
-    uxtb w10, w10
-    uxtb w10, w10
-    movz x13, #4
-    lsr x22, x20, x13
-    movz x13, #7
-    madd x13, x22, x13, xzr
-    add x13, x12, x13
-    movz x12, #7
-    lsr w12, w10, w12
-    uxtb w12, w12
-    uxtb w12, w12
-    add w25, w12, w17
-    sxth w12, w9
-    movz x9, #15
-    asr w9, w12, w9
-    uxth w9, w9
-    uxth w9, w9
-    movz x12, #1
-    asr x22, x11, x12
-    movz x12, #3
-    madd x22, x22, x12, xzr
-    movn x12, #1
-    and x11, x12, x11
-    sub x12, x20, x11
-    movz x11, #5
-    madd x11, x12, x11, xzr
-    add x22, x22, x11
-    movz x11, #3
-    asr x12, x0, x11
-    movz x11, #7
-    madd x11, x12, x11, xzr
-    add x12, x22, x11
-    movn x11, #7
-    and x0, x11, x0
-    sub x11, x20, x0
-    movz x0, #11
-    madd x0, x11, x0, xzr
-    add x0, x12, x0
-    uxtb w11, w25
-    sxtb w12, w11
-    movz x11, #1
-    asr w11, w12, w11
-    uxtb w11, w11
-    invalid
-    movz x11, #3
-    madd x27, x12, x11, xzr
-    movz x11, #1
-    lsr w11, w19, w11
-    mov w12, w11
-    movz x11, #3
-    madd x23, x12, x11, xzr
-    lsr w11, w10, w5
-    uxtb w11, w11
-    uxtb w11, w11
-    add w26, w11, w17
-    lsr w10, w10, w4
-    uxtb w10, w10
-    uxtb w10, w10
-    add w12, w10, w17
-    movz x10, #15
-    lsr w10, w9, w10
-    uxth w10, w10
-    uxth w10, w10
-    add w11, w10, w16
-    lsr w10, w9, w3
-    uxth w10, w10
-    uxth w10, w10
-    add w10, w10, w16
-    lsr w9, w9, w2
-    uxth w9, w9
-    uxth w9, w9
-    add w9, w9, w16
-    movz x22, #1
-    asr w22, w24, w22
-    sxtw x28, w22
-    movz x22, #3
-    madd x22, x28, x22, xzr
-    movz x28, #254
-    and w25, w28, w25
-    sub w25, w17, w25
-    uxtb w25, w25
-    invalid
-    movz x25, #5
-    madd x25, x28, x25, xzr
-    add x25, x27, x25
-    movz x27, #1
-    and w27, w27, w19
-    mov w28, w27
-    movz x27, #5
-    madd x27, x28, x27, xzr
-    add x27, x23, x27
-    movz x23, #1
-    lsr w23, w17, w23
-    uxtb w23, w23
-    uxtb w28, w23
-    movz x23, #3
-    madd x23, x28, x23, xzr
-    movz x28, #2
-    asr x28, x18, x28
-    neg x29, x28
-    movz x28, #13
-    madd x28, x29, x28, xzr
+    madd x0, x3, x0, xzr
+    and w3, w24, w19
+    mov w3, w3
+    madd x3, x3, x15, xzr
+    add x26, x2, x3
+    movz x3, #13
+    lsr w2, w22, w19
+    uxtb w2, w2
+    uxtb w29, w2
+    movz x2, #3
+    madd x2, x29, x2, xzr
+    movz x29, #2
+    asr x29, x17, x29
+    neg x29, x29
+    madd x29, x29, x3, xzr
+    add x1, x1, x29
+    movn x29, #1
+    and w28, w29, w28
+    sub w28, w24, w28
+    sxtw x28, w28
+    madd x28, x28, x15, xzr
     add x0, x0, x28
-    movn x28, #1
-    and w24, w28, w24
-    sub w24, w19, w24
-    sxtw x28, w24
-    movz x24, #5
-    madd x24, x28, x24, xzr
-    add x28, x22, x24
-    movz x22, #1
-    lsr w22, w16, w22
-    uxth w22, w22
-    uxth w24, w22
-    movz x22, #3
-    madd x24, x24, x22, xzr
-    movz x22, #4
-    lsr w22, w19, w22
-    mov w29, w22
-    movz x22, #7
-    madd x22, x29, x22, xzr
-    add x22, x27, x22
-    movz x27, #1
-    and w27, w27, w16
-    uxth w27, w27
-    uxth w29, w27
-    movz x27, #5
-    madd x27, x29, x27, xzr
-    add x24, x24, x27
-    movz x27, #1
-    and w27, w27, w17
+    movz x28, #254
+    and w27, w28, w27
+    sub w27, w22, w27
     uxtb w27, w27
-    uxtb w29, w27
-    movz x27, #5
-    madd x27, x29, x27, xzr
-    add x27, x23, x27
-    movz x23, #3
-    asr w23, w15, w23
-    sxtw x29, w23
-    movz x23, #7
-    madd x23, x29, x23, xzr
-    add x23, x28, x23
-    uxtb w28, w26
-    sxtb w29, w28
-    movz x28, #3
-    asr w28, w29, w28
-    uxtb w28, w28
     invalid
-    movz x28, #7
-    madd x28, x29, x28, xzr
-    add x25, x25, x28
-    movz x28, #248
-    and w26, w28, w26
-    sub w26, w17, w26
-    uxtb w26, w26
-    invalid
-    movz x26, #11
-    madd x26, x28, x26, xzr
-    add x26, x25, x26
-    movz x25, #4
-    lsr w25, w17, w25
-    uxtb w25, w25
-    uxtb w28, w25
-    movz x25, #7
-    madd x25, x28, x25, xzr
-    add x25, x27, x25
-    uxth w27, w11
-    sxth w28, w27
-    movz x27, #1
-    asr w27, w28, w27
+    madd x27, x27, x15, xzr
+    add x25, x25, x27
+    lsr w27, w21, w19
     uxth w27, w27
-    invalid
+    uxth w28, w27
     movz x27, #3
     madd x27, x28, x27, xzr
-    movz x28, #65534
-    and w11, w28, w11
-    sub w11, w16, w11
-    uxth w11, w11
+    lsr w28, w24, w18
+    mov w29, w28
+    movz x28, #7
+    madd x28, x29, x28, xzr
+    add x26, x26, x28
+    and w28, w21, w19
+    uxth w28, w28
+    uxth w28, w28
+    madd x28, x28, x15, xzr
+    add x27, x27, x28
+    and w28, w22, w19
+    uxtb w28, w28
+    uxtb w28, w28
+    madd x28, x28, x15, xzr
+    add x2, x2, x28
+    asr w28, w10, w11
+    sxtw x29, w28
+    movz x28, #7
+    madd x28, x29, x28, xzr
+    add x29, x0, x28
+    uxtb w0, w8
+    sxtb w0, w0
+    asr w0, w0, w11
+    uxtb w0, w0
     invalid
-    movz x11, #5
-    madd x11, x28, x11, xzr
-    add x27, x27, x11
-    movz x11, #4
-    lsr w11, w16, w11
-    uxth w11, w11
-    uxth w28, w11
-    movz x11, #7
-    madd x11, x28, x11, xzr
-    add x11, x24, x11
-    and w15, w8, w15
-    sub w15, w19, w15
-    sxtw x24, w15
-    movz x15, #11
-    madd x15, x24, x15, xzr
-    add x24, x23, x15
-    uxtb w15, w12
-    sxtb w15, w15
-    asr w15, w15, w7
-    uxtb w15, w15
-    uxtb w15, w15
-    neg w15, w15
-    uxtb w15, w15
+    movz x0, #7
+    madd x0, x28, x0, xzr
+    add x25, x25, x0
+    movz x0, #248
+    and w0, w0, w8
+    sub w0, w22, w0
+    uxtb w0, w0
     invalid
-    movz x15, #13
-    madd x15, x23, x15, xzr
-    add x23, x26, x15
-    uxth w15, w10
-    sxth w26, w15
-    movz x15, #3
-    asr w15, w26, w15
-    uxth w15, w15
+    madd x0, x0, x14, xzr
+    add x25, x25, x0
+    lsr w0, w22, w18
+    uxtb w0, w0
+    uxtb w8, w0
+    movz x0, #7
+    madd x0, x8, x0, xzr
+    add x0, x2, x0
+    uxth w2, w6
+    sxth w2, w2
+    asr w2, w2, w19
+    uxth w2, w2
     invalid
-    movz x15, #7
-    madd x15, x26, x15, xzr
-    add x15, x27, x15
-    movz x26, #65528
-    and w10, w26, w10
-    sub w10, w16, w10
+    movz x2, #3
+    madd x2, x8, x2, xzr
+    movz x8, #65534
+    and w6, w8, w6
+    sub w6, w21, w6
+    uxth w6, w6
+    invalid
+    madd x6, x6, x15, xzr
+    add x8, x2, x6
+    lsr w2, w21, w18
+    uxth w2, w2
+    uxth w6, w2
+    movz x2, #7
+    madd x2, x6, x2, xzr
+    add x2, x27, x2
+    movn x6, #7
+    and w6, w6, w10
+    sub w6, w24, w6
+    sxtw x6, w6
+    madd x6, x6, x14, xzr
+    add x6, x29, x6
+    uxth w10, w5
+    sxth w10, w10
+    asr w10, w10, w11
     uxth w10, w10
     invalid
-    movz x10, #11
-    madd x10, x26, x10, xzr
-    add x15, x15, x10
-    asr w10, w14, w7
+    movz x10, #7
+    madd x10, x11, x10, xzr
+    add x8, x8, x10
+    asr w10, w12, w9
     neg w10, w10
-    sxtw x26, w10
-    movz x10, #13
-    madd x10, x26, x10, xzr
-    add x10, x24, x10
-    and w12, w6, w12
-    sub w12, w17, w12
-    uxtb w12, w12
+    sxtw x10, w10
+    madd x10, x10, x3, xzr
+    add x6, x6, x10
+    uxtb w10, w7
+    sxtb w10, w10
+    asr w10, w10, w9
+    uxtb w10, w10
+    uxtb w10, w10
+    neg w10, w10
+    uxtb w10, w10
     invalid
-    movz x12, #17
-    madd x12, x24, x12, xzr
-    add x12, x23, x12
-    add x21, x21, x12
-    movz x12, #3
-    madd x12, x21, x12, xzr
-    uxth w21, w9
-    sxth w21, w21
-    asr w21, w21, w7
-    uxth w21, w21
-    uxth w21, w21
-    neg w21, w21
-    uxth w21, w21
+    madd x10, x10, x3, xzr
+    add x10, x25, x10
+    movz x11, #65528
+    and w5, w11, w5
+    sub w5, w21, w5
+    uxth w5, w5
     invalid
-    movz x21, #13
-    madd x21, x23, x21, xzr
-    add x21, x15, x21
-    movz x15, #65532
-    and w9, w15, w9
-    sub w9, w16, w9
-    uxth w9, w9
+    madd x5, x5, x14, xzr
+    add x8, x8, x5
+    movz x5, #252
+    and w5, w5, w7
+    sub w5, w22, w5
+    uxtb w5, w5
     invalid
-    movz x9, #17
-    madd x9, x15, x9, xzr
-    add x9, x21, x9
-    add x12, x12, x9
-    movz x9, #3
-    madd x15, x12, x9, xzr
-    movn x9, #3
-    and w9, w9, w14
-    sub w9, w19, w9
-    sxtw x12, w9
-    movz x9, #17
-    madd x9, x12, x9, xzr
-    add x9, x10, x9
-    add x10, x15, x9
-    movz x9, #3
-    madd x12, x10, x9, xzr
-    movn x9, #3
-    and x9, x9, x18
-    sub x10, x20, x9
-    movz x9, #17
-    madd x9, x10, x9, xzr
-    add x0, x0, x9
-    add x9, x12, x0
+    madd x5, x5, x16, xzr
+    add x5, x10, x5
+    add x7, x23, x5
+    movz x5, #3
+    madd x5, x7, x5, xzr
+    uxth w7, w4
+    sxth w7, w7
+    asr w7, w7, w9
+    uxth w7, w7
+    uxth w7, w7
+    neg w7, w7
+    uxth w7, w7
+    invalid
+    madd x3, x7, x3, xzr
+    add x7, x8, x3
+    movz x3, #65532
+    and w3, w3, w4
+    sub w3, w21, w3
+    uxth w3, w3
+    invalid
+    madd x3, x3, x16, xzr
+    add x3, x7, x3
+    add x4, x5, x3
+    movz x3, #3
+    madd x4, x4, x3, xzr
+    movn x3, #3
+    and w3, w3, w12
+    sub w3, w24, w3
+    sxtw x3, w3
+    madd x3, x3, x16, xzr
+    add x3, x6, x3
+    add x4, x4, x3
+    movz x3, #3
+    madd x5, x4, x3, xzr
+    movn x3, #3
+    and x4, x3, x17
+    ldr x3, [xzr, #80]
+    sub x3, x3, x4
+    madd x3, x3, x16, xzr
+    add x1, x1, x3
+    add x3, x5, x1
+    movz x1, #3
+    madd x3, x3, x1, xzr
+    and w1, w22, w20
+    uxtb w1, w1
+    uxtb w1, w1
+    madd x1, x1, x14, xzr
+    add x0, x0, x1
+    add x1, x3, x0
     movz x0, #3
-    madd x10, x9, x0, xzr
-    movz x0, #15
-    and w0, w0, w17
-    uxtb w0, w0
-    uxtb w9, w0
-    movz x0, #11
-    madd x0, x9, x0, xzr
-    add x0, x25, x0
-    add x9, x10, x0
-    movz x0, #3
-    madd x10, x9, x0, xzr
-    movz x0, #15
-    and w0, w0, w16
+    madd x1, x1, x0, xzr
+    and w0, w21, w20
     uxth w0, w0
-    uxth w9, w0
-    movz x0, #11
-    madd x0, x9, x0, xzr
-    add x0, x11, x0
-    add x9, x10, x0
+    uxth w0, w0
+    madd x0, x0, x14, xzr
+    add x0, x2, x0
+    add x1, x1, x0
     movz x0, #3
-    madd x10, x9, x0, xzr
-    movz x0, #15
-    and w0, w0, w19
-    mov w9, w0
-    movz x0, #11
-    madd x0, x9, x0, xzr
-    add x0, x22, x0
-    add x9, x10, x0
+    madd x1, x1, x0, xzr
+    and w0, w24, w20
+    mov w0, w0
+    madd x0, x0, x14, xzr
+    add x0, x26, x0
+    add x1, x1, x0
     movz x0, #3
-    madd x10, x9, x0, xzr
-    movz x0, #15
-    and x9, x0, x20
-    movz x0, #11
-    madd x0, x9, x0, xzr
-    add x9, x13, x0
-    movz x0, #1
+    madd x4, x1, x0, xzr
+    movz x1, #15
+    ldr x0, [xzr, #80]
+    and x0, x1, x0
+    madd x0, x0, x14, xzr
+    add x3, x13, x0
+    movz x2, #14
+    movz x1, #1
+    ldr x0, [xzr, #88]
     add x1, x0, x1
-    movz x0, #14
-    cmp x1, x0
-    add x0, x10, x9
-    mov x9, x0
+    cmp x1, x2
+    add x0, x4, x3
+    mov x4, x0
     b.lt 1
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
@@ -2969,5 +2938,5 @@ main:
     ldr x26, [xzr, #56]
     ldr x27, [xzr, #64]
     ldr x28, [xzr, #72]
-    add sp, sp, #192
+    add sp, sp, #208
     ret

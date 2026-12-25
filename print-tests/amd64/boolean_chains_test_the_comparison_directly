@@ -83,19 +83,18 @@ main:
     push r13
     push r14
     push r15
-    sub rsp, 0x18
+    sub rsp, 8
     mov.b [rsp], 1
     mov.b [rsp + 0x1], 0
-    mov rbx, 0xb
     xor ecx, ecx
-    xor ebp, ebp
+    xor ebx, ebx
 4:
-    mov r12, rcx
-    mov r13, rbp
-    cmp r12, 0x79
+    mov rbp, rcx
+    mov r12, rbx
+    cmp rbp, 0x79
     jl 5
-    mov rax, r13
-    add rsp, 0x18
+    mov rax, r12
+    add rsp, 8
     pop r15
     pop r14
     pop r13
@@ -104,35 +103,34 @@ main:
     pop rbx
     ret
 5:
-    mov rax, r12
+    mov rsi, 0xb
+    mov rax, rbp
     cqo
-    idiv rbx
+    idiv rsi
     mov rax, rdx
     sub rax, 2
-    mov r14, rax
-    mov rax, r12
+    mov r13, rax
+    mov rax, rbp
     cqo
-    idiv rbx
+    idiv rsi
     sub rax, 2
-    mov r15, rax
+    mov r14, rax
     lea rdx, [rsp]
-    mov rsi, r14
-    mov rdi, r15
+    mov rsi, r13
+    mov rdi, r14
     call chain
-    mov.q [rsp + 0x2], rax
+    mov r15, rax
     lea rdx, [rsp + 0x1]
-    mov rsi, r14
-    mov rdi, r15
+    mov rsi, r13
+    mov rdi, r14
     call chain
-    imul rdx, r13, 7
-    mov.q rsi, [rsp + 0x2]
-    add rdx, rsi
+    imul rdx, r12, 7
+    add rdx, r15
     imul rdx, rdx, 7
-    mov rsi, r12
-    add rsi, 1
+    add rbp, 1
     add rdx, rax
-    mov rbp, rdx
-    mov rcx, rsi
+    mov rbx, rdx
+    mov rcx, rbp
     jmp 4
 =========== OPT LEVEL: none ===========
 chain:
@@ -217,21 +215,18 @@ main:
     push r12
     push r13
     push r14
-    push r15
-    sub rsp, 8
+    sub rsp, 0x10
     mov.b [rsp], 1
     mov.b [rsp + 0x1], 0
-    mov rbx, 0xb
     xor ecx, ecx
     xor edx, edx
 4:
-    mov r15, rcx
-    mov r14, rdx
-    cmp r15, 0x79
+    mov r14, rcx
+    mov r13, rdx
+    cmp r14, 0x79
     jl 5
-    mov rax, r14
-    add rsp, 8
-    pop r15
+    mov rax, r13
+    add rsp, 0x10
     pop r14
     pop r13
     pop r12
@@ -239,30 +234,31 @@ main:
     pop rbx
     ret
 5:
-    mov rax, r15
+    mov rcx, 0xb
+    mov rax, r14
     cqo
-    idiv rbx
+    idiv rcx
     mov rax, rdx
     sub rax, 2
-    mov r13, rax
-    mov rax, r15
-    cqo
-    idiv rbx
-    sub rax, 2
     mov r12, rax
-    lea rdx, [rsp]
-    mov rsi, r13
-    mov rdi, r12
-    call chain
+    mov rax, r14
+    cqo
+    idiv rcx
+    sub rax, 2
     mov rbp, rax
-    lea rdx, [rsp + 0x1]
-    mov rsi, r13
-    mov rdi, r12
+    lea rdx, [rsp]
+    mov rsi, r12
+    mov rdi, rbp
     call chain
-    imul rdx, r14, 7
-    add rdx, rbp
+    mov rbx, rax
+    lea rdx, [rsp + 0x1]
+    mov rsi, r12
+    mov rdi, rbp
+    call chain
+    imul rdx, r13, 7
+    add rdx, rbx
     imul rdx, rdx, 7
-    mov rcx, r15
+    mov rcx, r14
     add rcx, 1
     add rdx, rax
     jmp 4
@@ -351,19 +347,18 @@ main:
     push r13
     push r14
     push r15
-    sub rsp, 0x18
+    sub rsp, 8
     mov.b [rsp], 1
     mov.b [rsp + 0x1], 0
-    mov rbx, 0xb
     xor ecx, ecx
-    xor ebp, ebp
+    xor ebx, ebx
 4:
-    mov r12, rcx
-    mov r13, rbp
-    cmp r12, 0x79
+    mov rbp, rcx
+    mov r12, rbx
+    cmp rbp, 0x79
     jl 5
-    mov rax, r13
-    add rsp, 0x18
+    mov rax, r12
+    add rsp, 8
     pop r15
     pop r14
     pop r13
@@ -372,35 +367,34 @@ main:
     pop rbx
     ret
 5:
-    mov rax, r12
+    mov rsi, 0xb
+    mov rax, rbp
     cqo
-    idiv rbx
+    idiv rsi
     mov rax, rdx
     sub rax, 2
-    mov r14, rax
-    mov rax, r12
+    mov r13, rax
+    mov rax, rbp
     cqo
-    idiv rbx
+    idiv rsi
     sub rax, 2
-    mov r15, rax
+    mov r14, rax
     lea rdx, [rsp]
-    mov rsi, r14
-    mov rdi, r15
+    mov rsi, r13
+    mov rdi, r14
     call chain
-    mov.q [rsp + 0x2], rax
+    mov r15, rax
     lea rdx, [rsp + 0x1]
-    mov rsi, r14
-    mov rdi, r15
+    mov rsi, r13
+    mov rdi, r14
     call chain
-    imul rdx, r13, 7
-    mov.q rsi, [rsp + 0x2]
-    add rdx, rsi
+    imul rdx, r12, 7
+    add rdx, r15
     imul rdx, rdx, 7
-    mov rsi, r12
-    add rsi, 1
+    add rbp, 1
     add rdx, rax
-    mov rbp, rdx
-    mov rcx, rsi
+    mov rbx, rdx
+    mov rcx, rbp
     jmp 4
 =========== OPT LEVEL: moderate ===========
 chain:
@@ -485,21 +479,18 @@ main:
     push r12
     push r13
     push r14
-    push r15
-    sub rsp, 8
+    sub rsp, 0x10
     mov.b [rsp], 1
     mov.b [rsp + 0x1], 0
-    mov rbx, 0xb
     xor ecx, ecx
     xor edx, edx
 4:
-    mov r15, rcx
-    mov r14, rdx
-    cmp r15, 0x79
+    mov r14, rcx
+    mov r13, rdx
+    cmp r14, 0x79
     jl 5
-    mov rax, r14
-    add rsp, 8
-    pop r15
+    mov rax, r13
+    add rsp, 0x10
     pop r14
     pop r13
     pop r12
@@ -507,30 +498,31 @@ main:
     pop rbx
     ret
 5:
-    mov rax, r15
+    mov rcx, 0xb
+    mov rax, r14
     cqo
-    idiv rbx
+    idiv rcx
     mov rax, rdx
     sub rax, 2
-    mov r13, rax
-    mov rax, r15
-    cqo
-    idiv rbx
-    sub rax, 2
     mov r12, rax
-    lea rdx, [rsp]
-    mov rsi, r13
-    mov rdi, r12
-    call chain
+    mov rax, r14
+    cqo
+    idiv rcx
+    sub rax, 2
     mov rbp, rax
-    lea rdx, [rsp + 0x1]
-    mov rsi, r13
-    mov rdi, r12
+    lea rdx, [rsp]
+    mov rsi, r12
+    mov rdi, rbp
     call chain
-    imul rdx, r14, 7
-    add rdx, rbp
+    mov rbx, rax
+    lea rdx, [rsp + 0x1]
+    mov rsi, r12
+    mov rdi, rbp
+    call chain
+    imul rdx, r13, 7
+    add rdx, rbx
     imul rdx, rdx, 7
-    mov rcx, r15
+    mov rcx, r14
     add rcx, 1
     add rdx, rax
     jmp 4
@@ -617,48 +609,46 @@ main:
     push r12
     push r13
     push r14
-    push r15
-    sub rsp, 8
+    sub rsp, 0x10
     mov.b [rsp], 1
     mov.b [rsp + 0x1], 0
-    mov rbx, 0xb
     xor ecx, ecx
     xor eax, eax
 4:
-    mov r15, rcx
-    mov r14, rax
-    mov rax, r15
+    mov r14, rcx
+    mov r13, rax
+    mov rcx, 0xb
+    mov rax, r14
     cqo
-    idiv rbx
+    idiv rcx
     mov rax, rdx
     sub rax, 2
-    mov r13, rax
-    mov rax, r15
-    cqo
-    idiv rbx
-    sub rax, 2
     mov r12, rax
-    lea rdx, [rsp]
-    mov rsi, r13
-    mov rdi, r12
-    call chain
+    mov rax, r14
+    cqo
+    idiv rcx
+    sub rax, 2
     mov rbp, rax
-    lea rdx, [rsp + 0x1]
-    mov rsi, r13
-    mov rdi, r12
+    lea rdx, [rsp]
+    mov rsi, r12
+    mov rdi, rbp
     call chain
-    mov rcx, r15
+    mov rbx, rax
+    lea rdx, [rsp + 0x1]
+    mov rsi, r12
+    mov rdi, rbp
+    call chain
+    mov rcx, r14
     add rcx, 1
-    imul rsi, r14, 7
-    add rsi, rbp
+    imul rsi, r13, 7
+    add rsi, rbx
     imul rdx, rsi, 7
     add rdx, rax
     cmp rcx, 0x79
     mov rax, rdx
     jl 4
     mov rax, rdx
-    add rsp, 8
-    pop r15
+    add rsp, 0x10
     pop r14
     pop r13
     pop r12

@@ -37,8 +37,8 @@ choose:
     and rsi, 1
     test sil, sil
     jne 3
-    lea rdi, [rsp]
     mov rsi, r13
+    lea rdi, [rsp]
     call step
     cvtsi2sd xmm1, r13
     movsd.q xmm2, [rsp + 0x30]
@@ -52,8 +52,8 @@ choose:
     mov r10, r12
     jmp 4
 3:
-    lea rdi, [rsp]
     mov rsi, r13
+    lea rdi, [rsp]
     call step
     cvtsi2sd xmm2, r14
     movsd.q xmm3, [rsp + 0x30]
@@ -179,8 +179,8 @@ choose:
     and rax, 1
     test al, al
     jne 3
-    lea rdi, [rsp]
     mov rsi, r13
+    lea rdi, [rsp]
     call step
     cvtsi2sd xmm1, r13
     movsd.q xmm0, [rsp + 0x18]
@@ -191,8 +191,8 @@ choose:
     mov.q rbx, [rsp + 0x8]
     jmp 4
 3:
-    lea rdi, [rsp]
     mov rsi, r13
+    lea rdi, [rsp]
     call step
     cvtsi2sd xmm0, r14
     movsd.q xmm1, [rsp + 0x18]
@@ -312,8 +312,8 @@ choose:
     and rsi, 1
     test sil, sil
     jne 3
-    lea rdi, [rsp]
     mov rsi, r13
+    lea rdi, [rsp]
     call step
     cvtsi2sd xmm1, r13
     movsd.q xmm2, [rsp + 0x30]
@@ -327,8 +327,8 @@ choose:
     mov r10, r12
     jmp 4
 3:
-    lea rdi, [rsp]
     mov rsi, r13
+    lea rdi, [rsp]
     call step
     cvtsi2sd xmm2, r14
     movsd.q xmm3, [rsp + 0x30]
@@ -454,8 +454,8 @@ choose:
     and rax, 1
     test al, al
     jne 3
-    lea rdi, [rsp]
     mov rsi, r13
+    lea rdi, [rsp]
     call step
     cvtsi2sd xmm1, r13
     movsd.q xmm0, [rsp + 0x18]
@@ -466,8 +466,8 @@ choose:
     mov.q rbx, [rsp + 0x8]
     jmp 4
 3:
-    lea rdi, [rsp]
     mov rsi, r13
+    lea rdi, [rsp]
     call step
     cvtsi2sd xmm0, r14
     movsd.q xmm1, [rsp + 0x18]
@@ -586,8 +586,8 @@ choose:
     and rax, 1
     test al, al
     jne 3
-    lea rdi, [rsp]
     mov rsi, r14
+    lea rdi, [rsp]
     call step
     cvtsi2sd xmm1, r14
     movsd.q xmm0, [rsp + 0x38]
@@ -602,8 +602,8 @@ choose:
     mov.q [rsp + 0x18], r14
     jmp 4
 3:
-    lea rdi, [rsp]
     mov rsi, r14
+    lea rdi, [rsp]
     call step
     mov.q rax, [rsp + 0x10]
     cvtsi2sd xmm0, rax
@@ -720,75 +720,75 @@ main:
     movsd.q xmm2, [rip + 0xf33]
     xor edx, edx
 1:
-    mov r9, 3
-    mov rdi, 1
-    mov r10, 7
+    mov r14, 0x11
+    mov r8, 3
+    mov rsi, 1
+    mov r9, 7
     movsd xmm0, xmm2
-    mov rsi, -1
-    xor r8d, r8d
-    mov rax, 0x11
+    mov rax, -1
+    xor edi, edi
 2:
-    mov r14, rsi
-    add r14, 1
-    lea r15, [rcx + r14 + 0x1]
-    mov r11, r15
-    and r11, 1
-    test r11b, r11b
+    mov r13, rax
+    add r13, 1
+    lea r15, [rcx + r13 + 0x1]
+    mov r10, r15
+    and r10, 1
+    test r10b, r10b
     jne 3
-    cvtsi2sd xmm1, r9
+    cvtsi2sd xmm1, r8
     subsd xmm0, xmm1
     jmp 4
 3:
-    cvtsi2sd xmm1, r10
+    cvtsi2sd xmm1, r9
     addsd xmm1, xmm0
     movsd xmm0, xmm1
 4:
-    test r11b, r11b
-    mov r13, r9
-    cmovne r13, rdi
-    test r11b, r11b
-    mov r12, r10
-    cmovne r12, r9
-    test r11b, r11b
-    mov rbp, rdi
-    cmovne rbp, r10
-    mov r10, r9
-    add r10d, eax
-    sub eax, edi
-    test r11b, r11b
-    cmovne eax, r10d
-    cvttsd2si rbx, xmm0
-    imul rdi, r8, 3
-    add rdi, r9
-    and rdi, 0xffff
-    imul r8, rdi, 3
-    movsxd r11, eax
+    test r10b, r10b
+    mov r12, r8
+    cmovne r12, rsi
+    test r10b, r10b
+    mov rbp, r9
+    cmovne rbp, r8
+    test r10b, r10b
+    mov rbx, rsi
+    cmovne rbx, r9
     mov r9, r8
-    add r9, r11
-    and r9, 0xffff
-    add r8, rbx
+    add r9d, r14d
+    sub r14d, esi
+    test r10b, r10b
+    cmovne r14d, r9d
+    cvttsd2si r11, xmm0
+    imul rsi, rdi, 3
+    add rsi, r8
+    and rsi, 0xffff
+    imul rdi, rsi, 3
+    movsxd r10, r14d
+    mov r8, rdi
+    add r8, r10
     and r8, 0xffff
+    add rdi, r11
+    and rdi, 0xffff
+    mov rsi, r15
+    and rsi, 2
+    cmp rsi, 0
+    mov r15, rdi
+    cmovne r15, r8
+    add rax, 2
+    cmp rax, 5
+    mov r9, r12
+    mov r8, rbx
     mov rdi, r15
-    and rdi, 2
-    cmp rdi, 0
-    mov r15, r8
-    cmovne r15, r9
-    add rsi, 2
-    cmp rsi, 5
-    mov r10, r13
-    mov r9, rbp
-    mov r8, r15
-    mov rdi, r12
-    mov rsi, r14
+    mov rsi, rbp
+    mov rax, r13
     jl 2
     imul rsi, rdx, 0x101
-    imul rdx, r12, 0x100
+    imul rdx, rbp, 0x100
     add rdx, r15
-    imul rax, rbp, 0x10
+    imul rax, rbx, 0x10
     add rdx, rax
-    add rdx, r13
+    add rdx, r12
+    add rdx, r10
     add rdx, r11
-    add rdx, rbx
     mov rax, rsi
     add rax, rdx
     and rax, 0x7fffffff

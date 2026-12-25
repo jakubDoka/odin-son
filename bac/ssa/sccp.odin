@@ -313,6 +313,27 @@ sccp_compute :: proc(
 			}
 		}
 		return
+	case .Conv, .U_Conv:
+		src_dt := get_node(ctx, node.inps[0]).dt
+		if node.dt not_in bac.INT_DTS || src_dt not_in bac.INT_DTS do break
+		src := get_lattice(ctx, node.inps[0])
+		if src.type == .Top do return {}
+		assert(src.type == .Int)
+
+		full := bac.DT_TO_LATTICE[node.dt]
+		if bac.DT_SIZE[src_dt] >= bac.DT_SIZE[node.dt] {
+			if src.min < full.min || src.max > full.max do return full
+			return {type = .Int, min = src.min, max = src.max}
+		}
+		if node.itype == .Conv do return {type = .Int, min = src.min, max = src.max}
+
+		mask := ~u64(0) >> (64 - u64(bac.DT_SIZE[src_dt] * 8))
+		if src.min < 0 && src.max >= 0 do return {type = .Int, min = 0, max = i64(mask)}
+		return {
+			type = .Int,
+			min = i64(u64(src.min) & mask),
+			max = i64(u64(src.max) & mask),
+		}
 	case .Select:
 		cond := get_lattice(ctx, node.inps[2])
 		if cond.type == .Top do return {}

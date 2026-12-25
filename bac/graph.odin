@@ -307,6 +307,7 @@ Call :: struct {
 		ccid:      u32  | 26,
 		ret_count: int  | 4,
 		imported:  bool | 1,
+		cold:      bool | 1,
 	},
 	cid:         u32,
 	rets:        [4]Node_Datatype,
@@ -843,9 +844,12 @@ compute_weight :: proc(prc: ^Proc, all: []Node_ID) {
 	prc.weight = 1
 
 	for n in all {
-		ty := get_node(prc, n).itype
-		if ty <= max(Node_Type) {
-			prc.weight += int(WEIGHTS[ty])
+		node := get_node(prc, n)
+		ext := get_extra(prc, node, Call)
+		if ext != nil && ext.cold do continue
+
+		if node.itype <= max(Node_Type) {
+			prc.weight += int(WEIGHTS[node.itype])
 		} else {
 			prc.weight += 1
 		}

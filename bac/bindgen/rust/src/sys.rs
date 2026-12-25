@@ -585,12 +585,14 @@ crate::abi_enum! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 32)]
+    #[abi(size = 48)]
     pub struct arna_Allocator {
         #[abi(offset = 0)] pub r#ptr: *mut u8,
         #[abi(offset = 8)] pub r#pos: usize,
         #[abi(offset = 16)] pub r#commited: usize,
         #[abi(offset = 24)] pub r#reserved: usize,
+        #[abi(offset = 32)] pub r#asoc: *mut core::ffi::c_void,
+        #[abi(offset = 40)] pub r#commit: *mut core::ffi::c_void,
     }
 }
 crate::abi_struct! {
@@ -615,7 +617,7 @@ crate::abi_struct! {
     }
 }
 pub type arna_Temps = [arna_Allocator; 2];
-const _: () = assert!(core::mem::size_of::<arna_Temps>() == 64);
+const _: () = assert!(core::mem::size_of::<arna_Temps>() == 96);
 const _: () = assert!(core::mem::align_of::<arna_Temps>() == 8);
 pub type Node_ID = u32;
 const _: () = assert!(core::mem::size_of::<Node_ID>() == 4);
@@ -1475,6 +1477,18 @@ impl Call_flags {
         let mut b = [0; 8];
         b[..4].copy_from_slice(&self.bytes);
         let bits = (u64::from_le_bytes(b) & !(1u64 << 30)) | (value << 30);
+        self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
+    }
+    pub fn r#cold(self) -> u64 {
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        (u64::from_le_bytes(b) >> 31) & 1
+    }
+    pub fn set_cold(&mut self, value: u64) {
+        assert!(value <= 1);
+        let mut b = [0; 8];
+        b[..4].copy_from_slice(&self.bytes);
+        let bits = (u64::from_le_bytes(b) & !(1u64 << 31)) | (value << 31);
         self.bytes.copy_from_slice(&bits.to_le_bytes()[..4]);
     }
 }

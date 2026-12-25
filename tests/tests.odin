@@ -26078,6 +26078,64 @@ main :: proc() -> int {
 }
 `, main_())
 }
+@(test) sccp_extension_ranges :: proc(t: ^testing.T) {
+
+
+
+check :: proc(x: u16, y: u8, z: i8, big: int) -> int {
+	w := int(x)
+	r := 0
+	if w >= 0 do r += 1
+	if 0 <= w do r += 2
+	if uint(w) < 0x1_0000 do r += 4
+	if int(y) <= 0xff do r += 8
+	if i32(z) >= -0x80 && i32(z) < 0x80 do r += 0x10
+	if u32(u8(z)) <= 0xff do r += 0x20
+	if u32(z) > 0x7f do r += 0x40
+	if u16(big) == 0x1234 do r += 0x80
+	if i16(i8(big)) < 0 do r += 0x100
+	return r + w + int(y)
+}
+
+main_ :: proc() -> int {
+	@(static) xs := [3]u16{0, 0x7fff, 0xffff}
+	@(static) zs := [3]i8{-0x80, -1, 0x7f}
+	r := 0
+	for i in 0 ..< 3 {
+		r = r * 7 + check(xs[i], u8(xs[i] >> 4), zs[i], 0x5_1234 + int(zs[i]))
+	}
+	return r % 0xffff
+}
+
+run_test(t, `sccp_extension_ranges`, `
+package main
+
+check :: proc(x: u16, y: u8, z: i8, big: int) -> int {
+	w := int(x)
+	r := 0
+	if w >= 0 do r += 1
+	if 0 <= w do r += 2
+	if uint(w) < 0x1_0000 do r += 4
+	if int(y) <= 0xff do r += 8
+	if i32(z) >= -0x80 && i32(z) < 0x80 do r += 0x10
+	if u32(u8(z)) <= 0xff do r += 0x20
+	if u32(z) > 0x7f do r += 0x40
+	if u16(big) == 0x1234 do r += 0x80
+	if i16(i8(big)) < 0 do r += 0x100
+	return r + w + int(y)
+}
+
+main :: proc() -> int {
+	@(static) xs := [3]u16{0, 0x7fff, 0xffff}
+	@(static) zs := [3]i8{-0x80, -1, 0x7f}
+	r := 0
+	for i in 0 ..< 3 {
+		r = r * 7 + check(xs[i], u8(xs[i] >> 4), zs[i], 0x5_1234 + int(zs[i]))
+	}
+	return r % 0xffff
+}
+`, main_())
+}
 @(test) fuzz_0092546c2ab7b49f :: proc(t: ^testing.T) {
 run_test(t, "fuzz_0092546c2ab7b49f", string(#load("../fuzz/crashes/0092546c2ab7b49f.odin")), 0,
 				diff = false, no_run = true)
@@ -28090,6 +28148,7 @@ NAMES := []string{
 `volatile_ops_through_pointers_and_fields`,
 `volatile_ops_mixed_with_plain_loads_and_stores`,
 `conditional_volatile_ops_are_not_speculated`,
+`sccp_extension_ranges`,
 `fuzz_0092546c2ab7b49f`,
 `fuzz_00f1be4a1ea4c499`,
 `fuzz_0203aad88c140351`,
@@ -41085,6 +41144,34 @@ main :: proc() -> int {
 	return sum + hits * 0x100 + x * 0x10000
 }
 `,
+`
+package main
+
+check :: proc(x: u16, y: u8, z: i8, big: int) -> int {
+	w := int(x)
+	r := 0
+	if w >= 0 do r += 1
+	if 0 <= w do r += 2
+	if uint(w) < 0x1_0000 do r += 4
+	if int(y) <= 0xff do r += 8
+	if i32(z) >= -0x80 && i32(z) < 0x80 do r += 0x10
+	if u32(u8(z)) <= 0xff do r += 0x20
+	if u32(z) > 0x7f do r += 0x40
+	if u16(big) == 0x1234 do r += 0x80
+	if i16(i8(big)) < 0 do r += 0x100
+	return r + w + int(y)
+}
+
+main :: proc() -> int {
+	@(static) xs := [3]u16{0, 0x7fff, 0xffff}
+	@(static) zs := [3]i8{-0x80, -1, 0x7f}
+	r := 0
+	for i in 0 ..< 3 {
+		r = r * 7 + check(xs[i], u8(xs[i] >> 4), zs[i], 0x5_1234 + int(zs[i]))
+	}
+	return r % 0xffff
+}
+`,
 `#load("../fuzz/crashes/0092546c2ab7b49f.odin")`,
 `#load("../fuzz/crashes/00f1be4a1ea4c499.odin")`,
 `#load("../fuzz/crashes/0203aad88c140351.odin")`,
@@ -41487,6 +41574,7 @@ main :: proc() -> int {
 `#load("../fuzz/crashes/regalloc_ioob.odin")`,
 }
 IS_FUZZ := []bool{
+false,
 false,
 false,
 false,

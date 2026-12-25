@@ -1,0 +1,916 @@
+=========== OPT LEVEL: none-quick ===========
+load_narrow:
+    movzx.b eax, [rdi]
+    movzx.b ecx, [rdi + 0x1]
+    mov.w [rsp - 0x8], 0
+    shr rax, 5
+    shl rcx, 3
+    or rax, rcx
+    and rax, 0x7ff
+    mov rcx, rax
+    and cl, -1
+    mov.b [rsp - 0x8], cl
+    movzx.b ecx, [rsp - 0x7]
+    and cl, -8
+    shr rax, 8
+    and al, 7
+    or cl, al
+    mov.b [rsp - 0x7], cl
+    movzx.w eax, [rsp - 0x8]
+    and ax, 0x7ff
+    ret
+load_wide:
+    push rbx
+    push rbp
+    movzx.b eax, [rdi]
+    movzx.b ecx, [rdi + 0x1]
+    movzx.b edx, [rdi + 0x2]
+    movzx.b ebx, [rdi + 0x3]
+    movzx.b ebp, [rdi + 0x4]
+    mov.d [rsp - 0x8], 0
+    shr rax, 3
+    shl rcx, 5
+    or rax, rcx
+    shl rdx, 0xd
+    or rax, rdx
+    shl rbx, 0x15
+    or rax, rbx
+    shl rbp, 0x1d
+    or rax, rbp
+    and rax, 0x3fffffff
+    mov rcx, rax
+    and cl, -1
+    mov.b [rsp - 0x8], cl
+    mov rcx, rax
+    shr rcx, 8
+    and cl, -1
+    mov.b [rsp - 0x7], cl
+    mov rcx, rax
+    shr rcx, 0x10
+    and cl, -1
+    mov.b [rsp - 0x6], cl
+    movzx.b ecx, [rsp - 0x5]
+    and cl, -0x40
+    shr rax, 0x18
+    and al, 0x3f
+    or cl, al
+    mov.b [rsp - 0x5], cl
+    mov.d eax, [rsp - 0x8]
+    and eax, 0x3fffffff
+    pop rbp
+    pop rbx
+    ret
+store_narrow:
+    mov.w [rsp - 0x8], si
+    movzx.b eax, [rdi]
+    and al, 0x1f
+    movzx.b ecx, [rsp - 0x8]
+    movzx.b edx, [rsp - 0x7]
+    shl rdx, 8
+    or rcx, rdx
+    and rcx, 0x7ff
+    mov rdx, rcx
+    shl rdx, 5
+    and dl, -0x20
+    or al, dl
+    mov.b [rdi], al
+    mov rax, rcx
+    shr rax, 3
+    and al, -1
+    mov.b [rdi + 0x1], al
+    ret
+store_wide:
+    push rbx
+    mov.d [rsp - 0x10], esi
+    movzx.b eax, [rdi]
+    and al, 7
+    movzx.b ecx, [rsp - 0x10]
+    movzx.b edx, [rsp - 0xd]
+    movzx.b ebx, [rsp - 0xf]
+    shl rbx, 8
+    or rcx, rbx
+    movzx.b ebx, [rsp - 0xe]
+    shl rbx, 0x10
+    or rcx, rbx
+    shl rdx, 0x18
+    or rcx, rdx
+    and rcx, 0x3fffffff
+    mov rdx, rcx
+    shl rdx, 3
+    and dl, -8
+    or al, dl
+    mov.b [rdi], al
+    mov rax, rcx
+    shr rax, 5
+    and al, -1
+    mov.b [rdi + 0x1], al
+    mov rax, rcx
+    shr rax, 0xd
+    and al, -1
+    mov.b [rdi + 0x2], al
+    mov rax, rcx
+    shr rax, 0x15
+    and al, -1
+    mov.b [rdi + 0x3], al
+    movzx.b eax, [rdi + 0x4]
+    and al, -2
+    shr rcx, 0x1d
+    or al, cl
+    mov.b [rdi + 0x4], al
+    pop rbx
+    ret
+main:
+    push rbx
+    push rbp
+    sub rsp, 0x18
+    movabs rax, 0xdeadbeef
+    mov.d [rsp + 0x8], eax
+    movabs rax, 0x123456789abcdef
+    mov.q [rsp], rax
+    lea rdi, [rsp + 0x8]
+    call load_narrow
+    mov rbx, rax
+    lea rdi, [rsp]
+    call load_wide
+    mov rbp, rax
+    mov rax, rbx
+    xor ax, 0x5a5
+    lea rdi, [rsp + 0x8]
+    mov rsi, rax
+    call store_narrow
+    mov rax, rbp
+    xor eax, 0x2badf00d
+    lea rdi, [rsp]
+    mov rsi, rax
+    call store_wide
+    mov.d eax, [rsp + 0x8]
+    mov.q rcx, [rsp]
+    mov rdx, rcx
+    xor eax, edx
+    shr rcx, 0x20
+    xor eax, ecx
+    mov eax, eax
+    movzx ecx, bx
+    add rax, rcx
+    mov ecx, ebp
+    add rax, rcx
+    add rsp, 0x18
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: none ===========
+load_narrow:
+    movzx.b edx, [rdi]
+    movzx.b eax, [rdi + 0x1]
+    mov.w [rsp - 0x8], 0
+    shr rdx, 5
+    shl rax, 3
+    or rdx, rax
+    and rdx, 0x7ff
+    mov rax, rdx
+    and al, -1
+    mov.b [rsp - 0x8], al
+    movzx.b ecx, [rsp - 0x7]
+    and cl, -8
+    shr rdx, 8
+    mov rax, rdx
+    and al, 7
+    or cl, al
+    mov.b [rsp - 0x7], cl
+    movzx.w eax, [rsp - 0x8]
+    and ax, 0x7ff
+    ret
+load_wide:
+    movzx.b eax, [rdi]
+    movzx.b r8d, [rdi + 0x1]
+    movzx.b esi, [rdi + 0x2]
+    movzx.b edx, [rdi + 0x3]
+    movzx.b ecx, [rdi + 0x4]
+    mov.d [rsp - 0x8], 0
+    shr rax, 3
+    shl r8, 5
+    or rax, r8
+    shl rsi, 0xd
+    or rax, rsi
+    shl rdx, 0x15
+    or rax, rdx
+    shl rcx, 0x1d
+    or rax, rcx
+    and rax, 0x3fffffff
+    mov rcx, rax
+    and cl, -1
+    mov.b [rsp - 0x8], cl
+    mov rcx, rax
+    shr rcx, 8
+    and cl, -1
+    mov.b [rsp - 0x7], cl
+    mov rcx, rax
+    shr rcx, 0x10
+    and cl, -1
+    mov.b [rsp - 0x6], cl
+    movzx.b ecx, [rsp - 0x5]
+    and cl, -0x40
+    shr rax, 0x18
+    and al, 0x3f
+    or cl, al
+    mov.b [rsp - 0x5], cl
+    mov.d eax, [rsp - 0x8]
+    and eax, 0x3fffffff
+    ret
+store_narrow:
+    mov.w [rsp - 0x8], si
+    movzx.b edx, [rdi]
+    and dl, 0x1f
+    movzx.b eax, [rsp - 0x8]
+    movzx.b ecx, [rsp - 0x7]
+    shl rcx, 8
+    or rax, rcx
+    and rax, 0x7ff
+    mov rcx, rax
+    shl rcx, 5
+    and cl, -0x20
+    or dl, cl
+    mov.b [rdi], dl
+    shr rax, 3
+    and al, -1
+    mov.b [rdi + 0x1], al
+    ret
+store_wide:
+    mov.d [rsp - 0x8], esi
+    movzx.b esi, [rdi]
+    and sil, 7
+    movzx.b eax, [rsp - 0x8]
+    movzx.b edx, [rsp - 0x5]
+    movzx.b ecx, [rsp - 0x7]
+    shl rcx, 8
+    or rax, rcx
+    movzx.b ecx, [rsp - 0x6]
+    shl rcx, 0x10
+    or rax, rcx
+    shl rdx, 0x18
+    or rax, rdx
+    and rax, 0x3fffffff
+    mov rcx, rax
+    shl rcx, 3
+    and cl, -8
+    or sil, cl
+    mov.b [rdi], sil
+    mov rcx, rax
+    shr rcx, 5
+    and cl, -1
+    mov.b [rdi + 0x1], cl
+    mov rcx, rax
+    shr rcx, 0xd
+    and cl, -1
+    mov.b [rdi + 0x2], cl
+    mov rcx, rax
+    shr rcx, 0x15
+    and cl, -1
+    mov.b [rdi + 0x3], cl
+    movzx.b ecx, [rdi + 0x4]
+    and cl, -2
+    shr rax, 0x1d
+    or cl, al
+    mov.b [rdi + 0x4], cl
+    ret
+main:
+    push rbx
+    push rbp
+    sub rsp, 0x18
+    movabs rax, 0xdeadbeef
+    mov.d [rsp + 0x8], eax
+    movabs rax, 0x123456789abcdef
+    mov.q [rsp], rax
+    lea rdi, [rsp + 0x8]
+    call load_narrow
+    mov rbp, rax
+    lea rdi, [rsp]
+    call load_wide
+    mov rbx, rax
+    mov rax, rbp
+    xor ax, 0x5a5
+    lea rdi, [rsp + 0x8]
+    mov rsi, rax
+    call store_narrow
+    mov rax, rbx
+    xor eax, 0x2badf00d
+    lea rdi, [rsp]
+    mov rsi, rax
+    call store_wide
+    mov.d edx, [rsp + 0x8]
+    mov.q rcx, [rsp]
+    mov rax, rcx
+    xor edx, eax
+    shr rcx, 0x20
+    mov rax, rcx
+    xor edx, eax
+    mov eax, edx
+    movzx ecx, bp
+    add rax, rcx
+    mov ecx, ebx
+    add rax, rcx
+    add rsp, 0x18
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: moderate-quick ===========
+load_narrow:
+    movzx.b eax, [rdi]
+    movzx.b ecx, [rdi + 0x1]
+    mov.w [rsp - 0x8], 0
+    shr rax, 5
+    shl rcx, 3
+    or rax, rcx
+    and rax, 0x7ff
+    mov rcx, rax
+    and cl, -1
+    mov.b [rsp - 0x8], cl
+    movzx.b ecx, [rsp - 0x7]
+    and cl, -8
+    shr rax, 8
+    and al, 7
+    or cl, al
+    mov.b [rsp - 0x7], cl
+    movzx.w eax, [rsp - 0x8]
+    and ax, 0x7ff
+    ret
+load_wide:
+    push rbx
+    push rbp
+    movzx.b eax, [rdi]
+    movzx.b ecx, [rdi + 0x1]
+    movzx.b edx, [rdi + 0x2]
+    movzx.b ebx, [rdi + 0x3]
+    movzx.b ebp, [rdi + 0x4]
+    mov.d [rsp - 0x8], 0
+    shr rax, 3
+    shl rcx, 5
+    or rax, rcx
+    shl rdx, 0xd
+    or rax, rdx
+    shl rbx, 0x15
+    or rax, rbx
+    shl rbp, 0x1d
+    or rax, rbp
+    and rax, 0x3fffffff
+    mov rcx, rax
+    and cl, -1
+    mov.b [rsp - 0x8], cl
+    mov rcx, rax
+    shr rcx, 8
+    and cl, -1
+    mov.b [rsp - 0x7], cl
+    mov rcx, rax
+    shr rcx, 0x10
+    and cl, -1
+    mov.b [rsp - 0x6], cl
+    movzx.b ecx, [rsp - 0x5]
+    and cl, -0x40
+    shr rax, 0x18
+    and al, 0x3f
+    or cl, al
+    mov.b [rsp - 0x5], cl
+    mov.d eax, [rsp - 0x8]
+    and eax, 0x3fffffff
+    pop rbp
+    pop rbx
+    ret
+store_narrow:
+    mov.w [rsp - 0x8], si
+    movzx.b eax, [rdi]
+    and al, 0x1f
+    movzx.b ecx, [rsp - 0x8]
+    movzx.b edx, [rsp - 0x7]
+    shl rdx, 8
+    or rcx, rdx
+    and rcx, 0x7ff
+    mov rdx, rcx
+    shl rdx, 5
+    and dl, -0x20
+    or al, dl
+    mov.b [rdi], al
+    mov rax, rcx
+    shr rax, 3
+    and al, -1
+    mov.b [rdi + 0x1], al
+    ret
+store_wide:
+    push rbx
+    mov.d [rsp - 0x10], esi
+    movzx.b eax, [rdi]
+    and al, 7
+    movzx.b ecx, [rsp - 0x10]
+    movzx.b edx, [rsp - 0xd]
+    movzx.b ebx, [rsp - 0xf]
+    shl rbx, 8
+    or rcx, rbx
+    movzx.b ebx, [rsp - 0xe]
+    shl rbx, 0x10
+    or rcx, rbx
+    shl rdx, 0x18
+    or rcx, rdx
+    and rcx, 0x3fffffff
+    mov rdx, rcx
+    shl rdx, 3
+    and dl, -8
+    or al, dl
+    mov.b [rdi], al
+    mov rax, rcx
+    shr rax, 5
+    and al, -1
+    mov.b [rdi + 0x1], al
+    mov rax, rcx
+    shr rax, 0xd
+    and al, -1
+    mov.b [rdi + 0x2], al
+    mov rax, rcx
+    shr rax, 0x15
+    and al, -1
+    mov.b [rdi + 0x3], al
+    movzx.b eax, [rdi + 0x4]
+    and al, -2
+    shr rcx, 0x1d
+    or al, cl
+    mov.b [rdi + 0x4], al
+    pop rbx
+    ret
+main:
+    push rbx
+    push rbp
+    sub rsp, 0x18
+    movabs rax, 0xdeadbeef
+    mov.d [rsp + 0x8], eax
+    movabs rax, 0x123456789abcdef
+    mov.q [rsp], rax
+    lea rdi, [rsp + 0x8]
+    call load_narrow
+    mov rbx, rax
+    lea rdi, [rsp]
+    call load_wide
+    mov rbp, rax
+    mov rax, rbx
+    xor ax, 0x5a5
+    lea rdi, [rsp + 0x8]
+    mov rsi, rax
+    call store_narrow
+    mov rax, rbp
+    xor eax, 0x2badf00d
+    lea rdi, [rsp]
+    mov rsi, rax
+    call store_wide
+    mov.d eax, [rsp + 0x8]
+    mov.q rcx, [rsp]
+    mov rdx, rcx
+    xor eax, edx
+    shr rcx, 0x20
+    xor eax, ecx
+    mov eax, eax
+    movzx ecx, bx
+    add rax, rcx
+    mov ecx, ebp
+    add rax, rcx
+    add rsp, 0x18
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: moderate ===========
+load_narrow:
+    movzx.b edx, [rdi]
+    movzx.b eax, [rdi + 0x1]
+    mov.w [rsp - 0x8], 0
+    shr rdx, 5
+    shl rax, 3
+    or rdx, rax
+    and rdx, 0x7ff
+    mov rax, rdx
+    and al, -1
+    mov.b [rsp - 0x8], al
+    movzx.b ecx, [rsp - 0x7]
+    and cl, -8
+    shr rdx, 8
+    mov rax, rdx
+    and al, 7
+    or cl, al
+    mov.b [rsp - 0x7], cl
+    movzx.w eax, [rsp - 0x8]
+    and ax, 0x7ff
+    ret
+load_wide:
+    movzx.b eax, [rdi]
+    movzx.b r8d, [rdi + 0x1]
+    movzx.b esi, [rdi + 0x2]
+    movzx.b edx, [rdi + 0x3]
+    movzx.b ecx, [rdi + 0x4]
+    mov.d [rsp - 0x8], 0
+    shr rax, 3
+    shl r8, 5
+    or rax, r8
+    shl rsi, 0xd
+    or rax, rsi
+    shl rdx, 0x15
+    or rax, rdx
+    shl rcx, 0x1d
+    or rax, rcx
+    and rax, 0x3fffffff
+    mov rcx, rax
+    and cl, -1
+    mov.b [rsp - 0x8], cl
+    mov rcx, rax
+    shr rcx, 8
+    and cl, -1
+    mov.b [rsp - 0x7], cl
+    mov rcx, rax
+    shr rcx, 0x10
+    and cl, -1
+    mov.b [rsp - 0x6], cl
+    movzx.b ecx, [rsp - 0x5]
+    and cl, -0x40
+    shr rax, 0x18
+    and al, 0x3f
+    or cl, al
+    mov.b [rsp - 0x5], cl
+    mov.d eax, [rsp - 0x8]
+    and eax, 0x3fffffff
+    ret
+store_narrow:
+    mov.w [rsp - 0x8], si
+    movzx.b edx, [rdi]
+    and dl, 0x1f
+    movzx.b eax, [rsp - 0x8]
+    movzx.b ecx, [rsp - 0x7]
+    shl rcx, 8
+    or rax, rcx
+    and rax, 0x7ff
+    mov rcx, rax
+    shl rcx, 5
+    and cl, -0x20
+    or dl, cl
+    mov.b [rdi], dl
+    shr rax, 3
+    and al, -1
+    mov.b [rdi + 0x1], al
+    ret
+store_wide:
+    mov.d [rsp - 0x8], esi
+    movzx.b esi, [rdi]
+    and sil, 7
+    movzx.b eax, [rsp - 0x8]
+    movzx.b edx, [rsp - 0x5]
+    movzx.b ecx, [rsp - 0x7]
+    shl rcx, 8
+    or rax, rcx
+    movzx.b ecx, [rsp - 0x6]
+    shl rcx, 0x10
+    or rax, rcx
+    shl rdx, 0x18
+    or rax, rdx
+    and rax, 0x3fffffff
+    mov rcx, rax
+    shl rcx, 3
+    and cl, -8
+    or sil, cl
+    mov.b [rdi], sil
+    mov rcx, rax
+    shr rcx, 5
+    and cl, -1
+    mov.b [rdi + 0x1], cl
+    mov rcx, rax
+    shr rcx, 0xd
+    and cl, -1
+    mov.b [rdi + 0x2], cl
+    mov rcx, rax
+    shr rcx, 0x15
+    and cl, -1
+    mov.b [rdi + 0x3], cl
+    movzx.b ecx, [rdi + 0x4]
+    and cl, -2
+    shr rax, 0x1d
+    or cl, al
+    mov.b [rdi + 0x4], cl
+    ret
+main:
+    push rbx
+    push rbp
+    sub rsp, 0x18
+    movabs rax, 0xdeadbeef
+    mov.d [rsp + 0x8], eax
+    movabs rax, 0x123456789abcdef
+    mov.q [rsp], rax
+    lea rdi, [rsp + 0x8]
+    call load_narrow
+    mov rbp, rax
+    lea rdi, [rsp]
+    call load_wide
+    mov rbx, rax
+    mov rax, rbp
+    xor ax, 0x5a5
+    lea rdi, [rsp + 0x8]
+    mov rsi, rax
+    call store_narrow
+    mov rax, rbx
+    xor eax, 0x2badf00d
+    lea rdi, [rsp]
+    mov rsi, rax
+    call store_wide
+    mov.d edx, [rsp + 0x8]
+    mov.q rcx, [rsp]
+    mov rax, rcx
+    xor edx, eax
+    shr rcx, 0x20
+    mov rax, rcx
+    xor edx, eax
+    mov eax, edx
+    movzx ecx, bp
+    add rax, rcx
+    mov ecx, ebx
+    add rax, rcx
+    add rsp, 0x18
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: all ===========
+load_narrow:
+    movzx.b edx, [rdi]
+    movzx.b eax, [rdi + 0x1]
+    mov.w [rsp - 0x8], 0
+    shr rdx, 5
+    shl rax, 3
+    or rdx, rax
+    and rdx, 0x7ff
+    mov rax, rdx
+    and al, -1
+    mov.b [rsp - 0x8], al
+    movzx.b ecx, [rsp - 0x7]
+    and cl, -8
+    shr rdx, 8
+    mov rax, rdx
+    and al, 7
+    or cl, al
+    mov.b [rsp - 0x7], cl
+    movzx.w eax, [rsp - 0x8]
+    and ax, 0x7ff
+    ret
+load_wide:
+    movzx.b eax, [rdi]
+    movzx.b r8d, [rdi + 0x1]
+    movzx.b esi, [rdi + 0x2]
+    movzx.b edx, [rdi + 0x3]
+    movzx.b ecx, [rdi + 0x4]
+    mov.d [rsp - 0x8], 0
+    shr rax, 3
+    shl r8, 5
+    or rax, r8
+    shl rsi, 0xd
+    or rax, rsi
+    shl rdx, 0x15
+    or rax, rdx
+    shl rcx, 0x1d
+    or rax, rcx
+    and rax, 0x3fffffff
+    mov rcx, rax
+    and cl, -1
+    mov.b [rsp - 0x8], cl
+    mov rcx, rax
+    shr rcx, 8
+    and cl, -1
+    mov.b [rsp - 0x7], cl
+    mov rcx, rax
+    shr rcx, 0x10
+    and cl, -1
+    mov.b [rsp - 0x6], cl
+    movzx.b ecx, [rsp - 0x5]
+    and cl, -0x40
+    shr rax, 0x18
+    and al, 0x3f
+    or cl, al
+    mov.b [rsp - 0x5], cl
+    mov.d eax, [rsp - 0x8]
+    and eax, 0x3fffffff
+    ret
+store_narrow:
+    mov.w [rsp - 0x8], si
+    movzx.b edx, [rdi]
+    and dl, 0x1f
+    movzx.b eax, [rsp - 0x8]
+    movzx.b ecx, [rsp - 0x7]
+    shl rcx, 8
+    or rax, rcx
+    and rax, 0x7ff
+    mov rcx, rax
+    shl rcx, 5
+    and cl, -0x20
+    or dl, cl
+    mov.b [rdi], dl
+    shr rax, 3
+    and al, -1
+    mov.b [rdi + 0x1], al
+    ret
+store_wide:
+    mov.d [rsp - 0x8], esi
+    movzx.b esi, [rdi]
+    and sil, 7
+    movzx.b eax, [rsp - 0x8]
+    movzx.b edx, [rsp - 0x5]
+    movzx.b ecx, [rsp - 0x7]
+    shl rcx, 8
+    or rax, rcx
+    movzx.b ecx, [rsp - 0x6]
+    shl rcx, 0x10
+    or rax, rcx
+    shl rdx, 0x18
+    or rax, rdx
+    and rax, 0x3fffffff
+    mov rcx, rax
+    shl rcx, 3
+    and cl, -8
+    or sil, cl
+    mov.b [rdi], sil
+    mov rcx, rax
+    shr rcx, 5
+    and cl, -1
+    mov.b [rdi + 0x1], cl
+    mov rcx, rax
+    shr rcx, 0xd
+    and cl, -1
+    mov.b [rdi + 0x2], cl
+    mov rcx, rax
+    shr rcx, 0x15
+    and cl, -1
+    mov.b [rdi + 0x3], cl
+    movzx.b ecx, [rdi + 0x4]
+    and cl, -2
+    shr rax, 0x1d
+    or cl, al
+    mov.b [rdi + 0x4], cl
+    ret
+main:
+    push rbx
+    push rbp
+    sub rsp, 0x18
+    movabs rax, 0xdeadbeef
+    mov.d [rsp + 0x8], eax
+    movabs rax, 0x123456789abcdef
+    mov.q [rsp], rax
+    lea rdi, [rsp + 0x8]
+    call load_narrow
+    mov rbp, rax
+    lea rdi, [rsp]
+    call load_wide
+    mov rbx, rax
+    mov rax, rbp
+    xor ax, 0x5a5
+    lea rdi, [rsp + 0x8]
+    mov rsi, rax
+    call store_narrow
+    mov rax, rbx
+    xor eax, 0x2badf00d
+    lea rdi, [rsp]
+    mov rsi, rax
+    call store_wide
+    mov.d edx, [rsp + 0x8]
+    mov.q rcx, [rsp]
+    mov rax, rcx
+    xor edx, eax
+    shr rcx, 0x20
+    mov rax, rcx
+    xor edx, eax
+    mov eax, edx
+    movzx ecx, bp
+    add rax, rcx
+    mov ecx, ebx
+    add rax, rcx
+    add rsp, 0x18
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: aggresive ===========
+main:
+    movabs rax, 0xdeadbeef
+    mov.d [rsp - 0x10], eax
+    movabs rax, 0x123456789abcdef
+    mov.q [rsp - 0x18], rax
+    movzx.b edx, [rsp - 0x10]
+    movzx.b eax, [rsp - 0xf]
+    shr rdx, 5
+    mov.w [rsp - 0x2], 0
+    shl rax, 3
+    or rdx, rax
+    and rdx, 0x7ff
+    mov rax, rdx
+    and al, -1
+    mov.b [rsp - 0x2], al
+    movzx.b ecx, [rsp - 0x1]
+    and cl, -8
+    shr rdx, 8
+    mov rax, rdx
+    and al, 7
+    or cl, al
+    mov.b [rsp - 0x1], cl
+    movzx.b eax, [rsp - 0x18]
+    movzx.w r8d, [rsp - 0x2]
+    movzx.b edi, [rsp - 0x16]
+    shr rax, 3
+    movzx.b esi, [rsp - 0x17]
+    movzx.b edx, [rsp - 0x14]
+    movzx.b ecx, [rsp - 0x15]
+    mov.d [rsp - 0x8], 0
+    shl rsi, 5
+    or rax, rsi
+    shl rdi, 0xd
+    or rax, rdi
+    shl rcx, 0x15
+    or rax, rcx
+    shl rdx, 0x1d
+    or rax, rdx
+    and rax, 0x3fffffff
+    mov rcx, rax
+    and cl, -1
+    mov.b [rsp - 0x8], cl
+    mov rcx, rax
+    shr rcx, 8
+    and cl, -1
+    mov.b [rsp - 0x7], cl
+    mov rcx, rax
+    shr rcx, 0x10
+    and cl, -1
+    mov.b [rsp - 0x6], cl
+    movzx.b ecx, [rsp - 0x5]
+    and cl, -0x40
+    shr rax, 0x18
+    and al, 0x3f
+    or cl, al
+    mov.b [rsp - 0x5], cl
+    mov rdx, r8
+    and dx, 0x7ff
+    mov.d esi, [rsp - 0x8]
+    mov rax, rdx
+    xor ax, 0x5a5
+    mov.w [rsp - 0x4], ax
+    movzx.b edi, [rsp - 0x10]
+    movzx.b ecx, [rsp - 0x3]
+    movzx.b eax, [rsp - 0x4]
+    shl rcx, 8
+    or rax, rcx
+    and rax, 0x7ff
+    mov rcx, rsi
+    and ecx, 0x3fffffff
+    and dil, 0x1f
+    mov rsi, rax
+    shl rsi, 5
+    and sil, -0x20
+    or dil, sil
+    mov.b [rsp - 0x10], dil
+    shr rax, 3
+    and al, -1
+    mov.b [rsp - 0xf], al
+    mov rax, rcx
+    xor eax, 0x2badf00d
+    mov.d [rsp - 0xc], eax
+    movzx.b r9d, [rsp - 0xb]
+    movzx.b r8d, [rsp - 0xa]
+    movzx.b esi, [rsp - 0x9]
+    movzx.b edi, [rsp - 0x18]
+    movzx.b eax, [rsp - 0xc]
+    shl r9, 8
+    or rax, r9
+    shl r8, 0x10
+    or rax, r8
+    shl rsi, 0x18
+    or rax, rsi
+    and rax, 0x3fffffff
+    and dil, 7
+    mov rsi, rax
+    shl rsi, 3
+    and sil, -8
+    or dil, sil
+    mov.b [rsp - 0x18], dil
+    mov rsi, rax
+    shr rsi, 5
+    and sil, -1
+    mov.b [rsp - 0x17], sil
+    mov rsi, rax
+    shr rsi, 0xd
+    and sil, -1
+    mov.b [rsp - 0x16], sil
+    mov rsi, rax
+    shr rsi, 0x15
+    and sil, -1
+    mov.b [rsp - 0x15], sil
+    movzx.b esi, [rsp - 0x14]
+    and sil, -2
+    shr rax, 0x1d
+    or sil, al
+    mov.b [rsp - 0x14], sil
+    mov.q rdi, [rsp - 0x18]
+    mov.d esi, [rsp - 0x10]
+    mov rax, rdi
+    xor esi, eax
+    shr rdi, 0x20
+    mov rax, rdi
+    xor esi, eax
+    mov eax, esi
+    movzx edx, dx
+    add rax, rdx
+    mov ecx, ecx
+    add rax, rcx
+    ret

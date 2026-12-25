@@ -1,0 +1,373 @@
+=========== OPT LEVEL: none-quick ===========
+check:
+    push rbx
+    mov rax, 0x7f
+    movsx rdx, dl
+    cmp edx, 0x7f
+    mov rdx, 0x3f
+    cmova rdx, rax
+    mov rax, rdx
+    add rax, 0x80
+    mov rbx, rcx
+    cmp bx, 0x1234
+    cmove rdx, rax
+    mov rbx, rdx
+    add rbx, 0x100
+    mov rax, rcx
+    movsx rax, al
+    cmp ax, 0
+    mov rax, rdx
+    cmovl rax, rbx
+    movzx ecx, di
+    add rax, rcx
+    movzx ecx, sil
+    add rax, rcx
+    pop rbx
+    ret
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    sub rsp, 8
+    lea rbx, [rip + 0xed4]
+    xor ebp, ebp
+    xor r8d, r8d
+2:
+    mov r12, rbp
+    mov r13, r8
+    cmp r12, 3
+    jge 3
+    movzx.w edi, [rbx]
+    mov rax, r12
+    lea rcx, [rip + 0xeb2]
+    add rcx, rax
+    movzx.b edx, [rcx]
+    mov rax, rdi
+    shr ax, 4
+    mov rsi, rax
+    movsx rcx, dl
+    add rcx, 0x51234
+    call check
+    imul rcx, r13, 7
+    mov rdx, r12
+    add rdx, 1
+    add rcx, rax
+    mov r8, rcx
+    mov rbp, rdx
+    jmp 2
+3:
+    mov rcx, 0xffff
+    mov rax, r13
+    cqo
+    idiv rcx
+    mov rax, rdx
+    add rsp, 8
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: none ===========
+check:
+    mov r9, 0x7f
+    movsx rax, dl
+    cmp eax, 0x7f
+    mov r8, 0x3f
+    cmova r8, r9
+    mov rdx, r8
+    add rdx, 0x80
+    mov rax, rcx
+    cmp ax, 0x1234
+    cmove r8, rdx
+    mov rdx, r8
+    add rdx, 0x100
+    mov rax, rcx
+    movsx rax, al
+    cmp ax, 0
+    mov rax, r8
+    cmovl rax, rdx
+    movzx ecx, di
+    add rax, rcx
+    movzx ecx, sil
+    add rax, rcx
+    ret
+main:
+    push rbx
+    push rbp
+    push r12
+    lea rbx, [rip + 0xf01]
+    xor eax, eax
+    xor ecx, ecx
+2:
+    mov r12, rax
+    mov rbp, rcx
+    cmp r12, 3
+    jge 3
+    movzx.w edi, [rbx]
+    mov rcx, r12
+    lea rax, [rip + 0xedf]
+    add rax, rcx
+    movzx.b edx, [rax]
+    mov rax, rdi
+    shr ax, 4
+    mov rsi, rax
+    movsx rcx, dl
+    add rcx, 0x51234
+    call check
+    mov rdx, rax
+    imul rcx, rbp, 7
+    mov rax, r12
+    add rax, 1
+    add rcx, rdx
+    jmp 2
+3:
+    mov rcx, 0xffff
+    mov rax, rbp
+    cqo
+    idiv rcx
+    mov rax, rdx
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: moderate-quick ===========
+check:
+    push rbx
+    mov rax, 0x7f
+    movsx rdx, dl
+    cmp edx, 0x7f
+    mov rdx, 0x3f
+    cmova rdx, rax
+    mov rax, rdx
+    add rax, 0x80
+    mov rbx, rcx
+    cmp bx, 0x1234
+    cmove rdx, rax
+    mov rbx, rdx
+    add rbx, 0x100
+    mov rax, rcx
+    movsx rax, al
+    cmp ax, 0
+    mov rax, rdx
+    cmovl rax, rbx
+    movzx ecx, di
+    add rax, rcx
+    movzx ecx, sil
+    add rax, rcx
+    pop rbx
+    ret
+main:
+    push rbx
+    push rbp
+    push r12
+    push r13
+    sub rsp, 8
+    lea rbx, [rip + 0xed4]
+    xor ebp, ebp
+    xor r8d, r8d
+2:
+    mov r12, rbp
+    mov r13, r8
+    cmp r12, 3
+    jge 3
+    movzx.w edi, [rbx]
+    mov rax, r12
+    lea rcx, [rip + 0xeb2]
+    add rcx, rax
+    movzx.b edx, [rcx]
+    mov rax, rdi
+    shr ax, 4
+    mov rsi, rax
+    movsx rcx, dl
+    add rcx, 0x51234
+    call check
+    imul rcx, r13, 7
+    mov rdx, r12
+    add rdx, 1
+    add rcx, rax
+    mov r8, rcx
+    mov rbp, rdx
+    jmp 2
+3:
+    mov rcx, 0xffff
+    mov rax, r13
+    cqo
+    idiv rcx
+    mov rax, rdx
+    add rsp, 8
+    pop r13
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: moderate ===========
+check:
+    mov r9, 0x7f
+    movsx rax, dl
+    cmp eax, 0x7f
+    mov r8, 0x3f
+    cmova r8, r9
+    mov rdx, r8
+    add rdx, 0x80
+    mov rax, rcx
+    cmp ax, 0x1234
+    cmove r8, rdx
+    mov rdx, r8
+    add rdx, 0x100
+    mov rax, rcx
+    movsx rax, al
+    cmp ax, 0
+    mov rax, r8
+    cmovl rax, rdx
+    movzx ecx, di
+    add rax, rcx
+    movzx ecx, sil
+    add rax, rcx
+    ret
+main:
+    push rbx
+    push rbp
+    push r12
+    lea rbx, [rip + 0xf01]
+    xor eax, eax
+    xor ecx, ecx
+2:
+    mov r12, rax
+    mov rbp, rcx
+    cmp r12, 3
+    jge 3
+    movzx.w edi, [rbx]
+    mov rcx, r12
+    lea rax, [rip + 0xedf]
+    add rax, rcx
+    movzx.b edx, [rax]
+    mov rax, rdi
+    shr ax, 4
+    mov rsi, rax
+    movsx rcx, dl
+    add rcx, 0x51234
+    call check
+    mov rdx, rax
+    imul rcx, rbp, 7
+    mov rax, r12
+    add rax, 1
+    add rcx, rdx
+    jmp 2
+3:
+    mov rcx, 0xffff
+    mov rax, rbp
+    cqo
+    idiv rcx
+    mov rax, rdx
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: all ===========
+check:
+    mov r9, 0x7f
+    movsx rax, dl
+    cmp eax, 0x7f
+    mov r8, 0x3f
+    cmova r8, r9
+    mov rdx, r8
+    add rdx, 0x80
+    mov rax, rcx
+    cmp ax, 0x1234
+    cmove r8, rdx
+    mov rdx, r8
+    add rdx, 0x100
+    mov rax, rcx
+    movsx rax, al
+    cmp ax, 0
+    mov rax, r8
+    cmovl rax, rdx
+    movzx ecx, di
+    add rax, rcx
+    movzx ecx, sil
+    add rax, rcx
+    ret
+main:
+    push rbx
+    push rbp
+    push r12
+    lea rbx, [rip + 0xf01]
+    xor eax, eax
+    xor ecx, ecx
+2:
+    mov r12, rax
+    mov rbp, rcx
+    movzx.w edi, [rbx]
+    mov rcx, r12
+    lea rax, [rip + 0xeec]
+    add rax, rcx
+    movzx.b edx, [rax]
+    mov rax, rdi
+    shr ax, 4
+    mov rsi, rax
+    movsx rcx, dl
+    add rcx, 0x51234
+    call check
+    mov rcx, rax
+    mov rax, r12
+    add rax, 1
+    imul rdx, rbp, 7
+    add rdx, rcx
+    cmp rax, 3
+    mov rcx, rdx
+    jl 2
+    mov rcx, 0xffff
+    mov rax, rdx
+    cqo
+    idiv rcx
+    mov rax, rdx
+    pop r12
+    pop rbp
+    pop rbx
+    ret
+=========== OPT LEVEL: aggresive ===========
+main:
+    lea rdx, [rip + 0xf68]
+    mov rcx, 0x7f
+    xor esi, esi
+    xor r8d, r8d
+1:
+    movzx.w edi, [rdx + rsi*2]
+    lea rax, [rip + 0xf55]
+    add rax, rsi
+    movzx.b r11d, [rax]
+    imul rax, r8, 7
+    movsx r8, r11b
+    cmp r8d, 0x7f
+    mov r10, 0x3f
+    cmova r10, rcx
+    mov r9, r10
+    add r9, 0x80
+    movsx r11, r11b
+    add r11, 0x51234
+    mov r8, r11
+    cmp r8w, 0x1234
+    cmove r10, r9
+    mov r9, r10
+    add r9, 0x100
+    mov r8, r11
+    movsx r8, r8b
+    cmp r8w, 0
+    mov r8, r10
+    cmovl r8, r9
+    movzx r9d, di
+    add r8, r9
+    shr di, 4
+    movzx edi, dil
+    add r8, rdi
+    add rsi, 1
+    add rax, r8
+    cmp rsi, 3
+    mov r8, rax
+    jl 1
+    mov rcx, 0xffff
+    cqo
+    idiv rcx
+    mov rax, rdx
+    ret

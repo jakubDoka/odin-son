@@ -532,12 +532,6 @@ struct Fidxe_Cap_Dyn_Arr_Of_2_bac_Node_Datatype {
 	bac_u8 _padding[6];
 	bac_int len;
 };
-struct arna_Allocator {
-	bac_u8 *ptr;
-	bac_uint pos;
-	bac_uint commited;
-	bac_uint reserved;
-};
 struct bac_Dbg_Data_Def {
 	bac_Node_ID node;
 };
@@ -701,12 +695,21 @@ struct Slice_Of_bac_Param_Spec {
 	bac_Param_Spec *data;
 	bac_int len;
 };
+struct arna_Allocator {
+	bac_u8 *ptr;
+	bac_uint pos;
+	bac_uint commited;
+	bac_uint reserved;
+	void *asoc;
+	runtime_Allocator_Error (*commit)(void *, void *, bac_uint);
+};
 struct bac_Call {
 	bac_Cfg _1;
 	struct {
 		bac_u32 ccid : 26;
 		bac_u32 ret_count : 4;
 		bac_u32 imported : 1;
+		bac_u32 cold : 1;
 	} flags;
 	bac_u32 cid;
 	bac_Node_Datatype rets[4];
@@ -773,7 +776,6 @@ struct bac_ssa_Loop_State {
 	bac_Node_ID scope;
 	bac_Node_ID scopes[2];
 };
-typedef arna_Allocator arna_Temps[2];
 struct Slice_Of_bac_Dbg_Location {
 	bac_Dbg_Location *data;
 	bac_int len;
@@ -785,14 +787,6 @@ struct Slice_Of_bac_Lattice {
 struct Slice_Of_bac_Reloc {
 	bac_Reloc *data;
 	bac_int len;
-};
-struct bac_Codegen_Emit_Buf {
-	arna_Allocator *code;
-	arna_Allocator *constants;
-	arna_Allocator *relocs;
-	arna_Allocator *slocs;
-	arna_Allocator *cfi;
-	arna_Allocator *dbg_locs;
 };
 struct bac_Node {
 	struct {
@@ -863,9 +857,18 @@ struct bac_Peep_Ctx {
 	bac_Proc *prc;
 	bac_Opt_Config opt_hints;
 };
+typedef arna_Allocator arna_Temps[2];
 struct Slice_Of_bac_Call_Conv {
 	bac_Call_Conv *data;
 	bac_int len;
+};
+struct bac_Codegen_Emit_Buf {
+	arna_Allocator *code;
+	arna_Allocator *constants;
+	arna_Allocator *relocs;
+	arna_Allocator *slocs;
+	arna_Allocator *cfi;
+	arna_Allocator *dbg_locs;
 };
 struct bac_Codegen_Output_Bufs {
 	Slice_Of_bac_u8 code;

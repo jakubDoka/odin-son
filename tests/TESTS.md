@@ -13621,3 +13621,33 @@ main :: proc() -> int {
 	return sum + hits * 0x100 + x * 0x10000
 }
 ```
+
+#### sccp extension ranges
+```odin
+package main
+
+check :: proc(x: u16, y: u8, z: i8, big: int) -> int {
+	w := int(x)
+	r := 0
+	if w >= 0 do r += 1
+	if 0 <= w do r += 2
+	if uint(w) < 0x1_0000 do r += 4
+	if int(y) <= 0xff do r += 8
+	if i32(z) >= -0x80 && i32(z) < 0x80 do r += 0x10
+	if u32(u8(z)) <= 0xff do r += 0x20
+	if u32(z) > 0x7f do r += 0x40
+	if u16(big) == 0x1234 do r += 0x80
+	if i16(i8(big)) < 0 do r += 0x100
+	return r + w + int(y)
+}
+
+main :: proc() -> int {
+	@(static) xs := [3]u16{0, 0x7fff, 0xffff}
+	@(static) zs := [3]i8{-0x80, -1, 0x7f}
+	r := 0
+	for i in 0 ..< 3 {
+		r = r * 7 + check(xs[i], u8(xs[i] >> 4), zs[i], 0x5_1234 + int(zs[i]))
+	}
+	return r % 0xffff
+}
+```

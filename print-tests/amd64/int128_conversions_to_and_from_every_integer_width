@@ -261,9 +261,9 @@ main:
     ret
 =========== OPT LEVEL: none ===========
 fold:
+    imul rax, rsi, 3
+    xor rdi, rax
     mov rax, rdi
-    imul rcx, rsi, 3
-    xor rax, rcx
     ret
 widen:
     push rbx
@@ -297,10 +297,9 @@ widen:
     xor esi, esi
     call fold
     mov.q [rsp + 0x28], rax
-    movsx rcx, bx
-    mov rax, rcx
+    movsx rdi, bx
+    mov rax, rdi
     sar rax, 0x3f
-    mov rdi, rcx
     mov rsi, rax
     call fold
     mov.q [rsp + 0x20], rax
@@ -310,10 +309,9 @@ widen:
     xor esi, esi
     call fold
     mov.q [rsp + 0x18], rax
-    movsxd rcx, ebx
-    mov rax, rcx
+    movsxd rdi, ebx
+    mov rax, rdi
     sar rax, 0x3f
-    mov rdi, rcx
     mov rsi, rax
     call fold
     mov.q [rsp + 0x10], rax
@@ -428,20 +426,20 @@ narrow:
     add rdx, rax
     imul rax, rdi, 7
     add rdx, rax
-    imul rdx, rdx, 0x1f
-    add rdx, rdi
+    imul rax, rdx, 0x1f
+    add rax, rdi
     or rsi, rdi
     cmp rsi, 0
-    setne al
-    movzx eax, al
-    movzx ecx, al
-    imul rax, rdi, 3
-    add rdx, rax
-    imul rax, rcx, 5
-    add rdx, rax
-    imul rax, rcx, 7
-    add rdx, rax
-    imul rax, rdx, 0x1f
+    setne cl
+    movzx ecx, cl
+    movzx edx, cl
+    imul rcx, rdi, 3
+    add rax, rcx
+    imul rcx, rdx, 5
+    add rax, rcx
+    imul rcx, rdx, 7
+    add rax, rcx
+    imul rax, rax, 0x1f
     mov rcx, rdi
     movzx ecx, cl
     add rax, rcx
@@ -495,11 +493,11 @@ main:
     mov rbp, rax
     cmp rbp, 5
     jge 7
-    lea rcx, [rsp + 0x30]
-    imul rax, rbp, 0x10
-    add rcx, rax
-    mov.q rdi, [rcx]
-    mov.q rsi, [rcx + 0x8]
+    lea rax, [rsp + 0x30]
+    imul rcx, rbp, 0x10
+    add rax, rcx
+    mov.q rdi, [rax]
+    mov.q rsi, [rax + 0x8]
     call narrow
     imul rcx, rbx, 0x1f
     add rcx, rax
@@ -776,9 +774,9 @@ main:
     ret
 =========== OPT LEVEL: moderate ===========
 fold:
+    imul rax, rsi, 3
+    xor rdi, rax
     mov rax, rdi
-    imul rcx, rsi, 3
-    xor rax, rcx
     ret
 widen:
     push rbx
@@ -812,10 +810,9 @@ widen:
     xor esi, esi
     call fold
     mov.q [rsp + 0x28], rax
-    movsx rcx, bx
-    mov rax, rcx
+    movsx rdi, bx
+    mov rax, rdi
     sar rax, 0x3f
-    mov rdi, rcx
     mov rsi, rax
     call fold
     mov.q [rsp + 0x20], rax
@@ -825,10 +822,9 @@ widen:
     xor esi, esi
     call fold
     mov.q [rsp + 0x18], rax
-    movsxd rcx, ebx
-    mov rax, rcx
+    movsxd rdi, ebx
+    mov rax, rdi
     sar rax, 0x3f
-    mov rdi, rcx
     mov rsi, rax
     call fold
     mov.q [rsp + 0x10], rax
@@ -943,20 +939,20 @@ narrow:
     add rdx, rax
     imul rax, rdi, 7
     add rdx, rax
-    imul rdx, rdx, 0x1f
-    add rdx, rdi
+    imul rax, rdx, 0x1f
+    add rax, rdi
     or rsi, rdi
     cmp rsi, 0
-    setne al
-    movzx eax, al
-    movzx ecx, al
-    imul rax, rdi, 3
-    add rdx, rax
-    imul rax, rcx, 5
-    add rdx, rax
-    imul rax, rcx, 7
-    add rdx, rax
-    imul rax, rdx, 0x1f
+    setne cl
+    movzx ecx, cl
+    movzx edx, cl
+    imul rcx, rdi, 3
+    add rax, rcx
+    imul rcx, rdx, 5
+    add rax, rcx
+    imul rcx, rdx, 7
+    add rax, rcx
+    imul rax, rax, 0x1f
     mov rcx, rdi
     movzx ecx, cl
     add rax, rcx
@@ -1010,11 +1006,11 @@ main:
     mov rbp, rax
     cmp rbp, 5
     jge 7
-    lea rcx, [rsp + 0x30]
-    imul rax, rbp, 0x10
-    add rcx, rax
-    mov.q rdi, [rcx]
-    mov.q rsi, [rcx + 0x8]
+    lea rax, [rsp + 0x30]
+    imul rcx, rbp, 0x10
+    add rax, rcx
+    mov.q rdi, [rax]
+    mov.q rsi, [rax + 0x8]
     call narrow
     imul rcx, rbx, 0x1f
     add rcx, rax
@@ -1030,9 +1026,9 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 fold:
+    imul rax, rsi, 3
+    xor rdi, rax
     mov rax, rdi
-    imul rcx, rsi, 3
-    xor rax, rcx
     ret
 widen:
     push rbx
@@ -1066,10 +1062,9 @@ widen:
     xor esi, esi
     call fold
     mov.q [rsp + 0x28], rax
-    movsx rcx, bx
-    mov rax, rcx
+    movsx rdi, bx
+    mov rax, rdi
     sar rax, 0x3f
-    mov rdi, rcx
     mov rsi, rax
     call fold
     mov.q [rsp + 0x20], rax
@@ -1079,10 +1074,9 @@ widen:
     xor esi, esi
     call fold
     mov.q [rsp + 0x18], rax
-    movsxd rcx, ebx
-    mov rax, rcx
+    movsxd rdi, ebx
+    mov rax, rdi
     sar rax, 0x3f
-    mov rdi, rcx
     mov rsi, rax
     call fold
     mov.q [rsp + 0x10], rax
@@ -1197,20 +1191,20 @@ narrow:
     add rdx, rax
     imul rax, rdi, 7
     add rdx, rax
-    imul rdx, rdx, 0x1f
-    add rdx, rdi
+    imul rax, rdx, 0x1f
+    add rax, rdi
     or rsi, rdi
     cmp rsi, 0
-    setne al
-    movzx eax, al
-    movzx ecx, al
-    imul rax, rdi, 3
-    add rdx, rax
-    imul rax, rcx, 5
-    add rdx, rax
-    imul rax, rcx, 7
-    add rdx, rax
-    imul rax, rdx, 0x1f
+    setne cl
+    movzx ecx, cl
+    movzx edx, cl
+    imul rcx, rdi, 3
+    add rax, rcx
+    imul rcx, rdx, 5
+    add rax, rcx
+    imul rcx, rdx, 7
+    add rax, rcx
+    imul rax, rax, 0x1f
     mov rcx, rdi
     movzx ecx, cl
     add rax, rcx
@@ -1262,11 +1256,11 @@ main:
 5:
     mov rbp, rax
     mov rbx, rcx
-    lea rcx, [rsp + 0x30]
-    imul rax, rbp, 0x10
-    add rcx, rax
-    mov.q rdi, [rcx]
-    mov.q rsi, [rcx + 0x8]
+    lea rax, [rsp + 0x30]
+    imul rcx, rbp, 0x10
+    add rax, rcx
+    mov.q rdi, [rax]
+    mov.q rsi, [rax + 0x8]
     call narrow
     imul rdx, rbx, 0x1f
     add rdx, rax
@@ -1282,9 +1276,9 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 fold:
+    imul rax, rsi, 3
+    xor rdi, rax
     mov rax, rdi
-    imul rcx, rsi, 3
-    xor rax, rcx
     ret
 main:
     push rbx
@@ -1346,10 +1340,9 @@ main:
     xor esi, esi
     call fold
     mov.q [rsp + 0xa8], rax
-    movsx rcx, bx
-    mov rax, rcx
+    movsx rdi, bx
+    mov rax, rdi
     sar rax, 0x3f
-    mov rdi, rcx
     mov rsi, rax
     call fold
     mov.q [rsp + 0xa0], rax
@@ -1359,10 +1352,9 @@ main:
     xor esi, esi
     call fold
     mov.q [rsp + 0x98], rax
-    movsxd rcx, ebx
-    mov rax, rcx
+    movsxd rdi, ebx
+    mov rax, rdi
     sar rax, 0x3f
-    mov rdi, rcx
     mov rsi, rax
     call fold
     mov.q [rsp + 0x90], rax
@@ -1416,10 +1408,10 @@ main:
     imul rax, rax, 0x1f
     mov rsi, rax
     mov.q rax, [rsp + 0xb0]
-    imul rcx, rax, 3
-    mov.q rax, [rsp + 0xb8]
-    add rax, rcx
-    imul rax, rax, 0x1f
+    imul rax, rax, 3
+    mov.q rcx, [rsp + 0xb8]
+    add rcx, rax
+    imul rax, rcx, 0x1f
     mov.q rcx, [rsp + 0xa8]
     add rax, rcx
     mov.q rcx, [rsp + 0xa0]

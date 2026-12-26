@@ -307,8 +307,8 @@ main:
     push rbx
     movabs rax, 0x400000003
     mov.q [rsp - 0x10], rax
-    mov.d ebx, [rsp - 0x10]
-    mov.d r11d, [rsp - 0xc]
+    mov.d r11d, [rsp - 0x10]
+    mov.d r10d, [rsp - 0xc]
     mov r9, 0xa
     lock xadd.d [rsp - 0x10], r9d
     movsxd.d r8, [rsp - 0x10]
@@ -322,7 +322,7 @@ main:
     mov.d [rsp - 0xc], ecx
     mov rax, 0x65
     lock cmpxchg.d [rsp - 0x10], ecx
-    mov r10, rax
+    mov rbx, rax
     mov.d edx, [rsp - 0x10]
     mov.q [rsp - 0x8], 0
     xor ecx, ecx
@@ -340,8 +340,8 @@ main:
     imul cl
     xchg.b [rsp - 0x3], al
     movzx.b ecx, [rsp - 0x5]
-    add ebx, r11d
-    movsxd rax, ebx
+    add r11d, r10d
+    movsxd rax, r11d
     movsxd r9, r9d
     imul r9, r9, 3
     add rax, r9
@@ -355,10 +355,10 @@ main:
     movsxd rsi, esi
     imul rsi, rsi, 0xb
     add rax, rsi
-    movsxd rsi, r10d
+    movsxd rsi, ebx
     imul rsi, rsi, 0xd
     add rax, rsi
-    cmp r10d, 0x65
+    cmp ebx, 0x65
     sete sil
     movzx esi, sil
     movzx esi, sil

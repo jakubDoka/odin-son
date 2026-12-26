@@ -70,19 +70,19 @@ main:
     mov.q [rsp], rax
     movabs rax, 0xf0e0d0c0b0a0908
     mov.q [rsp + 0x8], rax
-    movzx.b r13d, [rsp + 0xf]
-    movzx.b r12d, [rsp + 0x3]
-    mov.q rbp, [rsp + 0x18]
+    movzx.b ebp, [rsp + 0xf]
+    movzx.b r13d, [rsp + 0x3]
+    mov.q r12, [rsp + 0x18]
     mov.q rbx, [rsp + 0x10]
     mov rsi, 1
     mov rdi, 2
     call swap_halves
     and rbx, 0xff
-    shr rbp, 0x3c
-    add rbx, rbp
-    imul rcx, r12, 3
+    shr r12, 0x3c
+    add rbx, r12
+    imul rcx, r13, 3
     add rbx, rcx
-    imul rcx, r13, 5
+    imul rcx, rbp, 5
     add rbx, rcx
     imul rcx, rbx, 0x1f
     add rcx, 0x110
@@ -147,9 +147,8 @@ main:
     ret
 =========== OPT LEVEL: moderate ===========
 swap_halves:
-    mov rcx, rdi
+    mov rdx, rdi
     mov rax, rsi
-    mov rdx, rcx
     ret
 main:
     push rbx
@@ -162,24 +161,24 @@ main:
     lea rdi, [rsp]
     xor esi, esi
     mov rdx, 0x10
-    call -0x5e
+    call -0x5b
     movabs rax, 0x706050403020100
     mov.q [rsp], rax
     movabs rax, 0xf0e0d0c0b0a0908
     mov.q [rsp + 0x8], rax
-    mov.q r13, [rsp + 0x18]
+    mov.q rbp, [rsp + 0x18]
     mov.q rbx, [rsp + 0x10]
-    movzx.b r12d, [rsp + 0xf]
-    movzx.b ebp, [rsp + 0x3]
+    movzx.b r13d, [rsp + 0xf]
+    movzx.b r12d, [rsp + 0x3]
     mov rsi, 1
     mov rdi, 2
     call swap_halves
     and rbx, 0xff
-    shr r13, 0x3c
-    add rbx, r13
-    imul rcx, rbp, 3
+    shr rbp, 0x3c
+    add rbx, rbp
+    imul rcx, r12, 3
     add rbx, rcx
-    imul rcx, r12, 5
+    imul rcx, r13, 5
     add rbx, rcx
     imul rcx, rbx, 0x1f
     add rcx, 0x110
@@ -195,9 +194,8 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 swap_halves:
-    mov rcx, rdi
+    mov rdx, rdi
     mov rax, rsi
-    mov rdx, rcx
     ret
 main:
     push rbx
@@ -206,19 +204,19 @@ main:
     lea rdi, [rsp]
     xor esi, esi
     mov rdx, 0x10
-    call -0x48
+    call -0x45
     movabs rax, 0x706050403020100
     mov.q [rsp], rax
     movabs rax, 0xf0e0d0c0b0a0908
     mov.q [rsp + 0x8], rax
-    movzx.b ebp, [rsp + 0xf]
-    movzx.b ebx, [rsp + 0x3]
+    movzx.b ebx, [rsp + 0xf]
+    movzx.b ebp, [rsp + 0x3]
     mov rsi, 1
     mov rdi, 2
     call swap_halves
-    imul rdx, rbx, 3
+    imul rdx, rbp, 3
     add rdx, 0x10d
-    imul rcx, rbp, 5
+    imul rcx, rbx, 5
     add rdx, rcx
     imul rcx, rdx, 0x1f
     add rcx, 0x110

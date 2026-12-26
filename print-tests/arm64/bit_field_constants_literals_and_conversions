@@ -180,12 +180,12 @@ Error{inst_idx = 184, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 208, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 444, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 make_packet:
-    uxtb w3, w0
-    sxth w1, w1
-    movz x0, #15
-    and w3, w3, w0
+    uxtb w0, w0
+    sxth w4, w1
+    movz x1, #15
+    and w3, w0, w1
     movz x0, #6
-    lsl w1, w1, w0
+    lsl w1, w4, w0
     movz x0, #14
     lsl w2, w2, w0
     movz x0, #8128
@@ -242,44 +242,44 @@ main:
     mov x20, x0
     movz x0, #181
     bl 0xffffff9c
-    add x7, sp, #32
-    movz x8, #29673
-    movk x8, #43763, lsl #16
+    add x3, sp, #32
+    movz x4, #29673
+    movk x4, #43763, lsl #16
     mov w9, w19
-    movz x6, #4
-    str w8, [x7]
-    movz x5, #19
-    movz x1, #8
-    add x3, x1, x7
-    add x2, x7, x6
-    str w19, [x2]
-    movz x1, #8194
-    str w1, [x3]
-    movz x4, #3
-    movz x3, #25
-    movz x2, #26
-    lsl w12, w19, w2
-    movz x2, #15
-    movz x1, #5637
-    movk x1, #663, lsl #16
-    movk x1, #6, lsl #32
-    eor x1, x9, x1
-    madd x10, x1, x4, xzr
+    movz x2, #4
+    str w4, [x3]
+    movz x1, #19
+    movz x5, #8
+    add x7, x5, x3
+    add x6, x3, x2
+    str w19, [x6]
+    movz x5, #8194
+    str w5, [x7]
+    movz x6, #3
+    movz x5, #25
+    movz x8, #26
+    lsl w12, w19, w8
+    movz x7, #15
+    movz x8, #5637
+    movk x8, #663, lsl #16
+    movk x8, #6, lsl #32
+    eor x8, x9, x8
+    madd x10, x8, x6, xzr
     movn x9, #15
-    and w1, w9, w20
-    orr w9, w1, w2
-    lsl w1, w19, w5
-    asr w1, w1, w3
-    uxth w1, w1
+    and w8, w9, w20
+    orr w9, w8, w7
+    lsl w8, w19, w1
+    asr w8, w8, w5
+    uxth w8, w8
     invalid
-    eor x11, x10, x1
-    movz x1, #1
+    eor x11, x10, x8
+    movz x8, #1
     movz x10, #30
     asr w10, w12, w10
     uxtb w10, w10
     invalid
     eor x13, x11, x10
-    add x12, x13, x1
+    add x12, x13, x8
     cmp w19, w20
     csel x12, x12, x13, eq
     movz x10, #16
@@ -298,44 +298,44 @@ main:
     csel x11, x11, x12, eq
     movz x9, #256
     add x10, x9, x11
-    cmp w19, w8
+    cmp w19, w4
     csel x9, x10, x11, ne
-    movz x8, #5
-    madd x9, x9, x8, xzr
-    uxtb w8, w0
-    add x8, x9, x8
+    movz x4, #5
+    madd x9, x9, x4, xzr
+    uxtb w4, w0
+    add x4, x9, x4
     uxtb w0, w0
-    and w0, w0, w2
+    and w0, w0, w7
     uxtb w0, w0
     uxtb w0, w0
-    add x0, x8, x0
-    madd x8, x0, x4, xzr
+    add x0, x4, x0
+    madd x4, x0, x6, xzr
     movz x0, #38156
     movk x0, #541, lsl #16
-    eor x8, x8, x0
+    eor x4, x4, x0
     movz x0, #9
-    madd x8, x8, x0, xzr
+    madd x4, x4, x0, xzr
     movz x0, #10
-    eor x9, x8, x0
+    eor x9, x4, x0
     movz x0, #12288
-    movz x8, #0
+    movz x4, #0
     add x0, x9, x0
 3:
-    cmp x8, x4
+    cmp x4, x6
     b.ge 0x1e0
     movz x9, #7
     madd x9, x9, x0, xzr
-    madd x0, x8, x6, xzr
-    add x0, x0, x7
+    madd x0, x4, x2, xzr
+    add x0, x0, x3
     ldr w11, [x0]
     movz x0, #13
     lsr w10, w11, w0
-    and w0, w11, w2
+    and w0, w11, w7
     uxtb w0, w0
     uxtb w0, w0
     add x9, x9, x0
-    lsl w0, w11, w5
-    asr w0, w0, w3
+    lsl w0, w11, w1
+    asr w0, w0, w5
     uxth w0, w0
     invalid
     add x9, x9, x0
@@ -343,7 +343,7 @@ main:
     and w0, w10, w0
     uxtb w0, w0
     uxtb w0, w0
-    add x8, x8, x1
+    add x4, x4, x8
     add x0, x9, x0
     b 0x17c
 4:
@@ -527,12 +527,12 @@ Error{inst_idx = 184, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 208, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 444, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 make_packet:
-    uxtb w3, w0
-    sxth w1, w1
-    movz x0, #15
-    and w3, w3, w0
+    uxtb w0, w0
+    sxth w4, w1
+    movz x1, #15
+    and w3, w0, w1
     movz x0, #6
-    lsl w1, w1, w0
+    lsl w1, w4, w0
     movz x0, #14
     lsl w2, w2, w0
     movz x0, #8128
@@ -582,44 +582,44 @@ main:
     mov x20, x0
     movz x0, #181
     bl 0xffffffb8
-    add x7, sp, #32
-    movz x8, #29673
-    movk x8, #43763, lsl #16
+    add x3, sp, #32
+    movz x4, #29673
+    movk x4, #43763, lsl #16
     mov w9, w19
-    movz x6, #4
-    str w8, [x7]
-    movz x5, #19
-    movz x1, #8
-    add x3, x1, x7
-    add x2, x7, x6
-    str w19, [x2]
-    movz x1, #8194
-    str w1, [x3]
-    movz x4, #3
-    movz x3, #25
-    movz x2, #26
-    lsl w12, w19, w2
-    movz x2, #15
-    movz x1, #5637
-    movk x1, #663, lsl #16
-    movk x1, #6, lsl #32
-    eor x1, x9, x1
-    madd x10, x1, x4, xzr
+    movz x2, #4
+    str w4, [x3]
+    movz x1, #19
+    movz x5, #8
+    add x7, x5, x3
+    add x6, x3, x2
+    str w19, [x6]
+    movz x5, #8194
+    str w5, [x7]
+    movz x6, #3
+    movz x5, #25
+    movz x8, #26
+    lsl w12, w19, w8
+    movz x7, #15
+    movz x8, #5637
+    movk x8, #663, lsl #16
+    movk x8, #6, lsl #32
+    eor x8, x9, x8
+    madd x10, x8, x6, xzr
     movn x9, #15
-    and w1, w9, w20
-    orr w9, w1, w2
-    lsl w1, w19, w5
-    asr w1, w1, w3
-    uxth w1, w1
+    and w8, w9, w20
+    orr w9, w8, w7
+    lsl w8, w19, w1
+    asr w8, w8, w5
+    uxth w8, w8
     invalid
-    eor x11, x10, x1
-    movz x1, #1
+    eor x11, x10, x8
+    movz x8, #1
     movz x10, #30
     asr w10, w12, w10
     uxtb w10, w10
     invalid
     eor x13, x11, x10
-    add x12, x13, x1
+    add x12, x13, x8
     cmp w19, w20
     csel x12, x12, x13, eq
     movz x10, #16
@@ -638,44 +638,44 @@ main:
     csel x11, x11, x12, eq
     movz x9, #256
     add x10, x9, x11
-    cmp w19, w8
+    cmp w19, w4
     csel x9, x10, x11, ne
-    movz x8, #5
-    madd x9, x9, x8, xzr
-    uxtb w8, w0
-    add x8, x9, x8
+    movz x4, #5
+    madd x9, x9, x4, xzr
+    uxtb w4, w0
+    add x4, x9, x4
     uxtb w0, w0
-    and w0, w0, w2
+    and w0, w0, w7
     uxtb w0, w0
     uxtb w0, w0
-    add x0, x8, x0
-    madd x8, x0, x4, xzr
+    add x0, x4, x0
+    madd x4, x0, x6, xzr
     movz x0, #38156
     movk x0, #541, lsl #16
-    eor x8, x8, x0
+    eor x4, x4, x0
     movz x0, #9
-    madd x8, x8, x0, xzr
+    madd x4, x4, x0, xzr
     movz x0, #10
-    eor x9, x8, x0
+    eor x9, x4, x0
     movz x0, #12288
-    movz x8, #0
+    movz x4, #0
     add x0, x9, x0
 3:
-    cmp x8, x4
+    cmp x4, x6
     b.ge 0x1e0
     movz x9, #7
     madd x9, x9, x0, xzr
-    madd x0, x8, x6, xzr
-    add x0, x0, x7
+    madd x0, x4, x2, xzr
+    add x0, x0, x3
     ldr w11, [x0]
     movz x0, #13
     lsr w10, w11, w0
-    and w0, w11, w2
+    and w0, w11, w7
     uxtb w0, w0
     uxtb w0, w0
     add x9, x9, x0
-    lsl w0, w11, w5
-    asr w0, w0, w3
+    lsl w0, w11, w1
+    asr w0, w0, w5
     uxth w0, w0
     invalid
     add x9, x9, x0
@@ -683,7 +683,7 @@ main:
     and w0, w10, w0
     uxtb w0, w0
     uxtb w0, w0
-    add x8, x8, x1
+    add x4, x4, x8
     add x0, x9, x0
     b 0x17c
 4:
@@ -697,12 +697,12 @@ Error{inst_idx = 184, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 208, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 436, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 make_packet:
-    uxtb w3, w0
-    sxth w1, w1
-    movz x0, #15
-    and w3, w3, w0
+    uxtb w0, w0
+    sxth w4, w1
+    movz x1, #15
+    and w3, w0, w1
     movz x0, #6
-    lsl w1, w1, w0
+    lsl w1, w4, w0
     movz x0, #14
     lsl w2, w2, w0
     movz x0, #8128
@@ -752,44 +752,44 @@ main:
     mov x20, x0
     movz x0, #181
     bl 0xffffffb8
-    add x7, sp, #32
-    movz x8, #29673
-    movk x8, #43763, lsl #16
-    movz x6, #4
-    str w8, [x7]
+    add x3, sp, #32
+    movz x4, #29673
+    movk x4, #43763, lsl #16
+    movz x2, #4
+    str w4, [x3]
     mov w9, w19
-    movz x5, #19
-    movz x1, #8
-    add x3, x1, x7
-    add x2, x7, x6
-    str w19, [x2]
-    movz x1, #8194
-    str w1, [x3]
-    movz x4, #25
-    movz x2, #26
-    lsl w12, w19, w2
-    movz x3, #3
-    movz x2, #15
-    movz x1, #5637
-    movk x1, #663, lsl #16
-    movk x1, #6, lsl #32
-    eor x1, x9, x1
-    madd x10, x1, x3, xzr
+    movz x1, #19
+    movz x5, #8
+    add x7, x5, x3
+    add x6, x3, x2
+    str w19, [x6]
+    movz x5, #8194
+    str w5, [x7]
+    movz x5, #25
+    movz x7, #26
+    lsl w12, w19, w7
+    movz x7, #3
+    movz x6, #15
+    movz x8, #5637
+    movk x8, #663, lsl #16
+    movk x8, #6, lsl #32
+    eor x8, x9, x8
+    madd x10, x8, x7, xzr
     movn x9, #15
-    and w1, w9, w20
-    orr w9, w1, w2
-    lsl w1, w19, w5
-    asr w1, w1, w4
-    uxth w1, w1
+    and w8, w9, w20
+    orr w9, w8, w6
+    lsl w8, w19, w1
+    asr w8, w8, w5
+    uxth w8, w8
     invalid
-    eor x11, x10, x1
-    movz x1, #1
+    eor x11, x10, x8
+    movz x8, #1
     movz x10, #30
     asr w10, w12, w10
     uxtb w10, w10
     invalid
     eor x13, x11, x10
-    add x12, x13, x1
+    add x12, x13, x8
     cmp w19, w20
     csel x12, x12, x13, eq
     movn x10, #8128
@@ -808,42 +808,42 @@ main:
     csel x11, x11, x12, eq
     movz x9, #256
     add x10, x9, x11
-    cmp w19, w8
+    cmp w19, w4
     csel x9, x10, x11, ne
-    movz x8, #5
-    madd x9, x9, x8, xzr
-    uxtb w8, w0
-    add x8, x9, x8
+    movz x4, #5
+    madd x9, x9, x4, xzr
+    uxtb w4, w0
+    add x4, x9, x4
     uxtb w0, w0
-    and w0, w0, w2
+    and w0, w0, w6
     uxtb w0, w0
     uxtb w0, w0
-    add x0, x8, x0
-    madd x8, x0, x3, xzr
+    add x0, x4, x0
+    madd x4, x0, x7, xzr
     movz x0, #38156
     movk x0, #541, lsl #16
-    eor x8, x8, x0
+    eor x4, x4, x0
     movz x0, #9
-    madd x8, x8, x0, xzr
+    madd x4, x4, x0, xzr
     movz x0, #10
-    eor x9, x8, x0
+    eor x9, x4, x0
     movz x0, #12288
-    movz x8, #0
+    movz x4, #0
     add x0, x9, x0
 3:
     movz x9, #7
     madd x9, x0, x9, xzr
-    madd x0, x8, x6, xzr
-    add x0, x0, x7
+    madd x0, x4, x2, xzr
+    add x0, x0, x3
     ldr w11, [x0]
     movz x0, #13
     lsr w10, w11, w0
-    and w0, w11, w2
+    and w0, w11, w6
     uxtb w0, w0
     uxtb w0, w0
     add x9, x9, x0
-    lsl w0, w11, w5
-    asr w0, w0, w4
+    lsl w0, w11, w1
+    asr w0, w0, w5
     uxth w0, w0
     invalid
     add x9, x9, x0
@@ -851,8 +851,8 @@ main:
     and w0, w10, w0
     uxtb w0, w0
     uxtb w0, w0
-    add x8, x8, x1
-    cmp x8, x3
+    add x4, x4, x8
+    cmp x4, x7
     add x0, x9, x0
     b.lt 0x17c
     ldr x19, [xzr]
@@ -865,12 +865,12 @@ Error{inst_idx = 168, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 192, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 400, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 make_packet:
-    uxtb w3, w0
-    sxth w1, w1
-    movz x0, #15
-    and w3, w3, w0
+    uxtb w0, w0
+    sxth w4, w1
+    movz x1, #15
+    and w3, w0, w1
     movz x0, #6
-    lsl w1, w1, w0
+    lsl w1, w4, w0
     movz x0, #14
     lsl w2, w2, w0
     movz x0, #8128
@@ -897,52 +897,52 @@ main:
     movn x1, #1
     movz x2, #16
     bl 0xffffffb8
-    add x7, sp, #32
-    movz x8, #29673
-    movk x8, #43763, lsl #16
-    movz x6, #4
-    str w8, [x7]
+    add x2, sp, #32
+    movz x7, #29673
+    movk x7, #43763, lsl #16
+    movz x1, #4
+    str w7, [x2]
     mov w9, w19
-    movz x5, #19
-    movz x1, #8
-    add x3, x1, x7
-    add x2, x7, x6
-    str w19, [x2]
-    movz x1, #8194
-    str w1, [x3]
-    movz x4, #25
-    movz x2, #26
-    lsl w11, w19, w2
-    movz x3, #3
-    movz x2, #15
-    movz x1, #5637
-    movk x1, #663, lsl #16
-    movk x1, #6, lsl #32
-    eor x1, x9, x1
-    madd x9, x1, x3, xzr
-    movn x1, #15
-    and w1, w1, w0
-    orr w12, w1, w2
-    lsl w1, w19, w5
-    asr w1, w1, w4
-    uxth w1, w1
+    movz x3, #19
+    movz x4, #8
+    add x6, x4, x2
+    add x5, x2, x1
+    str w19, [x5]
+    movz x4, #8194
+    str w4, [x6]
+    movz x6, #25
+    movz x5, #26
+    lsl w11, w19, w5
+    movz x5, #3
+    movz x4, #15
+    movz x8, #5637
+    movk x8, #663, lsl #16
+    movk x8, #6, lsl #32
+    eor x8, x9, x8
+    madd x9, x8, x5, xzr
+    movn x8, #15
+    and w8, w8, w0
+    orr w13, w8, w4
+    lsl w8, w19, w3
+    asr w8, w8, w6
+    uxth w8, w8
     invalid
-    eor x10, x9, x1
-    movz x1, #1
+    eor x10, x9, x8
+    movz x8, #1
     movz x9, #30
     asr w9, w11, w9
     uxtb w9, w9
     invalid
-    eor x11, x10, x9
-    add x10, x11, x1
+    eor x12, x10, x9
+    add x11, x12, x8
     movn x9, #8128
-    and w12, w12, w9
+    and w10, w13, w9
     cmp w19, w0
-    csel x11, x10, x11, eq
+    csel x12, x11, x12, eq
     movz x0, #16
-    add x10, x0, x11
+    add x11, x0, x12
     movz x0, #4032
-    orr w9, w12, w0
+    orr w9, w10, w0
     movn x0, #49152
     movk x0, #0, lsl #16
     and w9, w9, w0
@@ -950,40 +950,40 @@ main:
     movk x0, #65535, lsl #16
     orr w9, w9, w0
     cmp w9, w19
-    csel x10, x10, x11, eq
+    csel x10, x11, x12, eq
     movz x0, #256
     add x9, x0, x10
-    cmp w19, w8
-    csel x8, x9, x10, ne
+    cmp w19, w7
+    csel x7, x9, x10, ne
     movz x0, #5
-    madd x8, x8, x0, xzr
+    madd x7, x7, x0, xzr
     movz x0, #102
-    add x0, x8, x0
-    madd x8, x0, x3, xzr
+    add x0, x7, x0
+    madd x7, x0, x5, xzr
     movz x0, #38156
     movk x0, #541, lsl #16
-    eor x8, x8, x0
+    eor x7, x7, x0
     movz x0, #9
-    madd x8, x8, x0, xzr
+    madd x7, x7, x0, xzr
     movz x0, #10
-    eor x9, x8, x0
+    eor x9, x7, x0
     movz x0, #12288
-    movz x8, #0
+    movz x7, #0
     add x0, x9, x0
 2:
     movz x9, #7
     madd x9, x0, x9, xzr
-    madd x0, x8, x6, xzr
-    add x0, x0, x7
+    madd x0, x7, x1, xzr
+    add x0, x0, x2
     ldr w11, [x0]
     movz x0, #13
     lsr w10, w11, w0
-    and w0, w11, w2
+    and w0, w11, w4
     uxtb w0, w0
     uxtb w0, w0
     add x9, x9, x0
-    lsl w0, w11, w5
-    asr w0, w0, w4
+    lsl w0, w11, w3
+    asr w0, w0, w6
     uxth w0, w0
     invalid
     add x9, x9, x0
@@ -991,8 +991,8 @@ main:
     and w0, w10, w0
     uxtb w0, w0
     uxtb w0, w0
-    add x8, x8, x1
-    cmp x8, x3
+    add x7, x7, x8
+    cmp x7, x5
     add x0, x9, x0
     b.lt 0x158
     ldr x19, [xzr]

@@ -1162,6 +1162,30 @@ regalloc_round :: proc(
 
 		for {
 			for ; done < ready; done += 1 {
+				best := done
+				for pick in done + 1 ..< ready {
+					blrg := &lrgs[ctx.color_ord[best]]
+					lrg := &lrgs[ctx.color_ord[pick]]
+
+					b_cnt := bac.reg_mask_pop_count(blrg.mask)
+					l_cnt := bac.reg_mask_pop_count(lrg.mask)
+
+					b_single := b_cnt == 1
+					l_single := l_cnt == 1
+
+					if b_single != l_single && l_single {
+						continue
+					}
+
+					if b_cnt >= l_cnt {
+						continue
+					}
+
+					best = pick
+				}
+
+				swap_ord(ctx, &lrgs[ctx.color_ord[done]], &lrgs[ctx.color_ord[best]])
+
 				lrg := &lrgs[ctx.color_ord[done]]
 				remove_from_ifg(ctx, lrg)
 
@@ -1174,9 +1198,6 @@ regalloc_round :: proc(
 			}
 
 			if done >= len(ctx.color_ord) do break
-
-			// this will basically fail, but pick somebody who is low cost to
-			// spill
 
 			best := ready
 			for pick in ready + 1 ..< len(ctx.color_ord) {
@@ -1278,13 +1299,29 @@ regalloc_round :: proc(
 					request_slots(ctx, lrg.mask.kind)
 				}
 				lrg.failed_to_color = true
-				//assert(lrg.low_cost_spill)
-				continue
+			} else {
+				assert(first_set != -1)
+
+				lrg.reg = i16(first_set)
+
+				if nd := expand_node(ctx.prc, lrg.node); nd.itype == .Split {
+					ilrg := get_lrg(ctx, nd.inps[0])
+					if ilrg.reg != -1 && bac.reg_mask_contains(lrg.mask, ilrg.reg) {
+						lrg.reg = ilrg.reg
+					}
+				} else {
+					for out in nd.outs {
+						nd := expand_node(ctx.prc, out.id)
+						if nd.itype == .Split {
+							ilrg := get_lrg(ctx, out.id)
+							if ilrg.reg != -1 && bac.reg_mask_contains(lrg.mask, ilrg.reg) {
+								lrg.reg = ilrg.reg
+								break
+							}
+						}
+					}
+				}
 			}
-
-			assert(first_set != -1)
-
-			lrg.reg = i16(first_set)
 		}
 
 		when !ODIN_DISABLE_ASSERT {
@@ -1711,7 +1748,12 @@ regalloc_round :: proc(
 				   onode.inps[in_place] == oth &&
 				   !is_split_point(ctx, node) &&
 				   should_clone(ctx, oth) {
-					bac.set_input(prc, out.id, out.idx, split_after(ctx, "scu", id, must = true))
+					bac.set_input(
+						prc,
+						out.id,
+						out.idx,
+						split_after(ctx, "scu", id, must = true),
+					)
 					continue
 				}
 

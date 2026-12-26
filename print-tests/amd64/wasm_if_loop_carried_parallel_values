@@ -158,8 +158,8 @@ choose:
     sub rsp, 0x28
     mov.q [rsp + 0x10], rdi
     mov.q [rsp], 0
-    mov r12, -1
-    movsd.q xmm0, [rip + 0xf28]
+    mov rbp, -1
+    movsd.q xmm0, [rip + 0xf2b]
     mov rax, 7
     mov rdx, 3
     mov rcx, 1
@@ -169,11 +169,11 @@ choose:
     mov.q [rsp + 0x8], rcx
     mov r13, rdx
     mov r14, rax
-    add r12, 1
-    cmp r12, 5
+    add rbp, 1
+    cmp rbp, 5
     jge 7
     mov.q rax, [rsp + 0x10]
-    add rax, r12
+    add rax, rbp
     mov r15, rax
     mov rax, r15
     and rax, 1
@@ -186,8 +186,8 @@ choose:
     movsd.q xmm0, [rsp + 0x18]
     subsd xmm0, xmm1
     mov.q rax, [rsp + 0x8]
-    mov rbp, rbx
-    sub ebp, eax
+    mov r12, rbx
+    sub r12d, eax
     mov.q rbx, [rsp + 0x8]
     jmp 4
 3:
@@ -198,8 +198,8 @@ choose:
     movsd.q xmm1, [rsp + 0x18]
     addsd xmm0, xmm1
     mov rax, r13
-    mov rbp, rax
-    add ebp, ebx
+    mov r12, rax
+    add r12d, ebx
     mov rbx, r14
     mov r14, r13
     mov.q r13, [rsp + 0x8]
@@ -215,7 +215,7 @@ choose:
     call step
     jmp 6
 5:
-    movsxd rsi, ebp
+    movsxd rsi, r12d
     lea rdi, [rsp]
     call step
 6:
@@ -223,7 +223,7 @@ choose:
     mov rcx, r14
     mov rax, r13
     movsd.q xmm0, [rsp + 0x18]
-    mov rbx, rbp
+    mov rbx, r12
     jmp 2
 7:
     mov.q rax, [rsp]
@@ -250,7 +250,7 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    mov.q rax, [rip + 0xdac]
+    mov.q rax, [rip + 0xdaf]
     sub rax, 1
     xor ebx, ebx
 9:
@@ -433,8 +433,8 @@ choose:
     sub rsp, 0x28
     mov.q [rsp + 0x10], rdi
     mov.q [rsp], 0
-    mov r12, -1
-    movsd.q xmm0, [rip + 0xf28]
+    mov rbp, -1
+    movsd.q xmm0, [rip + 0xf2b]
     mov rax, 7
     mov rdx, 3
     mov rcx, 1
@@ -444,11 +444,11 @@ choose:
     mov.q [rsp + 0x8], rcx
     mov r13, rdx
     mov r14, rax
-    add r12, 1
-    cmp r12, 5
+    add rbp, 1
+    cmp rbp, 5
     jge 7
     mov.q rax, [rsp + 0x10]
-    add rax, r12
+    add rax, rbp
     mov r15, rax
     mov rax, r15
     and rax, 1
@@ -461,8 +461,8 @@ choose:
     movsd.q xmm0, [rsp + 0x18]
     subsd xmm0, xmm1
     mov.q rax, [rsp + 0x8]
-    mov rbp, rbx
-    sub ebp, eax
+    mov r12, rbx
+    sub r12d, eax
     mov.q rbx, [rsp + 0x8]
     jmp 4
 3:
@@ -473,8 +473,8 @@ choose:
     movsd.q xmm1, [rsp + 0x18]
     addsd xmm0, xmm1
     mov rax, r13
-    mov rbp, rax
-    add ebp, ebx
+    mov r12, rax
+    add r12d, ebx
     mov rbx, r14
     mov r14, r13
     mov.q r13, [rsp + 0x8]
@@ -490,7 +490,7 @@ choose:
     call step
     jmp 6
 5:
-    movsxd rsi, ebp
+    movsxd rsi, r12d
     lea rdi, [rsp]
     call step
 6:
@@ -498,7 +498,7 @@ choose:
     mov rcx, r14
     mov rax, r13
     movsd.q xmm0, [rsp + 0x18]
-    mov rbx, rbp
+    mov rbx, r12
     jmp 2
 7:
     mov.q rax, [rsp]
@@ -525,7 +525,7 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    mov.q rax, [rip + 0xdac]
+    mov.q rax, [rip + 0xdaf]
     sub rax, 1
     xor ebx, ebx
 9:
@@ -566,7 +566,7 @@ choose:
     sub rsp, 0x48
     mov.q [rsp + 0x30], rdi
     mov.q [rsp], 0
-    movsd.q xmm0, [rip + 0xf2f]
+    movsd.q xmm0, [rip + 0xf32]
     mov rcx, 7
     mov rdx, 1
     mov rsi, 3
@@ -670,7 +670,7 @@ main:
     push rbx
     push rbp
     push r12
-    mov.q rdx, [rip + 0xd67]
+    mov.q rdx, [rip + 0xd6a]
     sub rdx, 1
     mov rax, rdx
     add rax, 1
@@ -711,85 +711,86 @@ main:
     push r13
     push r14
     push r15
-    mov.q rcx, [rip + 0xf52]
+    mov.q rcx, [rip + 0xf55]
     sub rcx, 1
     mov rax, rcx
     add rax, 1
     cmp rax, 4
     jge 5
-    movsd.q xmm2, [rip + 0xf33]
+    movsd.q xmm2, [rip + 0xf36]
     xor edx, edx
 1:
-    mov r14, 0x11
-    mov r8, 3
-    mov rsi, 1
-    mov r9, 7
+    mov r15, 0x11
+    mov rbp, 3
+    mov r11, 1
+    mov r12, 7
     movsd xmm0, xmm2
-    mov rax, -1
-    xor edi, edi
+    mov r10, -1
+    xor ebx, ebx
 2:
-    mov r13, rax
-    add r13, 1
-    lea r15, [rcx + r13 + 0x1]
-    mov r10, r15
-    and r10, 1
-    test r10b, r10b
+    mov r14, r10
+    add r14, 1
+    lea rax, [rcx + r14 + 0x1]
+    mov rsi, rax
+    and rsi, 1
+    mov.q [rsp - 0x8], rsi
+    cmp.b [rsp - 0x8], 0
     jne 3
-    cvtsi2sd xmm1, r8
+    cvtsi2sd xmm1, rbp
     subsd xmm0, xmm1
     jmp 4
 3:
-    cvtsi2sd xmm1, r9
+    cvtsi2sd xmm1, r12
     addsd xmm1, xmm0
     movsd xmm0, xmm1
 4:
-    test r10b, r10b
-    mov r12, r8
-    cmovne r12, rsi
-    test r10b, r10b
-    mov rbp, r9
-    cmovne rbp, r8
-    test r10b, r10b
-    mov rbx, rsi
-    cmovne rbx, r9
-    mov r9, r8
-    add r9d, r14d
-    sub r14d, esi
-    test r10b, r10b
-    cmovne r14d, r9d
-    cvttsd2si r11, xmm0
-    imul rsi, rdi, 3
-    add rsi, r8
+    cmp.b [rsp - 0x8], 0
+    mov r9, rbp
+    cmovne r9, r11
+    cmp.b [rsp - 0x8], 0
+    mov r13, r12
+    cmovne r13, rbp
+    cmp.b [rsp - 0x8], 0
+    mov r8, r11
+    cmovne r8, r12
+    mov rdi, rbp
+    add edi, r15d
+    mov rsi, r11
+    sub r15d, esi
+    cmp.b [rsp - 0x8], 0
+    cmovne r15d, edi
+    cvttsd2si rdi, xmm0
+    imul rsi, rbx, 3
+    add rsi, rbp
     and rsi, 0xffff
-    imul rdi, rsi, 3
-    movsxd r10, r14d
-    mov r8, rdi
-    add r8, r10
-    and r8, 0xffff
-    add rdi, r11
-    and rdi, 0xffff
-    mov rsi, r15
-    and rsi, 2
-    cmp rsi, 0
-    mov r15, rdi
-    cmovne r15, r8
-    add rax, 2
-    cmp rax, 5
-    mov r9, r12
-    mov r8, rbx
-    mov rdi, r15
-    mov rsi, rbp
-    mov rax, r13
+    imul r11, rsi, 3
+    movsxd rsi, r15d
+    mov rbx, r11
+    add rbx, rsi
+    and rbx, 0xffff
+    add r11, rdi
+    and r11, 0xffff
+    and rax, 2
+    cmp rax, 0
+    mov rax, r11
+    cmovne rax, rbx
+    add r10, 2
+    cmp r10, 5
+    mov r12, r9
+    mov rbp, r8
+    mov rbx, rax
+    mov r11, r13
+    mov r10, r14
     jl 2
-    imul rsi, rdx, 0x101
-    imul rdx, rbp, 0x100
-    add rdx, r15
-    imul rax, rbx, 0x10
+    imul r10, rdx, 0x101
+    imul rdx, r13, 0x100
     add rdx, rax
-    add rdx, r12
-    add rdx, r10
-    add rdx, r11
-    mov rax, rsi
+    imul rax, r8, 0x10
+    add rdx, rax
+    add rdx, r9
+    add rdx, rsi
+    add rdx, rdi
+    mov rax, r10
     add rax, rdx
     and rax, 0x7fffffff
     mov rdx, rcx

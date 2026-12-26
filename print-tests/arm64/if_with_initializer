@@ -134,25 +134,25 @@ next:
     str x0, [x1]
     ret
 classify:
-    movz x8, #48
+    movz x2, #48
     movz x1, #3
-    madd x7, x1, x0, xzr
-    add x6, x7, x0
-    sub x5, x7, x8
+    madd x1, x1, x0, xzr
+    add x8, x1, x0
+    sub x7, x1, x2
     movz x0, #1
-    sub x4, x6, x0
-    add x3, x6, x7
-    madd x2, x4, x7, xzr
-    add x0, x7, x6
-    add x1, x0, x4
+    sub x6, x8, x0
+    add x5, x8, x1
+    madd x4, x6, x1, xzr
+    add x0, x1, x8
+    add x3, x0, x6
     movz x0, #0
-    cmp x4, x0
-    csel x1, x2, x1, lt
-    movz x0, #16
     cmp x6, x0
-    csel x0, x3, x1, gt
-    cmp x7, x8
-    csel x0, x5, x0, gt
+    csel x3, x4, x3, lt
+    movz x0, #16
+    cmp x8, x0
+    csel x0, x5, x3, gt
+    cmp x1, x2
+    csel x0, x7, x0, gt
     ret
 main:
     sub sp, sp, #80
@@ -385,25 +385,25 @@ next:
     str x0, [x1]
     ret
 classify:
-    movz x8, #48
+    movz x2, #48
     movz x1, #3
-    madd x7, x1, x0, xzr
-    add x6, x7, x0
-    sub x5, x7, x8
+    madd x1, x1, x0, xzr
+    add x8, x1, x0
+    sub x7, x1, x2
     movz x0, #1
-    sub x4, x6, x0
-    add x3, x6, x7
-    madd x2, x4, x7, xzr
-    add x0, x7, x6
-    add x1, x0, x4
+    sub x6, x8, x0
+    add x5, x8, x1
+    madd x4, x6, x1, xzr
+    add x0, x1, x8
+    add x3, x0, x6
     movz x0, #0
-    cmp x4, x0
-    csel x1, x2, x1, lt
-    movz x0, #16
     cmp x6, x0
-    csel x0, x3, x1, gt
-    cmp x7, x8
-    csel x0, x5, x0, gt
+    csel x3, x4, x3, lt
+    movz x0, #16
+    cmp x8, x0
+    csel x0, x5, x3, gt
+    cmp x1, x2
+    csel x0, x7, x0, gt
     ret
 main:
     sub sp, sp, #80
@@ -509,25 +509,25 @@ next:
     str x0, [x1]
     ret
 classify:
-    movz x8, #48
+    movz x2, #48
     movz x1, #3
-    madd x7, x1, x0, xzr
-    add x6, x7, x0
-    sub x5, x7, x8
+    madd x1, x1, x0, xzr
+    add x8, x1, x0
+    sub x7, x1, x2
     movz x0, #1
-    sub x4, x6, x0
-    add x3, x6, x7
-    madd x2, x4, x7, xzr
-    add x0, x7, x6
-    add x1, x0, x4
+    sub x6, x8, x0
+    add x5, x8, x1
+    madd x4, x6, x1, xzr
+    add x0, x1, x8
+    add x3, x0, x6
     movz x0, #0
-    cmp x4, x0
-    csel x1, x2, x1, lt
-    movz x0, #16
     cmp x6, x0
-    csel x0, x3, x1, gt
-    cmp x7, x8
-    csel x0, x5, x0, gt
+    csel x3, x4, x3, lt
+    movz x0, #16
+    cmp x8, x0
+    csel x0, x5, x3, gt
+    cmp x1, x2
+    csel x0, x7, x0, gt
     ret
 main:
     sub sp, sp, #80
@@ -629,13 +629,13 @@ main:
     movz x1, #2
     movz x2, #0
     adr x0, 0xf80
-    ldr x3, [x0]
-    sub x5, x3, x1
+    ldr x4, [x0]
+    sub x5, x4, x1
     movz x0, #20
-    add x15, x0, x3
-    movz x4, #0
+    add x15, x0, x4
+    movz x3, #0
 1:
-    mov x9, x4
+    mov x9, x3
     movz x14, #1
     movz x0, #3
     madd x13, x0, x5, xzr
@@ -646,52 +646,52 @@ main:
     add x8, x11, x13
     sub x7, x11, x14
     madd x6, x7, x13, xzr
-    add x4, x13, x11
-    add x4, x4, x7
+    add x3, x13, x11
+    add x3, x3, x7
     cmp x7, x2
-    csel x4, x6, x4, lt
+    csel x3, x6, x3, lt
     cmp x11, x0
-    csel x4, x8, x4, gt
+    csel x3, x8, x3, gt
     cmp x13, x12
-    csel x4, x10, x4, gt
+    csel x3, x10, x3, gt
     cmp x5, x15
-    add x4, x4, x9
+    add x3, x3, x9
     add x5, x5, x14
     b.lt 1
-    movz x4, #5
-    add x4, x4, x3
-    cmp x4, x2
+    movz x3, #5
+    add x3, x3, x4
+    cmp x3, x2
     b.ne 2
     b 3
 2:
-    add x9, x9, x4
+    add x9, x9, x3
 3:
     movz x8, #32
-    add x7, x3, x14
-    add x6, x3, x8
-    movz x4, #4352
-    add x5, x4, x9
-    movz x4, #256
-    add x4, x4, x9
-    add x3, x3, x0
-    cmp x3, x0
-    csel x3, x5, x4, eq
+    add x3, x4, x14
+    add x7, x4, x8
+    movz x5, #4352
+    add x6, x5, x9
+    movz x5, #256
+    add x5, x5, x9
+    add x4, x4, x0
+    cmp x4, x0
+    csel x4, x6, x5, eq
     movz x0, #8192
-    add x0, x0, x3
-    cmp x6, x8
-    csel x0, x0, x3, eq
-    add x0, x0, x6
-    cmp x7, x2
+    add x0, x0, x4
+    cmp x7, x8
+    csel x0, x0, x4, eq
+    add x0, x0, x7
+    cmp x3, x2
     b.gt 4
     b 8
 4:
-    madd x3, x7, x1, xzr
-    cmp x3, x1
+    madd x4, x3, x1, xzr
+    cmp x4, x1
     b.eq 5
     b 8
 5:
     movz x1, #64
-    add x2, x1, x3
+    add x2, x1, x4
     movz x1, #66
     cmp x1, x2
     b.eq 6
@@ -699,7 +699,7 @@ main:
 6:
     add x0, x0, x2
 7:
-    add x1, x7, x3
+    add x1, x3, x4
     add x0, x0, x1
 8:
     ret

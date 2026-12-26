@@ -91,14 +91,14 @@ f:
     mov.q [rsp + 0x8], rsi
     lea rdi, [rsp + 0x20]
     xor esi, esi
-    lea rax, [rip + 0xf3f]
+    lea rax, [rip + 0xf42]
     mov.q [rsp + 0x10], rax
     mov.q [rsp + 0x18], 0x23
     mov rdx, 0x41
     call -0x63
-    xor ecx, ecx
+    xor esi, esi
 1:
-    mov r8, rcx
+    mov r8, rsi
     cmp rbx, 0
     je 2
     mov.q rsi, [rsp + 0x10]
@@ -106,14 +106,14 @@ f:
     xor rdx, rdx
     div rbp
     add rsi, rdx
-    movzx.b edi, [rsi]
-    mov rcx, r8
-    add rcx, 1
+    movzx.b ecx, [rsi]
+    mov rsi, r8
+    add rsi, 1
     mov rax, rbx
     xor rdx, rdx
     div rbp
     mov rbx, rax
-    mov.b [rsp + r8 + 0x20], dil
+    mov.b [rsp + r8 + 0x20], cl
     jmp 1
 2:
     mov rdi, r8
@@ -248,14 +248,14 @@ f:
     mov.q [rsp + 0x8], rsi
     lea rdi, [rsp + 0x20]
     xor esi, esi
-    lea rax, [rip + 0xf3f]
+    lea rax, [rip + 0xf42]
     mov.q [rsp + 0x10], rax
     mov.q [rsp + 0x18], 0x23
     mov rdx, 0x41
     call -0x63
-    xor ecx, ecx
+    xor esi, esi
 1:
-    mov r8, rcx
+    mov r8, rsi
     cmp rbx, 0
     je 2
     mov.q rsi, [rsp + 0x10]
@@ -263,14 +263,14 @@ f:
     xor rdx, rdx
     div rbp
     add rsi, rdx
-    movzx.b edi, [rsi]
-    mov rcx, r8
-    add rcx, 1
+    movzx.b ecx, [rsi]
+    mov rsi, r8
+    add rsi, 1
     mov rax, rbx
     xor rdx, rdx
     div rbp
     mov rbx, rax
-    mov.b [rsp + r8 + 0x20], dil
+    mov.b [rsp + r8 + 0x20], cl
     jmp 1
 2:
     mov rdi, r8
@@ -318,29 +318,29 @@ f:
     push rbp
     push r12
     sub rsp, 0x50
-    mov r12, rdi
-    mov rbx, rdx
-    mov rbp, rcx
+    mov rbx, rdi
+    mov rbp, rdx
+    mov r12, rcx
     lea rdi, [rsp]
     xor esi, esi
     mov rdx, 0x41
     call -0x49
-    cmp rbx, 0
+    cmp rbp, 0
     je 2
     xor ecx, ecx
 1:
-    lea rdi, [rip + 0xf28]
-    mov rax, rbx
+    lea rdi, [rip + 0xf2b]
+    mov rax, rbp
     xor rdx, rdx
-    div rbp
+    div r12
     add rdi, rdx
     movzx.b edx, [rdi]
     mov.b [rsp + rcx], dl
-    mov rax, rbx
+    mov rax, rbp
     xor rdx, rdx
-    div rbp
-    mov rbx, rax
-    mov rdx, rbx
+    div r12
+    mov rbp, rax
+    mov rdx, rbp
     mov rax, rcx
     add rax, 1
     cmp rdx, 0
@@ -362,7 +362,7 @@ f:
     mov rcx, rdi
     sub rcx, rax
     movzx.b esi, [rsp + rcx]
-    mov rcx, r12
+    mov rcx, rbx
     add rcx, rax
     mov.b [rcx], sil
     add rax, 1
@@ -407,35 +407,35 @@ main:
     xor ecx, ecx
     mov rax, 0xff
 1:
-    lea rsi, [rip + 0xf26]
+    lea rsi, [rip + 0xf29]
     mov rdx, rax
     and rdx, 0xf
     add rsi, rdx
     movzx.b edx, [rsi]
     mov.b [rsp + rcx + 0x41], dl
     shr rax, 4
-    mov rsi, rcx
-    add rsi, 1
+    mov rdx, rcx
+    add rdx, 1
     cmp rax, 0
-    mov rcx, rsi
+    mov rcx, rdx
     jne 1
-    cmp rsi, 0
+    cmp rdx, 0
     jle 3
-    mov rdx, rsi
-    sub rdx, 1
+    mov rsi, rdx
+    sub rsi, 1
     xor eax, eax
 2:
-    mov rcx, rdx
+    mov rcx, rsi
     sub rcx, rax
     movzx.b ecx, [rsp + rcx + 0x41]
     mov.b [rsp + rax], cl
     add rax, 1
-    cmp rax, rsi
+    cmp rax, rdx
     jl 2
 3:
     movzx.b eax, [rsp]
     movzx.b ecx, [rsp + 0x1]
     add rax, rcx
-    add rax, rsi
+    add rax, rdx
     add rsp, 0x88
     ret

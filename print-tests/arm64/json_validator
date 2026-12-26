@@ -940,15 +940,15 @@ main:
 =========== OPT LEVEL: none ===========
 peek:
     movz x1, #16
-    add x3, x1, x0
-    ldr x2, [x3]
-    movz x1, #8
-    add x1, x1, x0
-    ldr x1, [x1]
-    cmp x2, x1
+    add x2, x1, x0
+    ldr x1, [x2]
+    movz x3, #8
+    add x3, x3, x0
+    ldr x3, [x3]
+    cmp x1, x3
     b.ge 1
     ldr x1, [x0]
-    ldr x0, [x3]
+    ldr x0, [x2]
     add x0, x1, x0
     ldrb w0, [x0]
     b 2
@@ -974,21 +974,21 @@ advance:
     add sp, sp, #32
     ret
 is_digit:
-    movz x4, #1
-    uxtb w3, w0
-    movz x2, #0
+    movz x1, #1
+    uxtb w4, w0
+    movz x3, #0
     movz x0, #48
-    cmp w3, w0
+    cmp w4, w0
     cset w0, cs
-    uxtb w1, w0
+    uxtb w2, w0
     movz x0, #57
-    cmp w3, w0
+    cmp w4, w0
     cset w0, ls
     uxtb w0, w0
-    and w0, w1, w0
+    and w0, w2, w0
     uxtb w0, w0
     cmp w0, #0
-    csel w0, w4, w2, ne
+    csel w0, w1, w3, ne
     ret
 is_hex:
     movz x1, #1
@@ -1090,23 +1090,23 @@ parse_lit:
     str x23, [xzr, #32]
     stp x29, x30, [xzr, #40]
     mov x23, x0
-    add x22, sp, #64
+    add x19, sp, #64
     movz x3, #16
     add x21, x3, x23
     movz x0, #8
-    add x19, x0, x22
-    str x1, [x22]
-    movz x20, #0
-    str x2, [x19]
+    add x20, x0, x19
+    str x1, [x19]
+    movz x22, #0
+    str x2, [x20]
 10:
-    ldr x0, [x19]
-    cmp x20, x0
+    ldr x0, [x20]
+    cmp x22, x0
     b.ge 0x90
     mov x0, x23
     bl 0xfffffde8
     uxtb w1, w0
-    ldr x0, [x22]
-    add x0, x0, x20
+    ldr x0, [x19]
+    add x0, x0, x22
     ldrb w0, [x0]
     uxtb w0, w0
     cmp w1, w0
@@ -1115,7 +1115,7 @@ parse_lit:
     movz x1, #1
     add x0, x0, x1
     str x0, [x21]
-    add x20, x20, x1
+    add x22, x22, x1
     b 0x40
 11:
     movz x0, #0
@@ -1404,34 +1404,34 @@ parse_array:
     str x19, [xzr]
     str x20, [xzr, #8]
     stp x29, x30, [xzr, #16]
-    mov x19, x0
-    mov x0, x19
+    mov x20, x0
+    mov x0, x20
     bl 0xfffff9b4
     uxtb w1, w0
     movz x0, #91
     cmp w1, w0
     b.ne 0xc8
-    mov x0, x19
+    mov x0, x20
     bl 0xfffffad4
-    mov x0, x19
+    mov x0, x20
     bl 0xfffff978
-    movz x20, #93
+    movz x19, #93
     uxtb w0, w0
-    cmp w0, w20
+    cmp w0, w19
     b.eq 0xa8
 44:
-    mov x0, x19
+    mov x0, x20
     bl 0x234
     uxtb w1, w0
     movz x0, #0
     cmp w1, w0
     b.eq 0xa0
-    mov x0, x19
+    mov x0, x20
     bl 0xfffffad4
-    mov x0, x19
+    mov x0, x20
     bl 0xfffff9b4
     uxtb w1, w0
-    cmp w1, w20
+    cmp w1, w19
     b.eq 0x98
     movz x0, #44
     cmp w0, w1
@@ -1448,7 +1448,7 @@ parse_array:
     b 0xcc
 48:
     movz x0, #16
-    add x2, x0, x19
+    add x2, x0, x20
     ldr x1, [x2]
     movz x0, #1
     add x0, x1, x0
@@ -1645,15 +1645,15 @@ validate:
     stp x29, x30, [xzr, #16]
     movz x3, #8
     add x2, sp, #32
-    add x20, x3, x2
+    add x19, x3, x2
     add x2, sp, #32
     str x0, [x2]
-    str x1, [x20]
+    str x1, [x19]
     movz x1, #16
     add x0, sp, #32
-    add x19, x1, x0
+    add x20, x1, x0
     movz x0, #0
-    str x0, [x19]
+    str x0, [x20]
     add x0, sp, #32
     bl 0xfffff788
     add x0, sp, #32
@@ -1665,8 +1665,8 @@ validate:
     add x0, sp, #32
     bl 0xfffff788
     movz x2, #1
-    ldr x1, [x19]
-    ldr x0, [x20]
+    ldr x1, [x20]
+    ldr x0, [x19]
     cmp x1, x0
     movz x0, #0
     csel w0, w0, w2, ne
@@ -2815,15 +2815,15 @@ main:
 =========== OPT LEVEL: moderate ===========
 peek:
     movz x1, #16
-    add x3, x1, x0
-    ldr x2, [x3]
-    movz x1, #8
-    add x1, x1, x0
-    ldr x1, [x1]
-    cmp x2, x1
+    add x2, x1, x0
+    ldr x1, [x2]
+    movz x3, #8
+    add x3, x3, x0
+    ldr x3, [x3]
+    cmp x1, x3
     b.ge 1
     ldr x1, [x0]
-    ldr x0, [x3]
+    ldr x0, [x2]
     add x0, x1, x0
     ldrb w0, [x0]
     b 2
@@ -2849,21 +2849,21 @@ advance:
     add sp, sp, #32
     ret
 is_digit:
-    movz x4, #1
-    uxtb w3, w0
-    movz x2, #0
+    movz x1, #1
+    uxtb w4, w0
+    movz x3, #0
     movz x0, #48
-    cmp w3, w0
+    cmp w4, w0
     cset w0, cs
-    uxtb w1, w0
+    uxtb w2, w0
     movz x0, #57
-    cmp w3, w0
+    cmp w4, w0
     cset w0, ls
     uxtb w0, w0
-    and w0, w1, w0
+    and w0, w2, w0
     uxtb w0, w0
     cmp w0, #0
-    csel w0, w4, w2, ne
+    csel w0, w1, w3, ne
     ret
 is_hex:
     movz x1, #1
@@ -2961,23 +2961,23 @@ parse_lit:
     str x23, [xzr, #32]
     stp x29, x30, [xzr, #40]
     mov x23, x0
-    add x22, sp, #64
+    add x19, sp, #64
     movz x3, #16
     add x21, x3, x23
     movz x0, #8
-    add x19, x0, x22
-    str x1, [x22]
-    movz x20, #0
-    str x2, [x19]
+    add x20, x0, x19
+    str x1, [x19]
+    movz x22, #0
+    str x2, [x20]
 10:
-    ldr x0, [x19]
-    cmp x20, x0
+    ldr x0, [x20]
+    cmp x22, x0
     b.ge 0x90
     mov x0, x23
     bl 0xfffffdf8
     uxtb w1, w0
-    ldr x0, [x22]
-    add x0, x0, x20
+    ldr x0, [x19]
+    add x0, x0, x22
     ldrb w0, [x0]
     uxtb w0, w0
     cmp w1, w0
@@ -2986,7 +2986,7 @@ parse_lit:
     movz x1, #1
     add x0, x0, x1
     str x0, [x21]
-    add x20, x20, x1
+    add x22, x22, x1
     b 0x40
 11:
     movz x0, #0
@@ -3275,34 +3275,34 @@ parse_array:
     str x19, [xzr]
     str x20, [xzr, #8]
     stp x29, x30, [xzr, #16]
-    mov x19, x0
-    mov x0, x19
+    mov x20, x0
+    mov x0, x20
     bl 0xfffff9c4
     uxtb w1, w0
     movz x0, #91
     cmp w1, w0
     b.ne 0xc8
-    mov x0, x19
+    mov x0, x20
     bl 0xfffffae4
-    mov x0, x19
+    mov x0, x20
     bl 0xfffff988
-    movz x20, #93
+    movz x19, #93
     uxtb w0, w0
-    cmp w0, w20
+    cmp w0, w19
     b.eq 0xa8
 44:
-    mov x0, x19
+    mov x0, x20
     bl 0x234
     uxtb w1, w0
     movz x0, #0
     cmp w1, w0
     b.eq 0xa0
-    mov x0, x19
+    mov x0, x20
     bl 0xfffffae4
-    mov x0, x19
+    mov x0, x20
     bl 0xfffff9c4
     uxtb w1, w0
-    cmp w1, w20
+    cmp w1, w19
     b.eq 0x98
     movz x0, #44
     cmp w0, w1
@@ -3319,7 +3319,7 @@ parse_array:
     b 0xcc
 48:
     movz x0, #16
-    add x2, x0, x19
+    add x2, x0, x20
     ldr x1, [x2]
     movz x0, #1
     add x0, x1, x0
@@ -3516,15 +3516,15 @@ validate:
     stp x29, x30, [xzr, #16]
     movz x3, #8
     add x2, sp, #32
-    add x20, x3, x2
+    add x19, x3, x2
     add x2, sp, #32
     str x0, [x2]
-    str x1, [x20]
+    str x1, [x19]
     movz x1, #16
     add x0, sp, #32
-    add x19, x1, x0
+    add x20, x1, x0
     movz x0, #0
-    str x0, [x19]
+    str x0, [x20]
     add x0, sp, #32
     bl 0xfffff798
     add x0, sp, #32
@@ -3536,8 +3536,8 @@ validate:
     add x0, sp, #32
     bl 0xfffff798
     movz x2, #1
-    ldr x1, [x19]
-    ldr x0, [x20]
+    ldr x1, [x20]
+    ldr x0, [x19]
     cmp x1, x0
     movz x0, #0
     csel w0, w0, w2, ne
@@ -3751,15 +3751,15 @@ main:
 =========== OPT LEVEL: all ===========
 peek:
     movz x1, #16
-    add x3, x1, x0
-    ldr x2, [x3]
-    movz x1, #8
-    add x1, x1, x0
-    ldr x1, [x1]
-    cmp x2, x1
+    add x2, x1, x0
+    ldr x1, [x2]
+    movz x3, #8
+    add x3, x3, x0
+    ldr x3, [x3]
+    cmp x1, x3
     b.ge 1
     ldr x1, [x0]
-    ldr x0, [x3]
+    ldr x0, [x2]
     add x0, x1, x0
     ldrb w0, [x0]
     b 2
@@ -3785,21 +3785,21 @@ advance:
     add sp, sp, #32
     ret
 is_digit:
-    movz x4, #1
-    uxtb w3, w0
-    movz x2, #0
+    movz x1, #1
+    uxtb w4, w0
+    movz x3, #0
     movz x0, #48
-    cmp w3, w0
+    cmp w4, w0
     cset w0, cs
-    uxtb w1, w0
+    uxtb w2, w0
     movz x0, #57
-    cmp w3, w0
+    cmp w4, w0
     cset w0, ls
     uxtb w0, w0
-    and w0, w1, w0
+    and w0, w2, w0
     uxtb w0, w0
     cmp w0, #0
-    csel w0, w4, w2, ne
+    csel w0, w1, w3, ne
     ret
 is_hex:
     movz x1, #1
@@ -4206,34 +4206,34 @@ parse_array:
     str x19, [xzr]
     str x20, [xzr, #8]
     stp x29, x30, [xzr, #16]
-    mov x19, x0
-    mov x0, x19
+    mov x20, x0
+    mov x0, x20
     bl 0xfffff9d0
     uxtb w1, w0
     movz x0, #91
     cmp w1, w0
     b.ne 0xc4
-    mov x0, x19
+    mov x0, x20
     bl 0xfffffaf0
-    mov x0, x19
+    mov x0, x20
     bl 0xfffff994
-    movz x20, #93
+    movz x19, #93
     uxtb w0, w0
-    cmp w0, w20
+    cmp w0, w19
     b.eq 0xa4
 42:
-    mov x0, x19
+    mov x0, x20
     bl 0x22c
     uxtb w1, w0
     movz x0, #0
     cmp w1, w0
     b.eq 0x9c
-    mov x0, x19
+    mov x0, x20
     bl 0xfffffaf0
-    mov x0, x19
+    mov x0, x20
     bl 0xfffff9d0
     uxtb w1, w0
-    cmp w1, w20
+    cmp w1, w19
     b.eq 0x94
     movz x0, #44
     cmp w0, w1
@@ -4248,7 +4248,7 @@ parse_array:
     b 0xc8
 45:
     movz x0, #16
-    add x2, x0, x19
+    add x2, x0, x20
     ldr x1, [x2]
     movz x0, #1
     add x0, x1, x0
@@ -4443,15 +4443,15 @@ validate:
     stp x29, x30, [xzr, #16]
     movz x3, #8
     add x2, sp, #32
-    add x20, x3, x2
+    add x19, x3, x2
     add x2, sp, #32
     str x0, [x2]
-    str x1, [x20]
+    str x1, [x19]
     movz x1, #16
     add x0, sp, #32
-    add x19, x1, x0
+    add x20, x1, x0
     movz x0, #0
-    str x0, [x19]
+    str x0, [x20]
     add x0, sp, #32
     bl 0xfffff7ac
     add x0, sp, #32
@@ -4463,8 +4463,8 @@ validate:
     add x0, sp, #32
     bl 0xfffff7ac
     movz x2, #1
-    ldr x1, [x19]
-    ldr x0, [x20]
+    ldr x1, [x20]
+    ldr x0, [x19]
     cmp x1, x0
     movz x0, #0
     csel w0, w0, w2, ne
@@ -4678,15 +4678,15 @@ main:
 =========== OPT LEVEL: aggresive ===========
 peek:
     movz x1, #16
-    add x3, x1, x0
-    ldr x2, [x3]
-    movz x1, #8
-    add x1, x1, x0
-    ldr x1, [x1]
-    cmp x2, x1
+    add x2, x1, x0
+    ldr x1, [x2]
+    movz x3, #8
+    add x3, x3, x0
+    ldr x3, [x3]
+    cmp x1, x3
     b.ge 1
     ldr x1, [x0]
-    ldr x0, [x3]
+    ldr x0, [x2]
     add x0, x1, x0
     ldrb w0, [x0]
     b 2
@@ -4712,21 +4712,21 @@ advance:
     add sp, sp, #32
     ret
 is_digit:
-    movz x4, #1
-    uxtb w3, w0
-    movz x2, #0
+    movz x1, #1
+    uxtb w4, w0
+    movz x3, #0
     movz x0, #48
-    cmp w3, w0
+    cmp w4, w0
     cset w0, cs
-    uxtb w1, w0
+    uxtb w2, w0
     movz x0, #57
-    cmp w3, w0
+    cmp w4, w0
     cset w0, ls
     uxtb w0, w0
-    and w0, w1, w0
+    and w0, w2, w0
     uxtb w0, w0
     cmp w0, #0
-    csel w0, w4, w2, ne
+    csel w0, w1, w3, ne
     ret
 skip_ws:
     sub sp, sp, #32
@@ -4832,20 +4832,20 @@ parse_string:
     mov x23, x0
     mov x0, x23
     bl 0xfffffe28
-    movz x22, #34
+    movz x20, #34
     uxtb w0, w0
-    cmp w0, w22
+    cmp w0, w20
     b.ne 0x1dc
     mov x0, x23
     bl 0xfffffe28
     uxtb w1, w0
-    cmp w1, w22
+    cmp w1, w20
     b.eq 0x1d4
-    movz x21, #0
-    cmp w1, w21
-    b.eq 0x1cc
-    movz x19, #92
+    movz x19, #0
     cmp w1, w19
+    b.eq 0x1cc
+    movz x21, #92
+    cmp w1, w21
     b.eq is_digit
     movz x0, #32
     cmp w1, w0
@@ -4857,9 +4857,9 @@ parse_string:
     mov x0, x23
     bl 0xfffffe28
     uxtb w1, w0
-    cmp w1, w22
+    cmp w1, w20
     b.eq 0x1c8
-    cmp w1, w19
+    cmp w1, w21
     b.eq 0x1c8
     movz x0, #47
     cmp w0, w1
@@ -4867,8 +4867,8 @@ parse_string:
     movz x0, #98
     cmp w0, w1
     b.eq 0x1c8
-    movz x20, #102
-    cmp w1, w20
+    movz x22, #102
+    cmp w1, w22
     b.eq 0x1c8
     movz x0, #110
     cmp w0, w1
@@ -4885,10 +4885,10 @@ parse_string:
     movz x0, #0
     b 0x1e0
 14:
-    movz x19, #0
+    movz x21, #0
 15:
     movz x0, #4
-    cmp x19, x0
+    cmp x21, x0
     b.ge 0x1c8
     mov x0, x23
     bl 0xfffffe28
@@ -4916,7 +4916,7 @@ parse_string:
     movz x2, #1
     cmp w4, #0
     csel w4, w2, w3, ne
-    cmp w1, w20
+    cmp w1, w22
     cset w2, ls
     uxtb w2, w2
     and w2, w5, w2
@@ -4934,8 +4934,8 @@ parse_string:
     cmp w2, #0
     csel w1, w1, w3, ne
     uxtb w1, w1
-    add x19, x19, x0
-    cmp w1, w21
+    add x21, x21, x0
+    cmp w1, w19
     b.ne 0xf8
     movz x0, #0
     b 0x1e0
@@ -4963,34 +4963,34 @@ parse_array:
     str x19, [xzr]
     str x20, [xzr, #8]
     stp x29, x30, [xzr, #16]
-    mov x19, x0
-    mov x0, x19
+    mov x20, x0
+    mov x0, x20
     bl 0xfffffc28
     uxtb w1, w0
     movz x0, #91
     cmp w1, w0
     b.ne 0xc4
-    mov x0, x19
+    mov x0, x20
     bl 0xfffffca8
-    mov x0, x19
+    mov x0, x20
     bl 0xfffffbec
-    movz x20, #93
+    movz x19, #93
     uxtb w0, w0
-    cmp w0, w20
+    cmp w0, w19
     b.eq 0xa4
 22:
-    mov x0, x19
+    mov x0, x20
     bl 0x22c
     uxtb w1, w0
     movz x0, #0
     cmp w1, w0
     b.eq 0x9c
-    mov x0, x19
+    mov x0, x20
     bl 0xfffffca8
-    mov x0, x19
+    mov x0, x20
     bl 0xfffffc28
     uxtb w1, w0
-    cmp w1, w20
+    cmp w1, w19
     b.eq 0x94
     movz x0, #44
     cmp w0, w1
@@ -5005,7 +5005,7 @@ parse_array:
     b 0xc8
 25:
     movz x0, #16
-    add x2, x0, x19
+    add x2, x0, x20
     ldr x1, [x2]
     movz x0, #1
     add x0, x1, x0
@@ -5352,15 +5352,15 @@ validate:
     stp x29, x30, [xzr, #16]
     movz x3, #8
     add x2, sp, #32
-    add x20, x3, x2
+    add x19, x3, x2
     add x2, sp, #32
     str x0, [x2]
-    str x1, [x20]
+    str x1, [x19]
     movz x1, #16
     add x0, sp, #32
-    add x19, x1, x0
+    add x20, x1, x0
     movz x0, #0
-    str x0, [x19]
+    str x0, [x20]
     add x0, sp, #32
     bl 0xfffff73c
     add x0, sp, #32
@@ -5372,8 +5372,8 @@ validate:
     add x0, sp, #32
     bl 0xfffff73c
     movz x2, #1
-    ldr x1, [x19]
-    ldr x0, [x20]
+    ldr x1, [x20]
+    ldr x0, [x19]
     cmp x1, x0
     movz x0, #0
     csel w0, w0, w2, ne

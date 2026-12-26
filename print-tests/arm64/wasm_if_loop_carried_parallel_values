@@ -179,11 +179,11 @@ choose:
     str x27, [xzr, #64]
     stp x29, x30, [xzr, #72]
     mov x27, x0
-    movz x21, #0
+    movz x20, #0
     add x0, sp, #96
-    str x21, [x0]
+    str x20, [x0]
     movz x19, #17
-    movn x20, #0
+    movn x21, #0
     adr x0, 0xf68
     ldr d8, [x0]
     movz x0, #7
@@ -195,10 +195,10 @@ choose:
     mov x24, x0
     movz x1, #5
     movz x0, #1
-    add x20, x20, x0
-    cmp x20, x1
+    add x21, x21, x0
+    cmp x21, x1
     b.ge 0x118
-    add x22, x27, x20
+    add x22, x27, x21
     movz x0, #1
     and x0, x0, x22
     uxtb w0, w0
@@ -227,7 +227,7 @@ choose:
 4:
     movz x0, #2
     and x0, x0, x22
-    cmp x0, x21
+    cmp x0, x20
     b.ne 4
     fcvtzs x1, d8
     add x0, sp, #96
@@ -484,11 +484,11 @@ choose:
     str x27, [xzr, #64]
     stp x29, x30, [xzr, #72]
     mov x27, x0
-    movz x21, #0
+    movz x20, #0
     add x0, sp, #96
-    str x21, [x0]
+    str x20, [x0]
     movz x19, #17
-    movn x20, #0
+    movn x21, #0
     adr x0, 0xf68
     ldr d8, [x0]
     movz x0, #7
@@ -500,10 +500,10 @@ choose:
     mov x24, x0
     movz x1, #5
     movz x0, #1
-    add x20, x20, x0
-    cmp x20, x1
+    add x21, x21, x0
+    cmp x21, x1
     b.ge 0x118
-    add x22, x27, x20
+    add x22, x27, x21
     movz x0, #1
     and x0, x0, x22
     uxtb w0, w0
@@ -532,7 +532,7 @@ choose:
 4:
     movz x0, #2
     and x0, x0, x22
-    cmp x0, x21
+    cmp x0, x20
     b.ne 4
     fcvtzs x1, d8
     add x0, sp, #96
@@ -778,20 +778,18 @@ main:
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
-    str x22, [xzr, #24]
     movz x4, #4
     movz x3, #0
     movz x2, #1
     adr x0, 0xf80
     ldr x0, [x0]
-    sub x1, x0, x2
-    add x0, x1, x2
+    sub x5, x0, x2
+    add x0, x5, x2
     cmp x0, x4
     b.ge 3
     adr x0, 0xf88
     ldr d3, [x0]
-    mov x9, x3
-    mov x5, x1
+    mov x7, x3
 1:
     movz x14, #3
     movz x8, #7
@@ -799,17 +797,17 @@ main:
     add x1, x5, x2
     movz x11, #1
     movz x10, #3
-    mov x16, x3
+    mov x21, x3
     movn x17, #0
     orr v0.16b, v3.16b, v3.16b
 2:
-    mov x7, x16
+    mov x9, x21
     add x13, x17, x2
     add x16, x1, x13
     movz x6, #2
     and x0, x16, x2
     uxtb w0, w0
-    mov x22, x0
+    mov x21, x0
     scvtf d1, x8
     fadd d2, d1, d0
     add x12, x17, x6
@@ -820,46 +818,46 @@ main:
     sub w15, w15, w0
     scvtf d1, x10
     fsub d0, d0, d1
-    cmp w22, #0
+    cmp w21, #0
     fcsel d0, d2, d0, ne
     fcvtzs x0, d0
-    madd x7, x7, x14, xzr
-    add x7, x7, x10
-    and x7, x7, x17
-    madd x20, x7, x14, xzr
-    cmp w22, #0
+    madd x9, x9, x14, xzr
+    add x9, x9, x10
+    and x9, x9, x17
+    madd x20, x9, x14, xzr
+    cmp w21, #0
     csel w15, w18, w15, ne
-    sxtw x7, w15
+    sxtw x9, w15
     add x18, x20, x0
     and x19, x18, x17
-    add x18, x20, x7
+    add x18, x20, x9
     and x17, x18, x17
     and x16, x16, x6
-    movz x21, #5
+    movz x20, #5
     cmp x16, x3
-    csel x20, x17, x19, ne
-    cmp w22, #0
-    csel x19, x10, x8, ne
-    cmp w22, #0
-    csel x18, x8, x11, ne
-    cmp w22, #0
+    csel x19, x17, x19, ne
+    cmp w21, #0
+    csel x18, x10, x8, ne
+    cmp w21, #0
+    csel x16, x8, x11, ne
+    cmp w21, #0
     csel x8, x11, x10, ne
-    mov x16, x20
-    mov x11, x19
-    mov x10, x18
+    mov x21, x19
+    mov x11, x18
+    mov x10, x16
     mov x17, x13
-    cmp x12, x21
+    cmp x12, x20
     b.lt 2
     movz x10, #257
-    madd x11, x9, x10, xzr
-    movz x9, #256
-    madd x9, x9, x19, xzr
-    add x10, x9, x20
-    movz x9, #16
-    madd x9, x9, x18, xzr
-    add x9, x10, x9
-    add x8, x9, x8
-    add x7, x8, x7
+    madd x11, x7, x10, xzr
+    movz x7, #256
+    madd x7, x7, x18, xzr
+    add x10, x7, x19
+    movz x7, #16
+    madd x7, x7, x16, xzr
+    add x7, x10, x7
+    add x7, x7, x8
+    add x7, x7, x9
     add x0, x7, x0
     add x7, x11, x0
     movz x0, #65535
@@ -867,7 +865,7 @@ main:
     and x0, x7, x0
     add x5, x5, x6
     cmp x5, x4
-    mov x9, x0
+    mov x7, x0
     mov x5, x1
     b.lt 1
     b 4
@@ -877,6 +875,5 @@ main:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
-    ldr x22, [xzr, #24]
     add sp, sp, #32
     ret

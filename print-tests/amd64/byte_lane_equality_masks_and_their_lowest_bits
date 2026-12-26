@@ -320,17 +320,17 @@ main:
     pop rbx
     ret
 9:
-    mov rsi, 5
+    mov rcx, 5
     mov rax, rbp
     cqo
-    idiv rsi
-    imul rcx, rax, 0x10
+    idiv rcx
+    imul rdx, rax, 0x10
     lea rax, [rsp + 0x40]
-    add rcx, rax
-    movups.x xmm0, [rcx]
+    add rdx, rax
+    movups.x xmm0, [rdx]
     mov rax, rbp
     cqo
-    idiv rsi
+    idiv rcx
     movzx.b edi, [rsp + rdx + 0x80]
     call bits
     add rax, rbx
@@ -670,17 +670,17 @@ main:
     pop rbx
     ret
 9:
-    mov rsi, 5
+    mov rcx, 5
     mov rax, rbp
     cqo
-    idiv rsi
-    imul rcx, rax, 0x10
+    idiv rcx
+    imul rdx, rax, 0x10
     lea rax, [rsp + 0x40]
-    add rcx, rax
-    movups.x xmm0, [rcx]
+    add rdx, rax
+    movups.x xmm0, [rdx]
     mov rax, rbp
     cqo
-    idiv rsi
+    idiv rcx
     movzx.b edi, [rsp + rdx + 0x80]
     call bits
     add rax, rbx
@@ -791,17 +791,17 @@ main:
 8:
     mov rbp, rcx
     mov rbx, rax
-    mov rsi, 5
+    mov rcx, 5
     mov rax, rbp
     cqo
-    idiv rsi
-    imul rcx, rax, 0x10
+    idiv rcx
+    imul rdx, rax, 0x10
     lea rax, [rsp + 0x40]
-    add rcx, rax
-    movups.x xmm0, [rcx]
+    add rdx, rax
+    movups.x xmm0, [rdx]
     mov rax, rbp
     cqo
-    idiv rsi
+    idiv rcx
     movzx.b edi, [rsp + rdx + 0x80]
     call bits
     mov rcx, rbp
@@ -915,7 +915,7 @@ main:
     movabs rax, 0x706050403020107
     mov.q [rsp], rax
     mov.b [rsp + 0x8], 8
-    pxor xmm2, xmm2
+    pxor xmm1, xmm1
     movabs rax, 0xf0e0d0c0b0a09
     mov.q [rsp + 0x9], rax
     mov.w [rsp + 0x11], 0x201
@@ -934,42 +934,42 @@ main:
     mov.d [rsp + 0x34], eax
     movabs rax, -0xf1f2f3f4f5f6f8
     mov.q [rsp + 0x38], rax
-    movups.x [rsp + 0x50], xmm2
-    movups.x [rsp + 0x40], xmm2
-    movups.x [rsp + 0x70], xmm2
-    movups.x [rsp + 0x60], xmm2
+    movups.x [rsp + 0x50], xmm1
+    movups.x [rsp + 0x40], xmm1
+    movups.x [rsp + 0x70], xmm1
+    movups.x [rsp + 0x60], xmm1
     xor eax, eax
 6:
     cmp rax, 4
     jl 8
     mov.d [rsp + 0x80], 0xff8007
     mov.b [rsp + 0x84], -0x38
+    xor edi, edi
     xor ecx, ecx
-    xor esi, esi
 7:
-    mov rdi, 5
-    mov rax, rcx
+    mov rsi, 5
+    mov rax, rdi
     cqo
-    idiv rdi
+    idiv rsi
     imul rdx, rax, 0x10
     lea rax, [rsp + 0x40]
     add rdx, rax
-    movups.x xmm1, [rdx]
-    imul rsi, rsi, 5
-    mov rax, rcx
+    movups.x xmm2, [rdx]
+    imul rcx, rcx, 5
+    mov rax, rdi
     cqo
-    idiv rdi
+    idiv rsi
     movzx.b eax, [rsp + rdx + 0x80]
     movd xmm0, eax
-    pshufb xmm0, xmm2
-    pcmpeqb xmm1, xmm0
-    pmovmskb eax, xmm1
+    pshufb xmm0, xmm1
+    pcmpeqb xmm2, xmm0
+    pmovmskb eax, xmm2
     movzx edx, ax
-    add rcx, 1
-    mov rax, rcx
-    add rsi, rdx
-    mov r14, rsi
-    mov rsi, r14
+    add rdi, 1
+    mov rax, rdi
+    add rcx, rdx
+    mov r14, rcx
+    mov rcx, r14
     cmp rax, 0x14
     jl 7
     mov dl, 7

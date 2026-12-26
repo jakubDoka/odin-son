@@ -72,9 +72,9 @@ swap:
     mov.q rdx, [rsp - 0x18]
     ret
 grow:
-    mov rax, rdi
-    add rax, rdx
+    add rdi, rdx
     imul rdx, rsi, 2
+    mov rax, rdi
     ret
 main:
     push rbx
@@ -82,26 +82,26 @@ main:
     push r12
     push r13
     sub rsp, 0x38
-    mov.q r13, [rip + 0xf2f]
+    mov.q r12, [rip + 0xf32]
     mov rdi, 3
-    add.q [rip + 0xf1d], 0x10
+    add.q [rip + 0xf20], 0x10
     mov rsi, 9
     call pick main.My_Int
-    mov r12, rax
+    mov r13, rax
     pxor xmm0, xmm0
     movups.x [rsp + 0x10], xmm0
-    mov.q rdi, [rip + 0xf04]
-    mov.q rsi, [rip + 0xf05]
+    mov.q rdi, [rip + 0xf07]
+    mov.q rsi, [rip + 0xf08]
     call swap
     mov.q [rsp + 0x10], rax
     mov.q [rsp + 0x18], rdx
     mov.q rbp, [rsp + 0x10]
-    mov.q rsi, [rip + 0xefa]
+    mov.q rsi, [rip + 0xefd]
     mov.q rbx, [rsp + 0x18]
-    mov.q rdi, [rip + 0xee6]
+    mov.q rdi, [rip + 0xee9]
     mov rdx, 4
     call grow
-    lea rcx, [r13 + 0x48]
+    lea rcx, [r12 + r13 + 0x48]
     mov.q [rsp + 0x20], 0
     mov.q [rsp + 0x28], 1
     lea rsi, [rsp + 0x20]
@@ -126,9 +126,9 @@ main:
     pop rbx
     ret
 pick main.My_Int:
+    cmp rdi, rsi
+    cmovl rdi, rsi
     mov rax, rdi
-    cmp rax, rsi
-    cmovl rax, rsi
     ret
 =========== OPT LEVEL: moderate-quick ===========
 swap:
@@ -194,14 +194,13 @@ pick main.My_Int:
     ret
 =========== OPT LEVEL: moderate ===========
 swap:
-    mov rcx, rdi
+    mov rdx, rdi
     mov rax, rsi
-    mov rdx, rcx
     ret
 grow:
-    mov rax, rdi
-    add rax, rdx
+    add rdi, rdx
     imul rdx, rsi, 2
+    mov rax, rdi
     ret
 main:
     push rbx
@@ -209,22 +208,22 @@ main:
     push r12
     push r13
     sub rsp, 0x28
-    mov.q r13, [rip + 0xf3a]
+    mov.q rbx, [rip + 0xf40]
     mov rdi, 3
-    add.q [rip + 0xf28], 0x10
+    add.q [rip + 0xf2e], 0x10
     mov rsi, 9
     call pick main.My_Int
-    mov rbx, rax
-    mov.q rdi, [rip + 0xf1a]
-    mov.q rsi, [rip + 0xf1b]
+    mov rbp, rax
+    mov.q rdi, [rip + 0xf20]
+    mov.q rsi, [rip + 0xf21]
     call swap
-    mov r12, rax
-    mov rbp, rdx
-    mov.q rsi, [rip + 0xf19]
-    mov.q rdi, [rip + 0xf0a]
+    mov r13, rax
+    mov r12, rdx
+    mov.q rsi, [rip + 0xf1f]
+    mov.q rdi, [rip + 0xf10]
     mov rdx, 4
     call grow
-    lea rcx, [r13 + rbx + 0x48]
+    lea rcx, [rbx + rbp + 0x48]
     mov.q [rsp], 0
     mov.q [rsp + 0x8], 1
     lea rsi, [rsp]
@@ -232,8 +231,8 @@ main:
     mov.q [rsp + 0x18], 2
     lea rsi, [rsp + 0x10]
     mov.q [rsp], rsi
-    imul rdi, r12, 2
-    add rdi, rbp
+    imul rdi, r13, 2
+    add rdi, r12
     add rcx, rdi
     add rax, rdx
     add rcx, rax
@@ -249,20 +248,19 @@ main:
     pop rbx
     ret
 pick main.My_Int:
+    cmp rdi, rsi
+    cmovl rdi, rsi
     mov rax, rdi
-    cmp rax, rsi
-    cmovl rax, rsi
     ret
 =========== OPT LEVEL: all ===========
 swap:
-    mov rcx, rdi
+    mov rdx, rdi
     mov rax, rsi
-    mov rdx, rcx
     ret
 grow:
-    mov rax, rdi
-    add rax, rdx
+    add rdi, rdx
     imul rdx, rsi, 2
+    mov rax, rdi
     ret
 main:
     push rbx
@@ -270,22 +268,22 @@ main:
     push r12
     push r13
     sub rsp, 0x28
-    mov.q r13, [rip + 0xf3a]
+    mov.q rbx, [rip + 0xf40]
     mov rdi, 3
-    add.q [rip + 0xf28], 0x10
+    add.q [rip + 0xf2e], 0x10
     mov rsi, 9
     call pick main.My_Int
-    mov rbx, rax
-    mov.q rdi, [rip + 0xf1a]
-    mov.q rsi, [rip + 0xf1b]
+    mov rbp, rax
+    mov.q rdi, [rip + 0xf20]
+    mov.q rsi, [rip + 0xf21]
     call swap
-    mov r12, rax
-    mov rbp, rdx
-    mov.q rsi, [rip + 0xf19]
-    mov.q rdi, [rip + 0xf0a]
+    mov r13, rax
+    mov r12, rdx
+    mov.q rsi, [rip + 0xf1f]
+    mov.q rdi, [rip + 0xf10]
     mov rdx, 4
     call grow
-    lea rcx, [r13 + rbx + 0x48]
+    lea rcx, [rbx + rbp + 0x48]
     mov.q [rsp], 0
     mov.q [rsp + 0x8], 1
     lea rsi, [rsp]
@@ -293,8 +291,8 @@ main:
     mov.q [rsp + 0x18], 2
     lea rsi, [rsp + 0x10]
     mov.q [rsp], rsi
-    imul rdi, r12, 2
-    add rdi, rbp
+    imul rdi, r13, 2
+    add rdi, r12
     add rcx, rdi
     add rax, rdx
     add rcx, rax
@@ -310,18 +308,18 @@ main:
     pop rbx
     ret
 pick main.My_Int:
+    cmp rdi, rsi
+    cmovl rdi, rsi
     mov rax, rdi
-    cmp rax, rsi
-    cmovl rax, rsi
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    mov.q r8, [rip + 0xf5e]
-    add.q [rip + 0xf53], 0x10
-    mov.q rdi, [rip + 0xf5c]
-    mov.q rsi, [rip + 0xf5d]
-    mov.q rcx, [rip + 0xf46]
-    mov.q rdx, [rip + 0xf57]
+    mov.q r8, [rip + 0xf61]
+    add.q [rip + 0xf56], 0x10
+    mov.q rdi, [rip + 0xf5f]
+    mov.q rsi, [rip + 0xf60]
+    mov.q rcx, [rip + 0xf49]
+    mov.q rdx, [rip + 0xf5a]
     mov.q [rsp - 0x28], 0
     mov.q [rsp - 0x20], 1
     lea rax, [rsp - 0x28]

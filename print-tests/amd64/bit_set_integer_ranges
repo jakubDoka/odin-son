@@ -225,12 +225,13 @@ digits:
     mov al, 1
     movzx eax, al
     sub rdi, 3
+    mov rcx, rdi
     sub rsi, 3
-    shlx ecx, eax, edi
+    shlx edi, eax, ecx
     shlx edx, eax, esi
     xor eax, eax
-    cmp dil, 0x20
-    cmovb eax, ecx
+    cmp cl, 0x20
+    cmovb eax, edi
     xor ecx, ecx
     cmp sil, 0x20
     cmovb ecx, edx
@@ -239,16 +240,15 @@ digits:
     ret
 around:
     mov al, 1
-    movzx edx, al
-    mov rax, rdi
-    sub rax, -2
-    mov r8, rax
-    shlx ecx, edx, r8d
-    mov rax, rdi
-    add rax, 1
-    sub rax, -2
-    mov rsi, rax
-    shlx edx, edx, esi
+    movzx eax, al
+    mov rcx, rdi
+    sub rcx, -2
+    mov r8, rcx
+    shlx ecx, eax, r8d
+    add rdi, 1
+    sub rdi, -2
+    mov rsi, rdi
+    shlx edx, eax, esi
     xor eax, eax
     cmp r8b, 0x20
     cmovb eax, ecx
@@ -282,7 +282,7 @@ huge:
     or rax, rcx
     ret
 tests:
-    mov r9, 1
+    mov rcx, 1
     mov rax, rdi
     not al
     and al, 1
@@ -290,36 +290,35 @@ tests:
     sete r8b
     movzx r8d, r8b
     sub rsi, 3
-    mov rdx, rsi
     movzx eax, dil
-    shrx ecx, eax, edx
+    shrx edx, eax, esi
     xor eax, eax
-    cmp dl, 0x20
-    cmovb eax, ecx
-    and al, 1
-    xor esi, esi
-    test al, al
-    cmovne rsi, r9
-    mov rcx, rsi
+    cmp sil, 0x20
+    cmovb eax, edx
+    mov rdx, rax
+    and dl, 1
+    xor eax, eax
+    test dl, dl
+    cmovne rax, rcx
+    mov rcx, rax
     or rcx, 2
-    cmp al, 0
-    cmove rsi, rcx
-    mov rcx, rsi
-    or rcx, 4
-    mov rax, rdi
-    and al, -0x46
-    cmp al, 0
-    cmove rsi, rcx
-    mov rdx, rsi
-    or rdx, 8
+    cmp dl, 0
+    cmove rax, rcx
+    mov rdx, rax
+    or rdx, 4
+    mov rcx, rdi
+    and cl, -0x46
+    cmp cl, 0
+    cmove rax, rdx
+    mov rcx, rax
+    or rcx, 8
     cmp dil, 1
-    setne cl
-    movzx ecx, cl
-    mov rax, r8
-    and al, cl
-    test al, al
-    mov rax, rsi
-    cmovne rax, rdx
+    setne sil
+    movzx esi, sil
+    mov rdx, r8
+    and dl, sil
+    test dl, dl
+    cmovne rax, rcx
     ret
 main:
     push rbx
@@ -654,12 +653,13 @@ digits:
     mov al, 1
     movzx eax, al
     sub rdi, 3
+    mov rcx, rdi
     sub rsi, 3
-    shlx ecx, eax, edi
+    shlx edi, eax, ecx
     shlx edx, eax, esi
     xor eax, eax
-    cmp dil, 0x20
-    cmovb eax, ecx
+    cmp cl, 0x20
+    cmovb eax, edi
     xor ecx, ecx
     cmp sil, 0x20
     cmovb ecx, edx
@@ -668,16 +668,15 @@ digits:
     ret
 around:
     mov al, 1
-    movzx edx, al
-    mov rax, rdi
-    sub rax, -2
-    mov r8, rax
-    shlx ecx, edx, r8d
-    mov rax, rdi
-    add rax, 1
-    sub rax, -2
-    mov rsi, rax
-    shlx edx, edx, esi
+    movzx eax, al
+    mov rcx, rdi
+    sub rcx, -2
+    mov r8, rcx
+    shlx ecx, eax, r8d
+    add rdi, 1
+    sub rdi, -2
+    mov rsi, rdi
+    shlx edx, eax, esi
     xor eax, eax
     cmp r8b, 0x20
     cmovb eax, ecx
@@ -711,7 +710,7 @@ huge:
     or rax, rcx
     ret
 tests:
-    mov r9, 1
+    mov rcx, 1
     mov rax, rdi
     not al
     and al, 1
@@ -719,36 +718,35 @@ tests:
     sete r8b
     movzx r8d, r8b
     sub rsi, 3
-    mov rdx, rsi
     movzx eax, dil
-    shrx ecx, eax, edx
+    shrx edx, eax, esi
     xor eax, eax
-    cmp dl, 0x20
-    cmovb eax, ecx
-    and al, 1
-    xor esi, esi
-    test al, al
-    cmovne rsi, r9
-    mov rcx, rsi
+    cmp sil, 0x20
+    cmovb eax, edx
+    mov rdx, rax
+    and dl, 1
+    xor eax, eax
+    test dl, dl
+    cmovne rax, rcx
+    mov rcx, rax
     or rcx, 2
-    cmp al, 0
-    cmove rsi, rcx
-    mov rcx, rsi
-    or rcx, 4
-    mov rax, rdi
-    and al, -0x46
-    cmp al, 0
-    cmove rsi, rcx
-    mov rdx, rsi
-    or rdx, 8
+    cmp dl, 0
+    cmove rax, rcx
+    mov rdx, rax
+    or rdx, 4
+    mov rcx, rdi
+    and cl, -0x46
+    cmp cl, 0
+    cmove rax, rdx
+    mov rcx, rax
+    or rcx, 8
     cmp dil, 1
-    setne cl
-    movzx ecx, cl
-    mov rax, r8
-    and al, cl
-    test al, al
-    mov rax, rsi
-    cmovne rax, rdx
+    setne sil
+    movzx esi, sil
+    mov rdx, r8
+    and dl, sil
+    test dl, dl
+    cmovne rax, rcx
     ret
 main:
     push rbx
@@ -861,12 +859,13 @@ digits:
     mov al, 1
     movzx eax, al
     sub rdi, 3
+    mov rcx, rdi
     sub rsi, 3
-    shlx ecx, eax, edi
+    shlx edi, eax, ecx
     shlx edx, eax, esi
     xor eax, eax
-    cmp dil, 0x20
-    cmovb eax, ecx
+    cmp cl, 0x20
+    cmovb eax, edi
     xor ecx, ecx
     cmp sil, 0x20
     cmovb ecx, edx
@@ -875,16 +874,15 @@ digits:
     ret
 around:
     mov al, 1
-    movzx edx, al
-    mov rax, rdi
-    sub rax, -2
-    mov r8, rax
-    shlx ecx, edx, r8d
-    mov rax, rdi
-    add rax, 1
-    sub rax, -2
-    mov rsi, rax
-    shlx edx, edx, esi
+    movzx eax, al
+    mov rcx, rdi
+    sub rcx, -2
+    mov r8, rcx
+    shlx ecx, eax, r8d
+    add rdi, 1
+    sub rdi, -2
+    mov rsi, rdi
+    shlx edx, eax, esi
     xor eax, eax
     cmp r8b, 0x20
     cmovb eax, ecx
@@ -918,7 +916,7 @@ huge:
     or rax, rcx
     ret
 tests:
-    mov r9, 1
+    mov rcx, 1
     mov rax, rdi
     not al
     and al, 1
@@ -926,36 +924,35 @@ tests:
     sete r8b
     movzx r8d, r8b
     sub rsi, 3
-    mov rdx, rsi
     movzx eax, dil
-    shrx ecx, eax, edx
+    shrx edx, eax, esi
     xor eax, eax
-    cmp dl, 0x20
-    cmovb eax, ecx
-    and al, 1
-    xor esi, esi
-    test al, al
-    cmovne rsi, r9
-    mov rcx, rsi
+    cmp sil, 0x20
+    cmovb eax, edx
+    mov rdx, rax
+    and dl, 1
+    xor eax, eax
+    test dl, dl
+    cmovne rax, rcx
+    mov rcx, rax
     or rcx, 2
-    cmp al, 0
-    cmove rsi, rcx
-    mov rcx, rsi
-    or rcx, 4
-    mov rax, rdi
-    and al, -0x46
-    cmp al, 0
-    cmove rsi, rcx
-    mov rdx, rsi
-    or rdx, 8
+    cmp dl, 0
+    cmove rax, rcx
+    mov rdx, rax
+    or rdx, 4
+    mov rcx, rdi
+    and cl, -0x46
+    cmp cl, 0
+    cmove rax, rdx
+    mov rcx, rax
+    or rcx, 8
     cmp dil, 1
-    setne cl
-    movzx ecx, cl
-    mov rax, r8
-    and al, cl
-    test al, al
-    mov rax, rsi
-    cmovne rax, rdx
+    setne sil
+    movzx esi, sil
+    mov rdx, r8
+    and dl, sil
+    test dl, dl
+    cmovne rax, rcx
     ret
 main:
     push rbx
@@ -1068,12 +1065,13 @@ digits:
     mov al, 1
     movzx eax, al
     sub rdi, 3
+    mov rcx, rdi
     sub rsi, 3
-    shlx ecx, eax, edi
+    shlx edi, eax, ecx
     shlx edx, eax, esi
     xor eax, eax
-    cmp dil, 0x20
-    cmovb eax, ecx
+    cmp cl, 0x20
+    cmovb eax, edi
     xor ecx, ecx
     cmp sil, 0x20
     cmovb ecx, edx
@@ -1081,7 +1079,7 @@ digits:
     or al, 1
     ret
 tests:
-    mov r9, 1
+    mov rcx, 1
     mov rax, rdi
     not al
     and al, 1
@@ -1089,36 +1087,35 @@ tests:
     sete r8b
     movzx r8d, r8b
     sub rsi, 3
-    mov rdx, rsi
     movzx eax, dil
-    shrx ecx, eax, edx
+    shrx edx, eax, esi
     xor eax, eax
-    cmp dl, 0x20
-    cmovb eax, ecx
-    and al, 1
-    xor esi, esi
-    test al, al
-    cmovne rsi, r9
-    mov rcx, rsi
+    cmp sil, 0x20
+    cmovb eax, edx
+    mov rdx, rax
+    and dl, 1
+    xor eax, eax
+    test dl, dl
+    cmovne rax, rcx
+    mov rcx, rax
     or rcx, 2
-    cmp al, 0
-    cmove rsi, rcx
-    mov rcx, rsi
-    or rcx, 4
-    mov rax, rdi
-    and al, -0x46
-    cmp al, 0
-    cmove rsi, rcx
-    mov rdx, rsi
-    or rdx, 8
+    cmp dl, 0
+    cmove rax, rcx
+    mov rdx, rax
+    or rdx, 4
+    mov rcx, rdi
+    and cl, -0x46
+    cmp cl, 0
+    cmove rax, rdx
+    mov rcx, rax
+    or rcx, 8
     cmp dil, 1
-    setne cl
-    movzx ecx, cl
-    mov rax, r8
-    and al, cl
-    test al, al
-    mov rax, rsi
-    cmovne rax, rdx
+    setne sil
+    movzx esi, sil
+    mov rdx, r8
+    and dl, sil
+    test dl, dl
+    cmovne rax, rcx
     ret
 main:
     push rbx

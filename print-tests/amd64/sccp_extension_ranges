@@ -69,16 +69,16 @@ main:
     ret
 =========== OPT LEVEL: none ===========
 check:
-    mov r9, 0x7f
-    movsx rax, dl
-    cmp eax, 0x7f
+    mov rax, 0x7f
+    movsx rdx, dl
+    cmp edx, 0x7f
     mov r8, 0x3f
-    cmova r8, r9
-    mov rdx, r8
-    add rdx, 0x80
-    mov rax, rcx
-    cmp ax, 0x1234
-    cmove r8, rdx
+    cmova r8, rax
+    mov rax, r8
+    add rax, 0x80
+    mov rdx, rcx
+    cmp dx, 0x1234
+    cmove r8, rax
     mov rdx, r8
     add rdx, 0x100
     mov rax, rcx
@@ -102,9 +102,9 @@ main:
     mov rbx, rcx
     cmp rbp, 3
     jge 3
-    lea rcx, [rip + 0xee6]
+    lea rcx, [rip + 0xee9]
     movzx.w edi, [rcx + rbp*2]
-    lea rcx, [rip + 0xee0]
+    lea rcx, [rip + 0xee3]
     add rcx, rbp
     movzx.b edx, [rcx]
     mov rax, rdi
@@ -200,16 +200,16 @@ main:
     ret
 =========== OPT LEVEL: moderate ===========
 check:
-    mov r9, 0x7f
-    movsx rax, dl
-    cmp eax, 0x7f
+    mov rax, 0x7f
+    movsx rdx, dl
+    cmp edx, 0x7f
     mov r8, 0x3f
-    cmova r8, r9
-    mov rdx, r8
-    add rdx, 0x80
-    mov rax, rcx
-    cmp ax, 0x1234
-    cmove r8, rdx
+    cmova r8, rax
+    mov rax, r8
+    add rax, 0x80
+    mov rdx, rcx
+    cmp dx, 0x1234
+    cmove r8, rax
     mov rdx, r8
     add rdx, 0x100
     mov rax, rcx
@@ -233,9 +233,9 @@ main:
     mov rbx, rcx
     cmp rbp, 3
     jge 3
-    lea rcx, [rip + 0xee6]
+    lea rcx, [rip + 0xee9]
     movzx.w edi, [rcx + rbp*2]
-    lea rcx, [rip + 0xee0]
+    lea rcx, [rip + 0xee3]
     add rcx, rbp
     movzx.b edx, [rcx]
     mov rax, rdi
@@ -262,16 +262,16 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 check:
-    mov r9, 0x7f
-    movsx rax, dl
-    cmp eax, 0x7f
+    mov rax, 0x7f
+    movsx rdx, dl
+    cmp edx, 0x7f
     mov r8, 0x3f
-    cmova r8, r9
-    mov rdx, r8
-    add rdx, 0x80
-    mov rax, rcx
-    cmp ax, 0x1234
-    cmove r8, rdx
+    cmova r8, rax
+    mov rax, r8
+    add rax, 0x80
+    mov rdx, rcx
+    cmp dx, 0x1234
+    cmove r8, rax
     mov rdx, r8
     add rdx, 0x100
     mov rax, rcx
@@ -293,11 +293,11 @@ main:
 2:
     mov rbp, rax
     mov rbx, rcx
-    lea rcx, [rip + 0xef3]
+    lea rcx, [rip + 0xef6]
     movzx.w edi, [rcx + rbp*2]
-    lea rcx, [rip + 0xeed]
-    add rcx, rbp
-    movzx.b edx, [rcx]
+    lea rax, [rip + 0xef0]
+    add rax, rbp
+    movzx.b edx, [rax]
     mov rax, rdi
     shr ax, 4
     mov rsi, rax
@@ -324,41 +324,42 @@ main:
 =========== OPT LEVEL: aggresive ===========
 main:
     xor ecx, ecx
-    xor esi, esi
+    xor edx, edx
 1:
-    lea rax, [rip + 0xf62]
-    movzx.w edx, [rax + rcx*2]
-    lea rax, [rip + 0xf5c]
+    lea rax, [rip + 0xf65]
+    movzx.w esi, [rax + rcx*2]
+    lea rax, [rip + 0xf5f]
     add rax, rcx
-    movzx.b edi, [rax]
-    imul rax, rsi, 7
-    mov r8, 0x7f
-    movsx r9, dil
+    movzx.b r8d, [rax]
+    imul rax, rdx, 7
+    mov rdi, 0x7f
+    movsx r9, r8b
     add r9, 0x51234
-    movsx rsi, dil
-    cmp esi, 0x7f
-    mov rdi, 0x3f
-    cmova rdi, r8
-    mov r8, rdi
-    add r8, 0x80
-    mov rsi, r9
-    cmp si, 0x1234
-    cmove rdi, r8
-    mov r8, rdi
+    movsx rdx, r8b
+    cmp edx, 0x7f
+    mov r8, 0x3f
+    cmova r8, rdi
+    mov rdi, r8
+    add rdi, 0x80
+    mov rdx, r9
+    cmp dx, 0x1234
+    mov rdx, r8
+    cmove rdx, rdi
+    mov r8, rdx
     add r8, 0x100
-    mov rsi, r9
-    movsx rsi, sil
-    cmp si, 0
-    cmovl rdi, r8
-    movzx esi, dx
-    add rdi, rsi
-    shr dx, 4
-    movzx edx, dl
-    add rdi, rdx
+    mov rdi, r9
+    movsx rdi, dil
+    cmp di, 0
+    cmovl rdx, r8
+    movzx edi, si
+    add rdx, rdi
+    shr si, 4
+    movzx esi, sil
+    add rdx, rsi
     add rcx, 1
-    add rax, rdi
+    add rax, rdx
     cmp rcx, 3
-    mov rsi, rax
+    mov rdx, rax
     jl 1
     mov rcx, 0xffff
     cqo

@@ -228,99 +228,99 @@ main:
     ret
 =========== OPT LEVEL: none ===========
 combine:
-    uxtb w6, w0
-    uxtb w5, w1
-    orr w0, w6, w5
     uxtb w0, w0
-    uxtb w4, w0
-    movz x3, #256
-    mvn w0, w5
-    uxtb w0, w0
-    uxtb w0, w0
-    and w0, w0, w6
-    uxtb w0, w0
-    uxtb w2, w0
-    madd x0, x4, x3, xzr
-    add x0, x0, x2
-    madd x1, x0, x3, xzr
-    and w0, w6, w5
-    uxtb w0, w0
-    uxtb w0, w0
-    add x0, x1, x0
-    madd x0, x0, x3, xzr
-    add x0, x0, x4
-    madd x1, x0, x3, xzr
-    eor w0, w6, w5
-    uxtb w0, w0
-    uxtb w0, w0
-    add x0, x1, x0
-    madd x0, x0, x3, xzr
-    add x0, x0, x2
-    ret
-compare:
-    movz x2, #1
-    uxtb w7, w0
     uxtb w6, w1
-    movz x0, #0
-    cmp w7, w6
-    cset w5, ne
-    cmp w7, w6
-    csel x3, x2, x0, eq
-    movz x2, #0
-    uxtb w0, w5
-    mvn w1, w7
+    orr w1, w0, w6
     uxtb w1, w1
-    uxtb w1, w1
-    and w1, w1, w6
-    uxtb w1, w1
-    uxtb w1, w1
-    cmp w1, w2
-    cset w4, eq
-    movz x1, #2
-    orr x1, x1, x3
-    cmp w5, #0
-    csel x3, x1, x3, ne
+    uxtb w5, w1
+    movz x4, #256
     mvn w1, w6
     uxtb w1, w1
     uxtb w1, w1
-    and w1, w1, w7
+    and w1, w1, w0
+    uxtb w1, w1
+    uxtb w3, w1
+    madd x1, x5, x4, xzr
+    add x1, x1, x3
+    madd x2, x1, x4, xzr
+    and w1, w0, w6
     uxtb w1, w1
     uxtb w1, w1
-    cmp w1, w2
-    cset w1, eq
+    add x1, x2, x1
+    madd x1, x1, x4, xzr
+    add x1, x1, x5
+    madd x1, x1, x4, xzr
+    eor w0, w0, w6
+    uxtb w0, w0
+    uxtb w0, w0
+    add x0, x1, x0
+    madd x0, x0, x4, xzr
+    add x0, x0, x3
+    ret
+compare:
+    movz x2, #1
+    uxtb w0, w0
+    uxtb w5, w1
+    movz x1, #0
+    cmp w0, w5
+    cset w7, ne
+    cmp w0, w5
+    csel x3, x2, x1, eq
+    movz x4, #0
+    uxtb w1, w7
+    mvn w2, w0
+    uxtb w2, w2
+    uxtb w2, w2
+    and w2, w2, w5
+    uxtb w2, w2
+    uxtb w2, w2
+    cmp w2, w4
+    cset w6, eq
+    movz x2, #2
+    orr x2, x2, x3
+    cmp w7, #0
+    csel x3, x2, x3, ne
+    mvn w2, w5
+    uxtb w2, w2
+    uxtb w2, w2
+    and w0, w2, w0
+    uxtb w0, w0
+    uxtb w0, w0
+    cmp w0, w4
+    cset w0, eq
     movz x2, #4
     orr x2, x2, x3
-    cmp w1, #0
+    cmp w0, #0
     csel x3, x2, x3, ne
     movz x2, #8
     orr x2, x2, x3
-    uxtb w1, w1
-    and w1, w1, w0
-    uxtb w1, w1
-    cmp w1, #0
+    uxtb w0, w0
+    and w0, w0, w1
+    uxtb w0, w0
+    cmp w0, #0
     csel x2, x2, x3, ne
-    movz x1, #16
-    orr x1, x1, x2
-    cmp w4, #0
-    csel x3, x1, x2, ne
-    movz x1, #32
-    orr x2, x1, x3
-    uxtb w1, w4
-    and w0, w1, w0
+    movz x0, #16
+    orr x0, x0, x2
+    cmp w6, #0
+    csel x3, x0, x2, ne
+    movz x0, #32
+    orr x2, x0, x3
+    uxtb w0, w6
+    and w0, w0, w1
     uxtb w0, w0
     cmp w0, #0
     csel x0, x2, x3, ne
     ret
 membership:
-    movz x4, #1
+    movz x2, #1
     uxtb w1, w1
-    uxtb w2, w1
+    uxtb w1, w1
     uxtb w0, w0
-    lsr w1, w0, w2
+    lsr w4, w0, w1
     movz x3, #0
     movz x0, #32
-    cmp w2, w0
-    csel w0, w1, w3, cc
+    cmp w1, w0
+    csel w0, w4, w3, cc
     uxtb w0, w0
     uxtb w1, w0
     movz x0, #1
@@ -328,7 +328,7 @@ membership:
     uxtb w0, w0
     movz x1, #0
     cmp w0, #0
-    csel x2, x4, x1, ne
+    csel x2, x2, x1, ne
     movz x1, #2
     orr x1, x1, x2
     uxtb w0, w0
@@ -672,56 +672,56 @@ main:
     ret
 =========== OPT LEVEL: moderate ===========
 combine:
-    uxtb w6, w0
+    uxtb w0, w0
+    uxtb w6, w1
+    orr w1, w0, w6
+    uxtb w1, w1
     uxtb w5, w1
-    orr w0, w6, w5
-    uxtb w0, w0
-    uxtb w4, w0
-    movz x3, #256
-    bic w0, w6, w5
-    uxtb w0, w0
-    uxtb w2, w0
-    madd x0, x4, x3, xzr
-    add x0, x0, x2
-    madd x1, x0, x3, xzr
-    and w0, w6, w5
-    uxtb w0, w0
-    uxtb w0, w0
-    add x0, x1, x0
-    madd x0, x0, x3, xzr
-    add x0, x0, x4
-    madd x1, x0, x3, xzr
-    eor w0, w6, w5
+    movz x4, #256
+    bic w1, w0, w6
+    uxtb w1, w1
+    uxtb w3, w1
+    madd x1, x5, x4, xzr
+    add x1, x1, x3
+    madd x2, x1, x4, xzr
+    and w1, w0, w6
+    uxtb w1, w1
+    uxtb w1, w1
+    add x1, x2, x1
+    madd x1, x1, x4, xzr
+    add x1, x1, x5
+    madd x1, x1, x4, xzr
+    eor w0, w0, w6
     uxtb w0, w0
     uxtb w0, w0
     add x0, x1, x0
-    madd x0, x0, x3, xzr
-    add x0, x0, x2
+    madd x0, x0, x4, xzr
+    add x0, x0, x3
     ret
 compare:
-    movz x3, #1
-    uxtb w7, w0
-    uxtb w6, w1
-    movz x1, #0
-    cmp w7, w6
-    cset w2, ne
-    movz x5, #0
-    bic w0, w6, w7
+    movz x2, #1
     uxtb w0, w0
-    uxtb w0, w0
+    uxtb w5, w1
+    movz x3, #0
     cmp w0, w5
-    cset w4, eq
-    cmp w7, w6
-    csel x1, x3, x1, eq
-    uxtb w3, w2
-    movz x0, #2
-    orr x0, x0, x1
-    cmp w2, #0
-    csel x2, x0, x1, ne
-    bic w0, w7, w6
-    uxtb w0, w0
-    uxtb w0, w0
+    cset w7, ne
+    movz x4, #0
+    bic w1, w5, w0
+    uxtb w1, w1
+    uxtb w1, w1
+    cmp w1, w4
+    cset w6, eq
     cmp w0, w5
+    csel x2, x2, x3, eq
+    uxtb w3, w7
+    movz x1, #2
+    orr x1, x1, x2
+    cmp w7, #0
+    csel x2, x1, x2, ne
+    bic w0, w0, w5
+    uxtb w0, w0
+    uxtb w0, w0
+    cmp w0, w4
     cset w0, eq
     movz x1, #4
     orr x1, x1, x2
@@ -736,26 +736,26 @@ compare:
     csel x1, x1, x2, ne
     movz x0, #16
     orr x0, x0, x1
-    cmp w4, #0
+    cmp w6, #0
     csel x2, x0, x1, ne
     movz x0, #32
     orr x1, x0, x2
-    uxtb w0, w4
+    uxtb w0, w6
     and w0, w0, w3
     uxtb w0, w0
     cmp w0, #0
     csel x0, x1, x2, ne
     ret
 membership:
-    movz x4, #1
+    movz x2, #1
     uxtb w1, w1
-    uxtb w2, w1
+    uxtb w1, w1
     uxtb w0, w0
-    lsr w1, w0, w2
+    lsr w4, w0, w1
     movz x3, #0
     movz x0, #32
-    cmp w2, w0
-    csel w0, w1, w3, cc
+    cmp w1, w0
+    csel w0, w4, w3, cc
     uxtb w0, w0
     uxtb w1, w0
     movz x0, #1
@@ -763,7 +763,7 @@ membership:
     uxtb w0, w0
     movz x1, #0
     cmp w0, #0
-    csel x2, x4, x1, ne
+    csel x2, x2, x1, ne
     movz x1, #2
     orr x1, x1, x2
     uxtb w0, w0
@@ -888,56 +888,56 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 combine:
-    uxtb w6, w0
+    uxtb w0, w0
+    uxtb w6, w1
+    orr w1, w0, w6
+    uxtb w1, w1
     uxtb w5, w1
-    orr w0, w6, w5
-    uxtb w0, w0
-    uxtb w4, w0
-    movz x3, #256
-    bic w0, w6, w5
-    uxtb w0, w0
-    uxtb w2, w0
-    madd x0, x4, x3, xzr
-    add x0, x0, x2
-    madd x1, x0, x3, xzr
-    and w0, w6, w5
-    uxtb w0, w0
-    uxtb w0, w0
-    add x0, x1, x0
-    madd x0, x0, x3, xzr
-    add x0, x0, x4
-    madd x1, x0, x3, xzr
-    eor w0, w6, w5
+    movz x4, #256
+    bic w1, w0, w6
+    uxtb w1, w1
+    uxtb w3, w1
+    madd x1, x5, x4, xzr
+    add x1, x1, x3
+    madd x2, x1, x4, xzr
+    and w1, w0, w6
+    uxtb w1, w1
+    uxtb w1, w1
+    add x1, x2, x1
+    madd x1, x1, x4, xzr
+    add x1, x1, x5
+    madd x1, x1, x4, xzr
+    eor w0, w0, w6
     uxtb w0, w0
     uxtb w0, w0
     add x0, x1, x0
-    madd x0, x0, x3, xzr
-    add x0, x0, x2
+    madd x0, x0, x4, xzr
+    add x0, x0, x3
     ret
 compare:
-    movz x3, #1
-    uxtb w7, w0
-    uxtb w6, w1
-    movz x1, #0
-    cmp w7, w6
-    cset w2, ne
-    movz x5, #0
-    bic w0, w6, w7
+    movz x2, #1
     uxtb w0, w0
-    uxtb w0, w0
+    uxtb w5, w1
+    movz x3, #0
     cmp w0, w5
-    cset w4, eq
-    cmp w7, w6
-    csel x1, x3, x1, eq
-    uxtb w3, w2
-    movz x0, #2
-    orr x0, x0, x1
-    cmp w2, #0
-    csel x2, x0, x1, ne
-    bic w0, w7, w6
-    uxtb w0, w0
-    uxtb w0, w0
+    cset w7, ne
+    movz x4, #0
+    bic w1, w5, w0
+    uxtb w1, w1
+    uxtb w1, w1
+    cmp w1, w4
+    cset w6, eq
     cmp w0, w5
+    csel x2, x2, x3, eq
+    uxtb w3, w7
+    movz x1, #2
+    orr x1, x1, x2
+    cmp w7, #0
+    csel x2, x1, x2, ne
+    bic w0, w0, w5
+    uxtb w0, w0
+    uxtb w0, w0
+    cmp w0, w4
     cset w0, eq
     movz x1, #4
     orr x1, x1, x2
@@ -952,26 +952,26 @@ compare:
     csel x1, x1, x2, ne
     movz x0, #16
     orr x0, x0, x1
-    cmp w4, #0
+    cmp w6, #0
     csel x2, x0, x1, ne
     movz x0, #32
     orr x1, x0, x2
-    uxtb w0, w4
+    uxtb w0, w6
     and w0, w0, w3
     uxtb w0, w0
     cmp w0, #0
     csel x0, x1, x2, ne
     ret
 membership:
-    movz x4, #1
+    movz x2, #1
     uxtb w1, w1
-    uxtb w2, w1
+    uxtb w1, w1
     uxtb w0, w0
-    lsr w1, w0, w2
+    lsr w4, w0, w1
     movz x3, #0
     movz x0, #32
-    cmp w2, w0
-    csel w0, w1, w3, cc
+    cmp w1, w0
+    csel w0, w4, w3, cc
     uxtb w0, w0
     uxtb w1, w0
     movz x0, #1
@@ -979,7 +979,7 @@ membership:
     uxtb w0, w0
     movz x1, #0
     cmp w0, #0
-    csel x2, x4, x1, ne
+    csel x2, x2, x1, ne
     movz x1, #2
     orr x1, x1, x2
     uxtb w0, w0
@@ -1104,56 +1104,56 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 combine:
-    uxtb w6, w0
+    uxtb w0, w0
+    uxtb w6, w1
+    orr w1, w0, w6
+    uxtb w1, w1
     uxtb w5, w1
-    orr w0, w6, w5
-    uxtb w0, w0
-    uxtb w4, w0
-    movz x3, #256
-    bic w0, w6, w5
-    uxtb w0, w0
-    uxtb w2, w0
-    madd x0, x4, x3, xzr
-    add x0, x0, x2
-    madd x1, x0, x3, xzr
-    and w0, w6, w5
-    uxtb w0, w0
-    uxtb w0, w0
-    add x0, x1, x0
-    madd x0, x0, x3, xzr
-    add x0, x0, x4
-    madd x1, x0, x3, xzr
-    eor w0, w6, w5
+    movz x4, #256
+    bic w1, w0, w6
+    uxtb w1, w1
+    uxtb w3, w1
+    madd x1, x5, x4, xzr
+    add x1, x1, x3
+    madd x2, x1, x4, xzr
+    and w1, w0, w6
+    uxtb w1, w1
+    uxtb w1, w1
+    add x1, x2, x1
+    madd x1, x1, x4, xzr
+    add x1, x1, x5
+    madd x1, x1, x4, xzr
+    eor w0, w0, w6
     uxtb w0, w0
     uxtb w0, w0
     add x0, x1, x0
-    madd x0, x0, x3, xzr
-    add x0, x0, x2
+    madd x0, x0, x4, xzr
+    add x0, x0, x3
     ret
 compare:
-    movz x3, #1
-    uxtb w7, w0
-    uxtb w6, w1
-    movz x1, #0
-    cmp w7, w6
-    cset w2, ne
-    movz x5, #0
-    bic w0, w6, w7
+    movz x2, #1
     uxtb w0, w0
-    uxtb w0, w0
+    uxtb w5, w1
+    movz x3, #0
     cmp w0, w5
-    cset w4, eq
-    cmp w7, w6
-    csel x1, x3, x1, eq
-    uxtb w3, w2
-    movz x0, #2
-    orr x0, x0, x1
-    cmp w2, #0
-    csel x2, x0, x1, ne
-    bic w0, w7, w6
-    uxtb w0, w0
-    uxtb w0, w0
+    cset w7, ne
+    movz x4, #0
+    bic w1, w5, w0
+    uxtb w1, w1
+    uxtb w1, w1
+    cmp w1, w4
+    cset w6, eq
     cmp w0, w5
+    csel x2, x2, x3, eq
+    uxtb w3, w7
+    movz x1, #2
+    orr x1, x1, x2
+    cmp w7, #0
+    csel x2, x1, x2, ne
+    bic w0, w0, w5
+    uxtb w0, w0
+    uxtb w0, w0
+    cmp w0, w4
     cset w0, eq
     movz x1, #4
     orr x1, x1, x2
@@ -1168,26 +1168,26 @@ compare:
     csel x1, x1, x2, ne
     movz x0, #16
     orr x0, x0, x1
-    cmp w4, #0
+    cmp w6, #0
     csel x2, x0, x1, ne
     movz x0, #32
     orr x1, x0, x2
-    uxtb w0, w4
+    uxtb w0, w6
     and w0, w0, w3
     uxtb w0, w0
     cmp w0, #0
     csel x0, x1, x2, ne
     ret
 membership:
-    movz x4, #1
+    movz x2, #1
     uxtb w1, w1
-    uxtb w2, w1
+    uxtb w1, w1
     uxtb w0, w0
-    lsr w1, w0, w2
+    lsr w4, w0, w1
     movz x3, #0
     movz x0, #32
-    cmp w2, w0
-    csel w0, w1, w3, cc
+    cmp w1, w0
+    csel w0, w4, w3, cc
     uxtb w0, w0
     uxtb w1, w0
     movz x0, #1
@@ -1195,7 +1195,7 @@ membership:
     uxtb w0, w0
     movz x1, #0
     cmp w0, #0
-    csel x2, x4, x1, ne
+    csel x2, x2, x1, ne
     movz x1, #2
     orr x1, x1, x2
     uxtb w0, w0

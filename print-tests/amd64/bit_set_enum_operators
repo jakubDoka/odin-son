@@ -197,52 +197,51 @@ main:
 combine:
     mov rax, rdi
     or al, sil
-    movzx r8d, al
-    mov rax, rsi
-    not al
-    and al, dil
-    movzx ecx, al
-    imul rax, r8, 0x100
-    add rax, rcx
-    imul rdx, rax, 0x100
-    mov rax, rdi
-    and al, sil
     movzx eax, al
+    mov rcx, rsi
+    not cl
+    and cl, dil
+    movzx ecx, cl
+    imul rdx, rax, 0x100
+    add rdx, rcx
+    imul r8, rdx, 0x100
+    mov rdx, rdi
+    and dl, sil
+    movzx edx, dl
+    add r8, rdx
+    imul rdx, r8, 0x100
     add rdx, rax
     imul rax, rdx, 0x100
-    add rax, r8
-    imul rdx, rax, 0x100
-    mov rax, rdi
-    xor al, sil
-    movzx eax, al
-    add rdx, rax
-    imul rax, rdx, 0x100
+    xor dil, sil
+    movzx edx, dil
+    add rax, rdx
+    imul rax, rax, 0x100
     add rax, rcx
     ret
 compare:
-    mov rcx, 1
+    mov rax, 1
     cmp dil, sil
     setne r9b
     movzx r9d, r9b
-    mov rax, rdi
-    not al
-    and al, sil
-    cmp al, 0
+    mov rcx, rdi
+    not cl
+    and cl, sil
+    cmp cl, 0
     sete r8b
     movzx r8d, r8b
-    xor edx, edx
+    xor ecx, ecx
     cmp dil, sil
-    cmove rdx, rcx
+    cmove rcx, rax
     not sil
     and sil, dil
     cmp sil, 0
     sete al
     movzx eax, al
-    mov rcx, rdx
-    or rcx, 2
+    mov rdx, rcx
+    or rdx, 2
     test r9b, r9b
-    mov rsi, rdx
-    cmovne rsi, rcx
+    mov rsi, rcx
+    cmovne rsi, rdx
     mov rcx, rsi
     or rcx, 4
     test al, al
@@ -256,31 +255,31 @@ compare:
     or rax, 0x10
     test r8b, r8b
     cmovne rsi, rax
-    mov rdx, rsi
-    or rdx, 0x20
-    mov rcx, r9
+    mov rcx, rsi
+    or rcx, 0x20
+    mov rdx, r9
     mov rax, r8
-    and al, cl
+    and al, dl
     test al, al
     mov rax, rsi
-    cmovne rax, rdx
+    cmovne rax, rcx
     ret
 membership:
-    mov r8, 1
-    mov rdx, rsi
-    movzx eax, dil
-    shrx ecx, eax, edx
-    xor eax, eax
-    cmp dl, 0x20
-    cmovb eax, ecx
-    and al, 1
+    mov rax, 1
+    mov rcx, rsi
+    movzx edx, dil
+    shrx esi, edx, ecx
     xor edx, edx
-    test al, al
-    cmovne rdx, r8
-    mov rcx, rdx
+    cmp cl, 0x20
+    cmovb edx, esi
+    and dl, 1
+    xor esi, esi
+    test dl, dl
+    cmovne rsi, rax
+    mov rcx, rsi
     or rcx, 2
-    cmp al, 0
-    mov rax, rdx
+    cmp dl, 0
+    mov rax, rsi
     cmove rax, rcx
     ret
 invert:
@@ -581,52 +580,51 @@ main:
 combine:
     mov rax, rdi
     or al, sil
-    movzx r8d, al
-    mov rax, rsi
-    not al
-    and al, dil
-    movzx ecx, al
-    imul rax, r8, 0x100
-    add rax, rcx
-    imul rdx, rax, 0x100
-    mov rax, rdi
-    and al, sil
     movzx eax, al
+    mov rcx, rsi
+    not cl
+    and cl, dil
+    movzx ecx, cl
+    imul rdx, rax, 0x100
+    add rdx, rcx
+    imul r8, rdx, 0x100
+    mov rdx, rdi
+    and dl, sil
+    movzx edx, dl
+    add r8, rdx
+    imul rdx, r8, 0x100
     add rdx, rax
     imul rax, rdx, 0x100
-    add rax, r8
-    imul rdx, rax, 0x100
-    mov rax, rdi
-    xor al, sil
-    movzx eax, al
-    add rdx, rax
-    imul rax, rdx, 0x100
+    xor dil, sil
+    movzx edx, dil
+    add rax, rdx
+    imul rax, rax, 0x100
     add rax, rcx
     ret
 compare:
-    mov rcx, 1
+    mov rax, 1
     cmp dil, sil
     setne r9b
     movzx r9d, r9b
-    mov rax, rdi
-    not al
-    and al, sil
-    cmp al, 0
+    mov rcx, rdi
+    not cl
+    and cl, sil
+    cmp cl, 0
     sete r8b
     movzx r8d, r8b
-    xor edx, edx
+    xor ecx, ecx
     cmp dil, sil
-    cmove rdx, rcx
+    cmove rcx, rax
     not sil
     and sil, dil
     cmp sil, 0
     sete al
     movzx eax, al
-    mov rcx, rdx
-    or rcx, 2
+    mov rdx, rcx
+    or rdx, 2
     test r9b, r9b
-    mov rsi, rdx
-    cmovne rsi, rcx
+    mov rsi, rcx
+    cmovne rsi, rdx
     mov rcx, rsi
     or rcx, 4
     test al, al
@@ -640,31 +638,31 @@ compare:
     or rax, 0x10
     test r8b, r8b
     cmovne rsi, rax
-    mov rdx, rsi
-    or rdx, 0x20
-    mov rcx, r9
+    mov rcx, rsi
+    or rcx, 0x20
+    mov rdx, r9
     mov rax, r8
-    and al, cl
+    and al, dl
     test al, al
     mov rax, rsi
-    cmovne rax, rdx
+    cmovne rax, rcx
     ret
 membership:
-    mov r8, 1
-    mov rdx, rsi
-    movzx eax, dil
-    shrx ecx, eax, edx
-    xor eax, eax
-    cmp dl, 0x20
-    cmovb eax, ecx
-    and al, 1
+    mov rax, 1
+    mov rcx, rsi
+    movzx edx, dil
+    shrx esi, edx, ecx
     xor edx, edx
-    test al, al
-    cmovne rdx, r8
-    mov rcx, rdx
+    cmp cl, 0x20
+    cmovb edx, esi
+    and dl, 1
+    xor esi, esi
+    test dl, dl
+    cmovne rsi, rax
+    mov rcx, rsi
     or rcx, 2
-    cmp al, 0
-    mov rax, rdx
+    cmp dl, 0
+    mov rax, rsi
     cmove rax, rcx
     ret
 invert:
@@ -770,52 +768,51 @@ main:
 combine:
     mov rax, rdi
     or al, sil
-    movzx r8d, al
-    mov rax, rsi
-    not al
-    and al, dil
-    movzx ecx, al
-    imul rax, r8, 0x100
-    add rax, rcx
-    imul rdx, rax, 0x100
-    mov rax, rdi
-    and al, sil
     movzx eax, al
+    mov rcx, rsi
+    not cl
+    and cl, dil
+    movzx ecx, cl
+    imul rdx, rax, 0x100
+    add rdx, rcx
+    imul r8, rdx, 0x100
+    mov rdx, rdi
+    and dl, sil
+    movzx edx, dl
+    add r8, rdx
+    imul rdx, r8, 0x100
     add rdx, rax
     imul rax, rdx, 0x100
-    add rax, r8
-    imul rdx, rax, 0x100
-    mov rax, rdi
-    xor al, sil
-    movzx eax, al
-    add rdx, rax
-    imul rax, rdx, 0x100
+    xor dil, sil
+    movzx edx, dil
+    add rax, rdx
+    imul rax, rax, 0x100
     add rax, rcx
     ret
 compare:
-    mov rcx, 1
+    mov rax, 1
     cmp dil, sil
     setne r9b
     movzx r9d, r9b
-    mov rax, rdi
-    not al
-    and al, sil
-    cmp al, 0
+    mov rcx, rdi
+    not cl
+    and cl, sil
+    cmp cl, 0
     sete r8b
     movzx r8d, r8b
-    xor edx, edx
+    xor ecx, ecx
     cmp dil, sil
-    cmove rdx, rcx
+    cmove rcx, rax
     not sil
     and sil, dil
     cmp sil, 0
     sete al
     movzx eax, al
-    mov rcx, rdx
-    or rcx, 2
+    mov rdx, rcx
+    or rdx, 2
     test r9b, r9b
-    mov rsi, rdx
-    cmovne rsi, rcx
+    mov rsi, rcx
+    cmovne rsi, rdx
     mov rcx, rsi
     or rcx, 4
     test al, al
@@ -829,31 +826,31 @@ compare:
     or rax, 0x10
     test r8b, r8b
     cmovne rsi, rax
-    mov rdx, rsi
-    or rdx, 0x20
-    mov rcx, r9
+    mov rcx, rsi
+    or rcx, 0x20
+    mov rdx, r9
     mov rax, r8
-    and al, cl
+    and al, dl
     test al, al
     mov rax, rsi
-    cmovne rax, rdx
+    cmovne rax, rcx
     ret
 membership:
-    mov r8, 1
-    mov rdx, rsi
-    movzx eax, dil
-    shrx ecx, eax, edx
-    xor eax, eax
-    cmp dl, 0x20
-    cmovb eax, ecx
-    and al, 1
+    mov rax, 1
+    mov rcx, rsi
+    movzx edx, dil
+    shrx esi, edx, ecx
     xor edx, edx
-    test al, al
-    cmovne rdx, r8
-    mov rcx, rdx
+    cmp cl, 0x20
+    cmovb edx, esi
+    and dl, 1
+    xor esi, esi
+    test dl, dl
+    cmovne rsi, rax
+    mov rcx, rsi
     or rcx, 2
-    cmp al, 0
-    mov rax, rdx
+    cmp dl, 0
+    mov rax, rsi
     cmove rax, rcx
     ret
 invert:
@@ -959,52 +956,51 @@ main:
 combine:
     mov rax, rdi
     or al, sil
-    movzx r8d, al
-    mov rax, rsi
-    not al
-    and al, dil
-    movzx ecx, al
-    imul rax, r8, 0x100
-    add rax, rcx
-    imul rdx, rax, 0x100
-    mov rax, rdi
-    and al, sil
     movzx eax, al
+    mov rcx, rsi
+    not cl
+    and cl, dil
+    movzx ecx, cl
+    imul rdx, rax, 0x100
+    add rdx, rcx
+    imul r8, rdx, 0x100
+    mov rdx, rdi
+    and dl, sil
+    movzx edx, dl
+    add r8, rdx
+    imul rdx, r8, 0x100
     add rdx, rax
     imul rax, rdx, 0x100
-    add rax, r8
-    imul rdx, rax, 0x100
-    mov rax, rdi
-    xor al, sil
-    movzx eax, al
-    add rdx, rax
-    imul rax, rdx, 0x100
+    xor dil, sil
+    movzx edx, dil
+    add rax, rdx
+    imul rax, rax, 0x100
     add rax, rcx
     ret
 compare:
-    mov rcx, 1
+    mov rax, 1
     cmp dil, sil
     setne r9b
     movzx r9d, r9b
-    mov rax, rdi
-    not al
-    and al, sil
-    cmp al, 0
+    mov rcx, rdi
+    not cl
+    and cl, sil
+    cmp cl, 0
     sete r8b
     movzx r8d, r8b
-    xor edx, edx
+    xor ecx, ecx
     cmp dil, sil
-    cmove rdx, rcx
+    cmove rcx, rax
     not sil
     and sil, dil
     cmp sil, 0
     sete al
     movzx eax, al
-    mov rcx, rdx
-    or rcx, 2
+    mov rdx, rcx
+    or rdx, 2
     test r9b, r9b
-    mov rsi, rdx
-    cmovne rsi, rcx
+    mov rsi, rcx
+    cmovne rsi, rdx
     mov rcx, rsi
     or rcx, 4
     test al, al
@@ -1018,31 +1014,31 @@ compare:
     or rax, 0x10
     test r8b, r8b
     cmovne rsi, rax
-    mov rdx, rsi
-    or rdx, 0x20
-    mov rcx, r9
+    mov rcx, rsi
+    or rcx, 0x20
+    mov rdx, r9
     mov rax, r8
-    and al, cl
+    and al, dl
     test al, al
     mov rax, rsi
-    cmovne rax, rdx
+    cmovne rax, rcx
     ret
 membership:
-    mov r8, 1
-    mov rdx, rsi
-    movzx eax, dil
-    shrx ecx, eax, edx
-    xor eax, eax
-    cmp dl, 0x20
-    cmovb eax, ecx
-    and al, 1
+    mov rax, 1
+    mov rcx, rsi
+    movzx edx, dil
+    shrx esi, edx, ecx
     xor edx, edx
-    test al, al
-    cmovne rdx, r8
-    mov rcx, rdx
+    cmp cl, 0x20
+    cmovb edx, esi
+    and dl, 1
+    xor esi, esi
+    test dl, dl
+    cmovne rsi, rax
+    mov rcx, rsi
     or rcx, 2
-    cmp al, 0
-    mov rax, rdx
+    cmp dl, 0
+    mov rax, rsi
     cmove rax, rcx
     ret
 main:

@@ -729,49 +729,49 @@ advance:
     pop rbx
     ret
 is_digit:
-    mov sil, 1
+    mov dl, 1
     cmp dil, 0x30
     setae cl
     movzx ecx, cl
     xor eax, eax
     cmp dil, 0x39
-    setbe dl
-    movzx edx, dl
-    and cl, dl
+    setbe sil
+    movzx esi, sil
+    and cl, sil
     test cl, cl
-    cmovne eax, esi
+    cmovne eax, edx
     ret
 is_hex:
-    mov r9b, 1
+    mov cl, 1
     cmp dil, 0x30
-    setae r8b
-    movzx r8d, r8b
+    setae r9b
+    movzx r9d, r9b
     cmp dil, 0x61
-    setae cl
-    movzx ecx, cl
-    cmp dil, 0x41
     setae dl
     movzx edx, dl
+    cmp dil, 0x41
+    setae sil
+    movzx esi, sil
     xor eax, eax
     cmp dil, 0x46
+    setbe r8b
+    movzx r8d, r8b
+    and sil, r8b
+    test sil, sil
+    cmovne eax, ecx
+    cmp dil, 0x66
     setbe sil
     movzx esi, sil
     and dl, sil
     test dl, dl
-    cmovne eax, r9d
-    cmp dil, 0x66
-    setbe dl
-    movzx edx, dl
-    and cl, dl
-    test cl, cl
-    cmovne eax, r9d
+    cmovne eax, ecx
     cmp dil, 0x39
-    setbe dl
-    movzx edx, dl
-    mov rcx, r8
-    and cl, dl
-    test cl, cl
-    cmovne eax, r9d
+    setbe sil
+    movzx esi, sil
+    mov rdx, r9
+    and dl, sil
+    test dl, dl
+    cmovne eax, ecx
     ret
 skip_ws:
     push rbx
@@ -1182,18 +1182,18 @@ parse_value:
     call parse_number
     jmp 71
 65:
-    lea rsi, [rip + 0x8c0]
+    lea rsi, [rip + 0x8c3]
     mov rdi, rbp
     call parse_lit
     jmp 71
 66:
-    lea rsi, [rip + 0x8a7]
+    lea rsi, [rip + 0x8aa]
     mov rdx, 5
     mov rdi, rbp
     call parse_lit
     jmp 71
 67:
-    lea rsi, [rip + 0x888]
+    lea rsi, [rip + 0x88b]
     mov rdi, rbp
     call parse_lit
     jmp 71
@@ -1247,124 +1247,112 @@ main:
     push r14
     push r15
     sub rsp, 0x58
-    lea rdi, [rip + 0x7e6]
+    lea rdi, [rip + 0x7e9]
+    mov rsi, 4
+    call validate
+    mov.q [rsp + 0x28], rax
+    lea rdi, [rip + 0x7d5]
+    mov rsi, 5
+    call validate
+    mov.q [rsp + 0x20], rax
+    lea rdi, [rip + 0x7c2]
     mov rsi, 4
     call validate
     mov.q [rsp + 0x18], rax
-    lea rdi, [rip + 0x7d2]
-    mov rsi, 5
-    call validate
-    mov.q [rsp + 0x50], rax
-    lea rdi, [rip + 0x7bf]
-    mov rsi, 4
-    call validate
-    mov.q [rsp + 0x48], rax
-    lea rdi, [rip + 0x7ab]
+    lea rdi, [rip + 0x7ae]
     mov rsi, 3
     call validate
+    mov.q [rsp + 0x50], rax
+    lea rdi, [rip + 0x799]
+    mov rsi, 7
+    call validate
+    mov.q [rsp + 0x48], rax
+    lea rdi, [rip + 0x788]
+    mov rsi, 7
+    call validate
     mov.q [rsp + 0x40], rax
-    lea rdi, [rip + 0x796]
-    mov rsi, 7
-    call validate
-    mov.q [rsp + 0x38], rax
-    lea rdi, [rip + 0x785]
-    mov rsi, 7
-    call validate
-    mov.q [rsp + 0x30], rax
-    lea rdi, [rip + 0x774]
+    lea rdi, [rip + 0x777]
     mov rsi, 9
     call validate
-    mov.q [rsp + 0x28], rax
-    lea rdi, [rip + 0x765]
+    mov.q [rsp + 0x38], rax
+    lea rdi, [rip + 0x768]
     mov rsi, 0x1b
     call validate
-    mov.q [rsp + 0x20], rax
-    lea rdi, [rip + 0x768]
+    mov.q [rsp + 0x30], rax
+    lea rdi, [rip + 0x76b]
     mov rsi, 8
     call validate
     mov.q [rsp + 0x10], rax
-    lea rdi, [rip + 0x758]
+    lea rdi, [rip + 0x75b]
     mov rsi, 2
     call validate
     mov.q [rsp + 0x8], rax
-    lea rdi, [rip + 0x742]
+    lea rdi, [rip + 0x745]
     xor esi, esi
     call validate
     mov.q [rsp], rax
-    lea rdi, [rip + 0x72f]
+    lea rdi, [rip + 0x732]
     mov rsi, 1
     call validate
     mov r15, rax
-    lea rdi, [rip + 0x71a]
+    lea rdi, [rip + 0x71d]
     mov rsi, 4
     call validate
     mov r14, rax
-    lea rdi, [rip + 0x708]
+    lea rdi, [rip + 0x70b]
     mov rsi, 5
     call validate
     mov r13, rax
-    lea rdi, [rip + 0x6f7]
+    lea rdi, [rip + 0x6fa]
     mov rsi, 2
     call validate
     mov r12, rax
-    lea rdi, [rip + 0x6e3]
+    lea rdi, [rip + 0x6e6]
     mov rsi, 6
     call validate
     mov rbp, rax
-    lea rdi, [rip + 0x6d3]
+    lea rdi, [rip + 0x6d6]
     mov rsi, 7
     call validate
     mov rbx, rax
-    lea rdi, [rip + 0x6c4]
+    lea rdi, [rip + 0x6c7]
     mov rsi, 3
     call validate
     xor edx, edx
     mov rcx, 1
+    cmp.b [rsp + 0x28], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 2
+    cmp.b [rsp + 0x20], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 4
     cmp.b [rsp + 0x18], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 8
+    cmp.b [rsp + 0x50], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 0x10
+    cmp.b [rsp + 0x48], 0
     cmovne rdx, rcx
     mov rsi, rdx
     mov rcx, rsi
-    add rcx, 2
-    mov rdx, rcx
-    cmp.b [rsp + 0x50], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
-    add rcx, 4
-    mov rdx, rcx
-    cmp.b [rsp + 0x48], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
-    add rcx, 8
-    mov rdx, rcx
-    cmp.b [rsp + 0x40], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
-    add rcx, 0x10
-    mov rdx, rcx
-    cmp.b [rsp + 0x38], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
     add rcx, 0x20
     mov rdx, rcx
-    cmp.b [rsp + 0x30], 0
+    cmp.b [rsp + 0x40], 0
     mov rcx, rsi
     cmovne rcx, rdx
     mov rdx, rcx
     mov rcx, rdx
     add rcx, 0x40
-    cmp.b [rsp + 0x28], 0
+    cmp.b [rsp + 0x38], 0
     cmovne rdx, rcx
     mov rcx, rdx
     add rcx, 0x80
-    cmp.b [rsp + 0x20], 0
+    cmp.b [rsp + 0x30], 0
     cmovne rdx, rcx
     mov rcx, rdx
     add rcx, 0x100
@@ -2149,49 +2137,49 @@ advance:
     pop rbx
     ret
 is_digit:
-    mov sil, 1
+    mov dl, 1
     cmp dil, 0x30
     setae cl
     movzx ecx, cl
     xor eax, eax
     cmp dil, 0x39
-    setbe dl
-    movzx edx, dl
-    and cl, dl
+    setbe sil
+    movzx esi, sil
+    and cl, sil
     test cl, cl
-    cmovne eax, esi
+    cmovne eax, edx
     ret
 is_hex:
-    mov r9b, 1
+    mov cl, 1
     cmp dil, 0x30
-    setae r8b
-    movzx r8d, r8b
+    setae r9b
+    movzx r9d, r9b
     cmp dil, 0x61
-    setae cl
-    movzx ecx, cl
-    cmp dil, 0x41
     setae dl
     movzx edx, dl
+    cmp dil, 0x41
+    setae sil
+    movzx esi, sil
     xor eax, eax
     cmp dil, 0x46
+    setbe r8b
+    movzx r8d, r8b
+    and sil, r8b
+    test sil, sil
+    cmovne eax, ecx
+    cmp dil, 0x66
     setbe sil
     movzx esi, sil
     and dl, sil
     test dl, dl
-    cmovne eax, r9d
-    cmp dil, 0x66
-    setbe dl
-    movzx edx, dl
-    and cl, dl
-    test cl, cl
-    cmovne eax, r9d
+    cmovne eax, ecx
     cmp dil, 0x39
-    setbe dl
-    movzx edx, dl
-    mov rcx, r8
-    and cl, dl
-    test cl, cl
-    cmovne eax, r9d
+    setbe sil
+    movzx esi, sil
+    mov rdx, r9
+    and dl, sil
+    test dl, dl
+    cmovne eax, ecx
     ret
 skip_ws:
     push rbx
@@ -2602,18 +2590,18 @@ parse_value:
     call parse_number
     jmp 71
 65:
-    lea rsi, [rip + 0x8c0]
+    lea rsi, [rip + 0x8c3]
     mov rdi, rbp
     call parse_lit
     jmp 71
 66:
-    lea rsi, [rip + 0x8a7]
+    lea rsi, [rip + 0x8aa]
     mov rdx, 5
     mov rdi, rbp
     call parse_lit
     jmp 71
 67:
-    lea rsi, [rip + 0x888]
+    lea rsi, [rip + 0x88b]
     mov rdi, rbp
     call parse_lit
     jmp 71
@@ -2667,124 +2655,112 @@ main:
     push r14
     push r15
     sub rsp, 0x58
-    lea rdi, [rip + 0x7e6]
+    lea rdi, [rip + 0x7e9]
+    mov rsi, 4
+    call validate
+    mov.q [rsp + 0x28], rax
+    lea rdi, [rip + 0x7d5]
+    mov rsi, 5
+    call validate
+    mov.q [rsp + 0x20], rax
+    lea rdi, [rip + 0x7c2]
     mov rsi, 4
     call validate
     mov.q [rsp + 0x18], rax
-    lea rdi, [rip + 0x7d2]
-    mov rsi, 5
-    call validate
-    mov.q [rsp + 0x50], rax
-    lea rdi, [rip + 0x7bf]
-    mov rsi, 4
-    call validate
-    mov.q [rsp + 0x48], rax
-    lea rdi, [rip + 0x7ab]
+    lea rdi, [rip + 0x7ae]
     mov rsi, 3
     call validate
+    mov.q [rsp + 0x50], rax
+    lea rdi, [rip + 0x799]
+    mov rsi, 7
+    call validate
+    mov.q [rsp + 0x48], rax
+    lea rdi, [rip + 0x788]
+    mov rsi, 7
+    call validate
     mov.q [rsp + 0x40], rax
-    lea rdi, [rip + 0x796]
-    mov rsi, 7
-    call validate
-    mov.q [rsp + 0x38], rax
-    lea rdi, [rip + 0x785]
-    mov rsi, 7
-    call validate
-    mov.q [rsp + 0x30], rax
-    lea rdi, [rip + 0x774]
+    lea rdi, [rip + 0x777]
     mov rsi, 9
     call validate
-    mov.q [rsp + 0x28], rax
-    lea rdi, [rip + 0x765]
+    mov.q [rsp + 0x38], rax
+    lea rdi, [rip + 0x768]
     mov rsi, 0x1b
     call validate
-    mov.q [rsp + 0x20], rax
-    lea rdi, [rip + 0x768]
+    mov.q [rsp + 0x30], rax
+    lea rdi, [rip + 0x76b]
     mov rsi, 8
     call validate
     mov.q [rsp + 0x10], rax
-    lea rdi, [rip + 0x758]
+    lea rdi, [rip + 0x75b]
     mov rsi, 2
     call validate
     mov.q [rsp + 0x8], rax
-    lea rdi, [rip + 0x742]
+    lea rdi, [rip + 0x745]
     xor esi, esi
     call validate
     mov.q [rsp], rax
-    lea rdi, [rip + 0x72f]
+    lea rdi, [rip + 0x732]
     mov rsi, 1
     call validate
     mov r15, rax
-    lea rdi, [rip + 0x71a]
+    lea rdi, [rip + 0x71d]
     mov rsi, 4
     call validate
     mov r14, rax
-    lea rdi, [rip + 0x708]
+    lea rdi, [rip + 0x70b]
     mov rsi, 5
     call validate
     mov r13, rax
-    lea rdi, [rip + 0x6f7]
+    lea rdi, [rip + 0x6fa]
     mov rsi, 2
     call validate
     mov r12, rax
-    lea rdi, [rip + 0x6e3]
+    lea rdi, [rip + 0x6e6]
     mov rsi, 6
     call validate
     mov rbp, rax
-    lea rdi, [rip + 0x6d3]
+    lea rdi, [rip + 0x6d6]
     mov rsi, 7
     call validate
     mov rbx, rax
-    lea rdi, [rip + 0x6c4]
+    lea rdi, [rip + 0x6c7]
     mov rsi, 3
     call validate
     xor edx, edx
     mov rcx, 1
+    cmp.b [rsp + 0x28], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 2
+    cmp.b [rsp + 0x20], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 4
     cmp.b [rsp + 0x18], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 8
+    cmp.b [rsp + 0x50], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 0x10
+    cmp.b [rsp + 0x48], 0
     cmovne rdx, rcx
     mov rsi, rdx
     mov rcx, rsi
-    add rcx, 2
-    mov rdx, rcx
-    cmp.b [rsp + 0x50], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
-    add rcx, 4
-    mov rdx, rcx
-    cmp.b [rsp + 0x48], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
-    add rcx, 8
-    mov rdx, rcx
-    cmp.b [rsp + 0x40], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
-    add rcx, 0x10
-    mov rdx, rcx
-    cmp.b [rsp + 0x38], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
     add rcx, 0x20
     mov rdx, rcx
-    cmp.b [rsp + 0x30], 0
+    cmp.b [rsp + 0x40], 0
     mov rcx, rsi
     cmovne rcx, rdx
     mov rdx, rcx
     mov rcx, rdx
     add rcx, 0x40
-    cmp.b [rsp + 0x28], 0
+    cmp.b [rsp + 0x38], 0
     cmovne rdx, rcx
     mov rcx, rdx
     add rcx, 0x80
-    cmp.b [rsp + 0x20], 0
+    cmp.b [rsp + 0x30], 0
     cmovne rdx, rcx
     mov rcx, rdx
     add rcx, 0x100
@@ -2860,49 +2836,49 @@ advance:
     pop rbx
     ret
 is_digit:
-    mov sil, 1
+    mov dl, 1
     cmp dil, 0x30
     setae cl
     movzx ecx, cl
     xor eax, eax
     cmp dil, 0x39
-    setbe dl
-    movzx edx, dl
-    and cl, dl
+    setbe sil
+    movzx esi, sil
+    and cl, sil
     test cl, cl
-    cmovne eax, esi
+    cmovne eax, edx
     ret
 is_hex:
-    mov r9b, 1
+    mov cl, 1
     cmp dil, 0x30
-    setae r8b
-    movzx r8d, r8b
+    setae r9b
+    movzx r9d, r9b
     cmp dil, 0x61
-    setae cl
-    movzx ecx, cl
-    cmp dil, 0x41
     setae dl
     movzx edx, dl
+    cmp dil, 0x41
+    setae sil
+    movzx esi, sil
     xor eax, eax
     cmp dil, 0x46
+    setbe r8b
+    movzx r8d, r8b
+    and sil, r8b
+    test sil, sil
+    cmovne eax, ecx
+    cmp dil, 0x66
     setbe sil
     movzx esi, sil
     and dl, sil
     test dl, dl
-    cmovne eax, r9d
-    cmp dil, 0x66
-    setbe dl
-    movzx edx, dl
-    and cl, dl
-    test cl, cl
-    cmovne eax, r9d
+    cmovne eax, ecx
     cmp dil, 0x39
-    setbe dl
-    movzx edx, dl
-    mov rcx, r8
-    and cl, dl
-    test cl, cl
-    cmovne eax, r9d
+    setbe sil
+    movzx esi, sil
+    mov rdx, r9
+    and dl, sil
+    test dl, dl
+    cmovne eax, ecx
     ret
 skip_ws:
     push rbx
@@ -3314,18 +3290,18 @@ parse_value:
     call parse_number
     jmp 68
 62:
-    lea rsi, [rip + 0x8bd]
+    lea rsi, [rip + 0x8c0]
     mov rdi, rbp
     call parse_lit
     jmp 68
 63:
-    lea rsi, [rip + 0x8a4]
+    lea rsi, [rip + 0x8a7]
     mov rdx, 5
     mov rdi, rbp
     call parse_lit
     jmp 68
 64:
-    lea rsi, [rip + 0x885]
+    lea rsi, [rip + 0x888]
     mov rdi, rbp
     call parse_lit
     jmp 68
@@ -3379,124 +3355,112 @@ main:
     push r14
     push r15
     sub rsp, 0x58
-    lea rdi, [rip + 0x7e3]
+    lea rdi, [rip + 0x7e6]
+    mov rsi, 4
+    call validate
+    mov.q [rsp + 0x28], rax
+    lea rdi, [rip + 0x7d2]
+    mov rsi, 5
+    call validate
+    mov.q [rsp + 0x20], rax
+    lea rdi, [rip + 0x7bf]
     mov rsi, 4
     call validate
     mov.q [rsp + 0x18], rax
-    lea rdi, [rip + 0x7cf]
-    mov rsi, 5
-    call validate
-    mov.q [rsp + 0x50], rax
-    lea rdi, [rip + 0x7bc]
-    mov rsi, 4
-    call validate
-    mov.q [rsp + 0x48], rax
-    lea rdi, [rip + 0x7a8]
+    lea rdi, [rip + 0x7ab]
     mov rsi, 3
     call validate
+    mov.q [rsp + 0x50], rax
+    lea rdi, [rip + 0x796]
+    mov rsi, 7
+    call validate
+    mov.q [rsp + 0x48], rax
+    lea rdi, [rip + 0x785]
+    mov rsi, 7
+    call validate
     mov.q [rsp + 0x40], rax
-    lea rdi, [rip + 0x793]
-    mov rsi, 7
-    call validate
-    mov.q [rsp + 0x38], rax
-    lea rdi, [rip + 0x782]
-    mov rsi, 7
-    call validate
-    mov.q [rsp + 0x30], rax
-    lea rdi, [rip + 0x771]
+    lea rdi, [rip + 0x774]
     mov rsi, 9
     call validate
-    mov.q [rsp + 0x28], rax
-    lea rdi, [rip + 0x762]
+    mov.q [rsp + 0x38], rax
+    lea rdi, [rip + 0x765]
     mov rsi, 0x1b
     call validate
-    mov.q [rsp + 0x20], rax
-    lea rdi, [rip + 0x765]
+    mov.q [rsp + 0x30], rax
+    lea rdi, [rip + 0x768]
     mov rsi, 8
     call validate
     mov.q [rsp + 0x10], rax
-    lea rdi, [rip + 0x755]
+    lea rdi, [rip + 0x758]
     mov rsi, 2
     call validate
     mov.q [rsp + 0x8], rax
-    lea rdi, [rip + 0x73f]
+    lea rdi, [rip + 0x742]
     xor esi, esi
     call validate
     mov.q [rsp], rax
-    lea rdi, [rip + 0x72c]
+    lea rdi, [rip + 0x72f]
     mov rsi, 1
     call validate
     mov r15, rax
-    lea rdi, [rip + 0x717]
+    lea rdi, [rip + 0x71a]
     mov rsi, 4
     call validate
     mov r14, rax
-    lea rdi, [rip + 0x705]
+    lea rdi, [rip + 0x708]
     mov rsi, 5
     call validate
     mov r13, rax
-    lea rdi, [rip + 0x6f4]
+    lea rdi, [rip + 0x6f7]
     mov rsi, 2
     call validate
     mov r12, rax
-    lea rdi, [rip + 0x6e0]
+    lea rdi, [rip + 0x6e3]
     mov rsi, 6
     call validate
     mov rbp, rax
-    lea rdi, [rip + 0x6d0]
+    lea rdi, [rip + 0x6d3]
     mov rsi, 7
     call validate
     mov rbx, rax
-    lea rdi, [rip + 0x6c1]
+    lea rdi, [rip + 0x6c4]
     mov rsi, 3
     call validate
     xor edx, edx
     mov rcx, 1
+    cmp.b [rsp + 0x28], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 2
+    cmp.b [rsp + 0x20], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 4
     cmp.b [rsp + 0x18], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 8
+    cmp.b [rsp + 0x50], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 0x10
+    cmp.b [rsp + 0x48], 0
     cmovne rdx, rcx
     mov rsi, rdx
     mov rcx, rsi
-    add rcx, 2
-    mov rdx, rcx
-    cmp.b [rsp + 0x50], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
-    add rcx, 4
-    mov rdx, rcx
-    cmp.b [rsp + 0x48], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
-    add rcx, 8
-    mov rdx, rcx
-    cmp.b [rsp + 0x40], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
-    add rcx, 0x10
-    mov rdx, rcx
-    cmp.b [rsp + 0x38], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
     add rcx, 0x20
     mov rdx, rcx
-    cmp.b [rsp + 0x30], 0
+    cmp.b [rsp + 0x40], 0
     mov rcx, rsi
     cmovne rcx, rdx
     mov rdx, rcx
     mov rcx, rdx
     add rcx, 0x40
-    cmp.b [rsp + 0x28], 0
+    cmp.b [rsp + 0x38], 0
     cmovne rdx, rcx
     mov rcx, rdx
     add rcx, 0x80
-    cmp.b [rsp + 0x20], 0
+    cmp.b [rsp + 0x30], 0
     cmovne rdx, rcx
     mov rcx, rdx
     add rcx, 0x100
@@ -3572,17 +3536,17 @@ advance:
     pop rbx
     ret
 is_digit:
-    mov sil, 1
+    mov dl, 1
     cmp dil, 0x30
     setae cl
     movzx ecx, cl
     xor eax, eax
     cmp dil, 0x39
-    setbe dl
-    movzx edx, dl
-    and cl, dl
+    setbe sil
+    movzx esi, sil
+    and cl, sil
     test cl, cl
-    cmovne eax, esi
+    cmovne eax, edx
     ret
 skip_ws:
     push rbx
@@ -3704,11 +3668,11 @@ parse_string:
     jge 19
     mov rdi, rbp
     call advance
-    mov rdi, rax
+    mov rsi, rax
     cmp al, 0x41
     setae dl
     movzx edx, dl
-    cmp dil, 0x46
+    cmp sil, 0x46
     setbe al
     movzx eax, al
     and dl, al
@@ -3716,13 +3680,13 @@ parse_string:
     mov al, 1
     test dl, dl
     cmovne ecx, eax
-    cmp dil, 0x30
-    setae sil
-    movzx esi, sil
-    cmp dil, 0x61
+    cmp sil, 0x30
+    setae dil
+    movzx edi, dil
+    cmp sil, 0x61
     setae dl
     movzx edx, dl
-    cmp dil, 0x66
+    cmp sil, 0x66
     setbe al
     movzx eax, al
     and dl, al
@@ -3730,10 +3694,10 @@ parse_string:
     mov cl, 1
     test dl, dl
     cmovne eax, ecx
-    cmp dil, 0x39
+    cmp sil, 0x39
     setbe cl
     movzx ecx, cl
-    mov rdx, rsi
+    mov rdx, rdi
     and dl, cl
     mov cl, 1
     test dl, dl
@@ -4016,18 +3980,18 @@ parse_value:
     xor eax, eax
     jmp 63
 57:
-    lea rsi, [rip + 0x8ca]
+    lea rsi, [rip + 0x8cd]
     mov rdi, rbp
     call parse_lit
     jmp 63
 58:
-    lea rsi, [rip + 0x8b1]
+    lea rsi, [rip + 0x8b4]
     mov rdx, 5
     mov rdi, rbp
     call parse_lit
     jmp 63
 59:
-    lea rsi, [rip + 0x892]
+    lea rsi, [rip + 0x895]
     mov rdi, rbp
     call parse_lit
     jmp 63
@@ -4081,124 +4045,112 @@ main:
     push r14
     push r15
     sub rsp, 0x58
-    lea rdi, [rip + 0x7f0]
+    lea rdi, [rip + 0x7f3]
+    mov rsi, 4
+    call validate
+    mov.q [rsp + 0x28], rax
+    lea rdi, [rip + 0x7df]
+    mov rsi, 5
+    call validate
+    mov.q [rsp + 0x20], rax
+    lea rdi, [rip + 0x7cc]
     mov rsi, 4
     call validate
     mov.q [rsp + 0x18], rax
-    lea rdi, [rip + 0x7dc]
-    mov rsi, 5
-    call validate
-    mov.q [rsp + 0x50], rax
-    lea rdi, [rip + 0x7c9]
-    mov rsi, 4
-    call validate
-    mov.q [rsp + 0x48], rax
-    lea rdi, [rip + 0x7b5]
+    lea rdi, [rip + 0x7b8]
     mov rsi, 3
     call validate
+    mov.q [rsp + 0x50], rax
+    lea rdi, [rip + 0x7a3]
+    mov rsi, 7
+    call validate
+    mov.q [rsp + 0x48], rax
+    lea rdi, [rip + 0x792]
+    mov rsi, 7
+    call validate
     mov.q [rsp + 0x40], rax
-    lea rdi, [rip + 0x7a0]
-    mov rsi, 7
-    call validate
-    mov.q [rsp + 0x38], rax
-    lea rdi, [rip + 0x78f]
-    mov rsi, 7
-    call validate
-    mov.q [rsp + 0x30], rax
-    lea rdi, [rip + 0x77e]
+    lea rdi, [rip + 0x781]
     mov rsi, 9
     call validate
-    mov.q [rsp + 0x28], rax
-    lea rdi, [rip + 0x76f]
+    mov.q [rsp + 0x38], rax
+    lea rdi, [rip + 0x772]
     mov rsi, 0x1b
     call validate
-    mov.q [rsp + 0x20], rax
-    lea rdi, [rip + 0x772]
+    mov.q [rsp + 0x30], rax
+    lea rdi, [rip + 0x775]
     mov rsi, 8
     call validate
     mov.q [rsp + 0x10], rax
-    lea rdi, [rip + 0x762]
+    lea rdi, [rip + 0x765]
     mov rsi, 2
     call validate
     mov.q [rsp + 0x8], rax
-    lea rdi, [rip + 0x74c]
+    lea rdi, [rip + 0x74f]
     xor esi, esi
     call validate
     mov.q [rsp], rax
-    lea rdi, [rip + 0x739]
+    lea rdi, [rip + 0x73c]
     mov rsi, 1
     call validate
     mov r15, rax
-    lea rdi, [rip + 0x724]
+    lea rdi, [rip + 0x727]
     mov rsi, 4
     call validate
     mov r14, rax
-    lea rdi, [rip + 0x712]
+    lea rdi, [rip + 0x715]
     mov rsi, 5
     call validate
     mov r13, rax
-    lea rdi, [rip + 0x701]
+    lea rdi, [rip + 0x704]
     mov rsi, 2
     call validate
     mov r12, rax
-    lea rdi, [rip + 0x6ed]
+    lea rdi, [rip + 0x6f0]
     mov rsi, 6
     call validate
     mov rbp, rax
-    lea rdi, [rip + 0x6dd]
+    lea rdi, [rip + 0x6e0]
     mov rsi, 7
     call validate
     mov rbx, rax
-    lea rdi, [rip + 0x6ce]
+    lea rdi, [rip + 0x6d1]
     mov rsi, 3
     call validate
     xor edx, edx
     mov rcx, 1
+    cmp.b [rsp + 0x28], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 2
+    cmp.b [rsp + 0x20], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 4
     cmp.b [rsp + 0x18], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 8
+    cmp.b [rsp + 0x50], 0
+    cmovne rdx, rcx
+    mov rcx, rdx
+    add rcx, 0x10
+    cmp.b [rsp + 0x48], 0
     cmovne rdx, rcx
     mov rsi, rdx
     mov rcx, rsi
-    add rcx, 2
-    mov rdx, rcx
-    cmp.b [rsp + 0x50], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
-    add rcx, 4
-    mov rdx, rcx
-    cmp.b [rsp + 0x48], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
-    add rcx, 8
-    mov rdx, rcx
-    cmp.b [rsp + 0x40], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
-    add rcx, 0x10
-    mov rdx, rcx
-    cmp.b [rsp + 0x38], 0
-    mov rcx, rsi
-    cmovne rcx, rdx
-    mov rsi, rcx
-    mov rcx, rsi
     add rcx, 0x20
     mov rdx, rcx
-    cmp.b [rsp + 0x30], 0
+    cmp.b [rsp + 0x40], 0
     mov rcx, rsi
     cmovne rcx, rdx
     mov rdx, rcx
     mov rcx, rdx
     add rcx, 0x40
-    cmp.b [rsp + 0x28], 0
+    cmp.b [rsp + 0x38], 0
     cmovne rdx, rcx
     mov rcx, rdx
     add rcx, 0x80
-    cmp.b [rsp + 0x20], 0
+    cmp.b [rsp + 0x30], 0
     cmovne rdx, rcx
     mov rcx, rdx
     add rcx, 0x100

@@ -62,31 +62,31 @@ main:
 =========== OPT LEVEL: none ===========
 choose:
     xor eax, eax
-    mov rdx, -1
+    mov rcx, -1
     cmp rdi, 0
     jne 2
 1:
-    add rdx, 1
-    cmp rdx, rsi
+    add rcx, 1
+    cmp rcx, rsi
     jge 4
-    cmp rdx, 3
+    cmp rcx, 3
     je 4
     imul rax, rax, 5
-    add rax, rdx
+    add rax, rcx
     add rax, 1
     jmp 1
 2:
     xor eax, eax
 3:
-    add rdx, 1
-    cmp rdx, rsi
-    jge 4
-    imul rcx, rax, 3
-    add rcx, rdx
     add rcx, 1
-    cmp rdx, 2
-    cmove rcx, rax
-    mov rax, rcx
+    cmp rcx, rsi
+    jge 4
+    imul rdx, rax, 3
+    add rdx, rcx
+    add rdx, 1
+    cmp rcx, 2
+    cmove rdx, rax
+    mov rax, rdx
     jmp 3
 4:
     add rax, 0x100
@@ -95,16 +95,16 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    mov.q rdi, [rip + 0xecd]
+    mov.q rdi, [rip + 0xed0]
     mov rsi, 4
     call choose
     mov rbx, rax
-    mov.q rdi, [rip + 0xeb7]
+    mov.q rdi, [rip + 0xeba]
     add rdi, 1
     mov rsi, 4
     call choose
     mov rbp, rax
-    mov.q rdi, [rip + 0xe9a]
+    mov.q rdi, [rip + 0xe9d]
     add rdi, 1
     xor esi, esi
     call choose
@@ -179,31 +179,31 @@ main:
 =========== OPT LEVEL: moderate ===========
 choose:
     xor eax, eax
-    mov rdx, -1
+    mov rcx, -1
     cmp rdi, 0
     jne 2
 1:
-    add rdx, 1
-    cmp rdx, rsi
+    add rcx, 1
+    cmp rcx, rsi
     jge 4
-    cmp rdx, 3
+    cmp rcx, 3
     je 4
     imul rax, rax, 5
-    add rax, rdx
+    add rax, rcx
     add rax, 1
     jmp 1
 2:
     xor eax, eax
 3:
-    add rdx, 1
-    cmp rdx, rsi
-    jge 4
-    imul rcx, rax, 3
-    add rcx, rdx
     add rcx, 1
-    cmp rdx, 2
-    cmove rcx, rax
-    mov rax, rcx
+    cmp rcx, rsi
+    jge 4
+    imul rdx, rax, 3
+    add rdx, rcx
+    add rdx, 1
+    cmp rcx, 2
+    cmove rdx, rax
+    mov rax, rdx
     jmp 3
 4:
     add rax, 0x100
@@ -212,16 +212,16 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    mov.q rdi, [rip + 0xecd]
+    mov.q rdi, [rip + 0xed0]
     mov rsi, 4
     call choose
     mov rbx, rax
-    mov.q rdi, [rip + 0xeb7]
+    mov.q rdi, [rip + 0xeba]
     add rdi, 1
     mov rsi, 4
     call choose
     mov rbp, rax
-    mov.q rdi, [rip + 0xe9a]
+    mov.q rdi, [rip + 0xe9d]
     add rdi, 1
     xor esi, esi
     call choose
@@ -234,38 +234,38 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 choose:
-    mov rdx, -1
+    mov rax, -1
     cmp rdi, 0
     jne 3
-    xor eax, eax
+    xor ecx, ecx
 1:
-    mov rcx, rax
-    add rdx, 1
-    cmp rdx, rsi
-    jge 2
-    imul rax, rcx, 5
-    add rax, rdx
+    mov rdx, rcx
     add rax, 1
-    cmp rdx, 3
+    cmp rax, rsi
+    jge 2
+    imul rcx, rdx, 5
+    add rcx, rax
+    add rcx, 1
+    cmp rax, 3
     jne 1
-    mov rax, rcx
+    mov rax, rdx
     jmp 5
 2:
-    mov rax, rcx
+    mov rax, rdx
     jmp 5
 3:
-    xor eax, eax
+    xor ecx, ecx
 4:
-    mov rcx, rax
-    imul rax, rcx, 3
-    add rdx, 1
-    add rax, rdx
+    mov rdx, rcx
+    imul rcx, rdx, 3
     add rax, 1
-    cmp rdx, 2
-    cmove rax, rcx
-    cmp rdx, rsi
+    add rcx, rax
+    add rcx, 1
+    cmp rax, 2
+    cmove rcx, rdx
+    cmp rax, rsi
     jl 4
-    mov rax, rcx
+    mov rax, rdx
 5:
     add rax, 0x100
     ret
@@ -273,16 +273,16 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    mov.q rdi, [rip + 0xec1]
+    mov.q rdi, [rip + 0xec4]
     mov rsi, 4
     call choose
     mov rbx, rax
-    mov.q rdi, [rip + 0xeab]
+    mov.q rdi, [rip + 0xeae]
     add rdi, 1
     mov rsi, 4
     call choose
     mov rbp, rax
-    mov.q rdi, [rip + 0xe8e]
+    mov.q rdi, [rip + 0xe91]
     add rdi, 1
     xor esi, esi
     call choose

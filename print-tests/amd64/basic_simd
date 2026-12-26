@@ -212,25 +212,25 @@ sum:
     mov.q [rsp + 0x8], rsi
     pxor xmm0, xmm0
     movups.x [rsp + 0x10], xmm0
-    xor eax, eax
+    xor ecx, ecx
 1:
-    mov rcx, rax
-    add rcx, 0x10
-    mov rbx, rcx
+    mov rax, rcx
+    add rax, 0x10
+    mov rbx, rax
     cmp.q rbx, [rsp + 0x8]
     jge 2
     movups.x xmm0, [rsp + 0x10]
     movups.x [rsp + 0x21], xmm0
     mov.q rdi, [rsp]
-    add rdi, rax
-    mov rcx, rbx
-    sub rcx, rax
-    mov rsi, rcx
+    add rdi, rcx
+    mov rax, rbx
+    sub rax, rcx
+    mov rsi, rax
     call from_slice u8
     movups.x xmm1, [rsp + 0x21]
     paddb xmm1, xmm0
     movups.x [rsp + 0x10], xmm1
-    mov rax, rbx
+    mov rcx, rbx
     jmp 1
 2:
     mov.b [rsp + 0x20], 0
@@ -260,7 +260,7 @@ sum:
     ret
 main:
     sub rsp, 0x28
-    lea rdi, [rip + 0xe86]
+    lea rdi, [rip + 0xe89]
     mov rsi, 0x23
     mov dl, 0x7a
     mov.q [rsp], rdi
@@ -322,11 +322,11 @@ simd_search u8:
     movups.x [rsp + 0x18], xmm0
 10:
     mov.q rdi, [rsp]
-    mov.q rcx, [rsp + 0x8]
-    mov rax, rcx
+    mov.q rsi, [rsp + 0x8]
+    mov rax, rsi
     sar rax, 0x3f
     shr rax, 0x3c
-    add rax, rcx
+    add rax, rsi
     sar rax, 4
     cmp rbx, rax
     jge 12
@@ -350,7 +350,6 @@ simd_search u8:
     jmp 14
 12:
     imul rax, rax, 0x10
-    mov rsi, rcx
     sub rsi, rax
     add rdi, rax
     lea rcx, [rsp + 0x10]
@@ -615,25 +614,25 @@ sum:
     mov.q [rsp + 0x8], rsi
     pxor xmm0, xmm0
     movups.x [rsp + 0x10], xmm0
-    xor eax, eax
+    xor ecx, ecx
 1:
-    mov rcx, rax
-    add rcx, 0x10
-    mov rbx, rcx
+    mov rax, rcx
+    add rax, 0x10
+    mov rbx, rax
     cmp.q rbx, [rsp + 0x8]
     jge 2
     movups.x xmm0, [rsp + 0x10]
     movups.x [rsp + 0x21], xmm0
     mov.q rdi, [rsp]
-    add rdi, rax
-    mov rcx, rbx
-    sub rcx, rax
-    mov rsi, rcx
+    add rdi, rcx
+    mov rax, rbx
+    sub rax, rcx
+    mov rsi, rax
     call from_slice u8
     movups.x xmm1, [rsp + 0x21]
     paddb xmm1, xmm0
     movups.x [rsp + 0x10], xmm1
-    mov rax, rbx
+    mov rcx, rbx
     jmp 1
 2:
     mov.b [rsp + 0x20], 0
@@ -663,7 +662,7 @@ sum:
     ret
 main:
     sub rsp, 0x28
-    lea rdi, [rip + 0xe86]
+    lea rdi, [rip + 0xe89]
     mov rsi, 0x23
     mov dl, 0x7a
     mov.q [rsp], rdi
@@ -725,11 +724,11 @@ simd_search u8:
     movups.x [rsp + 0x18], xmm0
 10:
     mov.q rdi, [rsp]
-    mov.q rcx, [rsp + 0x8]
-    mov rax, rcx
+    mov.q rsi, [rsp + 0x8]
+    mov rax, rsi
     sar rax, 0x3f
     shr rax, 0x3c
-    add rax, rcx
+    add rax, rsi
     sar rax, 4
     cmp rbx, rax
     jge 12
@@ -753,7 +752,6 @@ simd_search u8:
     jmp 14
 12:
     imul rax, rax, 0x10
-    mov rsi, rcx
     sub rsi, rax
     add rdi, rax
     lea rcx, [rsp + 0x10]
@@ -831,19 +829,19 @@ sum:
     mov rdi, rdx
     mov rsi, rax
     call from_slice u8
-    movups.x xmm2, [rsp]
-    paddb xmm2, xmm0
+    movups.x xmm1, [rsp]
+    paddb xmm1, xmm0
     mov rax, rbp
     add rax, 0x20
     cmp rax, r12
     mov rax, rbx
-    movups xmm0, xmm2
+    movups xmm0, xmm1
     jl 1
-    pshufd xmm1, xmm2, -0x12
-    paddb xmm1, xmm2
+    pshufd xmm2, xmm1, -0x12
+    paddb xmm2, xmm1
     pxor xmm0, xmm0
-    psadbw xmm1, xmm0
-    movd eax, xmm1
+    psadbw xmm2, xmm0
+    movd eax, xmm2
     jmp 3
 2:
     pxor xmm0, xmm0
@@ -881,15 +879,15 @@ main:
     mov dl, 0x7a
     lea rcx, [rsp + 0x8]
     mov rsi, 0x23
-    lea rdi, [rip + 0xe47]
+    lea rdi, [rip + 0xe4a]
     call simd_search u8
     mov dl, 0x61
     lea rcx, [rsp]
     mov rsi, 0x23
-    lea rdi, [rip + 0xe2d]
+    lea rdi, [rip + 0xe30]
     call simd_search u8
     mov rsi, 0x23
-    lea rdi, [rip + 0xe1a]
+    lea rdi, [rip + 0xe1d]
     call sum
     mov rcx, rax
     mov.q rax, [rsp + 0x8]
@@ -950,13 +948,13 @@ simd_search u8:
     jmp 12
 10:
     imul rbx, r12, 0x10
-    mov rdx, r15
-    sub rdx, rbx
-    mov.q rax, [rsp + 0x8]
-    add rax, rbx
+    mov rax, r15
+    sub rax, rbx
+    mov.q rdx, [rsp + 0x8]
+    add rdx, rbx
     lea rcx, [rsp]
-    mov rdi, rax
-    mov rsi, rdx
+    mov rdi, rdx
+    mov rsi, rax
     mov rdx, r14
     call linear_search u8
     mov.q rax, [rsp]
@@ -1005,18 +1003,18 @@ main:
     mov dl, 0x7a
     lea rcx, [rsp + 0x8]
     mov rsi, 0x23
-    lea rdi, [rip + 0xf4b]
+    lea rdi, [rip + 0xf4e]
     call simd_search u8
     mov dl, 0x61
     lea rcx, [rsp]
     mov rsi, 0x23
-    lea rdi, [rip + 0xf31]
+    lea rdi, [rip + 0xf34]
     call simd_search u8
     pxor xmm3, xmm3
     pxor xmm0, xmm0
     xor eax, eax
 1:
-    lea rcx, [rip + 0xf18]
+    lea rcx, [rip + 0xf1b]
     add rcx, rax
     movups.x xmm2, [rcx]
     mov rcx, rax
@@ -1030,7 +1028,7 @@ main:
     xor edx, edx
     xor ecx, ecx
 2:
-    lea rax, [rip + 0xed9]
+    lea rax, [rip + 0xedc]
     add rax, rcx
     add rcx, 1
     add.b dl, [rax]
@@ -1055,55 +1053,54 @@ simd_search u8:
     mov rax, rsi
     sar rax, 0x3f
     shr rax, 0x3c
-    mov r11, rax
-    add r11, rsi
-    sar r11, 4
+    mov r10, rax
+    add r10, rsi
+    sar r10, 4
     pxor xmm0, xmm0
     pshufb xmm1, xmm0
-    xor r9d, r9d
+    xor r11d, r11d
 4:
     mov al, 1
-    cmp r9, r11
+    cmp r11, r10
     jge 5
-    imul r8, r9, 0x10
-    mov r10, rdi
-    add r10, r8
-    movups.x xmm0, [r10]
+    imul r8, r11, 0x10
+    mov r9, rdi
+    add r9, r8
+    movups.x xmm0, [r9]
     pcmpeqb xmm0, xmm1
-    pmovmskb r10d, xmm0
-    add r9, 1
-    cmp r10w, 0
+    pmovmskb r9d, xmm0
+    add r11, 1
+    cmp r9w, 0
     je 4
-    tzcnt r10w, r10w
-    movzx edx, r10w
+    tzcnt r9w, r9w
+    movzx edx, r9w
     add rdx, r8
     mov.q [rcx], rdx
     jmp 10
 5:
-    imul r8, r11, 0x10
-    mov r11, rsi
-    sub r11, r8
-    mov r10, rdi
-    add r10, r8
-    xor edi, edi
+    imul r8, r10, 0x10
+    sub rsi, r8
+    mov r11, rdi
+    add r11, r8
+    xor r9d, r9d
 6:
-    mov rsi, rdi
-    cmp rsi, r11
+    mov rdi, r9
+    cmp rdi, rsi
     jge 7
-    mov rdi, r10
-    add rdi, rsi
-    movzx.b r9d, [rdi]
-    mov rdi, rsi
-    add rdi, 1
-    cmp r9b, dl
+    mov r9, r11
+    add r9, rdi
+    movzx.b r10d, [r9]
+    mov r9, rdi
+    add r9, 1
+    cmp r10b, dl
     jne 6
     jmp 8
 7:
-    mov rsi, -1
+    mov rdi, -1
 8:
-    cmp rsi, 0
+    cmp rdi, 0
     jl 9
-    add r8, rsi
+    add r8, rdi
     mov.q [rcx], r8
     jmp 10
 9:

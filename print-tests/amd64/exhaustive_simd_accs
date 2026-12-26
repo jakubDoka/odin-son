@@ -780,22 +780,22 @@ simd_fold u8:
     sub rdi, r12
     xor eax, eax
 16:
-    movzx.b esi, [rsp + 0x20]
+    movzx.b ecx, [rsp + 0x20]
     cmp rax, rdi
     jge 17
-    mov rdx, rax
-    mov rcx, r8
-    add rcx, rdx
-    add.b sil, [rcx]
-    mov.b [rsp + 0x20], sil
-    and.b sil, [rcx]
-    mov.b [rsp + 0x20], sil
-    xor.b sil, [rcx]
-    mov.b [rsp + 0x20], sil
-    or.b sil, [rcx]
-    mov.b [rsp + 0x20], sil
-    sub.b sil, [rcx]
-    mov.b [rsp + 0x20], sil
+    mov rsi, rax
+    mov rdx, r8
+    add rdx, rsi
+    add.b cl, [rdx]
+    mov.b [rsp + 0x20], cl
+    and.b cl, [rdx]
+    mov.b [rsp + 0x20], cl
+    xor.b cl, [rdx]
+    mov.b [rsp + 0x20], cl
+    or.b cl, [rdx]
+    mov.b [rsp + 0x20], cl
+    sub.b cl, [rdx]
+    mov.b [rsp + 0x20], cl
     add rax, 1
     jmp 16
 17:
@@ -805,7 +805,7 @@ simd_fold u8:
     pxor xmm0, xmm0
     psadbw xmm1, xmm0
     movd eax, xmm1
-    add al, sil
+    add al, cl
     add rsp, 0x40
     pop r12
     pop rbp
@@ -1968,22 +1968,22 @@ simd_fold u8:
     sub rdi, r12
     xor eax, eax
 16:
-    movzx.b esi, [rsp + 0x20]
+    movzx.b ecx, [rsp + 0x20]
     cmp rax, rdi
     jge 17
-    mov rdx, rax
-    mov rcx, r8
-    add rcx, rdx
-    add.b sil, [rcx]
-    mov.b [rsp + 0x20], sil
-    and.b sil, [rcx]
-    mov.b [rsp + 0x20], sil
-    xor.b sil, [rcx]
-    mov.b [rsp + 0x20], sil
-    or.b sil, [rcx]
-    mov.b [rsp + 0x20], sil
-    sub.b sil, [rcx]
-    mov.b [rsp + 0x20], sil
+    mov rsi, rax
+    mov rdx, r8
+    add rdx, rsi
+    add.b cl, [rdx]
+    mov.b [rsp + 0x20], cl
+    and.b cl, [rdx]
+    mov.b [rsp + 0x20], cl
+    xor.b cl, [rdx]
+    mov.b [rsp + 0x20], cl
+    or.b cl, [rdx]
+    mov.b [rsp + 0x20], cl
+    sub.b cl, [rdx]
+    mov.b [rsp + 0x20], cl
     add rax, 1
     jmp 16
 17:
@@ -1993,7 +1993,7 @@ simd_fold u8:
     pxor xmm0, xmm0
     psadbw xmm1, xmm0
     movd eax, xmm1
-    add al, sil
+    add al, cl
     add rsp, 0x40
     pop r12
     pop rbp
@@ -2492,69 +2492,69 @@ simd_fold u8:
     push r14
     push r15
     sub rsp, 0x58
-    mov r15, rdi
-    mov r14, rsi
-    cmp r14, 0x10
+    mov rbx, rdi
+    mov r15, rsi
+    cmp r15, 0x10
     jle 15
     xor eax, eax
     pxor xmm0, xmm0
 14:
     movups.x [rsp + 0x40], xmm0
+    mov r14, rax
+    mov rax, rbx
+    add rax, r14
     mov r13, rax
-    mov rcx, r15
-    add rcx, r13
-    mov r12, rcx
-    mov rax, r13
+    mov rax, r14
     add rax, 0x10
-    mov rbp, rax
-    mov rcx, r13
-    mov rax, rbp
+    mov r12, rax
+    mov rcx, r14
+    mov rax, r12
     sub rax, rcx
-    mov rbx, rax
-    mov rdi, r12
-    mov rsi, rbx
+    mov rbp, rax
+    mov rdi, r13
+    mov rsi, rbp
     call from_slice =16 u8
     movups.x [rsp + 0x30], xmm0
-    mov rdi, r12
-    mov rsi, rbx
+    mov rdi, r13
+    mov rsi, rbp
     call from_slice =16 u8
     movups.x [rsp + 0x20], xmm0
-    mov rdi, r12
-    mov rsi, rbx
+    mov rdi, r13
+    mov rsi, rbp
     call from_slice =16 u8
     movups.x [rsp + 0x10], xmm0
-    mov rdi, r12
-    mov rsi, rbx
+    mov rdi, r13
+    mov rsi, rbp
     call from_slice =16 u8
     movups.x [rsp], xmm0
-    mov rdi, r12
-    mov rsi, rbx
+    mov rdi, r13
+    mov rsi, rbp
     call from_slice =16 u8
-    movups.x xmm2, [rsp + 0x40]
-    movups.x xmm1, [rsp + 0x30]
-    paddb xmm2, xmm1
-    movups.x xmm1, [rsp + 0x20]
-    pand xmm2, xmm1
-    movups.x xmm1, [rsp + 0x10]
-    pxor xmm2, xmm1
-    movups.x xmm1, [rsp]
-    por xmm2, xmm1
-    psubb xmm2, xmm0
-    mov rax, r13
-    add rax, 0x20
-    cmp rax, r14
-    mov rax, rbp
-    movups xmm0, xmm2
-    jl 14
-    mov rdx, r15
-    add rdx, rbp
-    mov rcx, r14
-    sub rcx, rbp
-    pshufd xmm1, xmm2, -0x12
+    movups.x xmm1, [rsp + 0x40]
+    movups.x xmm2, [rsp + 0x30]
     paddb xmm1, xmm2
+    movups.x xmm2, [rsp + 0x20]
+    pand xmm1, xmm2
+    movups.x xmm2, [rsp + 0x10]
+    pxor xmm1, xmm2
+    movups.x xmm2, [rsp]
+    por xmm1, xmm2
+    psubb xmm1, xmm0
+    mov rax, r14
+    add rax, 0x20
+    cmp rax, r15
+    mov rax, r12
+    movups xmm0, xmm1
+    jl 14
+    mov rdx, rbx
+    add rdx, r12
+    mov rcx, r15
+    sub rcx, r12
+    pshufd xmm2, xmm1, -0x12
+    paddb xmm2, xmm1
     pxor xmm0, xmm0
-    psadbw xmm1, xmm0
-    movd eax, xmm1
+    psadbw xmm2, xmm0
+    movd eax, xmm2
     jmp 16
 15:
     pxor xmm0, xmm0
@@ -2564,8 +2564,8 @@ simd_fold u8:
     pxor xmm0, xmm0
     psadbw xmm1, xmm0
     movd eax, xmm1
-    mov rdx, r15
-    mov rcx, r14
+    mov rdx, rbx
+    mov rcx, r15
 16:
     mov r10, rcx
     mov r9, rdx
@@ -2606,68 +2606,68 @@ simd_fold u16:
     push r14
     push r15
     sub rsp, 0x58
-    mov r15, rdi
-    mov r14, rsi
-    cmp r14, 8
+    mov rbx, rdi
+    mov r15, rsi
+    cmp r15, 8
     jle +0x103
     xor eax, eax
     pxor xmm0, xmm0
 20:
     movups.x [rsp + 0x40], xmm0
+    mov r14, rax
+    lea rax, [rbx + r14*2]
     mov r13, rax
-    lea rax, [r15 + r13*2]
-    mov r12, rax
-    mov rax, r13
+    mov rax, r14
     add rax, 8
-    mov rbp, rax
-    mov rcx, r13
-    mov rax, rbp
+    mov r12, rax
+    mov rcx, r14
+    mov rax, r12
     sub rax, rcx
-    mov rbx, rax
-    mov rsi, rbx
-    mov rdi, r12
+    mov rbp, rax
+    mov rsi, rbp
+    mov rdi, r13
     call from_slice =8 u16
     movups.x [rsp + 0x30], xmm0
-    mov rsi, rbx
-    mov rdi, r12
+    mov rsi, rbp
+    mov rdi, r13
     call from_slice =8 u16
     movups.x [rsp + 0x20], xmm0
-    mov rsi, rbx
-    mov rdi, r12
+    mov rsi, rbp
+    mov rdi, r13
     call from_slice =8 u16
     movups.x [rsp + 0x10], xmm0
-    mov rsi, rbx
-    mov rdi, r12
+    mov rsi, rbp
+    mov rdi, r13
     call from_slice =8 u16
     movups.x [rsp], xmm0
-    mov rsi, rbx
-    mov rdi, r12
+    mov rsi, rbp
+    mov rdi, r13
     call from_slice =8 u16
-    movups.x xmm2, [rsp + 0x40]
-    movups.x xmm1, [rsp + 0x30]
-    paddw xmm2, xmm1
-    movups.x xmm1, [rsp + 0x20]
-    pand xmm2, xmm1
-    movups.x xmm1, [rsp + 0x10]
-    pxor xmm2, xmm1
-    movups.x xmm1, [rsp]
-    por xmm2, xmm1
-    psubw xmm2, xmm0
-    mov rax, r13
+    movups.x xmm1, [rsp + 0x40]
+    movups.x xmm2, [rsp + 0x30]
+    paddw xmm1, xmm2
+    movups.x xmm2, [rsp + 0x20]
+    pand xmm1, xmm2
+    movups.x xmm2, [rsp + 0x10]
+    pxor xmm1, xmm2
+    movups.x xmm2, [rsp]
+    por xmm1, xmm2
+    psubw xmm1, xmm0
+    mov rax, r14
     add rax, 0x10
-    cmp rax, r14
-    mov rax, rbp
-    movups xmm0, xmm2
+    cmp rax, r15
+    mov rax, r12
+    movups xmm0, xmm1
     jl 20
-    lea rdx, [r15 + rbp*2]
-    mov rcx, r14
-    sub rcx, rbp
-    pshufd xmm1, xmm2, 0x55
-    pshufd xmm0, xmm2, -0x12
-    paddw xmm0, xmm2
-    paddw xmm1, xmm0
-    pextrw eax, xmm1, 1
-    movd esi, xmm1
+    lea rdx, [rbx]
+    mov rcx, r15
+    sub rcx, r12
+    pshufd xmm2, xmm1, 0x55
+    pshufd xmm0, xmm1, -0x12
+    paddw xmm0, xmm1
+    paddw xmm2, xmm0
+    pextrw eax, xmm2, 1
+    movd esi, xmm2
     add ax, si
     jmp 21
     pxor xmm0, xmm0
@@ -2680,8 +2680,8 @@ simd_fold u16:
     pextrw eax, xmm2, 1
     movd ecx, xmm2
     add ax, cx
-    mov rdx, r15
-    mov rcx, r14
+    mov rdx, rbx
+    mov rcx, r15
 21:
     mov r10, rcx
     mov r9, rdx
@@ -2720,42 +2720,42 @@ simd_fold u32:
     push r14
     push r15
     sub rsp, 0x58
-    mov r15, rdi
-    mov r14, rsi
-    cmp r14, 4
+    mov rbx, rdi
+    mov r15, rsi
+    cmp r15, 4
     jle 26
     xor eax, eax
     pxor xmm0, xmm0
 25:
     movups.x [rsp + 0x40], xmm0
+    mov r14, rax
+    lea rax, [rbx + r14*4]
     mov r13, rax
-    lea rax, [r15 + r13*4]
-    mov r12, rax
-    mov rax, r13
+    mov rax, r14
     add rax, 4
-    mov rbp, rax
-    mov rcx, r13
-    mov rax, rbp
+    mov r12, rax
+    mov rcx, r14
+    mov rax, r12
     sub rax, rcx
-    mov rbx, rax
-    mov rsi, rbx
-    mov rdi, r12
+    mov rbp, rax
+    mov rsi, rbp
+    mov rdi, r13
     call from_slice =4 u32
     movups.x [rsp + 0x30], xmm0
-    mov rsi, rbx
-    mov rdi, r12
+    mov rsi, rbp
+    mov rdi, r13
     call from_slice =4 u32
     movups.x [rsp + 0x20], xmm0
-    mov rsi, rbx
-    mov rdi, r12
+    mov rsi, rbp
+    mov rdi, r13
     call from_slice =4 u32
     movups.x [rsp + 0x10], xmm0
-    mov rsi, rbx
-    mov rdi, r12
+    mov rsi, rbp
+    mov rdi, r13
     call from_slice =4 u32
     movups.x [rsp], xmm0
-    mov rsi, rbx
-    mov rdi, r12
+    mov rsi, rbp
+    mov rdi, r13
     call from_slice =4 u32
     movups.x xmm1, [rsp + 0x40]
     movups.x xmm2, [rsp + 0x30]
@@ -2767,15 +2767,15 @@ simd_fold u32:
     movups.x xmm2, [rsp]
     por xmm1, xmm2
     psubd xmm1, xmm0
-    mov rax, r13
+    mov rax, r14
     add rax, 8
-    cmp rax, r14
-    mov rax, rbp
+    cmp rax, r15
+    mov rax, r12
     movups xmm0, xmm1
     jl 25
-    lea rdx, [r15 + rbp*4]
-    mov rcx, r14
-    sub rcx, rbp
+    lea rdx, [rbx]
+    mov rcx, r15
+    sub rcx, r12
     pshufd xmm0, xmm1, -0x12
     paddd xmm0, xmm1
     pextrd eax, xmm0, 1
@@ -2790,8 +2790,8 @@ simd_fold u32:
     pextrd eax, xmm1, 1
     movd ecx, xmm1
     add eax, ecx
-    mov rdx, r15
-    mov rcx, r14
+    mov rdx, rbx
+    mov rcx, r15
 27:
     mov r10, rcx
     mov r9, rdx
@@ -2830,42 +2830,42 @@ simd_fold u64:
     push r14
     push r15
     sub rsp, 0x58
-    mov r15, rdi
-    mov r14, rsi
-    cmp r14, 2
+    mov rbx, rdi
+    mov r15, rsi
+    cmp r15, 2
     jle 32
     xor eax, eax
     pxor xmm0, xmm0
 31:
     movups.x [rsp + 0x40], xmm0
+    mov r14, rax
+    lea rax, [rbx + r14*8]
     mov r13, rax
-    lea rax, [r15 + r13*8]
-    mov r12, rax
-    mov rax, r13
+    mov rax, r14
     add rax, 2
-    mov rbp, rax
-    mov rcx, r13
-    mov rax, rbp
+    mov r12, rax
+    mov rcx, r14
+    mov rax, r12
     sub rax, rcx
-    mov rbx, rax
-    mov rsi, rbx
-    mov rdi, r12
+    mov rbp, rax
+    mov rsi, rbp
+    mov rdi, r13
     call from_slice =2 u64
     movups.x [rsp + 0x30], xmm0
-    mov rsi, rbx
-    mov rdi, r12
+    mov rsi, rbp
+    mov rdi, r13
     call from_slice =2 u64
     movups.x [rsp + 0x20], xmm0
-    mov rsi, rbx
-    mov rdi, r12
+    mov rsi, rbp
+    mov rdi, r13
     call from_slice =2 u64
     movups.x [rsp + 0x10], xmm0
-    mov rsi, rbx
-    mov rdi, r12
+    mov rsi, rbp
+    mov rdi, r13
     call from_slice =2 u64
     movups.x [rsp], xmm0
-    mov rsi, rbx
-    mov rdi, r12
+    mov rsi, rbp
+    mov rdi, r13
     call from_slice =2 u64
     movups.x xmm1, [rsp + 0x40]
     movups.x xmm2, [rsp + 0x30]
@@ -2877,15 +2877,15 @@ simd_fold u64:
     movups.x xmm2, [rsp]
     por xmm1, xmm2
     psubq xmm1, xmm0
-    mov rax, r13
+    mov rax, r14
     add rax, 4
-    cmp rax, r14
-    mov rax, rbp
+    cmp rax, r15
+    mov rax, r12
     movups xmm0, xmm1
     jl 31
-    lea rdx, [r15 + rbp*8]
-    mov rax, r14
-    sub rax, rbp
+    lea rdx, [rbx]
+    mov rax, r15
+    sub rax, r12
     pextrq rsi, xmm1, 1
     movq rcx, xmm1
     add rsi, rcx
@@ -2897,8 +2897,8 @@ simd_fold u64:
     pxor xmm0, xmm0
     movq rax, xmm0
     add rcx, rax
-    mov rdx, r15
-    mov rax, r14
+    mov rdx, rbx
+    mov rax, r15
 33:
     mov r10, rax
     mov r9, rdx

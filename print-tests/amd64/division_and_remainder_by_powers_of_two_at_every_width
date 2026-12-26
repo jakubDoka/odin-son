@@ -515,11 +515,9 @@ signed i8:
     movsx rdx, dl
     imul rdx, rdx, 0xd
     add rax, rdx
-    mov rdx, rcx
-    and dl, -4
-    mov rcx, rdi
-    sub cl, dl
-    movsx rcx, cl
+    and cl, -4
+    sub dil, cl
+    movsx rcx, dil
     imul rcx, rcx, 0x11
     add rax, rcx
     ret
@@ -564,11 +562,9 @@ signed i16:
     movsx rdx, dx
     imul rdx, rdx, 0xd
     add rax, rdx
-    mov rdx, rcx
-    and dx, -4
-    mov rcx, rdi
-    sub cx, dx
-    movsx rcx, cx
+    and cx, -4
+    sub di, cx
+    movsx rcx, di
     imul rcx, rcx, 0x11
     add rax, rcx
     ret
@@ -613,39 +609,36 @@ signed i32:
     movsxd rdx, edx
     imul rdx, rdx, 0xd
     add rax, rdx
-    mov rdx, rcx
-    and edx, -4
-    mov rcx, rdi
-    sub ecx, edx
-    movsxd rcx, ecx
+    and ecx, -4
+    sub edi, ecx
+    movsxd rcx, edi
     imul rcx, rcx, 0x11
     add rax, rcx
     ret
 signed i64:
     mov rax, rdi
     sar rax, 0x3f
+    mov rdx, rax
+    shr rdx, 0x3f
+    add rdx, rdi
     mov rsi, rax
-    shr rsi, 0x3f
+    shr rsi, 0x3d
     add rsi, rdi
-    mov r8, rax
-    shr r8, 0x3d
-    add r8, rdi
     shr rax, 0x3e
     mov rcx, rax
     add rcx, rdi
-    mov rax, rsi
+    mov rax, rdx
     sar rax, 1
     imul rax, rax, 3
-    and rsi, -2
-    mov rdx, rdi
-    sub rdx, rsi
-    imul rdx, rdx, 5
+    and rdx, -2
+    mov r8, rdi
+    sub r8, rdx
+    imul rdx, r8, 5
     add rax, rdx
-    mov rdx, r8
+    mov rdx, rsi
     sar rdx, 3
     imul rdx, rdx, 7
     add rax, rdx
-    mov rsi, r8
     and rsi, -8
     mov rdx, rdi
     sub rdx, rsi
@@ -656,11 +649,9 @@ signed i64:
     neg rdx
     imul rdx, rdx, 0xd
     add rax, rdx
-    mov rdx, rcx
-    and rdx, -4
-    mov rcx, rdi
-    sub rcx, rdx
-    imul rcx, rcx, 0x11
+    and rcx, -4
+    sub rdi, rcx
+    imul rcx, rdi, 0x11
     add rax, rcx
     ret
 unsigned u8:
@@ -678,9 +669,8 @@ unsigned u8:
     movzx ecx, cl
     imul rcx, rcx, 7
     add rax, rcx
-    mov rcx, rdi
-    and cl, 0xf
-    movzx ecx, cl
+    and dil, 0xf
+    movzx ecx, dil
     imul rcx, rcx, 0xb
     add rax, rcx
     ret
@@ -699,9 +689,8 @@ unsigned u16:
     movzx ecx, cx
     imul rcx, rcx, 7
     add rax, rcx
-    mov rcx, rdi
-    and cx, 0xf
-    movzx ecx, cx
+    and di, 0xf
+    movzx ecx, di
     imul rcx, rcx, 0xb
     add rax, rcx
     ret
@@ -720,9 +709,8 @@ unsigned u32:
     mov ecx, ecx
     imul rcx, rcx, 7
     add rax, rcx
-    mov rcx, rdi
-    and ecx, 0xf
-    mov ecx, ecx
+    and edi, 0xf
+    mov ecx, edi
     imul rcx, rcx, 0xb
     add rax, rcx
     ret
@@ -738,9 +726,8 @@ unsigned u64:
     shr rcx, 4
     imul rcx, rcx, 7
     add rax, rcx
-    mov rcx, rdi
-    and rcx, 0xf
-    imul rcx, rcx, 0xb
+    and rdi, 0xf
+    imul rcx, rdi, 0xb
     add rax, rcx
     ret
 =========== OPT LEVEL: moderate-quick ===========
@@ -1260,11 +1247,9 @@ signed i8:
     movsx rdx, dl
     imul rdx, rdx, 0xd
     add rax, rdx
-    mov rdx, rcx
-    and dl, -4
-    mov rcx, rdi
-    sub cl, dl
-    movsx rcx, cl
+    and cl, -4
+    sub dil, cl
+    movsx rcx, dil
     imul rcx, rcx, 0x11
     add rax, rcx
     ret
@@ -1309,11 +1294,9 @@ signed i16:
     movsx rdx, dx
     imul rdx, rdx, 0xd
     add rax, rdx
-    mov rdx, rcx
-    and dx, -4
-    mov rcx, rdi
-    sub cx, dx
-    movsx rcx, cx
+    and cx, -4
+    sub di, cx
+    movsx rcx, di
     imul rcx, rcx, 0x11
     add rax, rcx
     ret
@@ -1358,39 +1341,36 @@ signed i32:
     movsxd rdx, edx
     imul rdx, rdx, 0xd
     add rax, rdx
-    mov rdx, rcx
-    and edx, -4
-    mov rcx, rdi
-    sub ecx, edx
-    movsxd rcx, ecx
+    and ecx, -4
+    sub edi, ecx
+    movsxd rcx, edi
     imul rcx, rcx, 0x11
     add rax, rcx
     ret
 signed i64:
     mov rax, rdi
     sar rax, 0x3f
+    mov rdx, rax
+    shr rdx, 0x3f
+    add rdx, rdi
     mov rsi, rax
-    shr rsi, 0x3f
+    shr rsi, 0x3d
     add rsi, rdi
-    mov r8, rax
-    shr r8, 0x3d
-    add r8, rdi
     shr rax, 0x3e
     mov rcx, rax
     add rcx, rdi
-    mov rax, rsi
+    mov rax, rdx
     sar rax, 1
     imul rax, rax, 3
-    and rsi, -2
-    mov rdx, rdi
-    sub rdx, rsi
-    imul rdx, rdx, 5
+    and rdx, -2
+    mov r8, rdi
+    sub r8, rdx
+    imul rdx, r8, 5
     add rax, rdx
-    mov rdx, r8
+    mov rdx, rsi
     sar rdx, 3
     imul rdx, rdx, 7
     add rax, rdx
-    mov rsi, r8
     and rsi, -8
     mov rdx, rdi
     sub rdx, rsi
@@ -1401,11 +1381,9 @@ signed i64:
     neg rdx
     imul rdx, rdx, 0xd
     add rax, rdx
-    mov rdx, rcx
-    and rdx, -4
-    mov rcx, rdi
-    sub rcx, rdx
-    imul rcx, rcx, 0x11
+    and rcx, -4
+    sub rdi, rcx
+    imul rcx, rdi, 0x11
     add rax, rcx
     ret
 unsigned u8:
@@ -1423,9 +1401,8 @@ unsigned u8:
     movzx ecx, cl
     imul rcx, rcx, 7
     add rax, rcx
-    mov rcx, rdi
-    and cl, 0xf
-    movzx ecx, cl
+    and dil, 0xf
+    movzx ecx, dil
     imul rcx, rcx, 0xb
     add rax, rcx
     ret
@@ -1444,9 +1421,8 @@ unsigned u16:
     movzx ecx, cx
     imul rcx, rcx, 7
     add rax, rcx
-    mov rcx, rdi
-    and cx, 0xf
-    movzx ecx, cx
+    and di, 0xf
+    movzx ecx, di
     imul rcx, rcx, 0xb
     add rax, rcx
     ret
@@ -1465,9 +1441,8 @@ unsigned u32:
     mov ecx, ecx
     imul rcx, rcx, 7
     add rax, rcx
-    mov rcx, rdi
-    and ecx, 0xf
-    mov ecx, ecx
+    and edi, 0xf
+    mov ecx, edi
     imul rcx, rcx, 0xb
     add rax, rcx
     ret
@@ -1483,9 +1458,8 @@ unsigned u64:
     shr rcx, 4
     imul rcx, rcx, 7
     add rax, rcx
-    mov rcx, rdi
-    and rcx, 0xf
-    imul rcx, rcx, 0xb
+    and rdi, 0xf
+    imul rcx, rdi, 0xb
     add rax, rcx
     ret
 =========== OPT LEVEL: all ===========
@@ -1515,51 +1489,46 @@ main:
     xor ecx, ecx
     xor eax, eax
 1:
-    mov.q [rsp + 0x80], rax
-    mov.q [rsp + 0x78], rcx
-    mov.q rax, [rsp + 0x80]
-    mov.q rax, [rsp + rax*8]
+    mov rbx, rax
+    mov.q [rsp + 0x80], rcx
+    mov.q rax, [rsp + rbx*8]
     mov rdi, rax
     call signed i8
-    mov.q [rsp + 0x70], rax
-    mov.q rax, [rsp + 0x80]
-    mov.q rax, [rsp + rax*8]
+    mov.q [rsp + 0x78], rax
+    mov.q rax, [rsp + rbx*8]
     mov rdi, rax
     call signed i16
-    mov r15, rax
-    mov.q rax, [rsp + 0x80]
-    mov.q rax, [rsp + rax*8]
+    mov.q [rsp + 0x70], rax
+    mov.q rax, [rsp + rbx*8]
     mov rdi, rax
     call signed i32
-    mov r14, rax
-    mov.q rax, [rsp + 0x80]
-    mov.q rdi, [rsp + rax*8]
+    mov r15, rax
+    mov.q rdi, [rsp + rbx*8]
     call signed i64
-    mov r13, rax
-    mov.q rax, [rsp + 0x80]
-    mov.q rax, [rsp + rax*8]
+    mov r14, rax
+    mov.q rax, [rsp + rbx*8]
     mov rdi, rax
     call unsigned u8
-    mov r12, rax
-    mov.q rax, [rsp + 0x80]
-    mov.q rax, [rsp + rax*8]
+    mov r13, rax
+    mov.q rax, [rsp + rbx*8]
     mov rdi, rax
     call unsigned u16
-    mov rbp, rax
-    mov.q rax, [rsp + 0x80]
-    mov.q rax, [rsp + rax*8]
+    mov r12, rax
+    mov.q rax, [rsp + rbx*8]
     mov rdi, rax
     call unsigned u32
-    mov rbx, rax
-    mov.q rax, [rsp + 0x80]
-    mov.q rdi, [rsp + rax*8]
+    mov rbp, rax
+    mov.q rdi, [rsp + rbx*8]
     call unsigned u64
     mov rdi, rax
-    mov.q rax, [rsp + 0x80]
+    mov rax, rbx
     add rax, 1
     mov rsi, rax
-    mov.q rax, [rsp + 0x78]
+    mov.q rax, [rsp + 0x80]
     imul rcx, rax, 3
+    mov.q rax, [rsp + 0x78]
+    add rcx, rax
+    imul rcx, rcx, 3
     mov.q rax, [rsp + 0x70]
     add rcx, rax
     imul rcx, rcx, 3
@@ -1572,8 +1541,6 @@ main:
     add rcx, r12
     imul rcx, rcx, 3
     add rcx, rbp
-    imul rcx, rcx, 3
-    add rcx, rbx
     imul rdx, rcx, 3
     add rdx, rdi
     cmp rsi, 0xe
@@ -1630,11 +1597,9 @@ signed i8:
     movsx rdx, dl
     imul rdx, rdx, 0xd
     add rax, rdx
-    mov rdx, rcx
-    and dl, -4
-    mov rcx, rdi
-    sub cl, dl
-    movsx rcx, cl
+    and cl, -4
+    sub dil, cl
+    movsx rcx, dil
     imul rcx, rcx, 0x11
     add rax, rcx
     ret
@@ -1679,11 +1644,9 @@ signed i16:
     movsx rdx, dx
     imul rdx, rdx, 0xd
     add rax, rdx
-    mov rdx, rcx
-    and dx, -4
-    mov rcx, rdi
-    sub cx, dx
-    movsx rcx, cx
+    and cx, -4
+    sub di, cx
+    movsx rcx, di
     imul rcx, rcx, 0x11
     add rax, rcx
     ret
@@ -1728,39 +1691,36 @@ signed i32:
     movsxd rdx, edx
     imul rdx, rdx, 0xd
     add rax, rdx
-    mov rdx, rcx
-    and edx, -4
-    mov rcx, rdi
-    sub ecx, edx
-    movsxd rcx, ecx
+    and ecx, -4
+    sub edi, ecx
+    movsxd rcx, edi
     imul rcx, rcx, 0x11
     add rax, rcx
     ret
 signed i64:
     mov rax, rdi
     sar rax, 0x3f
+    mov rdx, rax
+    shr rdx, 0x3f
+    add rdx, rdi
     mov rsi, rax
-    shr rsi, 0x3f
+    shr rsi, 0x3d
     add rsi, rdi
-    mov r8, rax
-    shr r8, 0x3d
-    add r8, rdi
     shr rax, 0x3e
     mov rcx, rax
     add rcx, rdi
-    mov rax, rsi
+    mov rax, rdx
     sar rax, 1
     imul rax, rax, 3
-    and rsi, -2
-    mov rdx, rdi
-    sub rdx, rsi
-    imul rdx, rdx, 5
+    and rdx, -2
+    mov r8, rdi
+    sub r8, rdx
+    imul rdx, r8, 5
     add rax, rdx
-    mov rdx, r8
+    mov rdx, rsi
     sar rdx, 3
     imul rdx, rdx, 7
     add rax, rdx
-    mov rsi, r8
     and rsi, -8
     mov rdx, rdi
     sub rdx, rsi
@@ -1771,11 +1731,9 @@ signed i64:
     neg rdx
     imul rdx, rdx, 0xd
     add rax, rdx
-    mov rdx, rcx
-    and rdx, -4
-    mov rcx, rdi
-    sub rcx, rdx
-    imul rcx, rcx, 0x11
+    and rcx, -4
+    sub rdi, rcx
+    imul rcx, rdi, 0x11
     add rax, rcx
     ret
 unsigned u8:
@@ -1793,9 +1751,8 @@ unsigned u8:
     movzx ecx, cl
     imul rcx, rcx, 7
     add rax, rcx
-    mov rcx, rdi
-    and cl, 0xf
-    movzx ecx, cl
+    and dil, 0xf
+    movzx ecx, dil
     imul rcx, rcx, 0xb
     add rax, rcx
     ret
@@ -1814,9 +1771,8 @@ unsigned u16:
     movzx ecx, cx
     imul rcx, rcx, 7
     add rax, rcx
-    mov rcx, rdi
-    and cx, 0xf
-    movzx ecx, cx
+    and di, 0xf
+    movzx ecx, di
     imul rcx, rcx, 0xb
     add rax, rcx
     ret
@@ -1835,9 +1791,8 @@ unsigned u32:
     mov ecx, ecx
     imul rcx, rcx, 7
     add rax, rcx
-    mov rcx, rdi
-    and ecx, 0xf
-    mov ecx, ecx
+    and edi, 0xf
+    mov ecx, edi
     imul rcx, rcx, 0xb
     add rax, rcx
     ret
@@ -1853,9 +1808,8 @@ unsigned u64:
     shr rcx, 4
     imul rcx, rcx, 7
     add rax, rcx
-    mov rcx, rdi
-    and rcx, 0xf
-    imul rcx, rcx, 0xb
+    and rdi, 0xf
+    imul rcx, rdi, 0xb
     add rax, rcx
     ret
 =========== OPT LEVEL: aggresive ===========
@@ -1882,14 +1836,14 @@ main:
     mov.q [rsp - 0x20], -0x80000000
     movabs rax, -0x8000000000000000
     mov.q [rsp - 0x18], rax
-    xor ecx, ecx
     xor edx, edx
+    xor ecx, ecx
 1:
-    mov.q [rsp + 0x18], rcx
+    mov.q [rsp + 0x18], rdx
     mov.q rax, [rsp + 0x18]
     mov.q rax, [rsp + rax*8 - 0x80]
     mov.q [rsp + 0x8], rax
-    imul rax, rdx, 3
+    imul rax, rcx, 3
     mov.q rcx, [rsp + 0x8]
     mov.q [rsp], rcx
     mov.q rcx, [rsp + 0x8]
@@ -1944,9 +1898,8 @@ main:
     mov r10, rcx
     mov.q rcx, [rsp + 0x10]
     add r10w, cx
-    mov rcx, rdx
-    shr cx, 0xe
-    mov r9, rcx
+    shr dx, 0xe
+    mov r9, rdx
     mov.q rcx, [rsp + 0x10]
     add r9w, cx
     mov.q rdx, [rsp - 0x8]
@@ -1961,9 +1914,8 @@ main:
     mov rdi, rcx
     mov.q rcx, [rsp - 0x8]
     add edi, ecx
-    mov rcx, rdx
-    shr ecx, 0x1e
-    mov rsi, rcx
+    shr edx, 0x1e
+    mov rsi, rdx
     mov.q rcx, [rsp - 0x8]
     add esi, ecx
     mov.q rcx, [rsp + 0x8]
@@ -2133,10 +2085,9 @@ main:
     movsxd rdi, edi
     imul rdi, rdi, 0xb
     add rdx, rdi
-    mov r8, r9
-    and r8w, -4
+    and r9w, -4
     mov.q rdi, [rsp + 0x10]
-    sub di, r8w
+    sub di, r9w
     movsx rdi, di
     imul rdi, rdi, 0x11
     add r12, rdi
@@ -2189,14 +2140,14 @@ main:
     mov.q rax, [rsp + 0x8]
     and rax, 0xf
     imul rax, rax, 0xb
-    mov.q rdx, [rsp + 0x20]
-    add rdx, rax
-    mov.q rcx, [rsp + 0x18]
-    add rcx, 1
+    mov.q rcx, [rsp + 0x20]
+    add rcx, rax
+    mov.q rdx, [rsp + 0x18]
+    add rdx, 1
     mov rax, rsi
-    add rax, rdx
-    cmp rcx, 0xe
-    mov rdx, rax
+    add rax, rcx
+    cmp rdx, 0xe
+    mov rcx, rax
     jl 1
     add rsp, 0x28
     pop r15

@@ -513,13 +513,13 @@ main:
     movn x1, #0
     str x1, [x2]
     movz x1, #24
-    add x3, x1, x21
-    movz x1, #32
     add x2, x1, x21
-    movz x1, #7
-    str x1, [x3]
-    movn x1, #6
-    str x1, [x2]
+    movz x1, #32
+    add x1, x1, x21
+    movz x3, #7
+    str x3, [x2]
+    movn x2, #6
+    str x2, [x1]
     movz x1, #48
     add x3, x1, x21
     movz x1, #40
@@ -754,42 +754,42 @@ signed i32:
     movz x1, #31
     asr w2, w0, w1
     lsr w1, w2, w1
-    add w5, w1, w0
+    add w6, w1, w0
     movz x1, #30
     lsr w1, w2, w1
-    add w8, w1, w0
+    add w5, w1, w0
     movz x1, #1
-    asr w1, w5, w1
+    asr w1, w6, w1
     sxtw x4, w1
     movz x1, #29
     lsr w1, w2, w1
     add w3, w1, w0
     movn x1, #3
-    and w1, w1, w8
+    and w1, w1, w5
     sub w1, w0, w1
     sxtw x1, w1
     movn x2, #1
-    and w2, w2, w5
+    and w2, w2, w6
     sub w2, w0, w2
-    sxtw x7, w2
-    movz x2, #3
-    madd x6, x4, x2, xzr
-    movz x2, #3
-    asr w2, w3, w2
-    sxtw x5, w2
-    movn x2, #7
-    and w2, w2, w3
-    sub w0, w0, w2
+    sxtw x2, w2
+    movz x6, #3
+    madd x7, x4, x6, xzr
+    movz x4, #3
+    asr w4, w3, w4
+    sxtw x6, w4
+    movn x4, #7
+    and w3, w4, w3
+    sub w0, w0, w3
     sxtw x4, w0
     movz x0, #2
-    asr w0, w8, w0
+    asr w0, w5, w0
     neg w0, w0
     sxtw x3, w0
     movz x0, #5
-    madd x0, x7, x0, xzr
-    add x2, x6, x0
+    madd x0, x2, x0, xzr
+    add x2, x7, x0
     movz x0, #7
-    madd x0, x5, x0, xzr
+    madd x0, x6, x0, xzr
     add x2, x2, x0
     movz x0, #11
     madd x0, x4, x0, xzr
@@ -803,31 +803,31 @@ signed i32:
     ret
 signed i64:
     movz x1, #63
-    asr x6, x0, x1
-    lsr x1, x6, x1
-    add x3, x1, x0
+    asr x3, x0, x1
+    lsr x1, x3, x1
+    add x6, x1, x0
     movz x1, #62
-    lsr x1, x6, x1
+    lsr x1, x3, x1
     add x1, x1, x0
     movz x5, #3
     movz x2, #1
-    asr x2, x3, x2
+    asr x2, x6, x2
     madd x4, x2, x5, xzr
     movz x2, #61
-    lsr x2, x6, x2
-    add x7, x2, x0
+    lsr x2, x3, x2
+    add x3, x2, x0
     movn x2, #1
-    and x2, x2, x3
-    sub x3, x0, x2
+    and x2, x2, x6
+    sub x7, x0, x2
     movn x2, #3
     and x2, x2, x1
     sub x6, x0, x2
-    asr x5, x7, x5
+    asr x5, x3, x5
     movz x2, #5
-    madd x2, x3, x2, xzr
+    madd x2, x7, x2, xzr
     add x4, x4, x2
     movn x2, #7
-    and x2, x2, x7
+    and x2, x2, x3
     sub x3, x0, x2
     movz x0, #7
     madd x0, x5, x0, xzr
@@ -906,17 +906,17 @@ unsigned u16:
 unsigned u32:
     movz x2, #1
     lsr w1, w0, w2
-    mov w5, w1
-    movz x1, #15
-    and w1, w1, w0
-    mov w4, w1
-    and w1, w0, w2
-    mov w3, w1
-    movz x1, #4
-    lsr w0, w0, w1
+    mov w1, w1
+    movz x3, #15
+    and w3, w3, w0
+    mov w4, w3
+    and w2, w0, w2
+    mov w3, w2
+    movz x2, #4
+    lsr w0, w0, w2
     mov w2, w0
     movz x0, #3
-    madd x1, x5, x0, xzr
+    madd x1, x1, x0, xzr
     movz x0, #5
     madd x0, x3, x0, xzr
     add x1, x1, x0
@@ -930,21 +930,21 @@ unsigned u32:
 unsigned u64:
     movz x1, #1
     lsr x2, x0, x1
-    and x5, x0, x1
+    and x4, x0, x1
     movz x1, #15
-    and x4, x1, x0
+    and x3, x1, x0
     movz x1, #3
-    madd x3, x2, x1, xzr
+    madd x2, x2, x1, xzr
     movz x1, #4
-    lsr x2, x0, x1
+    lsr x5, x0, x1
     movz x0, #5
-    madd x0, x5, x0, xzr
-    add x1, x3, x0
+    madd x0, x4, x0, xzr
+    add x1, x2, x0
     movz x0, #7
-    madd x0, x2, x0, xzr
+    madd x0, x5, x0, xzr
     add x1, x1, x0
     movz x0, #11
-    madd x0, x4, x0, xzr
+    madd x0, x3, x0, xzr
     add x0, x1, x0
     ret
 =========== OPT LEVEL: moderate-quick ===========
@@ -1496,13 +1496,13 @@ main:
     movn x1, #0
     str x1, [x2]
     movz x1, #24
-    add x3, x1, x21
-    movz x1, #32
     add x2, x1, x21
-    movz x1, #7
-    str x1, [x3]
-    movn x1, #6
-    str x1, [x2]
+    movz x1, #32
+    add x1, x1, x21
+    movz x3, #7
+    str x3, [x2]
+    movn x2, #6
+    str x2, [x1]
     movz x1, #48
     add x3, x1, x21
     movz x1, #40
@@ -1619,24 +1619,24 @@ main:
     ret
 signed i8:
     uxtb w2, w0
-    movz x3, #7
+    movz x1, #7
     sxtb w0, w0
-    asr w0, w0, w3
+    asr w0, w0, w1
     uxtb w0, w0
-    uxtb w1, w0
-    lsr w0, w1, w3
+    uxtb w5, w0
+    lsr w0, w5, w1
     uxtb w0, w0
     uxtb w0, w0
     add w6, w0, w2
     movz x0, #6
-    lsr w0, w1, w0
+    lsr w0, w5, w0
     uxtb w0, w0
     uxtb w0, w0
     add w3, w0, w2
     uxtb w0, w6
     sxtb w4, w0
     movz x0, #5
-    lsr w0, w1, w0
+    lsr w0, w5, w0
     uxtb w0, w0
     uxtb w0, w0
     add w5, w0, w2
@@ -1694,24 +1694,24 @@ signed i8:
     ret
 signed i16:
     uxth w2, w0
-    movz x3, #15
+    movz x1, #15
     sxth w0, w0
-    asr w0, w0, w3
+    asr w0, w0, w1
     uxth w0, w0
-    uxth w1, w0
-    lsr w0, w1, w3
+    uxth w5, w0
+    lsr w0, w5, w1
     uxth w0, w0
     uxth w0, w0
     add w6, w0, w2
     movz x0, #14
-    lsr w0, w1, w0
+    lsr w0, w5, w0
     uxth w0, w0
     uxth w0, w0
     add w3, w0, w2
     uxth w0, w6
     sxth w4, w0
     movz x0, #13
-    lsr w0, w1, w0
+    lsr w0, w5, w0
     uxth w0, w0
     uxth w0, w0
     add w5, w0, w2
@@ -1771,42 +1771,42 @@ signed i32:
     movz x1, #31
     asr w2, w0, w1
     lsr w1, w2, w1
-    add w5, w1, w0
+    add w6, w1, w0
     movz x1, #30
     lsr w1, w2, w1
-    add w8, w1, w0
+    add w5, w1, w0
     movz x1, #1
-    asr w1, w5, w1
+    asr w1, w6, w1
     sxtw x4, w1
     movz x1, #29
     lsr w1, w2, w1
     add w3, w1, w0
     movn x1, #3
-    and w1, w1, w8
+    and w1, w1, w5
     sub w1, w0, w1
     sxtw x1, w1
     movn x2, #1
-    and w2, w2, w5
+    and w2, w2, w6
     sub w2, w0, w2
-    sxtw x7, w2
-    movz x2, #3
-    madd x6, x4, x2, xzr
-    movz x2, #3
-    asr w2, w3, w2
-    sxtw x5, w2
-    movn x2, #7
-    and w2, w2, w3
-    sub w0, w0, w2
+    sxtw x2, w2
+    movz x6, #3
+    madd x7, x4, x6, xzr
+    movz x4, #3
+    asr w4, w3, w4
+    sxtw x6, w4
+    movn x4, #7
+    and w3, w4, w3
+    sub w0, w0, w3
     sxtw x4, w0
     movz x0, #2
-    asr w0, w8, w0
+    asr w0, w5, w0
     neg w0, w0
     sxtw x3, w0
     movz x0, #5
-    madd x0, x7, x0, xzr
-    add x2, x6, x0
+    madd x0, x2, x0, xzr
+    add x2, x7, x0
     movz x0, #7
-    madd x0, x5, x0, xzr
+    madd x0, x6, x0, xzr
     add x2, x2, x0
     movz x0, #11
     madd x0, x4, x0, xzr
@@ -1820,31 +1820,31 @@ signed i32:
     ret
 signed i64:
     movz x1, #63
-    asr x6, x0, x1
-    lsr x1, x6, x1
-    add x3, x1, x0
+    asr x3, x0, x1
+    lsr x1, x3, x1
+    add x6, x1, x0
     movz x1, #62
-    lsr x1, x6, x1
+    lsr x1, x3, x1
     add x1, x1, x0
     movz x5, #3
     movz x2, #1
-    asr x2, x3, x2
+    asr x2, x6, x2
     madd x4, x2, x5, xzr
     movz x2, #61
-    lsr x2, x6, x2
-    add x7, x2, x0
+    lsr x2, x3, x2
+    add x3, x2, x0
     movn x2, #1
-    and x2, x2, x3
-    sub x3, x0, x2
+    and x2, x2, x6
+    sub x7, x0, x2
     movn x2, #3
     and x2, x2, x1
     sub x6, x0, x2
-    asr x5, x7, x5
+    asr x5, x3, x5
     movz x2, #5
-    madd x2, x3, x2, xzr
+    madd x2, x7, x2, xzr
     add x4, x4, x2
     movn x2, #7
-    and x2, x2, x7
+    and x2, x2, x3
     sub x3, x0, x2
     movz x0, #7
     madd x0, x5, x0, xzr
@@ -1923,17 +1923,17 @@ unsigned u16:
 unsigned u32:
     movz x2, #1
     lsr w1, w0, w2
-    mov w5, w1
-    movz x1, #15
-    and w1, w1, w0
-    mov w4, w1
-    and w1, w0, w2
-    mov w3, w1
-    movz x1, #4
-    lsr w0, w0, w1
+    mov w1, w1
+    movz x3, #15
+    and w3, w3, w0
+    mov w4, w3
+    and w2, w0, w2
+    mov w3, w2
+    movz x2, #4
+    lsr w0, w0, w2
     mov w2, w0
     movz x0, #3
-    madd x1, x5, x0, xzr
+    madd x1, x1, x0, xzr
     movz x0, #5
     madd x0, x3, x0, xzr
     add x1, x1, x0
@@ -1947,21 +1947,21 @@ unsigned u32:
 unsigned u64:
     movz x1, #1
     lsr x2, x0, x1
-    and x5, x0, x1
+    and x4, x0, x1
     movz x1, #15
-    and x4, x1, x0
+    and x3, x1, x0
     movz x1, #3
-    madd x3, x2, x1, xzr
+    madd x2, x2, x1, xzr
     movz x1, #4
-    lsr x2, x0, x1
+    lsr x5, x0, x1
     movz x0, #5
-    madd x0, x5, x0, xzr
-    add x1, x3, x0
+    madd x0, x4, x0, xzr
+    add x1, x2, x0
     movz x0, #7
-    madd x0, x2, x0, xzr
+    madd x0, x5, x0, xzr
     add x1, x1, x0
     movz x0, #11
-    madd x0, x4, x0, xzr
+    madd x0, x3, x0, xzr
     add x0, x1, x0
     ret
 =========== OPT LEVEL: all ===========
@@ -2129,24 +2129,24 @@ main:
     ret
 signed i8:
     uxtb w2, w0
-    movz x3, #7
+    movz x1, #7
     sxtb w0, w0
-    asr w0, w0, w3
+    asr w0, w0, w1
     uxtb w0, w0
-    uxtb w1, w0
-    lsr w0, w1, w3
+    uxtb w5, w0
+    lsr w0, w5, w1
     uxtb w0, w0
     uxtb w0, w0
     add w6, w0, w2
     movz x0, #6
-    lsr w0, w1, w0
+    lsr w0, w5, w0
     uxtb w0, w0
     uxtb w0, w0
     add w3, w0, w2
     uxtb w0, w6
     sxtb w4, w0
     movz x0, #5
-    lsr w0, w1, w0
+    lsr w0, w5, w0
     uxtb w0, w0
     uxtb w0, w0
     add w5, w0, w2
@@ -2204,24 +2204,24 @@ signed i8:
     ret
 signed i16:
     uxth w2, w0
-    movz x3, #15
+    movz x1, #15
     sxth w0, w0
-    asr w0, w0, w3
+    asr w0, w0, w1
     uxth w0, w0
-    uxth w1, w0
-    lsr w0, w1, w3
+    uxth w5, w0
+    lsr w0, w5, w1
     uxth w0, w0
     uxth w0, w0
     add w6, w0, w2
     movz x0, #14
-    lsr w0, w1, w0
+    lsr w0, w5, w0
     uxth w0, w0
     uxth w0, w0
     add w3, w0, w2
     uxth w0, w6
     sxth w4, w0
     movz x0, #13
-    lsr w0, w1, w0
+    lsr w0, w5, w0
     uxth w0, w0
     uxth w0, w0
     add w5, w0, w2
@@ -2281,42 +2281,42 @@ signed i32:
     movz x1, #31
     asr w2, w0, w1
     lsr w1, w2, w1
-    add w5, w1, w0
+    add w6, w1, w0
     movz x1, #30
     lsr w1, w2, w1
-    add w8, w1, w0
+    add w5, w1, w0
     movz x1, #1
-    asr w1, w5, w1
+    asr w1, w6, w1
     sxtw x4, w1
     movz x1, #29
     lsr w1, w2, w1
     add w3, w1, w0
     movn x1, #3
-    and w1, w1, w8
+    and w1, w1, w5
     sub w1, w0, w1
     sxtw x1, w1
     movn x2, #1
-    and w2, w2, w5
+    and w2, w2, w6
     sub w2, w0, w2
-    sxtw x7, w2
-    movz x2, #3
-    madd x6, x4, x2, xzr
-    movz x2, #3
-    asr w2, w3, w2
-    sxtw x5, w2
-    movn x2, #7
-    and w2, w2, w3
-    sub w0, w0, w2
+    sxtw x2, w2
+    movz x6, #3
+    madd x7, x4, x6, xzr
+    movz x4, #3
+    asr w4, w3, w4
+    sxtw x6, w4
+    movn x4, #7
+    and w3, w4, w3
+    sub w0, w0, w3
     sxtw x4, w0
     movz x0, #2
-    asr w0, w8, w0
+    asr w0, w5, w0
     neg w0, w0
     sxtw x3, w0
     movz x0, #5
-    madd x0, x7, x0, xzr
-    add x2, x6, x0
+    madd x0, x2, x0, xzr
+    add x2, x7, x0
     movz x0, #7
-    madd x0, x5, x0, xzr
+    madd x0, x6, x0, xzr
     add x2, x2, x0
     movz x0, #11
     madd x0, x4, x0, xzr
@@ -2330,31 +2330,31 @@ signed i32:
     ret
 signed i64:
     movz x1, #63
-    asr x6, x0, x1
-    lsr x1, x6, x1
-    add x3, x1, x0
+    asr x3, x0, x1
+    lsr x1, x3, x1
+    add x6, x1, x0
     movz x1, #62
-    lsr x1, x6, x1
+    lsr x1, x3, x1
     add x1, x1, x0
     movz x5, #3
     movz x2, #1
-    asr x2, x3, x2
+    asr x2, x6, x2
     madd x4, x2, x5, xzr
     movz x2, #61
-    lsr x2, x6, x2
-    add x7, x2, x0
+    lsr x2, x3, x2
+    add x3, x2, x0
     movn x2, #1
-    and x2, x2, x3
-    sub x3, x0, x2
+    and x2, x2, x6
+    sub x7, x0, x2
     movn x2, #3
     and x2, x2, x1
     sub x6, x0, x2
-    asr x5, x7, x5
+    asr x5, x3, x5
     movz x2, #5
-    madd x2, x3, x2, xzr
+    madd x2, x7, x2, xzr
     add x4, x4, x2
     movn x2, #7
-    and x2, x2, x7
+    and x2, x2, x3
     sub x3, x0, x2
     movz x0, #7
     madd x0, x5, x0, xzr
@@ -2433,17 +2433,17 @@ unsigned u16:
 unsigned u32:
     movz x2, #1
     lsr w1, w0, w2
-    mov w5, w1
-    movz x1, #15
-    and w1, w1, w0
-    mov w4, w1
-    and w1, w0, w2
-    mov w3, w1
-    movz x1, #4
-    lsr w0, w0, w1
+    mov w1, w1
+    movz x3, #15
+    and w3, w3, w0
+    mov w4, w3
+    and w2, w0, w2
+    mov w3, w2
+    movz x2, #4
+    lsr w0, w0, w2
     mov w2, w0
     movz x0, #3
-    madd x1, x5, x0, xzr
+    madd x1, x1, x0, xzr
     movz x0, #5
     madd x0, x3, x0, xzr
     add x1, x1, x0
@@ -2457,21 +2457,21 @@ unsigned u32:
 unsigned u64:
     movz x1, #1
     lsr x2, x0, x1
-    and x5, x0, x1
+    and x4, x0, x1
     movz x1, #15
-    and x4, x1, x0
+    and x3, x1, x0
     movz x1, #3
-    madd x3, x2, x1, xzr
+    madd x2, x2, x1, xzr
     movz x1, #4
-    lsr x2, x0, x1
+    lsr x5, x0, x1
     movz x0, #5
-    madd x0, x5, x0, xzr
-    add x1, x3, x0
+    madd x0, x4, x0, xzr
+    add x1, x2, x0
     movz x0, #7
-    madd x0, x2, x0, xzr
+    madd x0, x5, x0, xzr
     add x1, x1, x0
     movz x0, #11
-    madd x0, x4, x0, xzr
+    madd x0, x3, x0, xzr
     add x0, x1, x0
     ret
 =========== OPT LEVEL: aggresive ===========
@@ -2572,28 +2572,28 @@ main:
     movk x1, #0, lsl #32
     movk x1, #32768, lsl #48
     str x1, [x0]
+    movz x2, #0
     movz x1, #0
-    movz x4, #0
 1:
-    str x1, [xzr, #88]
-    movz x1, #8
+    str x2, [xzr, #88]
+    movz x2, #8
     ldr x0, [xzr, #88]
-    madd x1, x0, x1, xzr
+    madd x2, x0, x2, xzr
     add x0, sp, #96
-    add x0, x1, x0
+    add x0, x2, x0
     ldr x0, [x0]
     str x0, [xzr, #80]
     ldr x0, [xzr, #80]
     uxth w0, w0
-    ldr x1, [xzr, #80]
-    mov w24, w1
+    ldr x2, [xzr, #80]
+    mov w24, w2
     movz x9, #63
-    ldr x1, [xzr, #80]
-    asr x2, x1, x9
-    ldr x1, [xzr, #80]
-    uxtb w3, w1
-    movz x1, #3
-    madd x23, x4, x1, xzr
+    ldr x2, [xzr, #80]
+    asr x2, x2, x9
+    ldr x3, [xzr, #80]
+    uxtb w3, w3
+    movz x4, #3
+    madd x23, x1, x4, xzr
     movz x4, #1
     ldr x1, [xzr, #80]
     lsr x4, x1, x4
@@ -2766,54 +2766,54 @@ main:
     sxtw x29, w28
     movz x28, #7
     madd x28, x29, x28, xzr
-    add x29, x0, x28
-    uxtb w0, w8
-    sxtb w0, w0
-    asr w0, w0, w11
-    uxtb w0, w0
+    add x0, x0, x28
+    uxtb w28, w8
+    sxtb w28, w28
+    asr w28, w28, w11
+    uxtb w28, w28
     invalid
-    movz x0, #7
-    madd x0, x28, x0, xzr
-    add x25, x25, x0
-    movz x0, #248
-    and w0, w0, w8
-    sub w0, w22, w0
-    uxtb w0, w0
+    movz x28, #7
+    madd x28, x29, x28, xzr
+    add x28, x25, x28
+    movz x25, #248
+    and w8, w25, w8
+    sub w8, w22, w8
+    uxtb w8, w8
     invalid
-    madd x0, x0, x14, xzr
-    add x25, x25, x0
-    lsr w0, w22, w18
-    uxtb w0, w0
-    uxtb w8, w0
-    movz x0, #7
-    madd x0, x8, x0, xzr
-    add x0, x2, x0
-    uxth w2, w6
-    sxth w2, w2
-    asr w2, w2, w19
-    uxth w2, w2
+    madd x8, x8, x14, xzr
+    add x28, x28, x8
+    lsr w8, w22, w18
+    uxtb w8, w8
+    uxtb w25, w8
+    movz x8, #7
+    madd x8, x25, x8, xzr
+    add x2, x2, x8
+    uxth w8, w6
+    sxth w8, w8
+    asr w8, w8, w19
+    uxth w8, w8
     invalid
-    movz x2, #3
-    madd x2, x8, x2, xzr
-    movz x8, #65534
-    and w6, w8, w6
+    movz x8, #3
+    madd x8, x19, x8, xzr
+    movz x19, #65534
+    and w6, w19, w6
     sub w6, w21, w6
     uxth w6, w6
     invalid
     madd x6, x6, x15, xzr
-    add x8, x2, x6
-    lsr w2, w21, w18
-    uxth w2, w2
-    uxth w6, w2
-    movz x2, #7
-    madd x2, x6, x2, xzr
-    add x2, x27, x2
-    movn x6, #7
-    and w6, w6, w10
-    sub w6, w24, w6
-    sxtw x6, w6
-    madd x6, x6, x14, xzr
-    add x6, x29, x6
+    add x8, x8, x6
+    lsr w6, w21, w18
+    uxth w6, w6
+    uxth w15, w6
+    movz x6, #7
+    madd x6, x15, x6, xzr
+    add x6, x27, x6
+    movn x15, #7
+    and w10, w15, w10
+    sub w10, w24, w10
+    sxtw x10, w10
+    madd x10, x10, x14, xzr
+    add x0, x0, x10
     uxth w10, w5
     sxth w10, w10
     asr w10, w10, w11
@@ -2826,7 +2826,7 @@ main:
     neg w10, w10
     sxtw x10, w10
     madd x10, x10, x3, xzr
-    add x6, x6, x10
+    add x0, x0, x10
     uxtb w10, w7
     sxtb w10, w10
     asr w10, w10, w9
@@ -2836,7 +2836,7 @@ main:
     uxtb w10, w10
     invalid
     madd x10, x10, x3, xzr
-    add x10, x25, x10
+    add x10, x28, x10
     movz x11, #65528
     and w5, w11, w5
     sub w5, w21, w5
@@ -2879,32 +2879,32 @@ main:
     sub w3, w24, w3
     sxtw x3, w3
     madd x3, x3, x16, xzr
-    add x3, x6, x3
-    add x4, x4, x3
-    movz x3, #3
-    madd x5, x4, x3, xzr
-    movn x3, #3
-    and x4, x3, x17
-    ldr x3, [xzr, #80]
-    sub x3, x3, x4
-    madd x3, x3, x16, xzr
-    add x1, x1, x3
-    add x3, x5, x1
-    movz x1, #3
-    madd x3, x3, x1, xzr
-    and w1, w22, w20
-    uxtb w1, w1
-    uxtb w1, w1
-    madd x1, x1, x14, xzr
-    add x0, x0, x1
-    add x1, x3, x0
+    add x0, x0, x3
+    add x3, x4, x0
+    movz x0, #3
+    madd x4, x3, x0, xzr
+    movn x0, #3
+    and x3, x0, x17
+    ldr x0, [xzr, #80]
+    sub x0, x0, x3
+    madd x0, x0, x16, xzr
+    add x0, x1, x0
+    add x1, x4, x0
+    movz x0, #3
+    madd x1, x1, x0, xzr
+    and w0, w22, w20
+    uxtb w0, w0
+    uxtb w0, w0
+    madd x0, x0, x14, xzr
+    add x0, x2, x0
+    add x1, x1, x0
     movz x0, #3
     madd x1, x1, x0, xzr
     and w0, w21, w20
     uxth w0, w0
     uxth w0, w0
     madd x0, x0, x14, xzr
-    add x0, x2, x0
+    add x0, x6, x0
     add x1, x1, x0
     movz x0, #3
     madd x1, x1, x0, xzr
@@ -2914,19 +2914,19 @@ main:
     add x0, x26, x0
     add x1, x1, x0
     movz x0, #3
-    madd x4, x1, x0, xzr
+    madd x5, x1, x0, xzr
     movz x1, #15
     ldr x0, [xzr, #80]
     and x0, x1, x0
     madd x0, x0, x14, xzr
-    add x3, x13, x0
-    movz x2, #14
+    add x4, x13, x0
+    movz x3, #14
     movz x1, #1
     ldr x0, [xzr, #88]
-    add x1, x0, x1
-    cmp x1, x2
-    add x0, x4, x3
-    mov x4, x0
+    add x2, x0, x1
+    cmp x2, x3
+    add x0, x5, x4
+    mov x1, x0
     b.lt 1
     ldr x19, [xzr]
     ldr x20, [xzr, #8]

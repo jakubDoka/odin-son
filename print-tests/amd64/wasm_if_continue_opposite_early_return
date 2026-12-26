@@ -116,7 +116,7 @@ main:
     push rbp
     sub rsp, 8
     mov.q [rsp], 0
-    mov.q rax, [rip + 0xead]
+    mov.q rax, [rip + 0xeb0]
     sub rax, 1
     xor ebx, ebx
 9:
@@ -258,7 +258,7 @@ main:
     push rbp
     sub rsp, 8
     mov.q [rsp], 0
-    mov.q rax, [rip + 0xead]
+    mov.q rax, [rip + 0xeb0]
     sub rax, 1
     xor ebx, ebx
 9:
@@ -328,7 +328,7 @@ main:
     push r12
     sub rsp, 0x10
     mov.q [rsp], 0
-    mov.q rcx, [rip + 0xea6]
+    mov.q rcx, [rip + 0xea9]
     sub rcx, 1
     xor eax, eax
     mov rdx, rcx
@@ -364,22 +364,22 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    mov.q rcx, [rip + 0xf5e]
+    mov.q rcx, [rip + 0xf61]
     sub rcx, 1
     mov rax, rcx
     add rax, 1
     cmp rax, 0x10
     jge 6
     mov rax, rcx
-    xor ecx, ecx
+    xor edx, edx
 1:
-    mov rdx, -1
-    xor esi, esi
+    mov rsi, -1
+    xor ecx, ecx
 2:
-    lea r8, [rax + rsi + 0x1]
+    lea r8, [rax + rcx + 0x1]
     mov r9, r8
     and r9, 3
-    imul rdi, rsi, 3
+    imul rdi, rcx, 3
     add rdi, 0x43
     and rdi, 0xffff
     cmp r9, 1
@@ -390,27 +390,27 @@ main:
     jmp 4
 3:
     cmp r9, 0
-    cmove rdi, rsi
+    cmove rdi, rcx
 4:
-    mov rsi, rdx
-    add rsi, 2
-    add rdx, 1
-    cmp rsi, 2
-    mov rsi, rdi
-    jl 2
-    mov rsi, rdi
-5:
-    imul rdx, rcx, 0x101
-    add rdx, rsi
-    and rdx, 0x7fffffff
-    mov rcx, rax
+    mov rcx, rsi
     add rcx, 2
+    add rsi, 1
+    cmp rcx, 2
+    mov rcx, rdi
+    jl 2
+    mov rcx, rdi
+5:
+    imul rsi, rdx, 0x101
+    add rsi, rcx
+    and rsi, 0x7fffffff
+    mov rdx, rax
+    add rdx, 2
     add rax, 1
-    cmp rcx, 0x10
-    mov rcx, rdx
+    cmp rdx, 0x10
+    mov rdx, rsi
     jl 1
-    mov rax, rdx
-    add rax, rsi
+    mov rax, rsi
+    add rax, rcx
     jmp 7
 6:
     xor eax, eax

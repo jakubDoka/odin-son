@@ -316,20 +316,19 @@ test_mem_shifts i8 u8:
     sar ecx, 0x1f
     cmp rdx, 0x20
     cmovb ecx, eax
-    mov r8, rcx
-    mov.b [rdi], r8b
-    movzx.b eax, [rsi]
-    shrx ecx, eax, edx
-    xor eax, eax
+    mov rax, rcx
+    mov.b [rdi], al
+    movzx.b ecx, [rsi]
+    shrx edi, ecx, edx
+    xor ecx, ecx
     cmp rdx, 0x20
-    cmovb eax, ecx
-    movzx eax, al
-    shlx ecx, eax, edx
-    xor eax, eax
+    cmovb ecx, edi
+    movzx ecx, cl
+    shlx edi, ecx, edx
+    xor ecx, ecx
     cmp rdx, 0x20
-    cmovb eax, ecx
-    mov rcx, rax
-    movsx rax, r8b
+    cmovb ecx, edi
+    movsx rax, al
     mov.b [rsi], cl
     movzx ecx, cl
     add rax, rcx
@@ -345,20 +344,19 @@ test_mem_shifts i16 u16:
     sar ecx, 0x1f
     cmp rdx, 0x20
     cmovb ecx, eax
-    mov r8, rcx
-    mov.w [rdi], r8w
-    movzx.w eax, [rsi]
-    shrx ecx, eax, edx
-    xor eax, eax
+    mov rax, rcx
+    mov.w [rdi], ax
+    movzx.w ecx, [rsi]
+    shrx edi, ecx, edx
+    xor ecx, ecx
     cmp rdx, 0x20
-    cmovb eax, ecx
-    movzx eax, ax
-    shlx ecx, eax, edx
-    xor eax, eax
+    cmovb ecx, edi
+    movzx ecx, cx
+    shlx edi, ecx, edx
+    xor ecx, ecx
     cmp rdx, 0x20
-    cmovb eax, ecx
-    mov rcx, rax
-    movsx rax, r8w
+    cmovb ecx, edi
+    movsx rax, ax
     mov.w [rsi], cx
     movzx ecx, cx
     add rax, rcx
@@ -390,26 +388,25 @@ test_mem_shifts i32 u32:
     ret
 test_mem_shifts i64 u64:
     mov.q rax, [rdi]
-    shlx rax, rax, rdx
-    xor r8d, r8d
-    cmp rdx, 0x40
-    cmovb r8, rax
-    sarx rax, r8, rdx
-    sar r8, 0x3f
-    cmp rdx, 0x40
-    cmovb r8, rax
-    mov.q [rdi], r8
-    mov.q rax, [rsi]
-    shrx rcx, rax, rdx
+    shlx rcx, rax, rdx
     xor eax, eax
     cmp rdx, 0x40
     cmovb rax, rcx
-    shlx rax, rax, rdx
+    sarx rcx, rax, rdx
+    sar rax, 0x3f
+    cmp rdx, 0x40
+    cmovb rax, rcx
+    mov.q [rdi], rax
+    mov.q rcx, [rsi]
+    shrx rdi, rcx, rdx
     xor ecx, ecx
     cmp rdx, 0x40
-    cmovb rcx, rax
+    cmovb rcx, rdi
+    shlx rdi, rcx, rdx
+    xor ecx, ecx
+    cmp rdx, 0x40
+    cmovb rcx, rdi
     mov.q [rsi], rcx
-    mov rax, r8
     add rax, rcx
     ret
 test_mem_imm_shifts i8 u8:
@@ -780,20 +777,19 @@ test_mem_shifts i8 u8:
     sar ecx, 0x1f
     cmp rdx, 0x20
     cmovb ecx, eax
-    mov r8, rcx
-    mov.b [rdi], r8b
-    movzx.b eax, [rsi]
-    shrx ecx, eax, edx
-    xor eax, eax
+    mov rax, rcx
+    mov.b [rdi], al
+    movzx.b ecx, [rsi]
+    shrx edi, ecx, edx
+    xor ecx, ecx
     cmp rdx, 0x20
-    cmovb eax, ecx
-    movzx eax, al
-    shlx ecx, eax, edx
-    xor eax, eax
+    cmovb ecx, edi
+    movzx ecx, cl
+    shlx edi, ecx, edx
+    xor ecx, ecx
     cmp rdx, 0x20
-    cmovb eax, ecx
-    mov rcx, rax
-    movsx rax, r8b
+    cmovb ecx, edi
+    movsx rax, al
     mov.b [rsi], cl
     movzx ecx, cl
     add rax, rcx
@@ -809,20 +805,19 @@ test_mem_shifts i16 u16:
     sar ecx, 0x1f
     cmp rdx, 0x20
     cmovb ecx, eax
-    mov r8, rcx
-    mov.w [rdi], r8w
-    movzx.w eax, [rsi]
-    shrx ecx, eax, edx
-    xor eax, eax
+    mov rax, rcx
+    mov.w [rdi], ax
+    movzx.w ecx, [rsi]
+    shrx edi, ecx, edx
+    xor ecx, ecx
     cmp rdx, 0x20
-    cmovb eax, ecx
-    movzx eax, ax
-    shlx ecx, eax, edx
-    xor eax, eax
+    cmovb ecx, edi
+    movzx ecx, cx
+    shlx edi, ecx, edx
+    xor ecx, ecx
     cmp rdx, 0x20
-    cmovb eax, ecx
-    mov rcx, rax
-    movsx rax, r8w
+    cmovb ecx, edi
+    movsx rax, ax
     mov.w [rsi], cx
     movzx ecx, cx
     add rax, rcx
@@ -854,26 +849,25 @@ test_mem_shifts i32 u32:
     ret
 test_mem_shifts i64 u64:
     mov.q rax, [rdi]
-    shlx rax, rax, rdx
-    xor r8d, r8d
-    cmp rdx, 0x40
-    cmovb r8, rax
-    sarx rax, r8, rdx
-    sar r8, 0x3f
-    cmp rdx, 0x40
-    cmovb r8, rax
-    mov.q [rdi], r8
-    mov.q rax, [rsi]
-    shrx rcx, rax, rdx
+    shlx rcx, rax, rdx
     xor eax, eax
     cmp rdx, 0x40
     cmovb rax, rcx
-    shlx rax, rax, rdx
+    sarx rcx, rax, rdx
+    sar rax, 0x3f
+    cmp rdx, 0x40
+    cmovb rax, rcx
+    mov.q [rdi], rax
+    mov.q rcx, [rsi]
+    shrx rdi, rcx, rdx
     xor ecx, ecx
     cmp rdx, 0x40
-    cmovb rcx, rax
+    cmovb rcx, rdi
+    shlx rdi, rcx, rdx
+    xor ecx, ecx
+    cmp rdx, 0x40
+    cmovb rcx, rdi
     mov.q [rsi], rcx
-    mov rax, r8
     add rax, rcx
     ret
 test_mem_imm_shifts i8 u8:
@@ -1007,20 +1001,19 @@ test_mem_shifts i8 u8:
     sar ecx, 0x1f
     cmp rdx, 0x20
     cmovb ecx, eax
-    mov r8, rcx
-    mov.b [rdi], r8b
-    movzx.b eax, [rsi]
-    shrx ecx, eax, edx
-    xor eax, eax
+    mov rax, rcx
+    mov.b [rdi], al
+    movzx.b ecx, [rsi]
+    shrx edi, ecx, edx
+    xor ecx, ecx
     cmp rdx, 0x20
-    cmovb eax, ecx
-    movzx eax, al
-    shlx ecx, eax, edx
-    xor eax, eax
+    cmovb ecx, edi
+    movzx ecx, cl
+    shlx edi, ecx, edx
+    xor ecx, ecx
     cmp rdx, 0x20
-    cmovb eax, ecx
-    mov rcx, rax
-    movsx rax, r8b
+    cmovb ecx, edi
+    movsx rax, al
     mov.b [rsi], cl
     movzx ecx, cl
     add rax, rcx
@@ -1036,20 +1029,19 @@ test_mem_shifts i16 u16:
     sar ecx, 0x1f
     cmp rdx, 0x20
     cmovb ecx, eax
-    mov r8, rcx
-    mov.w [rdi], r8w
-    movzx.w eax, [rsi]
-    shrx ecx, eax, edx
-    xor eax, eax
+    mov rax, rcx
+    mov.w [rdi], ax
+    movzx.w ecx, [rsi]
+    shrx edi, ecx, edx
+    xor ecx, ecx
     cmp rdx, 0x20
-    cmovb eax, ecx
-    movzx eax, ax
-    shlx ecx, eax, edx
-    xor eax, eax
+    cmovb ecx, edi
+    movzx ecx, cx
+    shlx edi, ecx, edx
+    xor ecx, ecx
     cmp rdx, 0x20
-    cmovb eax, ecx
-    mov rcx, rax
-    movsx rax, r8w
+    cmovb ecx, edi
+    movsx rax, ax
     mov.w [rsi], cx
     movzx ecx, cx
     add rax, rcx
@@ -1081,26 +1073,25 @@ test_mem_shifts i32 u32:
     ret
 test_mem_shifts i64 u64:
     mov.q rax, [rdi]
-    shlx rax, rax, rdx
-    xor r8d, r8d
-    cmp rdx, 0x40
-    cmovb r8, rax
-    sarx rax, r8, rdx
-    sar r8, 0x3f
-    cmp rdx, 0x40
-    cmovb r8, rax
-    mov.q [rdi], r8
-    mov.q rax, [rsi]
-    shrx rcx, rax, rdx
+    shlx rcx, rax, rdx
     xor eax, eax
     cmp rdx, 0x40
     cmovb rax, rcx
-    shlx rax, rax, rdx
+    sarx rcx, rax, rdx
+    sar rax, 0x3f
+    cmp rdx, 0x40
+    cmovb rax, rcx
+    mov.q [rdi], rax
+    mov.q rcx, [rsi]
+    shrx rdi, rcx, rdx
     xor ecx, ecx
     cmp rdx, 0x40
-    cmovb rcx, rax
+    cmovb rcx, rdi
+    shlx rdi, rcx, rdx
+    xor ecx, ecx
+    cmp rdx, 0x40
+    cmovb rcx, rdi
     mov.q [rsi], rcx
-    mov rax, r8
     add rax, rcx
     ret
 test_mem_imm_shifts i8 u8:

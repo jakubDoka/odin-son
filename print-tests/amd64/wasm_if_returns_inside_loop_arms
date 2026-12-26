@@ -230,7 +230,7 @@ main:
     push rbx
     push rbp
     push r12
-    mov.q rcx, [rip + 0xdef]
+    mov.q rcx, [rip + 0xdf2]
     sub rcx, 1
     xor eax, eax
 15:
@@ -495,7 +495,7 @@ main:
     push rbx
     push rbp
     push r12
-    mov.q rcx, [rip + 0xdef]
+    mov.q rcx, [rip + 0xdf2]
     sub rcx, 1
     xor eax, eax
 15:
@@ -550,13 +550,13 @@ choose:
     jne 6
     mov rax, -1
 2:
-    mov rbx, rax
-    mov rbp, rbx
-    add rbp, 1
-    cmp r12, rbp
+    mov rbp, rax
+    mov rbx, rbp
+    add rbx, 1
+    cmp r12, rbx
     je 5
     mov rax, r13
-    add rax, rbp
+    add rax, rbx
     and rax, 2
     cmp rax, 0
     jne 3
@@ -569,9 +569,9 @@ choose:
     lea rdi, [rsp]
     call step
 4:
-    add rbx, 2
-    cmp rbx, 4
-    mov rax, rbp
+    add rbp, 2
+    cmp rbp, 4
+    mov rax, rbx
     jl 2
     mov rsi, 0x6b
     lea rdi, [rsp]
@@ -632,7 +632,7 @@ main:
     push r12
     push r13
     push r14
-    mov.q rcx, [rip + 0xdca]
+    mov.q rcx, [rip + 0xdcd]
     sub rcx, 1
     mov rax, rcx
     add rax, 1
@@ -684,25 +684,25 @@ main:
 main:
     push rbx
     push rbp
-    mov.q rcx, [rip + 0xf5a]
+    mov.q rcx, [rip + 0xf5d]
     sub rcx, 1
     mov rax, rcx
     add rax, 1
     cmp rax, 4
     jge 10
     xor eax, eax
-    mov rsi, rcx
-1:
-    mov rcx, rsi
-    add rcx, 1
     mov rdx, rcx
-    and rdx, 1
-    mov rbp, rdx
+1:
+    mov rcx, rdx
+    add rcx, 1
+    mov rsi, rcx
+    and rsi, 1
+    mov rbp, rsi
     mov r8, rax
     mov rdi, -1
 2:
-    mov rdx, rdi
-    add rdx, 1
+    mov rsi, rdi
+    add rsi, 1
     test bpl, bpl
     jne 5
     mov rax, -1
@@ -710,13 +710,13 @@ main:
 3:
     mov rbx, rax
     add rbx, 1
-    cmp rbx, rdx
+    cmp rbx, rsi
     je 4
     imul r9, r9, 3
     mov r11, r9
     add r11, 0x47
     add r9, 0x59
-    lea r10, [rsi + rbx + 0x1]
+    lea r10, [rdx + rbx + 0x1]
     and r10, 2
     cmp r10, 0
     cmovne r9, r11
@@ -736,13 +736,13 @@ main:
 6:
     mov rbx, rax
     add rbx, 1
-    cmp rbx, rdx
+    cmp rbx, rsi
     je 8
     imul r9, r9, 3
     mov r11, r9
     add r11, 0x11
     add r9, 0x23
-    lea r10, [rsi + rbx + 0x1]
+    lea r10, [rdx + rbx + 0x1]
     and r10, 2
     cmp r10, 0
     cmovne r9, r11
@@ -765,12 +765,11 @@ main:
     add rdi, 2
     cmp rdi, 5
     mov r8, rax
-    mov rdi, rdx
+    mov rdi, rsi
     jl 2
-    mov rdx, rsi
     add rdx, 2
     cmp rdx, 4
-    mov rsi, rcx
+    mov rdx, rcx
     jl 1
     jmp 11
 10:

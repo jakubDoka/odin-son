@@ -292,21 +292,21 @@ main:
     str w0, [x3]
     movz x0, #0
 1:
-    movz x4, #3
-    movz x5, #1
-    cmp x0, x4
+    movz x5, #3
+    movz x4, #1
+    cmp x0, x5
     b.ge 2
-    mov w4, w0
+    mov w5, w0
     madd x2, x0, x1, xzr
     add x3, x2, x19
     movz x2, #256
-    madd x2, x4, x2, xzr
-    add x0, x0, x5
+    madd x2, x5, x2, xzr
+    add x0, x0, x4
     str w2, [x3]
     b 1
 2:
     uxtb w0, w6
-    add x2, x0, x4
+    add x2, x0, x5
     uxtb w0, w7
     add x2, x2, x0
     sxtw x0, w9
@@ -315,15 +315,15 @@ main:
     add x0, x2, x0
     movz x2, #0
 3:
-    cmp x2, x4
+    cmp x2, x5
     b.ge 4
     madd x3, x2, x1, xzr
     add x3, x3, x19
-    add x3, x3, x5
+    add x3, x3, x4
     ldrb w3, [x3]
     uxtb w3, w3
     add x0, x0, x3
-    add x2, x2, x5
+    add x2, x2, x4
     b 3
 4:
     ldr x19, [xzr]
@@ -376,19 +376,19 @@ main:
     str w0, [x3]
     movz x0, #0
 1:
-    movz x6, #1
-    movz x5, #3
-    mov w4, w0
+    movz x5, #1
+    movz x4, #3
+    mov w6, w0
     madd x2, x0, x1, xzr
     add x3, x2, x19
     movz x2, #256
-    madd x2, x4, x2, xzr
+    madd x2, x6, x2, xzr
     str w2, [x3]
-    add x0, x0, x6
-    cmp x0, x5
+    add x0, x0, x5
+    cmp x0, x4
     b.lt 1
     uxtb w0, w7
-    add x2, x0, x5
+    add x2, x0, x4
     uxtb w0, w8
     add x2, x2, x0
     sxtw x0, w10
@@ -399,11 +399,11 @@ main:
 2:
     madd x3, x2, x1, xzr
     add x3, x3, x19
-    add x3, x3, x6
+    add x3, x3, x5
     ldrb w3, [x3]
     uxtb w3, w3
-    add x2, x2, x6
-    cmp x2, x5
+    add x2, x2, x5
+    cmp x2, x4
     add x0, x0, x3
     b.lt 2
     ldr x19, [xzr]

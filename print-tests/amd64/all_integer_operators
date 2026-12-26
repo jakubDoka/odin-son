@@ -772,50 +772,50 @@ main:
     pop rbx
     ret
 batch int:
-    mov r9, rdi
-    mov r8, rdx
-    mov rdi, r9
-    imul rdi, rsi
-    mov rax, r9
-    cqo
-    idiv rsi
-    add rdi, rax
-    mov rax, r9
-    cqo
-    idiv rsi
-    add rdi, rdx
+    mov r8, rdi
+    mov rdi, rdx
+    mov rcx, r8
+    imul rcx, rsi
     mov rax, r8
     cqo
     idiv rsi
-    add rdi, rax
+    add rcx, rax
     mov rax, r8
     cqo
     idiv rsi
-    add rdi, rdx
-    mov rcx, r9
-    and rcx, rsi
+    add rcx, rdx
     mov rax, rdi
-    add rax, rcx
-    mov rcx, r9
+    cqo
+    idiv rsi
+    add rcx, rax
+    mov rax, rdi
+    cqo
+    idiv rsi
+    add rcx, rdx
+    mov rdx, r8
+    and rdx, rsi
+    mov rax, rcx
+    add rax, rdx
+    mov rcx, r8
     or rcx, rsi
     add rax, rcx
-    mov rcx, r9
+    mov rcx, r8
     xor rcx, rsi
     add rax, rcx
     mov rdx, rsi
     not rdx
-    and rdx, r9
+    and rdx, r8
     add rax, rdx
-    mov rcx, r9
+    mov rcx, r8
     shl rcx, 2
-    add rax, rcx
-    mov rcx, r9
-    sar rcx, 2
     add rax, rcx
     mov rcx, r8
     sar rcx, 2
     add rax, rcx
-    cmp r9, rsi
+    mov rcx, rdi
+    sar rcx, 2
+    add rax, rcx
+    cmp r8, rsi
     jg 2
     jmp 3
 2:
@@ -824,92 +824,91 @@ batch int:
     mov rdx, rax
     mov rax, rdx
     add rax, 2
-    cmp rsi, r9
+    cmp rsi, r8
     mov rcx, rdx
     cmovl rcx, rax
     mov rax, rcx
     add rax, 4
-    cmp r9, rsi
+    cmp r8, rsi
     cmovge rcx, rax
     mov rax, rcx
     add rax, 8
-    cmp r9, rsi
+    cmp r8, rsi
     cmovle rcx, rax
     mov rax, rcx
     add rax, 0x30
     add rcx, 0x10
-    cmp r9, rsi
+    cmp r8, rsi
     cmovne rcx, rax
     mov rax, rcx
     add rax, 0x40
-    cmp r8, rsi
+    cmp rdi, rsi
     cmovl rcx, rax
     mov rax, rcx
     ret
 batch u8:
-    mov r9, rdi
-    mov r8, rsi
-    mov rdi, rdx
-    mov rcx, r9
-    mov rax, r8
+    mov r9, rsi
+    mov r8, rdx
+    mov rcx, rdi
+    mov rax, r9
     imul cl
-    movzx esi, al
-    mov rax, r9
-    movzx eax, al
-    div r8b
-    movzx eax, al
-    add rsi, rax
-    mov rax, r9
-    movzx eax, al
-    div r8b
-    movsx edx, ah
-    movzx eax, dl
-    add rsi, rax
-    mov rcx, r8
-    mov rax, rdi
-    movzx eax, al
-    div cl
-    movzx eax, al
-    add rsi, rax
-    mov rcx, r8
-    mov rax, rdi
-    movzx eax, al
-    div cl
-    movsx edx, ah
-    movzx eax, dl
-    add rsi, rax
-    mov rax, r9
-    and al, r8b
-    movzx eax, al
-    mov rdx, rsi
-    add rdx, rax
-    mov rax, r9
-    or al, r8b
-    movzx eax, al
-    add rdx, rax
-    mov rax, r9
-    xor al, r8b
-    movzx eax, al
-    add rdx, rax
-    mov rax, r8
-    not al
-    and al, r9b
     movzx ecx, al
-    mov rax, rdx
-    add rax, rcx
+    mov rax, rdi
+    movzx eax, al
+    div r9b
+    movzx eax, al
+    mov rsi, rcx
+    add rsi, rax
+    mov rax, rdi
+    movzx eax, al
+    div r9b
+    movsx edx, ah
+    movzx eax, dl
+    add rsi, rax
     mov rcx, r9
+    mov rax, r8
+    movzx eax, al
+    div cl
+    movzx eax, al
+    add rsi, rax
+    mov rcx, r9
+    mov rax, r8
+    movzx eax, al
+    div cl
+    movsx edx, ah
+    movzx eax, dl
+    add rsi, rax
+    mov rax, rdi
+    and al, r9b
+    movzx eax, al
+    add rsi, rax
+    mov rax, rdi
+    or al, r9b
+    movzx eax, al
+    add rsi, rax
+    mov rax, rdi
+    xor al, r9b
+    movzx eax, al
+    add rsi, rax
+    mov rax, r9
+    not al
+    and al, dil
+    movzx ecx, al
+    mov rax, rsi
+    add rax, rcx
+    mov rcx, rdi
     shl cl, 2
-    movzx ecx, cl
-    add rax, rcx
-    mov rcx, r9
-    shr cl, 2
     movzx ecx, cl
     add rax, rcx
     mov rcx, rdi
     shr cl, 2
     movzx ecx, cl
     add rax, rcx
-    cmp r9b, r8b
+    mov rcx, r8
+    shr cl, 2
+    movzx ecx, cl
+    add rax, rcx
+    cmp dil, r9b
     ja 5
     jmp 6
 5:
@@ -918,25 +917,25 @@ batch u8:
     mov rsi, rax
     mov rax, rsi
     add rax, 2
-    cmp r8b, r9b
+    cmp r9b, dil
     cmovb rsi, rax
     mov rax, rsi
     add rax, 4
-    cmp r9b, r8b
+    cmp dil, r9b
     mov rcx, rsi
     cmovae rcx, rax
     mov rax, rcx
     add rax, 8
-    cmp r9b, r8b
+    cmp dil, r9b
     cmovbe rcx, rax
     mov rax, rcx
     add rax, 0x30
     add rcx, 0x10
-    cmp r9b, r8b
+    cmp dil, r9b
     cmovne rcx, rax
     mov rax, rcx
     add rax, 0x40
-    cmp dil, r8b
+    cmp r8b, r9b
     cmovb rcx, rax
     mov rax, rcx
     ret
@@ -1115,69 +1114,68 @@ batch u32:
     mov rax, rcx
     ret
 batch i8:
-    mov r9, rdi
-    mov r8, rsi
-    mov rdi, rdx
-    mov rcx, r9
-    mov rax, r8
+    mov r9, rsi
+    mov r8, rdx
+    mov rcx, rdi
+    mov rax, r9
     imul cl
-    movsx rsi, al
-    mov rax, r9
-    cbw
-    idiv r8b
-    movsx rax, al
-    add rsi, rax
-    mov rax, r9
-    cbw
-    idiv r8b
-    movzx edx, ah
-    movsx rax, dl
-    add rsi, rax
-    mov rcx, r8
-    mov rax, rdi
-    cbw
-    idiv cl
-    movsx rax, al
-    add rsi, rax
-    mov rcx, r8
-    mov rax, rdi
-    cbw
-    idiv cl
-    movzx edx, ah
-    movsx rax, dl
-    add rsi, rax
-    mov rax, r9
-    and al, r8b
-    movsx rax, al
-    mov rdx, rsi
-    add rdx, rax
-    mov rax, r9
-    or al, r8b
-    movsx rax, al
-    add rdx, rax
-    mov rax, r9
-    xor al, r8b
-    movsx rax, al
-    add rdx, rax
-    mov rax, r8
-    not al
-    and al, r9b
     movsx rcx, al
-    mov rax, rdx
-    add rax, rcx
+    mov rax, rdi
+    cbw
+    idiv r9b
+    movsx rax, al
+    mov rsi, rcx
+    add rsi, rax
+    mov rax, rdi
+    cbw
+    idiv r9b
+    movzx edx, ah
+    movsx rax, dl
+    add rsi, rax
     mov rcx, r9
+    mov rax, r8
+    cbw
+    idiv cl
+    movsx rax, al
+    add rsi, rax
+    mov rcx, r9
+    mov rax, r8
+    cbw
+    idiv cl
+    movzx edx, ah
+    movsx rax, dl
+    add rsi, rax
+    mov rax, rdi
+    and al, r9b
+    movsx rax, al
+    add rsi, rax
+    mov rax, rdi
+    or al, r9b
+    movsx rax, al
+    add rsi, rax
+    mov rax, rdi
+    xor al, r9b
+    movsx rax, al
+    add rsi, rax
+    mov rax, r9
+    not al
+    and al, dil
+    movsx rcx, al
+    mov rax, rsi
+    add rax, rcx
+    mov rcx, rdi
     shl cl, 2
-    movsx rcx, cl
-    add rax, rcx
-    mov rcx, r9
-    sar cl, 2
     movsx rcx, cl
     add rax, rcx
     mov rcx, rdi
     sar cl, 2
     movsx rcx, cl
     add rax, rcx
-    cmp r9b, r8b
+    mov rcx, r8
+    sar cl, 2
+    movsx rcx, cl
+    add rax, rcx
+    cmp dil, r9b
     jg 14
     jmp 15
 14:
@@ -1186,25 +1184,25 @@ batch i8:
     mov rsi, rax
     mov rax, rsi
     add rax, 2
-    cmp r8b, r9b
+    cmp r9b, dil
     cmovl rsi, rax
     mov rax, rsi
     add rax, 4
-    cmp r9b, r8b
+    cmp dil, r9b
     mov rcx, rsi
     cmovge rcx, rax
     mov rax, rcx
     add rax, 8
-    cmp r9b, r8b
+    cmp dil, r9b
     cmovle rcx, rax
     mov rax, rcx
     add rax, 0x30
     add rcx, 0x10
-    cmp r9b, r8b
+    cmp dil, r9b
     cmovne rcx, rax
     mov rax, rcx
     add rax, 0x40
-    cmp dil, r8b
+    cmp r8b, r9b
     cmovl rcx, rax
     mov rax, rcx
     ret
@@ -2156,50 +2154,50 @@ main:
     pop rbx
     ret
 batch int:
-    mov r9, rdi
-    mov r8, rdx
-    mov rdi, r9
-    imul rdi, rsi
-    mov rax, r9
-    cqo
-    idiv rsi
-    add rdi, rax
-    mov rax, r9
-    cqo
-    idiv rsi
-    add rdi, rdx
+    mov r8, rdi
+    mov rdi, rdx
+    mov rcx, r8
+    imul rcx, rsi
     mov rax, r8
     cqo
     idiv rsi
-    add rdi, rax
+    add rcx, rax
     mov rax, r8
     cqo
     idiv rsi
-    add rdi, rdx
-    mov rcx, r9
-    and rcx, rsi
+    add rcx, rdx
     mov rax, rdi
-    add rax, rcx
-    mov rcx, r9
+    cqo
+    idiv rsi
+    add rcx, rax
+    mov rax, rdi
+    cqo
+    idiv rsi
+    add rcx, rdx
+    mov rdx, r8
+    and rdx, rsi
+    mov rax, rcx
+    add rax, rdx
+    mov rcx, r8
     or rcx, rsi
     add rax, rcx
-    mov rcx, r9
+    mov rcx, r8
     xor rcx, rsi
     add rax, rcx
     mov rdx, rsi
     not rdx
-    and rdx, r9
+    and rdx, r8
     add rax, rdx
-    mov rcx, r9
+    mov rcx, r8
     shl rcx, 2
-    add rax, rcx
-    mov rcx, r9
-    sar rcx, 2
     add rax, rcx
     mov rcx, r8
     sar rcx, 2
     add rax, rcx
-    cmp r9, rsi
+    mov rcx, rdi
+    sar rcx, 2
+    add rax, rcx
+    cmp r8, rsi
     jg 2
     jmp 3
 2:
@@ -2208,92 +2206,91 @@ batch int:
     mov rdx, rax
     mov rax, rdx
     add rax, 2
-    cmp rsi, r9
+    cmp rsi, r8
     mov rcx, rdx
     cmovl rcx, rax
     mov rax, rcx
     add rax, 4
-    cmp r9, rsi
+    cmp r8, rsi
     cmovge rcx, rax
     mov rax, rcx
     add rax, 8
-    cmp r9, rsi
+    cmp r8, rsi
     cmovle rcx, rax
     mov rax, rcx
     add rax, 0x30
     add rcx, 0x10
-    cmp r9, rsi
+    cmp r8, rsi
     cmovne rcx, rax
     mov rax, rcx
     add rax, 0x40
-    cmp r8, rsi
+    cmp rdi, rsi
     cmovl rcx, rax
     mov rax, rcx
     ret
 batch u8:
-    mov r9, rdi
-    mov r8, rsi
-    mov rdi, rdx
-    mov rcx, r9
-    mov rax, r8
+    mov r9, rsi
+    mov r8, rdx
+    mov rcx, rdi
+    mov rax, r9
     imul cl
-    movzx esi, al
-    mov rax, r9
-    movzx eax, al
-    div r8b
-    movzx eax, al
-    add rsi, rax
-    mov rax, r9
-    movzx eax, al
-    div r8b
-    movsx edx, ah
-    movzx eax, dl
-    add rsi, rax
-    mov rcx, r8
-    mov rax, rdi
-    movzx eax, al
-    div cl
-    movzx eax, al
-    add rsi, rax
-    mov rcx, r8
-    mov rax, rdi
-    movzx eax, al
-    div cl
-    movsx edx, ah
-    movzx eax, dl
-    add rsi, rax
-    mov rax, r9
-    and al, r8b
-    movzx eax, al
-    mov rdx, rsi
-    add rdx, rax
-    mov rax, r9
-    or al, r8b
-    movzx eax, al
-    add rdx, rax
-    mov rax, r9
-    xor al, r8b
-    movzx eax, al
-    add rdx, rax
-    mov rax, r8
-    not al
-    and al, r9b
     movzx ecx, al
-    mov rax, rdx
-    add rax, rcx
+    mov rax, rdi
+    movzx eax, al
+    div r9b
+    movzx eax, al
+    mov rsi, rcx
+    add rsi, rax
+    mov rax, rdi
+    movzx eax, al
+    div r9b
+    movsx edx, ah
+    movzx eax, dl
+    add rsi, rax
     mov rcx, r9
+    mov rax, r8
+    movzx eax, al
+    div cl
+    movzx eax, al
+    add rsi, rax
+    mov rcx, r9
+    mov rax, r8
+    movzx eax, al
+    div cl
+    movsx edx, ah
+    movzx eax, dl
+    add rsi, rax
+    mov rax, rdi
+    and al, r9b
+    movzx eax, al
+    add rsi, rax
+    mov rax, rdi
+    or al, r9b
+    movzx eax, al
+    add rsi, rax
+    mov rax, rdi
+    xor al, r9b
+    movzx eax, al
+    add rsi, rax
+    mov rax, r9
+    not al
+    and al, dil
+    movzx ecx, al
+    mov rax, rsi
+    add rax, rcx
+    mov rcx, rdi
     shl cl, 2
-    movzx ecx, cl
-    add rax, rcx
-    mov rcx, r9
-    shr cl, 2
     movzx ecx, cl
     add rax, rcx
     mov rcx, rdi
     shr cl, 2
     movzx ecx, cl
     add rax, rcx
-    cmp r9b, r8b
+    mov rcx, r8
+    shr cl, 2
+    movzx ecx, cl
+    add rax, rcx
+    cmp dil, r9b
     ja 5
     jmp 6
 5:
@@ -2302,25 +2299,25 @@ batch u8:
     mov rsi, rax
     mov rax, rsi
     add rax, 2
-    cmp r8b, r9b
+    cmp r9b, dil
     cmovb rsi, rax
     mov rax, rsi
     add rax, 4
-    cmp r9b, r8b
+    cmp dil, r9b
     mov rcx, rsi
     cmovae rcx, rax
     mov rax, rcx
     add rax, 8
-    cmp r9b, r8b
+    cmp dil, r9b
     cmovbe rcx, rax
     mov rax, rcx
     add rax, 0x30
     add rcx, 0x10
-    cmp r9b, r8b
+    cmp dil, r9b
     cmovne rcx, rax
     mov rax, rcx
     add rax, 0x40
-    cmp dil, r8b
+    cmp r8b, r9b
     cmovb rcx, rax
     mov rax, rcx
     ret
@@ -2499,69 +2496,68 @@ batch u32:
     mov rax, rcx
     ret
 batch i8:
-    mov r9, rdi
-    mov r8, rsi
-    mov rdi, rdx
-    mov rcx, r9
-    mov rax, r8
+    mov r9, rsi
+    mov r8, rdx
+    mov rcx, rdi
+    mov rax, r9
     imul cl
-    movsx rsi, al
-    mov rax, r9
-    cbw
-    idiv r8b
-    movsx rax, al
-    add rsi, rax
-    mov rax, r9
-    cbw
-    idiv r8b
-    movzx edx, ah
-    movsx rax, dl
-    add rsi, rax
-    mov rcx, r8
-    mov rax, rdi
-    cbw
-    idiv cl
-    movsx rax, al
-    add rsi, rax
-    mov rcx, r8
-    mov rax, rdi
-    cbw
-    idiv cl
-    movzx edx, ah
-    movsx rax, dl
-    add rsi, rax
-    mov rax, r9
-    and al, r8b
-    movsx rax, al
-    mov rdx, rsi
-    add rdx, rax
-    mov rax, r9
-    or al, r8b
-    movsx rax, al
-    add rdx, rax
-    mov rax, r9
-    xor al, r8b
-    movsx rax, al
-    add rdx, rax
-    mov rax, r8
-    not al
-    and al, r9b
     movsx rcx, al
-    mov rax, rdx
-    add rax, rcx
+    mov rax, rdi
+    cbw
+    idiv r9b
+    movsx rax, al
+    mov rsi, rcx
+    add rsi, rax
+    mov rax, rdi
+    cbw
+    idiv r9b
+    movzx edx, ah
+    movsx rax, dl
+    add rsi, rax
     mov rcx, r9
+    mov rax, r8
+    cbw
+    idiv cl
+    movsx rax, al
+    add rsi, rax
+    mov rcx, r9
+    mov rax, r8
+    cbw
+    idiv cl
+    movzx edx, ah
+    movsx rax, dl
+    add rsi, rax
+    mov rax, rdi
+    and al, r9b
+    movsx rax, al
+    add rsi, rax
+    mov rax, rdi
+    or al, r9b
+    movsx rax, al
+    add rsi, rax
+    mov rax, rdi
+    xor al, r9b
+    movsx rax, al
+    add rsi, rax
+    mov rax, r9
+    not al
+    and al, dil
+    movsx rcx, al
+    mov rax, rsi
+    add rax, rcx
+    mov rcx, rdi
     shl cl, 2
-    movsx rcx, cl
-    add rax, rcx
-    mov rcx, r9
-    sar cl, 2
     movsx rcx, cl
     add rax, rcx
     mov rcx, rdi
     sar cl, 2
     movsx rcx, cl
     add rax, rcx
-    cmp r9b, r8b
+    mov rcx, r8
+    sar cl, 2
+    movsx rcx, cl
+    add rax, rcx
+    cmp dil, r9b
     jg 14
     jmp 15
 14:
@@ -2570,25 +2566,25 @@ batch i8:
     mov rsi, rax
     mov rax, rsi
     add rax, 2
-    cmp r8b, r9b
+    cmp r9b, dil
     cmovl rsi, rax
     mov rax, rsi
     add rax, 4
-    cmp r9b, r8b
+    cmp dil, r9b
     mov rcx, rsi
     cmovge rcx, rax
     mov rax, rcx
     add rax, 8
-    cmp r9b, r8b
+    cmp dil, r9b
     cmovle rcx, rax
     mov rax, rcx
     add rax, 0x30
     add rcx, 0x10
-    cmp r9b, r8b
+    cmp dil, r9b
     cmovne rcx, rax
     mov rax, rcx
     add rax, 0x40
-    cmp dil, r8b
+    cmp r8b, r9b
     cmovl rcx, rax
     mov rax, rcx
     ret
@@ -2827,50 +2823,50 @@ main:
     pop rbx
     ret
 batch int:
-    mov r9, rdi
-    mov r8, rdx
-    mov rdi, r9
-    imul rdi, rsi
-    mov rax, r9
-    cqo
-    idiv rsi
-    add rdi, rax
-    mov rax, r9
-    cqo
-    idiv rsi
-    add rdi, rdx
+    mov r8, rdi
+    mov rdi, rdx
+    mov rcx, r8
+    imul rcx, rsi
     mov rax, r8
     cqo
     idiv rsi
-    add rdi, rax
+    add rcx, rax
     mov rax, r8
     cqo
     idiv rsi
-    add rdi, rdx
-    mov rcx, r9
-    and rcx, rsi
+    add rcx, rdx
     mov rax, rdi
-    add rax, rcx
-    mov rcx, r9
+    cqo
+    idiv rsi
+    add rcx, rax
+    mov rax, rdi
+    cqo
+    idiv rsi
+    add rcx, rdx
+    mov rdx, r8
+    and rdx, rsi
+    mov rax, rcx
+    add rax, rdx
+    mov rcx, r8
     or rcx, rsi
     add rax, rcx
-    mov rcx, r9
+    mov rcx, r8
     xor rcx, rsi
     add rax, rcx
     mov rdx, rsi
     not rdx
-    and rdx, r9
+    and rdx, r8
     add rax, rdx
-    mov rcx, r9
+    mov rcx, r8
     shl rcx, 2
-    add rax, rcx
-    mov rcx, r9
-    sar rcx, 2
     add rax, rcx
     mov rcx, r8
     sar rcx, 2
     add rax, rcx
-    cmp r9, rsi
+    mov rcx, rdi
+    sar rcx, 2
+    add rax, rcx
+    cmp r8, rsi
     jg 2
     jmp 3
 2:
@@ -2879,92 +2875,91 @@ batch int:
     mov rdx, rax
     mov rax, rdx
     add rax, 2
-    cmp rsi, r9
+    cmp rsi, r8
     mov rcx, rdx
     cmovl rcx, rax
     mov rax, rcx
     add rax, 4
-    cmp r9, rsi
+    cmp r8, rsi
     cmovge rcx, rax
     mov rax, rcx
     add rax, 8
-    cmp r9, rsi
+    cmp r8, rsi
     cmovle rcx, rax
     mov rax, rcx
     add rax, 0x30
     add rcx, 0x10
-    cmp r9, rsi
+    cmp r8, rsi
     cmovne rcx, rax
     mov rax, rcx
     add rax, 0x40
-    cmp r8, rsi
+    cmp rdi, rsi
     cmovl rcx, rax
     mov rax, rcx
     ret
 batch u8:
-    mov r9, rdi
-    mov r8, rsi
-    mov rdi, rdx
-    mov rcx, r9
-    mov rax, r8
+    mov r9, rsi
+    mov r8, rdx
+    mov rcx, rdi
+    mov rax, r9
     imul cl
-    movzx esi, al
-    mov rax, r9
-    movzx eax, al
-    div r8b
-    movzx eax, al
-    add rsi, rax
-    mov rax, r9
-    movzx eax, al
-    div r8b
-    movsx edx, ah
-    movzx eax, dl
-    add rsi, rax
-    mov rcx, r8
-    mov rax, rdi
-    movzx eax, al
-    div cl
-    movzx eax, al
-    add rsi, rax
-    mov rcx, r8
-    mov rax, rdi
-    movzx eax, al
-    div cl
-    movsx edx, ah
-    movzx eax, dl
-    add rsi, rax
-    mov rax, r9
-    and al, r8b
-    movzx eax, al
-    mov rdx, rsi
-    add rdx, rax
-    mov rax, r9
-    or al, r8b
-    movzx eax, al
-    add rdx, rax
-    mov rax, r9
-    xor al, r8b
-    movzx eax, al
-    add rdx, rax
-    mov rax, r8
-    not al
-    and al, r9b
     movzx ecx, al
-    mov rax, rdx
-    add rax, rcx
+    mov rax, rdi
+    movzx eax, al
+    div r9b
+    movzx eax, al
+    mov rsi, rcx
+    add rsi, rax
+    mov rax, rdi
+    movzx eax, al
+    div r9b
+    movsx edx, ah
+    movzx eax, dl
+    add rsi, rax
     mov rcx, r9
+    mov rax, r8
+    movzx eax, al
+    div cl
+    movzx eax, al
+    add rsi, rax
+    mov rcx, r9
+    mov rax, r8
+    movzx eax, al
+    div cl
+    movsx edx, ah
+    movzx eax, dl
+    add rsi, rax
+    mov rax, rdi
+    and al, r9b
+    movzx eax, al
+    add rsi, rax
+    mov rax, rdi
+    or al, r9b
+    movzx eax, al
+    add rsi, rax
+    mov rax, rdi
+    xor al, r9b
+    movzx eax, al
+    add rsi, rax
+    mov rax, r9
+    not al
+    and al, dil
+    movzx ecx, al
+    mov rax, rsi
+    add rax, rcx
+    mov rcx, rdi
     shl cl, 2
-    movzx ecx, cl
-    add rax, rcx
-    mov rcx, r9
-    shr cl, 2
     movzx ecx, cl
     add rax, rcx
     mov rcx, rdi
     shr cl, 2
     movzx ecx, cl
     add rax, rcx
-    cmp r9b, r8b
+    mov rcx, r8
+    shr cl, 2
+    movzx ecx, cl
+    add rax, rcx
+    cmp dil, r9b
     ja 5
     jmp 6
 5:
@@ -2973,25 +2968,25 @@ batch u8:
     mov rsi, rax
     mov rax, rsi
     add rax, 2
-    cmp r8b, r9b
+    cmp r9b, dil
     cmovb rsi, rax
     mov rax, rsi
     add rax, 4
-    cmp r9b, r8b
+    cmp dil, r9b
     mov rcx, rsi
     cmovae rcx, rax
     mov rax, rcx
     add rax, 8
-    cmp r9b, r8b
+    cmp dil, r9b
     cmovbe rcx, rax
     mov rax, rcx
     add rax, 0x30
     add rcx, 0x10
-    cmp r9b, r8b
+    cmp dil, r9b
     cmovne rcx, rax
     mov rax, rcx
     add rax, 0x40
-    cmp dil, r8b
+    cmp r8b, r9b
     cmovb rcx, rax
     mov rax, rcx
     ret
@@ -3170,69 +3165,68 @@ batch u32:
     mov rax, rcx
     ret
 batch i8:
-    mov r9, rdi
-    mov r8, rsi
-    mov rdi, rdx
-    mov rcx, r9
-    mov rax, r8
+    mov r9, rsi
+    mov r8, rdx
+    mov rcx, rdi
+    mov rax, r9
     imul cl
-    movsx rsi, al
-    mov rax, r9
-    cbw
-    idiv r8b
-    movsx rax, al
-    add rsi, rax
-    mov rax, r9
-    cbw
-    idiv r8b
-    movzx edx, ah
-    movsx rax, dl
-    add rsi, rax
-    mov rcx, r8
-    mov rax, rdi
-    cbw
-    idiv cl
-    movsx rax, al
-    add rsi, rax
-    mov rcx, r8
-    mov rax, rdi
-    cbw
-    idiv cl
-    movzx edx, ah
-    movsx rax, dl
-    add rsi, rax
-    mov rax, r9
-    and al, r8b
-    movsx rax, al
-    mov rdx, rsi
-    add rdx, rax
-    mov rax, r9
-    or al, r8b
-    movsx rax, al
-    add rdx, rax
-    mov rax, r9
-    xor al, r8b
-    movsx rax, al
-    add rdx, rax
-    mov rax, r8
-    not al
-    and al, r9b
     movsx rcx, al
-    mov rax, rdx
-    add rax, rcx
+    mov rax, rdi
+    cbw
+    idiv r9b
+    movsx rax, al
+    mov rsi, rcx
+    add rsi, rax
+    mov rax, rdi
+    cbw
+    idiv r9b
+    movzx edx, ah
+    movsx rax, dl
+    add rsi, rax
     mov rcx, r9
+    mov rax, r8
+    cbw
+    idiv cl
+    movsx rax, al
+    add rsi, rax
+    mov rcx, r9
+    mov rax, r8
+    cbw
+    idiv cl
+    movzx edx, ah
+    movsx rax, dl
+    add rsi, rax
+    mov rax, rdi
+    and al, r9b
+    movsx rax, al
+    add rsi, rax
+    mov rax, rdi
+    or al, r9b
+    movsx rax, al
+    add rsi, rax
+    mov rax, rdi
+    xor al, r9b
+    movsx rax, al
+    add rsi, rax
+    mov rax, r9
+    not al
+    and al, dil
+    movsx rcx, al
+    mov rax, rsi
+    add rax, rcx
+    mov rcx, rdi
     shl cl, 2
-    movsx rcx, cl
-    add rax, rcx
-    mov rcx, r9
-    sar cl, 2
     movsx rcx, cl
     add rax, rcx
     mov rcx, rdi
     sar cl, 2
     movsx rcx, cl
     add rax, rcx
-    cmp r9b, r8b
+    mov rcx, r8
+    sar cl, 2
+    movsx rcx, cl
+    add rax, rcx
+    cmp dil, r9b
     jg 14
     jmp 15
 14:
@@ -3241,25 +3235,25 @@ batch i8:
     mov rsi, rax
     mov rax, rsi
     add rax, 2
-    cmp r8b, r9b
+    cmp r9b, dil
     cmovl rsi, rax
     mov rax, rsi
     add rax, 4
-    cmp r9b, r8b
+    cmp dil, r9b
     mov rcx, rsi
     cmovge rcx, rax
     mov rax, rcx
     add rax, 8
-    cmp r9b, r8b
+    cmp dil, r9b
     cmovle rcx, rax
     mov rax, rcx
     add rax, 0x30
     add rcx, 0x10
-    cmp r9b, r8b
+    cmp dil, r9b
     cmovne rcx, rax
     mov rax, rcx
     add rax, 0x40
-    cmp dil, r8b
+    cmp r8b, r9b
     cmovl rcx, rax
     mov rax, rcx
     ret

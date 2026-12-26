@@ -138,38 +138,38 @@ main:
 =========== OPT LEVEL: none ===========
 chain:
     ldrb w2, [x2]
-    movz x11, #3
+    movz x9, #3
     cmp w2, #0
     b.ne 1
     b 2
 1:
-    cmp x0, x11
+    cmp x0, x9
     cset w2, gt
 2:
-    mov x10, x2
+    mov x11, x2
     cmp x0, x1
-    cset w9, lt
-    movz x3, #0
+    cset w10, lt
+    movz x2, #0
     movz x8, #1
     movz x5, #0
-    uxtb w2, w9
-    cmp x0, x3
+    uxtb w3, w10
+    cmp x0, x2
     cset w4, gt
     uxtb w4, w4
     movz x6, #7
     cmp x6, x1
     cset w6, ne
-    cmp w9, #0
-    csel w6, w6, w9, ne
+    cmp w10, #0
+    csel w6, w6, w10, ne
     cmp w6, #0
-    csel x8, x8, x3, ne
-    cmp x1, x11
+    csel x8, x8, x2, ne
+    cmp x1, x9
     cset w6, eq
     uxtb w6, w6
     cmp w6, w5
     cset w6, eq
-    mov x7, x9
-    cmp w9, #0
+    mov x7, x10
+    cmp w10, #0
     csel w6, w6, w7, ne
     mov x9, x6
     movz x6, #2
@@ -181,28 +181,28 @@ chain:
     csel x7, x7, x8, eq
     movz x6, #4
     add x6, x6, x7
-    cmp w10, #0
+    cmp w11, #0
     csel x8, x6, x7, ne
     movz x6, #8
     add x7, x6, x8
-    cmp w2, w5
+    cmp w3, w5
     cset w6, eq
     uxtb w6, w6
     cmp w6, w5
     csel x6, x7, x8, eq
     movz x5, #16
     add x5, x5, x6
-    cmp x1, x3
+    cmp x1, x2
     cset w1, gt
     uxtb w1, w1
     cmp w4, w1
     csel x5, x5, x6, eq
     movz x1, #32
     add x4, x1, x5
-    cmp x0, x3
+    cmp x0, x2
     cset w1, ne
     uxtb w1, w1
-    cmp w1, w2
+    cmp w1, w3
     csel x3, x4, x5, ne
     movz x1, #64
     add x2, x1, x3
@@ -226,9 +226,9 @@ main:
     movz x1, #1
     add x0, sp, #64
     strb w1, [x0]
-    movz x1, #0
-    add x0, sp, #65
-    strb w1, [x0]
+    movz x0, #0
+    add x1, sp, #65
+    strb w0, [x1]
     movz x0, #0
     movz x1, #0
 4:
@@ -253,19 +253,19 @@ main:
     sub x0, x2, x1
     mov x21, x0
     msub x0, x2, x3, x23
-    sub x20, x0, x1
+    sub x19, x0, x1
     add x2, sp, #64
     mov x0, x21
-    mov x1, x20
+    mov x1, x19
     bl 0xfffffed0
-    mov x19, x0
+    mov x20, x0
     add x2, sp, #65
     mov x0, x21
-    mov x1, x20
+    mov x1, x19
     bl 0xfffffed0
     movz x2, #7
     madd x1, x22, x2, xzr
-    add x1, x1, x19
+    add x1, x1, x20
     madd x1, x1, x2, xzr
     add x1, x1, x0
     movz x2, #1
@@ -400,69 +400,69 @@ main:
     b 0x3c
 =========== OPT LEVEL: moderate ===========
 chain:
-    ldrb w9, [x2]
-    movz x3, #3
-    cmp w9, #0
+    ldrb w3, [x2]
+    movz x4, #3
+    cmp w3, #0
     b.ne 1
     b 2
 1:
-    cmp x0, x3
-    cset w9, gt
+    cmp x0, x4
+    cset w3, gt
 2:
     cmp x0, x1
-    cset w8, lt
+    cset w9, lt
     movz x2, #0
-    movz x5, #1
-    cmp x1, x3
-    cset w3, ne
-    mov x4, x8
-    cmp w8, #0
-    csel w3, w3, w4, ne
-    mov x7, x3
-    movz x3, #7
-    cmp x3, x1
-    cset w3, ne
-    cmp w8, #0
-    csel w3, w3, w8, ne
-    cmp w3, #0
-    csel x4, x5, x2, ne
-    cmp x0, x2
-    cset w3, ne
-    uxtb w6, w3
-    cmp x0, x2
-    cset w3, gt
-    uxtb w5, w3
-    movz x3, #2
-    add x3, x3, x4
-    cmp x0, x1
-    csel x4, x3, x4, ne
-    movz x3, #4
-    add x3, x3, x4
+    movz x6, #1
+    cmp x1, x4
+    cset w4, ne
+    mov x5, x9
     cmp w9, #0
-    csel x4, x3, x4, ne
+    csel w4, w4, w5, ne
+    mov x8, x4
+    movz x4, #7
+    cmp x4, x1
+    cset w4, ne
+    cmp w9, #0
+    csel w4, w4, w9, ne
+    cmp w4, #0
+    csel x5, x6, x2, ne
+    cmp x0, x2
+    cset w4, ne
+    uxtb w7, w4
+    cmp x0, x2
+    cset w4, gt
+    uxtb w6, w4
+    movz x4, #2
+    add x4, x4, x5
+    cmp x0, x1
+    csel x5, x4, x5, ne
+    movz x4, #4
+    add x4, x4, x5
+    cmp w3, #0
+    csel x4, x4, x5, ne
     movz x3, #8
     add x3, x3, x4
-    cmp w8, #0
+    cmp w9, #0
     csel x4, x3, x4, ne
     movz x3, #16
     add x3, x3, x4
     cmp x1, x2
     cset w1, gt
     uxtb w1, w1
-    cmp w5, w1
+    cmp w6, w1
     csel x3, x3, x4, eq
     movz x1, #32
     add x2, x1, x3
-    uxtb w1, w8
-    cmp w6, w1
+    uxtb w1, w9
+    cmp w7, w1
     csel x3, x2, x3, ne
     movz x1, #64
     add x2, x1, x3
     movz x1, #5
     cmp x1, x0
     cset w0, eq
-    mov x1, x7
-    cmp w7, #0
+    mov x1, x8
+    cmp w8, #0
     csel w0, w1, w0, ne
     cmp w0, #0
     csel x0, x2, x3, ne
@@ -478,9 +478,9 @@ main:
     movz x1, #1
     add x0, sp, #64
     strb w1, [x0]
-    movz x1, #0
-    add x0, sp, #65
-    strb w1, [x0]
+    movz x0, #0
+    add x1, sp, #65
+    strb w0, [x1]
     movz x0, #0
     movz x1, #0
 4:
@@ -505,19 +505,19 @@ main:
     sub x0, x2, x1
     mov x21, x0
     msub x0, x2, x3, x23
-    sub x20, x0, x1
+    sub x19, x0, x1
     add x2, sp, #64
     mov x0, x21
-    mov x1, x20
+    mov x1, x19
     bl 0xfffffefc
-    mov x19, x0
+    mov x20, x0
     add x2, sp, #65
     mov x0, x21
-    mov x1, x20
+    mov x1, x19
     bl 0xfffffefc
     movz x2, #7
     madd x1, x22, x2, xzr
-    add x1, x1, x19
+    add x1, x1, x20
     madd x1, x1, x2, xzr
     add x1, x1, x0
     movz x2, #1
@@ -525,69 +525,69 @@ main:
     b 0x3c
 =========== OPT LEVEL: all ===========
 chain:
-    ldrb w9, [x2]
-    movz x3, #3
-    cmp w9, #0
+    ldrb w3, [x2]
+    movz x4, #3
+    cmp w3, #0
     b.ne 1
     b 2
 1:
-    cmp x0, x3
-    cset w9, gt
+    cmp x0, x4
+    cset w3, gt
 2:
     cmp x0, x1
-    cset w8, lt
+    cset w9, lt
     movz x2, #0
-    movz x5, #1
-    cmp x1, x3
-    cset w3, ne
-    mov x4, x8
-    cmp w8, #0
-    csel w3, w3, w4, ne
-    mov x7, x3
-    movz x3, #7
-    cmp x3, x1
-    cset w3, ne
-    cmp w8, #0
-    csel w3, w3, w8, ne
-    cmp w3, #0
-    csel x4, x5, x2, ne
-    cmp x0, x2
-    cset w3, ne
-    uxtb w6, w3
-    cmp x0, x2
-    cset w3, gt
-    uxtb w5, w3
-    movz x3, #2
-    add x3, x3, x4
-    cmp x0, x1
-    csel x4, x3, x4, ne
-    movz x3, #4
-    add x3, x3, x4
+    movz x6, #1
+    cmp x1, x4
+    cset w4, ne
+    mov x5, x9
     cmp w9, #0
-    csel x4, x3, x4, ne
+    csel w4, w4, w5, ne
+    mov x8, x4
+    movz x4, #7
+    cmp x4, x1
+    cset w4, ne
+    cmp w9, #0
+    csel w4, w4, w9, ne
+    cmp w4, #0
+    csel x5, x6, x2, ne
+    cmp x0, x2
+    cset w4, ne
+    uxtb w7, w4
+    cmp x0, x2
+    cset w4, gt
+    uxtb w6, w4
+    movz x4, #2
+    add x4, x4, x5
+    cmp x0, x1
+    csel x5, x4, x5, ne
+    movz x4, #4
+    add x4, x4, x5
+    cmp w3, #0
+    csel x4, x4, x5, ne
     movz x3, #8
     add x3, x3, x4
-    cmp w8, #0
+    cmp w9, #0
     csel x4, x3, x4, ne
     movz x3, #16
     add x3, x3, x4
     cmp x1, x2
     cset w1, gt
     uxtb w1, w1
-    cmp w5, w1
+    cmp w6, w1
     csel x3, x3, x4, eq
     movz x1, #32
     add x2, x1, x3
-    uxtb w1, w8
-    cmp w6, w1
+    uxtb w1, w9
+    cmp w7, w1
     csel x3, x2, x3, ne
     movz x1, #64
     add x2, x1, x3
     movz x1, #5
     cmp x1, x0
     cset w0, eq
-    mov x1, x7
-    cmp w7, #0
+    mov x1, x8
+    cmp w8, #0
     csel w0, w1, w0, ne
     cmp w0, #0
     csel x0, x2, x3, ne
@@ -617,21 +617,21 @@ main:
     sub x0, x2, x1
     mov x21, x0
     msub x0, x2, x3, x22
-    sub x20, x0, x1
+    sub x19, x0, x1
     add x2, sp, #64
     mov x0, x21
-    mov x1, x20
+    mov x1, x19
     bl 0xfffffefc
-    mov x19, x0
+    mov x20, x0
     add x2, sp, #65
     mov x0, x21
-    mov x1, x20
+    mov x1, x19
     bl 0xfffffefc
     movz x4, #7
     movz x2, #1
     add x1, x2, x22
     madd x3, x23, x4, xzr
-    add x2, x3, x19
+    add x2, x3, x20
     madd x2, x2, x4, xzr
     add x3, x2, x0
     movz x2, #121

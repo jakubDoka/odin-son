@@ -64,31 +64,29 @@ main:
     ret
 =========== OPT LEVEL: none ===========
 convert:
-    mov rax, rdi
-    shr rax, 0x3f
-    shrx rcx, rdi, rax
-    xor edx, edx
-    cmp rax, 0x40
-    cmovb rdx, rcx
     mov rcx, rdi
-    and rcx, rax
-    or rdx, rcx
-    cvtsi2sd xmm0, rdx
-    shl rax, 0x34
-    movq xmm1, rax
+    shr rcx, 0x3f
+    shrx rdx, rdi, rcx
+    xor eax, eax
+    cmp rcx, 0x40
+    cmovb rax, rdx
+    and rdi, rcx
+    or rax, rdi
+    cvtsi2sd xmm0, rax
+    shl rcx, 0x34
+    movq xmm1, rcx
     paddq xmm0, xmm1
     ret
 convert_f32:
     mov rdx, rdi
     shr rdx, 0x3f
-    shrx rax, rdi, rdx
-    xor ecx, ecx
+    shrx rcx, rdi, rdx
+    xor eax, eax
     cmp rdx, 0x40
-    cmovb rcx, rax
-    mov rax, rdi
-    and rax, rdx
-    or rcx, rax
-    cvtsi2ss xmm0, rcx
+    cmovb rax, rcx
+    and rdi, rdx
+    or rax, rdi
+    cvtsi2ss xmm0, rax
     mov rax, rdx
     shl eax, 0x17
     movd xmm1, eax
@@ -98,12 +96,12 @@ main:
     sub rsp, 0x18
     movabs rdi, -0x7ffffffffffffbff
     call convert
-    ucomisd.q xmm0, [rip + 0xed8]
+    ucomisd.q xmm0, [rip + 0xee1]
     jp 4
     jne 4
     movabs rdi, -0x7fffff800015bfff
     call convert_f32
-    ucomiss.d xmm0, [rip + 0xebd]
+    ucomiss.d xmm0, [rip + 0xec6]
     jp 3
     jne 3
     mov rdi, -1
@@ -112,9 +110,9 @@ main:
     mov rdi, -1
     call convert_f32
     movsd.q xmm1, [rsp]
-    divsd.q xmm1, [rip + 0xe8c]
+    divsd.q xmm1, [rip + 0xe95]
     cvttsd2si rax, xmm1
-    divss.d xmm0, [rip + 0xe86]
+    divss.d xmm0, [rip + 0xe8f]
     cvttss2si rcx, xmm0
     imul rcx, rcx, 0xa
     add rax, rcx
@@ -193,31 +191,29 @@ main:
     ret
 =========== OPT LEVEL: moderate ===========
 convert:
-    mov rax, rdi
-    shr rax, 0x3f
-    shrx rcx, rdi, rax
-    xor edx, edx
-    cmp rax, 0x40
-    cmovb rdx, rcx
     mov rcx, rdi
-    and rcx, rax
-    or rdx, rcx
-    cvtsi2sd xmm0, rdx
-    shl rax, 0x34
-    movq xmm1, rax
+    shr rcx, 0x3f
+    shrx rdx, rdi, rcx
+    xor eax, eax
+    cmp rcx, 0x40
+    cmovb rax, rdx
+    and rdi, rcx
+    or rax, rdi
+    cvtsi2sd xmm0, rax
+    shl rcx, 0x34
+    movq xmm1, rcx
     paddq xmm0, xmm1
     ret
 convert_f32:
     mov rdx, rdi
     shr rdx, 0x3f
-    shrx rax, rdi, rdx
-    xor ecx, ecx
+    shrx rcx, rdi, rdx
+    xor eax, eax
     cmp rdx, 0x40
-    cmovb rcx, rax
-    mov rax, rdi
-    and rax, rdx
-    or rcx, rax
-    cvtsi2ss xmm0, rcx
+    cmovb rax, rcx
+    and rdi, rdx
+    or rax, rdi
+    cvtsi2ss xmm0, rax
     mov rax, rdx
     shl eax, 0x17
     movd xmm1, eax
@@ -227,12 +223,12 @@ main:
     sub rsp, 0x18
     movabs rdi, -0x7ffffffffffffbff
     call convert
-    ucomisd.q xmm0, [rip + 0xed8]
+    ucomisd.q xmm0, [rip + 0xee1]
     jp 4
     jne 4
     movabs rdi, -0x7fffff800015bfff
     call convert_f32
-    ucomiss.d xmm0, [rip + 0xebd]
+    ucomiss.d xmm0, [rip + 0xec6]
     jp 3
     jne 3
     mov rdi, -1
@@ -241,9 +237,9 @@ main:
     mov rdi, -1
     call convert_f32
     movsd.q xmm1, [rsp]
-    divsd.q xmm1, [rip + 0xe8c]
+    divsd.q xmm1, [rip + 0xe95]
     cvttsd2si rax, xmm1
-    divss.d xmm0, [rip + 0xe86]
+    divss.d xmm0, [rip + 0xe8f]
     cvttss2si rcx, xmm0
     imul rcx, rcx, 0xa
     add rax, rcx
@@ -258,31 +254,29 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 convert:
-    mov rax, rdi
-    shr rax, 0x3f
-    shrx rcx, rdi, rax
-    xor edx, edx
-    cmp rax, 0x40
-    cmovb rdx, rcx
     mov rcx, rdi
-    and rcx, rax
-    or rdx, rcx
-    cvtsi2sd xmm0, rdx
-    shl rax, 0x34
-    movq xmm1, rax
+    shr rcx, 0x3f
+    shrx rdx, rdi, rcx
+    xor eax, eax
+    cmp rcx, 0x40
+    cmovb rax, rdx
+    and rdi, rcx
+    or rax, rdi
+    cvtsi2sd xmm0, rax
+    shl rcx, 0x34
+    movq xmm1, rcx
     paddq xmm0, xmm1
     ret
 convert_f32:
     mov rdx, rdi
     shr rdx, 0x3f
-    shrx rax, rdi, rdx
-    xor ecx, ecx
+    shrx rcx, rdi, rdx
+    xor eax, eax
     cmp rdx, 0x40
-    cmovb rcx, rax
-    mov rax, rdi
-    and rax, rdx
-    or rcx, rax
-    cvtsi2ss xmm0, rcx
+    cmovb rax, rcx
+    and rdi, rdx
+    or rax, rdi
+    cvtsi2ss xmm0, rax
     mov rax, rdx
     shl eax, 0x17
     movd xmm1, eax
@@ -292,12 +286,12 @@ main:
     sub rsp, 0x18
     movabs rdi, -0x7ffffffffffffbff
     call convert
-    ucomisd.q xmm0, [rip + 0xed8]
+    ucomisd.q xmm0, [rip + 0xee1]
     jp 4
     jne 4
     movabs rdi, -0x7fffff800015bfff
     call convert_f32
-    ucomiss.d xmm0, [rip + 0xebd]
+    ucomiss.d xmm0, [rip + 0xec6]
     jp 3
     jne 3
     mov rdi, -1
@@ -306,9 +300,9 @@ main:
     mov rdi, -1
     call convert_f32
     movsd.q xmm1, [rsp]
-    divsd.q xmm1, [rip + 0xe8c]
+    divsd.q xmm1, [rip + 0xe95]
     cvttsd2si rax, xmm1
-    divss.d xmm0, [rip + 0xe86]
+    divss.d xmm0, [rip + 0xe8f]
     cvttss2si rcx, xmm0
     imul rcx, rcx, 0xa
     add rax, rcx

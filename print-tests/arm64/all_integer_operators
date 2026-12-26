@@ -689,16 +689,16 @@ main:
     add sp, sp, #64
     ret
 batch int:
-    sdiv x7, x0, x1
+    sdiv x6, x0, x1
     movz x3, #2
-    sdiv x6, x2, x1
+    sdiv x5, x2, x1
     madd x4, x0, x1, xzr
-    add x5, x4, x7
-    msub x4, x7, x1, x0
-    add x4, x5, x4
-    add x5, x4, x6
-    msub x4, x6, x1, x2
-    add x5, x5, x4
+    add x7, x4, x6
+    msub x4, x6, x1, x0
+    add x4, x7, x4
+    add x6, x4, x5
+    msub x4, x5, x1, x2
+    add x5, x6, x4
     and x4, x0, x1
     add x5, x5, x4
     orr x4, x0, x1
@@ -743,187 +743,187 @@ batch int:
     csel x0, x0, x3, lt
     ret
 batch u8:
-    uxtb w3, w0
-    uxtb w0, w1
-    uxtb w1, w2
-    udiv w7, w3, w0
-    movz x2, #2
-    udiv w6, w1, w0
-    madd x4, x3, x0, xzr
+    uxtb w0, w0
+    uxtb w1, w1
+    uxtb w2, w2
+    udiv w7, w0, w1
+    movz x3, #2
+    udiv w6, w2, w1
+    madd x4, x0, x1, xzr
     uxtb w4, w4
     uxtb w5, w4
     uxtb w4, w7
     uxtb w4, w4
     add x5, x5, x4
-    msub w4, w7, w0, w3
+    msub w4, w7, w1, w0
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
     uxtb w4, w6
     uxtb w4, w4
     add x5, x5, x4
-    msub w4, w6, w0, w1
+    msub w4, w6, w1, w2
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    and w4, w3, w0
+    and w4, w0, w1
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    orr w4, w3, w0
+    orr w4, w0, w1
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    eor w4, w3, w0
+    eor w4, w0, w1
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    mvn w4, w0
+    mvn w4, w1
     uxtb w4, w4
     uxtb w4, w4
-    and w4, w4, w3
-    uxtb w4, w4
-    uxtb w4, w4
-    add x5, x5, x4
-    lsl w4, w3, w2
+    and w4, w4, w0
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    lsr w4, w3, w2
+    lsl w4, w0, w3
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    lsr w4, w1, w2
+    lsr w4, w0, w3
+    uxtb w4, w4
+    uxtb w4, w4
+    add x5, x5, x4
+    lsr w4, w2, w3
     uxtb w4, w4
     uxtb w4, w4
     add x4, x5, x4
-    cmp w3, w0
+    cmp w0, w1
     b.hi batch int
     b 0xec
     movz x5, #1
     add x4, x5, x4
 5:
-    add x2, x4, x2
-    cmp w0, w3
-    csel x4, x2, x4, cc
-    movz x2, #4
-    add x2, x2, x4
-    cmp w3, w0
-    csel x4, x2, x4, cs
-    movz x2, #8
-    add x2, x2, x4
-    cmp w3, w0
-    csel x5, x2, x4, ls
-    movz x2, #48
-    add x4, x2, x5
-    movz x2, #16
-    add x2, x2, x5
-    cmp w3, w0
-    csel x3, x4, x2, ne
-    movz x2, #64
-    add x2, x2, x3
+    add x3, x4, x3
     cmp w1, w0
-    csel x0, x2, x3, cc
+    csel x4, x3, x4, cc
+    movz x3, #4
+    add x3, x3, x4
+    cmp w0, w1
+    csel x4, x3, x4, cs
+    movz x3, #8
+    add x3, x3, x4
+    cmp w0, w1
+    csel x5, x3, x4, ls
+    movz x3, #48
+    add x4, x3, x5
+    movz x3, #16
+    add x3, x3, x5
+    cmp w0, w1
+    csel x3, x4, x3, ne
+    movz x0, #64
+    add x0, x0, x3
+    cmp w2, w1
+    csel x0, x0, x3, cc
     ret
 batch u16:
-    uxth w3, w0
-    uxth w0, w1
-    uxth w1, w2
-    udiv w7, w3, w0
-    movz x2, #2
-    udiv w6, w1, w0
-    madd x4, x3, x0, xzr
+    uxth w0, w0
+    uxth w1, w1
+    uxth w2, w2
+    udiv w7, w0, w1
+    movz x3, #2
+    udiv w6, w2, w1
+    madd x4, x0, x1, xzr
     uxth w4, w4
     uxth w5, w4
     uxth w4, w7
     uxth w4, w4
     add x5, x5, x4
-    msub w4, w7, w0, w3
+    msub w4, w7, w1, w0
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
     uxth w4, w6
     uxth w4, w4
     add x5, x5, x4
-    msub w4, w6, w0, w1
+    msub w4, w6, w1, w2
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    and w4, w3, w0
+    and w4, w0, w1
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    orr w4, w3, w0
+    orr w4, w0, w1
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    eor w4, w3, w0
+    eor w4, w0, w1
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    mvn w4, w0
+    mvn w4, w1
     uxth w4, w4
     uxth w4, w4
-    and w4, w4, w3
-    uxth w4, w4
-    uxth w4, w4
-    add x5, x5, x4
-    lsl w4, w3, w2
+    and w4, w4, w0
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    lsr w4, w3, w2
+    lsl w4, w0, w3
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    lsr w4, w1, w2
+    lsr w4, w0, w3
+    uxth w4, w4
+    uxth w4, w4
+    add x5, x5, x4
+    lsr w4, w2, w3
     uxth w4, w4
     uxth w4, w4
     add x4, x5, x4
-    cmp w3, w0
+    cmp w0, w1
     b.hi batch int
     b 0xec
     movz x5, #1
     add x4, x5, x4
 7:
-    add x2, x4, x2
-    cmp w0, w3
-    csel x4, x2, x4, cc
-    movz x2, #4
-    add x2, x2, x4
-    cmp w3, w0
-    csel x4, x2, x4, cs
-    movz x2, #8
-    add x2, x2, x4
-    cmp w3, w0
-    csel x5, x2, x4, ls
-    movz x2, #48
-    add x4, x2, x5
-    movz x2, #16
-    add x2, x2, x5
-    cmp w3, w0
-    csel x3, x4, x2, ne
-    movz x2, #64
-    add x2, x2, x3
+    add x3, x4, x3
     cmp w1, w0
-    csel x0, x2, x3, cc
+    csel x4, x3, x4, cc
+    movz x3, #4
+    add x3, x3, x4
+    cmp w0, w1
+    csel x4, x3, x4, cs
+    movz x3, #8
+    add x3, x3, x4
+    cmp w0, w1
+    csel x5, x3, x4, ls
+    movz x3, #48
+    add x4, x3, x5
+    movz x3, #16
+    add x3, x3, x5
+    cmp w0, w1
+    csel x3, x4, x3, ne
+    movz x0, #64
+    add x0, x0, x3
+    cmp w2, w1
+    csel x0, x0, x3, cc
     ret
 batch u32:
-    udiv w7, w0, w1
+    udiv w6, w0, w1
     movz x3, #2
-    udiv w6, w2, w1
+    udiv w5, w2, w1
     madd x4, x0, x1, xzr
-    mov w5, w4
-    mov w4, w7
-    add x5, x5, x4
-    msub w4, w7, w1, w0
-    mov w4, w4
-    add x5, x5, x4
+    mov w7, w4
     mov w4, w6
-    add x5, x5, x4
-    msub w4, w6, w1, w2
+    add x7, x7, x4
+    msub w4, w6, w1, w0
     mov w4, w4
-    add x5, x5, x4
+    add x6, x7, x4
+    mov w4, w5
+    add x6, x6, x4
+    msub w4, w5, w1, w2
+    mov w4, w4
+    add x5, x6, x4
     and w4, w0, w1
     mov w4, w4
     add x5, x5, x4
@@ -975,193 +975,193 @@ batch u32:
     csel x0, x0, x3, cc
     ret
 batch i8:
-    sxtb w5, w0
-    uxtb w3, w0
+    sxtb w3, w0
+    uxtb w4, w0
     sxtb w0, w1
-    uxtb w4, w1
-    sxtb w1, w2
-    movz x2, #2
-    sdiv w9, w5, w0
-    sdiv w8, w1, w0
-    madd x6, x3, x4, xzr
+    uxtb w1, w1
+    sxtb w2, w2
+    movz x5, #2
+    sdiv w9, w3, w0
+    sdiv w8, w2, w0
+    madd x6, x4, x1, xzr
     uxtb w6, w6
     invalid
     uxtb w6, w9
     invalid
     add x7, x7, x6
-    msub w6, w9, w0, w5
+    msub w6, w9, w0, w3
     uxtb w6, w6
     invalid
     add x7, x7, x6
     uxtb w6, w8
     invalid
     add x7, x7, x6
-    msub w6, w8, w0, w1
+    msub w6, w8, w0, w2
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    and w6, w3, w4
+    and w6, w4, w1
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    orr w6, w3, w4
+    orr w6, w4, w1
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    eor w6, w3, w4
+    eor w6, w4, w1
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    mvn w6, w4
+    mvn w6, w1
     uxtb w6, w6
     uxtb w6, w6
-    and w6, w6, w3
-    uxtb w6, w6
-    invalid
-    add x7, x7, x6
-    lsl w6, w3, w2
+    and w6, w6, w4
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    asr w6, w5, w2
+    lsl w6, w4, w5
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    asr w6, w1, w2
+    asr w6, w3, w5
+    uxtb w6, w6
+    invalid
+    add x7, x7, x6
+    asr w6, w2, w5
     uxtb w6, w6
     invalid
     add x6, x7, x6
-    cmp w5, w0
+    cmp w3, w0
     b.gt 0xec
     b 0xf4
 12:
     movz x7, #1
     add x6, x7, x6
 13:
-    add x2, x6, x2
-    cmp w0, w5
-    csel x6, x2, x6, lt
-    movz x2, #4
-    add x2, x2, x6
-    cmp w5, w0
-    csel x6, x2, x6, ge
-    movz x2, #8
-    add x2, x2, x6
-    cmp w5, w0
-    csel x6, x2, x6, le
-    movz x2, #48
-    add x5, x2, x6
-    movz x2, #16
-    add x2, x2, x6
-    cmp w3, w4
-    csel x3, x5, x2, ne
-    movz x2, #64
-    add x2, x2, x3
-    cmp w1, w0
-    csel x0, x2, x3, lt
+    add x5, x6, x5
+    cmp w0, w3
+    csel x6, x5, x6, lt
+    movz x5, #4
+    add x5, x5, x6
+    cmp w3, w0
+    csel x6, x5, x6, ge
+    movz x5, #8
+    add x5, x5, x6
+    cmp w3, w0
+    csel x6, x5, x6, le
+    movz x3, #48
+    add x5, x3, x6
+    movz x3, #16
+    add x3, x3, x6
+    cmp w4, w1
+    csel x3, x5, x3, ne
+    movz x1, #64
+    add x1, x1, x3
+    cmp w2, w0
+    csel x0, x1, x3, lt
     ret
 batch i16:
-    sxth w5, w0
-    uxth w3, w0
+    sxth w3, w0
+    uxth w4, w0
     sxth w0, w1
-    uxth w4, w1
-    sxth w1, w2
-    movz x2, #2
-    sdiv w9, w5, w0
-    sdiv w8, w1, w0
-    madd x6, x3, x4, xzr
+    uxth w1, w1
+    sxth w2, w2
+    movz x5, #2
+    sdiv w9, w3, w0
+    sdiv w8, w2, w0
+    madd x6, x4, x1, xzr
     uxth w6, w6
     invalid
     uxth w6, w9
     invalid
     add x7, x7, x6
-    msub w6, w9, w0, w5
+    msub w6, w9, w0, w3
     uxth w6, w6
     invalid
     add x7, x7, x6
     uxth w6, w8
     invalid
     add x7, x7, x6
-    msub w6, w8, w0, w1
+    msub w6, w8, w0, w2
     uxth w6, w6
     invalid
     add x7, x7, x6
-    and w6, w3, w4
+    and w6, w4, w1
     uxth w6, w6
     invalid
     add x7, x7, x6
-    orr w6, w3, w4
+    orr w6, w4, w1
     uxth w6, w6
     invalid
     add x7, x7, x6
-    eor w6, w3, w4
+    eor w6, w4, w1
     uxth w6, w6
     invalid
     add x7, x7, x6
-    mvn w6, w4
+    mvn w6, w1
     uxth w6, w6
     uxth w6, w6
-    and w6, w6, w3
-    uxth w6, w6
-    invalid
-    add x7, x7, x6
-    lsl w6, w3, w2
+    and w6, w6, w4
     uxth w6, w6
     invalid
     add x7, x7, x6
-    asr w6, w5, w2
+    lsl w6, w4, w5
     uxth w6, w6
     invalid
     add x7, x7, x6
-    asr w6, w1, w2
+    asr w6, w3, w5
+    uxth w6, w6
+    invalid
+    add x7, x7, x6
+    asr w6, w2, w5
     uxth w6, w6
     invalid
     add x6, x7, x6
-    cmp w5, w0
+    cmp w3, w0
     b.gt 0xec
     b 0xf4
 15:
     movz x7, #1
     add x6, x7, x6
 16:
-    add x2, x6, x2
-    cmp w0, w5
-    csel x6, x2, x6, lt
-    movz x2, #4
-    add x2, x2, x6
-    cmp w5, w0
-    csel x6, x2, x6, ge
-    movz x2, #8
-    add x2, x2, x6
-    cmp w5, w0
-    csel x6, x2, x6, le
-    movz x2, #48
-    add x5, x2, x6
-    movz x2, #16
-    add x2, x2, x6
-    cmp w3, w4
-    csel x3, x5, x2, ne
-    movz x2, #64
-    add x2, x2, x3
-    cmp w1, w0
-    csel x0, x2, x3, lt
+    add x5, x6, x5
+    cmp w0, w3
+    csel x6, x5, x6, lt
+    movz x5, #4
+    add x5, x5, x6
+    cmp w3, w0
+    csel x6, x5, x6, ge
+    movz x5, #8
+    add x5, x5, x6
+    cmp w3, w0
+    csel x6, x5, x6, le
+    movz x3, #48
+    add x5, x3, x6
+    movz x3, #16
+    add x3, x3, x6
+    cmp w4, w1
+    csel x3, x5, x3, ne
+    movz x1, #64
+    add x1, x1, x3
+    cmp w2, w0
+    csel x0, x1, x3, lt
     ret
 batch i32:
-    sdiv w7, w0, w1
+    sdiv w6, w0, w1
     movz x3, #2
-    sdiv w6, w2, w1
+    sdiv w5, w2, w1
     madd x4, x0, x1, xzr
-    sxtw x5, w4
-    sxtw x4, w7
-    add x5, x5, x4
-    msub w4, w7, w1, w0
-    sxtw x4, w4
-    add x5, x5, x4
+    sxtw x7, w4
     sxtw x4, w6
-    add x5, x5, x4
-    msub w4, w6, w1, w2
+    add x7, x7, x4
+    msub w4, w6, w1, w0
     sxtw x4, w4
-    add x5, x5, x4
+    add x6, x7, x4
+    sxtw x4, w5
+    add x6, x6, x4
+    msub w4, w5, w1, w2
+    sxtw x4, w4
+    add x5, x6, x4
     and w4, w0, w1
     sxtw x4, w4
     add x5, x5, x4
@@ -1893,16 +1893,16 @@ main:
     add sp, sp, #64
     ret
 batch int:
-    sdiv x7, x0, x1
+    sdiv x6, x0, x1
     movz x3, #2
-    sdiv x6, x2, x1
+    sdiv x5, x2, x1
     madd x4, x0, x1, xzr
-    add x5, x4, x7
-    msub x4, x7, x1, x0
-    add x4, x5, x4
-    add x5, x4, x6
-    msub x4, x6, x1, x2
-    add x5, x5, x4
+    add x7, x4, x6
+    msub x4, x6, x1, x0
+    add x4, x7, x4
+    add x6, x4, x5
+    msub x4, x5, x1, x2
+    add x5, x6, x4
     and x4, x0, x1
     add x5, x5, x4
     orr x4, x0, x1
@@ -1947,183 +1947,183 @@ batch int:
     csel x0, x0, x3, lt
     ret
 batch u8:
-    uxtb w3, w0
-    uxtb w0, w1
-    uxtb w1, w2
-    udiv w7, w3, w0
-    movz x2, #2
-    udiv w6, w1, w0
-    madd x4, x3, x0, xzr
+    uxtb w0, w0
+    uxtb w1, w1
+    uxtb w2, w2
+    udiv w7, w0, w1
+    movz x3, #2
+    udiv w6, w2, w1
+    madd x4, x0, x1, xzr
     uxtb w4, w4
     uxtb w5, w4
     uxtb w4, w7
     uxtb w4, w4
     add x5, x5, x4
-    msub w4, w7, w0, w3
+    msub w4, w7, w1, w0
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
     uxtb w4, w6
     uxtb w4, w4
     add x5, x5, x4
-    msub w4, w6, w0, w1
+    msub w4, w6, w1, w2
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    and w4, w3, w0
+    and w4, w0, w1
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    orr w4, w3, w0
+    orr w4, w0, w1
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    eor w4, w3, w0
+    eor w4, w0, w1
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    bic w4, w3, w0
+    bic w4, w0, w1
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    lsl w4, w3, w2
+    lsl w4, w0, w3
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    lsr w4, w3, w2
+    lsr w4, w0, w3
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    lsr w4, w1, w2
+    lsr w4, w2, w3
     uxtb w4, w4
     uxtb w4, w4
     add x4, x5, x4
-    cmp w3, w0
+    cmp w0, w1
     b.hi 0xd8
     b 0xe0
 5:
     movz x5, #1
     add x4, x5, x4
 6:
-    add x2, x4, x2
-    cmp w0, w3
-    csel x4, x2, x4, cc
-    movz x2, #4
-    add x2, x2, x4
-    cmp w3, w0
-    csel x4, x2, x4, cs
-    movz x2, #8
-    add x2, x2, x4
-    cmp w3, w0
-    csel x5, x2, x4, ls
-    movz x2, #48
-    add x4, x2, x5
-    movz x2, #16
-    add x2, x2, x5
-    cmp w3, w0
-    csel x3, x4, x2, ne
-    movz x2, #64
-    add x2, x2, x3
+    add x3, x4, x3
     cmp w1, w0
-    csel x0, x2, x3, cc
+    csel x4, x3, x4, cc
+    movz x3, #4
+    add x3, x3, x4
+    cmp w0, w1
+    csel x4, x3, x4, cs
+    movz x3, #8
+    add x3, x3, x4
+    cmp w0, w1
+    csel x5, x3, x4, ls
+    movz x3, #48
+    add x4, x3, x5
+    movz x3, #16
+    add x3, x3, x5
+    cmp w0, w1
+    csel x3, x4, x3, ne
+    movz x0, #64
+    add x0, x0, x3
+    cmp w2, w1
+    csel x0, x0, x3, cc
     ret
 batch u16:
-    uxth w3, w0
-    uxth w0, w1
-    uxth w1, w2
-    udiv w7, w3, w0
-    movz x2, #2
-    udiv w6, w1, w0
-    madd x4, x3, x0, xzr
+    uxth w0, w0
+    uxth w1, w1
+    uxth w2, w2
+    udiv w7, w0, w1
+    movz x3, #2
+    udiv w6, w2, w1
+    madd x4, x0, x1, xzr
     uxth w4, w4
     uxth w5, w4
     uxth w4, w7
     uxth w4, w4
     add x5, x5, x4
-    msub w4, w7, w0, w3
+    msub w4, w7, w1, w0
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
     uxth w4, w6
     uxth w4, w4
     add x5, x5, x4
-    msub w4, w6, w0, w1
+    msub w4, w6, w1, w2
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    and w4, w3, w0
+    and w4, w0, w1
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    orr w4, w3, w0
+    orr w4, w0, w1
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    eor w4, w3, w0
+    eor w4, w0, w1
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    bic w4, w3, w0
+    bic w4, w0, w1
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    lsl w4, w3, w2
+    lsl w4, w0, w3
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    lsr w4, w3, w2
+    lsr w4, w0, w3
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    lsr w4, w1, w2
+    lsr w4, w2, w3
     uxth w4, w4
     uxth w4, w4
     add x4, x5, x4
-    cmp w3, w0
+    cmp w0, w1
     b.hi 0xd8
     b 0xe0
 8:
     movz x5, #1
     add x4, x5, x4
 9:
-    add x2, x4, x2
-    cmp w0, w3
-    csel x4, x2, x4, cc
-    movz x2, #4
-    add x2, x2, x4
-    cmp w3, w0
-    csel x4, x2, x4, cs
-    movz x2, #8
-    add x2, x2, x4
-    cmp w3, w0
-    csel x5, x2, x4, ls
-    movz x2, #48
-    add x4, x2, x5
-    movz x2, #16
-    add x2, x2, x5
-    cmp w3, w0
-    csel x3, x4, x2, ne
-    movz x2, #64
-    add x2, x2, x3
+    add x3, x4, x3
     cmp w1, w0
-    csel x0, x2, x3, cc
+    csel x4, x3, x4, cc
+    movz x3, #4
+    add x3, x3, x4
+    cmp w0, w1
+    csel x4, x3, x4, cs
+    movz x3, #8
+    add x3, x3, x4
+    cmp w0, w1
+    csel x5, x3, x4, ls
+    movz x3, #48
+    add x4, x3, x5
+    movz x3, #16
+    add x3, x3, x5
+    cmp w0, w1
+    csel x3, x4, x3, ne
+    movz x0, #64
+    add x0, x0, x3
+    cmp w2, w1
+    csel x0, x0, x3, cc
     ret
 batch u32:
-    udiv w7, w0, w1
+    udiv w6, w0, w1
     movz x3, #2
-    udiv w6, w2, w1
+    udiv w5, w2, w1
     madd x4, x0, x1, xzr
-    mov w5, w4
-    mov w4, w7
-    add x5, x5, x4
-    msub w4, w7, w1, w0
-    mov w4, w4
-    add x5, x5, x4
+    mov w7, w4
     mov w4, w6
-    add x5, x5, x4
-    msub w4, w6, w1, w2
+    add x7, x7, x4
+    msub w4, w6, w1, w0
     mov w4, w4
-    add x5, x5, x4
+    add x6, x7, x4
+    mov w4, w5
+    add x6, x6, x4
+    msub w4, w5, w1, w2
+    mov w4, w4
+    add x5, x6, x4
     and w4, w0, w1
     mov w4, w4
     add x5, x5, x4
@@ -2175,187 +2175,187 @@ batch u32:
     csel x0, x0, x3, cc
     ret
 batch i8:
-    sxtb w5, w0
-    uxtb w3, w0
+    sxtb w3, w0
+    uxtb w4, w0
     sxtb w0, w1
-    uxtb w4, w1
-    sxtb w1, w2
-    movz x2, #2
-    sdiv w9, w5, w0
-    sdiv w8, w1, w0
-    madd x6, x3, x4, xzr
+    uxtb w1, w1
+    sxtb w2, w2
+    movz x5, #2
+    sdiv w9, w3, w0
+    sdiv w8, w2, w0
+    madd x6, x4, x1, xzr
     uxtb w6, w6
     invalid
     uxtb w6, w9
     invalid
     add x7, x7, x6
-    msub w6, w9, w0, w5
+    msub w6, w9, w0, w3
     uxtb w6, w6
     invalid
     add x7, x7, x6
     uxtb w6, w8
     invalid
     add x7, x7, x6
-    msub w6, w8, w0, w1
+    msub w6, w8, w0, w2
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    and w6, w3, w4
+    and w6, w4, w1
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    orr w6, w3, w4
+    orr w6, w4, w1
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    eor w6, w3, w4
+    eor w6, w4, w1
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    bic w6, w3, w4
+    bic w6, w4, w1
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    lsl w6, w3, w2
+    lsl w6, w4, w5
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    asr w6, w5, w2
+    asr w6, w3, w5
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    asr w6, w1, w2
+    asr w6, w2, w5
     uxtb w6, w6
     invalid
     add x6, x7, x6
-    cmp w5, w0
+    cmp w3, w0
     b.gt 0xe0
     b 0xe8
 14:
     movz x7, #1
     add x6, x7, x6
 15:
-    add x2, x6, x2
-    cmp w0, w5
-    csel x6, x2, x6, lt
-    movz x2, #4
-    add x2, x2, x6
-    cmp w5, w0
-    csel x6, x2, x6, ge
-    movz x2, #8
-    add x2, x2, x6
-    cmp w5, w0
-    csel x6, x2, x6, le
-    movz x2, #48
-    add x5, x2, x6
-    movz x2, #16
-    add x2, x2, x6
-    cmp w3, w4
-    csel x3, x5, x2, ne
-    movz x2, #64
-    add x2, x2, x3
-    cmp w1, w0
-    csel x0, x2, x3, lt
+    add x5, x6, x5
+    cmp w0, w3
+    csel x6, x5, x6, lt
+    movz x5, #4
+    add x5, x5, x6
+    cmp w3, w0
+    csel x6, x5, x6, ge
+    movz x5, #8
+    add x5, x5, x6
+    cmp w3, w0
+    csel x6, x5, x6, le
+    movz x3, #48
+    add x5, x3, x6
+    movz x3, #16
+    add x3, x3, x6
+    cmp w4, w1
+    csel x3, x5, x3, ne
+    movz x1, #64
+    add x1, x1, x3
+    cmp w2, w0
+    csel x0, x1, x3, lt
     ret
 batch i16:
-    sxth w5, w0
-    uxth w3, w0
+    sxth w3, w0
+    uxth w4, w0
     sxth w0, w1
-    uxth w4, w1
-    sxth w1, w2
-    movz x2, #2
-    sdiv w9, w5, w0
-    sdiv w8, w1, w0
-    madd x6, x3, x4, xzr
+    uxth w1, w1
+    sxth w2, w2
+    movz x5, #2
+    sdiv w9, w3, w0
+    sdiv w8, w2, w0
+    madd x6, x4, x1, xzr
     uxth w6, w6
     invalid
     uxth w6, w9
     invalid
     add x7, x7, x6
-    msub w6, w9, w0, w5
+    msub w6, w9, w0, w3
     uxth w6, w6
     invalid
     add x7, x7, x6
     uxth w6, w8
     invalid
     add x7, x7, x6
-    msub w6, w8, w0, w1
+    msub w6, w8, w0, w2
     uxth w6, w6
     invalid
     add x7, x7, x6
-    and w6, w3, w4
+    and w6, w4, w1
     uxth w6, w6
     invalid
     add x7, x7, x6
-    orr w6, w3, w4
+    orr w6, w4, w1
     uxth w6, w6
     invalid
     add x7, x7, x6
-    eor w6, w3, w4
+    eor w6, w4, w1
     uxth w6, w6
     invalid
     add x7, x7, x6
-    bic w6, w3, w4
+    bic w6, w4, w1
     uxth w6, w6
     invalid
     add x7, x7, x6
-    lsl w6, w3, w2
+    lsl w6, w4, w5
     uxth w6, w6
     invalid
     add x7, x7, x6
-    asr w6, w5, w2
+    asr w6, w3, w5
     uxth w6, w6
     invalid
     add x7, x7, x6
-    asr w6, w1, w2
+    asr w6, w2, w5
     uxth w6, w6
     invalid
     add x6, x7, x6
-    cmp w5, w0
+    cmp w3, w0
     b.gt 0xe0
     b 0xe8
 17:
     movz x7, #1
     add x6, x7, x6
 18:
-    add x2, x6, x2
-    cmp w0, w5
-    csel x6, x2, x6, lt
-    movz x2, #4
-    add x2, x2, x6
-    cmp w5, w0
-    csel x6, x2, x6, ge
-    movz x2, #8
-    add x2, x2, x6
-    cmp w5, w0
-    csel x6, x2, x6, le
-    movz x2, #48
-    add x5, x2, x6
-    movz x2, #16
-    add x2, x2, x6
-    cmp w3, w4
-    csel x3, x5, x2, ne
-    movz x2, #64
-    add x2, x2, x3
-    cmp w1, w0
-    csel x0, x2, x3, lt
+    add x5, x6, x5
+    cmp w0, w3
+    csel x6, x5, x6, lt
+    movz x5, #4
+    add x5, x5, x6
+    cmp w3, w0
+    csel x6, x5, x6, ge
+    movz x5, #8
+    add x5, x5, x6
+    cmp w3, w0
+    csel x6, x5, x6, le
+    movz x3, #48
+    add x5, x3, x6
+    movz x3, #16
+    add x3, x3, x6
+    cmp w4, w1
+    csel x3, x5, x3, ne
+    movz x1, #64
+    add x1, x1, x3
+    cmp w2, w0
+    csel x0, x1, x3, lt
     ret
 batch i32:
-    sdiv w7, w0, w1
+    sdiv w6, w0, w1
     movz x3, #2
-    sdiv w6, w2, w1
+    sdiv w5, w2, w1
     madd x4, x0, x1, xzr
-    sxtw x5, w4
-    sxtw x4, w7
-    add x5, x5, x4
-    msub w4, w7, w1, w0
-    sxtw x4, w4
-    add x5, x5, x4
+    sxtw x7, w4
     sxtw x4, w6
-    add x5, x5, x4
-    msub w4, w6, w1, w2
+    add x7, x7, x4
+    msub w4, w6, w1, w0
     sxtw x4, w4
-    add x5, x5, x4
+    add x6, x7, x4
+    sxtw x4, w5
+    add x6, x6, x4
+    msub w4, w5, w1, w2
+    sxtw x4, w4
+    add x5, x6, x4
     and w4, w0, w1
     sxtw x4, w4
     add x5, x5, x4
@@ -2490,16 +2490,16 @@ main:
     add sp, sp, #64
     ret
 batch int:
-    sdiv x7, x0, x1
+    sdiv x6, x0, x1
     movz x3, #2
-    sdiv x6, x2, x1
+    sdiv x5, x2, x1
     madd x4, x0, x1, xzr
-    add x5, x4, x7
-    msub x4, x7, x1, x0
-    add x4, x5, x4
-    add x5, x4, x6
-    msub x4, x6, x1, x2
-    add x5, x5, x4
+    add x7, x4, x6
+    msub x4, x6, x1, x0
+    add x4, x7, x4
+    add x6, x4, x5
+    msub x4, x5, x1, x2
+    add x5, x6, x4
     and x4, x0, x1
     add x5, x5, x4
     orr x4, x0, x1
@@ -2544,183 +2544,183 @@ batch int:
     csel x0, x0, x3, lt
     ret
 batch u8:
-    uxtb w3, w0
-    uxtb w0, w1
-    uxtb w1, w2
-    udiv w7, w3, w0
-    movz x2, #2
-    udiv w6, w1, w0
-    madd x4, x3, x0, xzr
+    uxtb w0, w0
+    uxtb w1, w1
+    uxtb w2, w2
+    udiv w7, w0, w1
+    movz x3, #2
+    udiv w6, w2, w1
+    madd x4, x0, x1, xzr
     uxtb w4, w4
     uxtb w5, w4
     uxtb w4, w7
     uxtb w4, w4
     add x5, x5, x4
-    msub w4, w7, w0, w3
+    msub w4, w7, w1, w0
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
     uxtb w4, w6
     uxtb w4, w4
     add x5, x5, x4
-    msub w4, w6, w0, w1
+    msub w4, w6, w1, w2
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    and w4, w3, w0
+    and w4, w0, w1
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    orr w4, w3, w0
+    orr w4, w0, w1
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    eor w4, w3, w0
+    eor w4, w0, w1
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    bic w4, w3, w0
+    bic w4, w0, w1
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    lsl w4, w3, w2
+    lsl w4, w0, w3
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    lsr w4, w3, w2
+    lsr w4, w0, w3
     uxtb w4, w4
     uxtb w4, w4
     add x5, x5, x4
-    lsr w4, w1, w2
+    lsr w4, w2, w3
     uxtb w4, w4
     uxtb w4, w4
     add x4, x5, x4
-    cmp w3, w0
+    cmp w0, w1
     b.hi 0xd8
     b 0xe0
 5:
     movz x5, #1
     add x4, x5, x4
 6:
-    add x2, x4, x2
-    cmp w0, w3
-    csel x4, x2, x4, cc
-    movz x2, #4
-    add x2, x2, x4
-    cmp w3, w0
-    csel x4, x2, x4, cs
-    movz x2, #8
-    add x2, x2, x4
-    cmp w3, w0
-    csel x5, x2, x4, ls
-    movz x2, #48
-    add x4, x2, x5
-    movz x2, #16
-    add x2, x2, x5
-    cmp w3, w0
-    csel x3, x4, x2, ne
-    movz x2, #64
-    add x2, x2, x3
+    add x3, x4, x3
     cmp w1, w0
-    csel x0, x2, x3, cc
+    csel x4, x3, x4, cc
+    movz x3, #4
+    add x3, x3, x4
+    cmp w0, w1
+    csel x4, x3, x4, cs
+    movz x3, #8
+    add x3, x3, x4
+    cmp w0, w1
+    csel x5, x3, x4, ls
+    movz x3, #48
+    add x4, x3, x5
+    movz x3, #16
+    add x3, x3, x5
+    cmp w0, w1
+    csel x3, x4, x3, ne
+    movz x0, #64
+    add x0, x0, x3
+    cmp w2, w1
+    csel x0, x0, x3, cc
     ret
 batch u16:
-    uxth w3, w0
-    uxth w0, w1
-    uxth w1, w2
-    udiv w7, w3, w0
-    movz x2, #2
-    udiv w6, w1, w0
-    madd x4, x3, x0, xzr
+    uxth w0, w0
+    uxth w1, w1
+    uxth w2, w2
+    udiv w7, w0, w1
+    movz x3, #2
+    udiv w6, w2, w1
+    madd x4, x0, x1, xzr
     uxth w4, w4
     uxth w5, w4
     uxth w4, w7
     uxth w4, w4
     add x5, x5, x4
-    msub w4, w7, w0, w3
+    msub w4, w7, w1, w0
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
     uxth w4, w6
     uxth w4, w4
     add x5, x5, x4
-    msub w4, w6, w0, w1
+    msub w4, w6, w1, w2
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    and w4, w3, w0
+    and w4, w0, w1
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    orr w4, w3, w0
+    orr w4, w0, w1
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    eor w4, w3, w0
+    eor w4, w0, w1
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    bic w4, w3, w0
+    bic w4, w0, w1
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    lsl w4, w3, w2
+    lsl w4, w0, w3
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    lsr w4, w3, w2
+    lsr w4, w0, w3
     uxth w4, w4
     uxth w4, w4
     add x5, x5, x4
-    lsr w4, w1, w2
+    lsr w4, w2, w3
     uxth w4, w4
     uxth w4, w4
     add x4, x5, x4
-    cmp w3, w0
+    cmp w0, w1
     b.hi 0xd8
     b 0xe0
 8:
     movz x5, #1
     add x4, x5, x4
 9:
-    add x2, x4, x2
-    cmp w0, w3
-    csel x4, x2, x4, cc
-    movz x2, #4
-    add x2, x2, x4
-    cmp w3, w0
-    csel x4, x2, x4, cs
-    movz x2, #8
-    add x2, x2, x4
-    cmp w3, w0
-    csel x5, x2, x4, ls
-    movz x2, #48
-    add x4, x2, x5
-    movz x2, #16
-    add x2, x2, x5
-    cmp w3, w0
-    csel x3, x4, x2, ne
-    movz x2, #64
-    add x2, x2, x3
+    add x3, x4, x3
     cmp w1, w0
-    csel x0, x2, x3, cc
+    csel x4, x3, x4, cc
+    movz x3, #4
+    add x3, x3, x4
+    cmp w0, w1
+    csel x4, x3, x4, cs
+    movz x3, #8
+    add x3, x3, x4
+    cmp w0, w1
+    csel x5, x3, x4, ls
+    movz x3, #48
+    add x4, x3, x5
+    movz x3, #16
+    add x3, x3, x5
+    cmp w0, w1
+    csel x3, x4, x3, ne
+    movz x0, #64
+    add x0, x0, x3
+    cmp w2, w1
+    csel x0, x0, x3, cc
     ret
 batch u32:
-    udiv w7, w0, w1
+    udiv w6, w0, w1
     movz x3, #2
-    udiv w6, w2, w1
+    udiv w5, w2, w1
     madd x4, x0, x1, xzr
-    mov w5, w4
-    mov w4, w7
-    add x5, x5, x4
-    msub w4, w7, w1, w0
-    mov w4, w4
-    add x5, x5, x4
+    mov w7, w4
     mov w4, w6
-    add x5, x5, x4
-    msub w4, w6, w1, w2
+    add x7, x7, x4
+    msub w4, w6, w1, w0
     mov w4, w4
-    add x5, x5, x4
+    add x6, x7, x4
+    mov w4, w5
+    add x6, x6, x4
+    msub w4, w5, w1, w2
+    mov w4, w4
+    add x5, x6, x4
     and w4, w0, w1
     mov w4, w4
     add x5, x5, x4
@@ -2772,187 +2772,187 @@ batch u32:
     csel x0, x0, x3, cc
     ret
 batch i8:
-    sxtb w5, w0
-    uxtb w3, w0
+    sxtb w3, w0
+    uxtb w4, w0
     sxtb w0, w1
-    uxtb w4, w1
-    sxtb w1, w2
-    movz x2, #2
-    sdiv w9, w5, w0
-    sdiv w8, w1, w0
-    madd x6, x3, x4, xzr
+    uxtb w1, w1
+    sxtb w2, w2
+    movz x5, #2
+    sdiv w9, w3, w0
+    sdiv w8, w2, w0
+    madd x6, x4, x1, xzr
     uxtb w6, w6
     invalid
     uxtb w6, w9
     invalid
     add x7, x7, x6
-    msub w6, w9, w0, w5
+    msub w6, w9, w0, w3
     uxtb w6, w6
     invalid
     add x7, x7, x6
     uxtb w6, w8
     invalid
     add x7, x7, x6
-    msub w6, w8, w0, w1
+    msub w6, w8, w0, w2
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    and w6, w3, w4
+    and w6, w4, w1
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    orr w6, w3, w4
+    orr w6, w4, w1
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    eor w6, w3, w4
+    eor w6, w4, w1
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    bic w6, w3, w4
+    bic w6, w4, w1
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    lsl w6, w3, w2
+    lsl w6, w4, w5
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    asr w6, w5, w2
+    asr w6, w3, w5
     uxtb w6, w6
     invalid
     add x7, x7, x6
-    asr w6, w1, w2
+    asr w6, w2, w5
     uxtb w6, w6
     invalid
     add x6, x7, x6
-    cmp w5, w0
+    cmp w3, w0
     b.gt 0xe0
     b 0xe8
 14:
     movz x7, #1
     add x6, x7, x6
 15:
-    add x2, x6, x2
-    cmp w0, w5
-    csel x6, x2, x6, lt
-    movz x2, #4
-    add x2, x2, x6
-    cmp w5, w0
-    csel x6, x2, x6, ge
-    movz x2, #8
-    add x2, x2, x6
-    cmp w5, w0
-    csel x6, x2, x6, le
-    movz x2, #48
-    add x5, x2, x6
-    movz x2, #16
-    add x2, x2, x6
-    cmp w3, w4
-    csel x3, x5, x2, ne
-    movz x2, #64
-    add x2, x2, x3
-    cmp w1, w0
-    csel x0, x2, x3, lt
+    add x5, x6, x5
+    cmp w0, w3
+    csel x6, x5, x6, lt
+    movz x5, #4
+    add x5, x5, x6
+    cmp w3, w0
+    csel x6, x5, x6, ge
+    movz x5, #8
+    add x5, x5, x6
+    cmp w3, w0
+    csel x6, x5, x6, le
+    movz x3, #48
+    add x5, x3, x6
+    movz x3, #16
+    add x3, x3, x6
+    cmp w4, w1
+    csel x3, x5, x3, ne
+    movz x1, #64
+    add x1, x1, x3
+    cmp w2, w0
+    csel x0, x1, x3, lt
     ret
 batch i16:
-    sxth w5, w0
-    uxth w3, w0
+    sxth w3, w0
+    uxth w4, w0
     sxth w0, w1
-    uxth w4, w1
-    sxth w1, w2
-    movz x2, #2
-    sdiv w9, w5, w0
-    sdiv w8, w1, w0
-    madd x6, x3, x4, xzr
+    uxth w1, w1
+    sxth w2, w2
+    movz x5, #2
+    sdiv w9, w3, w0
+    sdiv w8, w2, w0
+    madd x6, x4, x1, xzr
     uxth w6, w6
     invalid
     uxth w6, w9
     invalid
     add x7, x7, x6
-    msub w6, w9, w0, w5
+    msub w6, w9, w0, w3
     uxth w6, w6
     invalid
     add x7, x7, x6
     uxth w6, w8
     invalid
     add x7, x7, x6
-    msub w6, w8, w0, w1
+    msub w6, w8, w0, w2
     uxth w6, w6
     invalid
     add x7, x7, x6
-    and w6, w3, w4
+    and w6, w4, w1
     uxth w6, w6
     invalid
     add x7, x7, x6
-    orr w6, w3, w4
+    orr w6, w4, w1
     uxth w6, w6
     invalid
     add x7, x7, x6
-    eor w6, w3, w4
+    eor w6, w4, w1
     uxth w6, w6
     invalid
     add x7, x7, x6
-    bic w6, w3, w4
+    bic w6, w4, w1
     uxth w6, w6
     invalid
     add x7, x7, x6
-    lsl w6, w3, w2
+    lsl w6, w4, w5
     uxth w6, w6
     invalid
     add x7, x7, x6
-    asr w6, w5, w2
+    asr w6, w3, w5
     uxth w6, w6
     invalid
     add x7, x7, x6
-    asr w6, w1, w2
+    asr w6, w2, w5
     uxth w6, w6
     invalid
     add x6, x7, x6
-    cmp w5, w0
+    cmp w3, w0
     b.gt 0xe0
     b 0xe8
 17:
     movz x7, #1
     add x6, x7, x6
 18:
-    add x2, x6, x2
-    cmp w0, w5
-    csel x6, x2, x6, lt
-    movz x2, #4
-    add x2, x2, x6
-    cmp w5, w0
-    csel x6, x2, x6, ge
-    movz x2, #8
-    add x2, x2, x6
-    cmp w5, w0
-    csel x6, x2, x6, le
-    movz x2, #48
-    add x5, x2, x6
-    movz x2, #16
-    add x2, x2, x6
-    cmp w3, w4
-    csel x3, x5, x2, ne
-    movz x2, #64
-    add x2, x2, x3
-    cmp w1, w0
-    csel x0, x2, x3, lt
+    add x5, x6, x5
+    cmp w0, w3
+    csel x6, x5, x6, lt
+    movz x5, #4
+    add x5, x5, x6
+    cmp w3, w0
+    csel x6, x5, x6, ge
+    movz x5, #8
+    add x5, x5, x6
+    cmp w3, w0
+    csel x6, x5, x6, le
+    movz x3, #48
+    add x5, x3, x6
+    movz x3, #16
+    add x3, x3, x6
+    cmp w4, w1
+    csel x3, x5, x3, ne
+    movz x1, #64
+    add x1, x1, x3
+    cmp w2, w0
+    csel x0, x1, x3, lt
     ret
 batch i32:
-    sdiv w7, w0, w1
+    sdiv w6, w0, w1
     movz x3, #2
-    sdiv w6, w2, w1
+    sdiv w5, w2, w1
     madd x4, x0, x1, xzr
-    sxtw x5, w4
-    sxtw x4, w7
-    add x5, x5, x4
-    msub w4, w7, w1, w0
-    sxtw x4, w4
-    add x5, x5, x4
+    sxtw x7, w4
     sxtw x4, w6
-    add x5, x5, x4
-    msub w4, w6, w1, w2
+    add x7, x7, x4
+    msub w4, w6, w1, w0
     sxtw x4, w4
-    add x5, x5, x4
+    add x6, x7, x4
+    sxtw x4, w5
+    add x6, x6, x4
+    msub w4, w5, w1, w2
+    sxtw x4, w4
+    add x5, x6, x4
     and w4, w0, w1
     sxtw x4, w4
     add x5, x5, x4

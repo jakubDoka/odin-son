@@ -160,9 +160,8 @@ choose:
     add rax, 4
     mov.q [rdi], rax
 6:
-    mov rax, rsi
-    and rax, 8
-    cmp rax, 0
+    and rsi, 8
+    cmp rsi, 0
     jne 7
     mov.q rax, [rdi]
     imul rax, rax, 0x10
@@ -182,7 +181,7 @@ main:
     push rbp
     sub rsp, 8
     mov.q [rsp], 0
-    mov.q rax, [rip + 0xe0f]
+    mov.q rax, [rip + 0xe15]
     sub rax, 1
     xor ebx, ebx
 10:
@@ -369,9 +368,8 @@ choose:
     add rax, 4
     mov.q [rdi], rax
 6:
-    mov rax, rsi
-    and rax, 8
-    cmp rax, 0
+    and rsi, 8
+    cmp rsi, 0
     jne 7
     mov.q rax, [rdi]
     imul rax, rax, 0x10
@@ -391,7 +389,7 @@ main:
     push rbp
     sub rsp, 8
     mov.q [rsp], 0
-    mov.q rax, [rip + 0xe0f]
+    mov.q rax, [rip + 0xe15]
     sub rax, 1
     xor ebx, ebx
 10:
@@ -472,9 +470,8 @@ choose:
     add rax, 4
     mov.q [rdi], rax
 6:
-    mov rax, rsi
-    and rax, 8
-    cmp rax, 0
+    and rsi, 8
+    cmp rsi, 0
     jne 7
     mov.q rax, [rdi]
     imul rax, rax, 0x10
@@ -495,7 +492,7 @@ main:
     push r12
     sub rsp, 0x10
     mov.q [rsp], 0
-    mov.q rcx, [rip + 0xe0d]
+    mov.q rcx, [rip + 0xe13]
     sub rcx, 1
     xor eax, eax
     mov rdx, rcx
@@ -531,50 +528,52 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    mov.q rdx, [rip + 0xf5e]
-    sub rdx, 1
+    mov.q rcx, [rip + 0xf61]
+    sub rcx, 1
     xor eax, eax
-    mov rcx, rdx
-    add rcx, 1
-    cmp rcx, 0x10
+    mov rdx, rcx
+    add rdx, 1
+    cmp rdx, 0x10
     jge 2
+    mov r9, rcx
 1:
-    mov r8, 0x12
-    mov rdi, 0x13
-    mov r9, 0x56
-    mov rcx, rdx
+    mov rdi, 0x12
+    mov rsi, 0x13
+    mov r8, 0x56
+    mov rcx, r9
     add rcx, 1
-    mov rsi, rcx
-    and rsi, 2
-    cmp rsi, 0
-    cmovne rdi, r8
-    imul r8, rdi, 0x10
-    add r8, 4
-    mov rdi, 0x57
-    mov rsi, rcx
-    and rsi, 4
-    cmp rsi, 0
-    cmovne rdi, r9
-    imul rdi, rdi, 0x10
-    add rdi, 8
-    mov rsi, rcx
-    and rsi, 1
-    test sil, sil
-    cmovne rdi, r8
-    imul r8, rdi, 0x10
-    mov rsi, r8
-    add rsi, 0xa
-    add r8, 9
-    mov rdi, rcx
-    and rdi, 8
-    cmp rdi, 0
+    mov rdx, rcx
+    and rdx, 2
+    cmp rdx, 0
+    cmovne rsi, rdi
+    imul rdi, rsi, 0x10
+    add rdi, 4
+    mov rsi, 0x57
+    mov rdx, rcx
+    and rdx, 4
+    cmp rdx, 0
     cmovne rsi, r8
+    imul rsi, rsi, 0x10
+    add rsi, 8
+    mov rdx, rcx
+    and rdx, 1
+    test dl, dl
+    cmovne rsi, rdi
+    imul rdi, rsi, 0x10
+    mov rsi, rdi
+    add rsi, 0xa
+    add rdi, 9
+    mov rdx, rcx
+    and rdx, 8
+    cmp rdx, 0
+    cmovne rsi, rdi
     imul rax, rax, 0x101
     add rax, rsi
+    mov rdx, r9
     add rdx, 2
     and rax, 0x7fffffff
     cmp rdx, 0x10
-    mov rdx, rcx
+    mov r9, rcx
     jl 1
     add rax, rsi
 2:

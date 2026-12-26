@@ -1892,31 +1892,35 @@ diamond_next :: proc(
 			bac.peep_ctx_add_trigger(ctx, rnode.inps[i], root)
 			continue
 		}
-		if get_node(ctx, head.inps[0]).itype != .If do continue
+		if_ := expand_node(ctx, head.inps[0])
+		if if_.itype != .If do continue
 
-		for j in i + 1 ..< len(rnode.inps) {
-			other := expand_node(ctx, rnode.inps[j])
-			if other.itype not_in HEADS ||
-			   other.itype == head.itype ||
-			   other.inps[0] != head.inps[0] {
-				continue
+		// NOTE: every phi of a large switch merge asks, so the other head is
+		// found through the If instead of scanning the region inputs
+		j := len(rnode.inps)
+		for io in if_.outs {
+			other := get_node(ctx, io.id)
+			if other.itype not_in HEADS || other.itype == head.itype do continue
+			for oo in bac.get_outputs(ctx, io.id) {
+				if oo.id == region && i < oo.idx do j = min(j, oo.idx)
 			}
+		}
+		if j == len(rnode.inps) do continue
 
-			// Branch-pinned memory operations must not become speculative select operands.
-			for h in ([2]Node_ID{rnode.inps[i], rnode.inps[j]}) {
-				for out in bac.get_outputs(ctx, h) {
-					if out.id != region {
-						bac.peep_ctx_add_trigger(ctx, out.id, root)
-						continue scan
-					}
+		// Branch-pinned memory operations must not become speculative select operands.
+		for h in ([2]Node_ID{rnode.inps[i], rnode.inps[j]}) {
+			for out in bac.get_outputs(ctx, h) {
+				if out.id != region {
+					bac.peep_ctx_add_trigger(ctx, out.id, root)
+					continue scan
 				}
 			}
-
-			cursor^ = i + 1
-			d = {head.inps[0], i, j}
-			if head.itype == .Else do d.then_idx, d.else_idx = j, i
-			return d, true
 		}
+
+		cursor^ = i + 1
+		d = {head.inps[0], i, j}
+		if head.itype == .Else do d.then_idx, d.else_idx = j, i
+		return d, true
 	}
 
 	cursor^ = len(rnode.inps)

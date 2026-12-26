@@ -1701,8 +1701,21 @@ regalloc_round :: proc(
 				if !is_def_while_splitting(ctx, onode) do continue
 				if onode.gvn >= ctx.pre_split_gvn do continue
 
-				if out.idx == int(ctx.gmetas[onode.gvn].in_place_slot) ||
-				   onode.itype == .Phi {
+				// NOTE: both operands are live at the use and a cloned in-place
+				// operand lands in the same range again, so once that did not
+				// help, only splitting the other operand separates them
+				in_place := int(ctx.gmetas[onode.gvn].in_place_slot)
+				if round > 0 &&
+				   in_place >= 0 &&
+				   out.idx != in_place &&
+				   onode.inps[in_place] == oth &&
+				   !is_split_point(ctx, node) &&
+				   should_clone(ctx, oth) {
+					bac.set_input(prc, out.id, out.idx, split_after(ctx, "scu", id, must = true))
+					continue
+				}
+
+				if out.idx == in_place || onode.itype == .Phi {
 					split: Node_ID
 					if last_split != 0 &&
 					   last_split_out == out.id &&

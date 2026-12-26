@@ -89,11 +89,11 @@ main:
     xor ecx, ecx
     xor ebx, ebx
 4:
-    mov rbp, rcx
-    mov r12, rbx
-    cmp rbp, 0x79
+    mov rbp, rbx
+    mov r12, rcx
+    cmp r12, 0x79
     jl 5
-    mov rax, r12
+    mov rax, rbp
     add rsp, 8
     pop r15
     pop r14
@@ -104,33 +104,35 @@ main:
     ret
 5:
     mov rsi, 0xb
-    mov rax, rbp
+    mov rax, r12
     cqo
     idiv rsi
     mov rax, rdx
     sub rax, 2
     mov r13, rax
-    mov rax, rbp
+    mov rax, r12
     cqo
     idiv rsi
     sub rax, 2
     mov r14, rax
     lea rdx, [rsp]
-    mov rsi, r13
     mov rdi, r14
+    mov rsi, r13
     call chain
     mov r15, rax
     lea rdx, [rsp + 0x1]
-    mov rsi, r13
     mov rdi, r14
+    mov rsi, r13
     call chain
-    imul rdx, r12, 7
+    imul rdx, rbp, 7
     add rdx, r15
     imul rdx, rdx, 7
+    mov rbp, r12
     add rbp, 1
     add rdx, rax
-    mov rbx, rdx
+    mov rax, rdx
     mov rcx, rbp
+    mov rbx, rax
     jmp 4
 =========== OPT LEVEL: none ===========
 chain:
@@ -217,13 +219,13 @@ main:
     mov.b [rsp], 1
     mov.b [rsp + 0x1], 0
     xor ecx, ecx
-    xor edx, edx
+    xor eax, eax
 4:
-    mov r14, rcx
-    mov r13, rdx
-    cmp r14, 0x79
+    mov r14, rax
+    mov r13, rcx
+    cmp r13, 0x79
     jl 5
-    mov rax, r13
+    mov rax, r14
     add rsp, 0x10
     pop r14
     pop r13
@@ -233,31 +235,32 @@ main:
     ret
 5:
     mov rcx, 0xb
-    mov rax, r14
+    mov rax, r13
     cqo
     idiv rcx
     sub rdx, 2
     mov r12, rdx
-    mov rax, r14
+    mov rax, r13
     cqo
     idiv rcx
     sub rax, 2
     mov rbp, rax
     lea rdx, [rsp]
-    mov rsi, r12
     mov rdi, rbp
+    mov rsi, r12
     call chain
     mov rbx, rax
     lea rdx, [rsp + 0x1]
-    mov rsi, r12
     mov rdi, rbp
+    mov rsi, r12
     call chain
-    imul rdx, r13, 7
-    add rdx, rbx
-    imul rdx, rdx, 7
-    mov rcx, r14
+    mov rdx, rax
+    imul rcx, r14, 7
+    add rcx, rbx
+    imul rax, rcx, 7
+    mov rcx, r13
     add rcx, 1
-    add rdx, rax
+    add rax, rdx
     jmp 4
 =========== OPT LEVEL: moderate-quick ===========
 chain:
@@ -350,11 +353,11 @@ main:
     xor ecx, ecx
     xor ebx, ebx
 4:
-    mov rbp, rcx
-    mov r12, rbx
-    cmp rbp, 0x79
+    mov rbp, rbx
+    mov r12, rcx
+    cmp r12, 0x79
     jl 5
-    mov rax, r12
+    mov rax, rbp
     add rsp, 8
     pop r15
     pop r14
@@ -365,33 +368,35 @@ main:
     ret
 5:
     mov rsi, 0xb
-    mov rax, rbp
+    mov rax, r12
     cqo
     idiv rsi
     mov rax, rdx
     sub rax, 2
     mov r13, rax
-    mov rax, rbp
+    mov rax, r12
     cqo
     idiv rsi
     sub rax, 2
     mov r14, rax
     lea rdx, [rsp]
-    mov rsi, r13
     mov rdi, r14
+    mov rsi, r13
     call chain
     mov r15, rax
     lea rdx, [rsp + 0x1]
-    mov rsi, r13
     mov rdi, r14
+    mov rsi, r13
     call chain
-    imul rdx, r12, 7
+    imul rdx, rbp, 7
     add rdx, r15
     imul rdx, rdx, 7
+    mov rbp, r12
     add rbp, 1
     add rdx, rax
-    mov rbx, rdx
+    mov rax, rdx
     mov rcx, rbp
+    mov rbx, rax
     jmp 4
 =========== OPT LEVEL: moderate ===========
 chain:
@@ -478,13 +483,13 @@ main:
     mov.b [rsp], 1
     mov.b [rsp + 0x1], 0
     xor ecx, ecx
-    xor edx, edx
+    xor eax, eax
 4:
-    mov r14, rcx
-    mov r13, rdx
-    cmp r14, 0x79
+    mov r14, rax
+    mov r13, rcx
+    cmp r13, 0x79
     jl 5
-    mov rax, r13
+    mov rax, r14
     add rsp, 0x10
     pop r14
     pop r13
@@ -494,31 +499,32 @@ main:
     ret
 5:
     mov rcx, 0xb
-    mov rax, r14
+    mov rax, r13
     cqo
     idiv rcx
     sub rdx, 2
     mov r12, rdx
-    mov rax, r14
+    mov rax, r13
     cqo
     idiv rcx
     sub rax, 2
     mov rbp, rax
     lea rdx, [rsp]
-    mov rsi, r12
     mov rdi, rbp
+    mov rsi, r12
     call chain
     mov rbx, rax
     lea rdx, [rsp + 0x1]
-    mov rsi, r12
     mov rdi, rbp
+    mov rsi, r12
     call chain
-    imul rdx, r13, 7
-    add rdx, rbx
-    imul rdx, rdx, 7
-    mov rcx, r14
+    mov rdx, rax
+    imul rcx, r14, 7
+    add rcx, rbx
+    imul rax, rcx, 7
+    mov rcx, r13
     add rcx, 1
-    add rdx, rax
+    add rax, rdx
     jmp 4
 =========== OPT LEVEL: all ===========
 chain:
@@ -607,31 +613,31 @@ main:
     xor ecx, ecx
     xor eax, eax
 4:
-    mov r14, rcx
-    mov r13, rax
+    mov r14, rax
+    mov r13, rcx
     mov rcx, 0xb
-    mov rax, r14
+    mov rax, r13
     cqo
     idiv rcx
     sub rdx, 2
     mov r12, rdx
-    mov rax, r14
+    mov rax, r13
     cqo
     idiv rcx
     sub rax, 2
     mov rbp, rax
     lea rdx, [rsp]
-    mov rsi, r12
     mov rdi, rbp
+    mov rsi, r12
     call chain
     mov rbx, rax
     lea rdx, [rsp + 0x1]
-    mov rsi, r12
     mov rdi, rbp
+    mov rsi, r12
     call chain
-    mov rcx, r14
+    mov rcx, r13
     add rcx, 1
-    imul rsi, r13, 7
+    imul rsi, r14, 7
     add rsi, rbx
     imul rdx, rsi, 7
     add rdx, rax

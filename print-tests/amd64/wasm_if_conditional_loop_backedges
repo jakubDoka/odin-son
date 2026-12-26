@@ -597,69 +597,65 @@ main:
     add rax, 1
     cmp rax, 4
     jge 7
-    mov rbx, rcx
     xor eax, eax
+    mov rbx, rcx
 1:
     mov rcx, rbx
     add rcx, 1
     mov rdx, rcx
     and rdx, 1
     mov rbp, rdx
-    mov rdi, rax
     mov rsi, -1
 2:
     mov rdx, rsi
     add rdx, 1
     test bpl, bpl
     jne 4
-    xor r9d, r9d
-    xor eax, eax
+    xor r8d, r8d
+    xor edi, edi
 3:
-    imul r8, rax, 3
+    imul r8, r8, 3
     mov r11, r8
     add r11, 0x35
     add r8, 0x47
-    mov rax, r9
-    add rax, rcx
-    and rax, 2
-    mov r10, r9
-    add r10, 1
-    cmp rax, 0
+    mov r10, rdi
+    add r10, rcx
+    and r10, 2
+    mov r9, rdi
+    add r9, 1
+    cmp r10, 0
     cmovne r8, r11
-    mov r9, r10
-    mov rax, r8
-    cmp r10, rdx
+    mov rdi, r9
+    cmp r9, rdx
     jl 3
     jmp 6
 4:
     xor r8d, r8d
-    xor eax, eax
+    xor edi, edi
 5:
-    imul r9, rax, 3
-    mov r11, r9
+    imul r10, r8, 3
+    mov r11, r10
     add r11, 0x11
-    add r9, 0x23
-    mov rax, r8
-    add rax, rcx
-    and rax, 2
-    mov r10, r8
-    add r10, 1
-    cmp rax, 0
-    cmovne r9, r11
+    add r10, 0x23
+    mov r8, rdi
+    add r8, rcx
+    and r8, 2
+    mov r9, rdi
+    add r9, 1
+    cmp r8, 0
     mov r8, r10
-    mov rax, r9
-    cmp r10, rdx
+    cmovne r8, r11
+    mov rdi, r9
+    cmp r9, rdx
     jl 5
-    mov r8, r9
 6:
-    imul rax, rdi, 0x101
+    imul rax, rax, 0x101
     imul rdi, r8, 3
     add rdi, 0x59
     add rax, rdi
     and rax, 0x7fffffff
     add rsi, 2
     cmp rsi, 5
-    mov rdi, rax
     mov rsi, rdx
     jl 2
     mov rdx, rbx

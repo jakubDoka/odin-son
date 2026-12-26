@@ -25,15 +25,14 @@ main:
     bl 0xffffffdc
     movz x20, #1
     cmp w0, #0
-    b.ne 0x84
-    mov x1, x19
-    movz x2, #0
+    b.ne 0x78
+    movz x1, #0
 4:
     movz x0, #2
-    cmp x2, x0
-    b.lt 0x6c
+    cmp x1, x0
+    b.lt 0x68
     movz x0, #32
-    add x0, x0, x1
+    add x0, x0, x19
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -42,11 +41,9 @@ main:
     ret
 5:
     movz x0, #7
-    add x3, x2, x20
-    add x0, x0, x1
-    mov x1, x0
-    mov x2, x3
-    b 0x40
+    add x1, x1, x20
+    add x19, x19, x0
+    b 0x3c
 6:
     add x0, sp, #48
     ldr x21, [x0]
@@ -55,8 +52,7 @@ main:
     add x1, sp, #48
     str x0, [x1]
     add x0, x21, x20
-    add x0, x0, x19
-    mov x19, x0
+    add x19, x19, x0
     b main
 =========== OPT LEVEL: none ===========
 less:
@@ -85,15 +81,14 @@ main:
     bl 0xffffffdc
     movz x21, #1
     cmp w0, #0
-    b.ne 0x7c
-    mov x1, x19
+    b.ne 0x78
     movz x0, #0
 4:
-    movz x2, #2
-    cmp x0, x2
-    b.lt 0x6c
+    movz x1, #2
+    cmp x0, x1
+    b.lt 0x68
     movz x0, #32
-    add x0, x0, x1
+    add x0, x0, x19
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -101,10 +96,10 @@ main:
     add sp, sp, #64
     ret
 5:
-    movz x2, #7
+    movz x1, #7
     add x0, x0, x21
-    add x1, x2, x1
-    b 0x40
+    add x19, x19, x1
+    b 0x3c
 6:
     add x0, sp, #48
     ldr x20, [x0]
@@ -113,7 +108,7 @@ main:
     add x1, sp, #48
     str x0, [x1]
     add x0, x20, x21
-    add x19, x0, x19
+    add x19, x19, x0
     b main
 =========== OPT LEVEL: moderate-quick ===========
 less:
@@ -142,15 +137,14 @@ main:
     bl 0xffffffdc
     movz x20, #1
     cmp w0, #0
-    b.ne 0x84
-    mov x1, x19
-    movz x2, #0
+    b.ne 0x78
+    movz x1, #0
 4:
     movz x0, #2
-    cmp x2, x0
-    b.lt 0x6c
+    cmp x1, x0
+    b.lt 0x68
     movz x0, #32
-    add x0, x0, x1
+    add x0, x0, x19
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -159,11 +153,9 @@ main:
     ret
 5:
     movz x0, #7
-    add x3, x2, x20
-    add x0, x0, x1
-    mov x1, x0
-    mov x2, x3
-    b 0x40
+    add x1, x1, x20
+    add x19, x19, x0
+    b 0x3c
 6:
     add x0, sp, #48
     ldr x21, [x0]
@@ -172,8 +164,7 @@ main:
     add x1, sp, #48
     str x0, [x1]
     add x0, x21, x20
-    add x0, x0, x19
-    mov x19, x0
+    add x19, x19, x0
     b main
 =========== OPT LEVEL: moderate ===========
 less:
@@ -202,15 +193,14 @@ main:
     bl 0xffffffdc
     movz x21, #1
     cmp w0, #0
-    b.ne 0x7c
-    mov x1, x19
+    b.ne 0x78
     movz x0, #0
 4:
-    movz x2, #2
-    cmp x0, x2
-    b.lt 0x6c
+    movz x1, #2
+    cmp x0, x1
+    b.lt 0x68
     movz x0, #32
-    add x0, x0, x1
+    add x0, x0, x19
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -218,10 +208,10 @@ main:
     add sp, sp, #64
     ret
 5:
-    movz x2, #7
+    movz x1, #7
     add x0, x0, x21
-    add x1, x2, x1
-    b 0x40
+    add x19, x19, x1
+    b 0x3c
 6:
     add x0, sp, #48
     ldr x20, [x0]
@@ -230,7 +220,7 @@ main:
     add x1, sp, #48
     str x0, [x1]
     add x0, x20, x21
-    add x19, x0, x19
+    add x19, x19, x0
     b main
 =========== OPT LEVEL: all ===========
 less:
@@ -285,28 +275,28 @@ main:
     add x1, sp, #48
     str x0, [x1]
     add x0, x20, x19
-    add x21, x0, x21
+    add x21, x21, x0
     b main
 =========== OPT LEVEL: aggresive ===========
 main:
-    movz x0, #0
     movz x2, #0
+    movz x1, #0
 1:
-    mov x1, x2
+    mov x0, x1
     movz x4, #1
-    movz x2, #4
-    cmp x0, x2
-    add x0, x0, x4
-    add x2, x0, x1
+    movz x1, #4
+    cmp x2, x1
+    add x2, x2, x4
+    add x1, x0, x2
     b.lt 1
-    movz x0, #0
+    movz x1, #0
 2:
-    mov x3, x1
+    mov x3, x0
     movz x2, #7
-    movz x1, #2
-    cmp x0, x1
-    add x1, x2, x3
-    add x0, x0, x4
+    movz x0, #2
+    cmp x1, x0
+    add x0, x2, x3
+    add x1, x1, x4
     b.lt 2
     movz x0, #32
     add x0, x0, x3

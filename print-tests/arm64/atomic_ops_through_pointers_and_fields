@@ -1,27 +1,24 @@
 =========== OPT LEVEL: none-quick ===========
 push:
-    movz x2, #8
-    add x3, x1, x2
-    movz x4, #0
+    mov x2, x0
+    movz x3, #8
+    add x4, x1, x3
+    movz x5, #0
 1:
-    cmp x4, x2
-    b.ge 3
-    ldar x5, [x0]
-    str x5, [x3]
-    mov x6, x5
-    casl x6, x1, [x0]
-    movz x7, #1
-    cmp x6, x5
-    b.eq 2
-    add x5, x7, x4
-    mov x4, x5
+    cmp x5, x3
+    b.ge 2
+    ldar x6, [x2]
+    str x6, [x4]
+    mov x7, x6
+    casl x7, x1, [x2]
+    movz x0, #1
+    cmp x7, x6
+    b.eq 3
+    add x5, x5, x0
     b 1
 2:
-    movz x0, #1
-    b 4
-3:
     movz x0, #0
-4:
+3:
     ret
 touch:
     movz x2, #4
@@ -65,44 +62,41 @@ main:
     movz x1, #0
     movz x2, #240
     add x0, sp, #80
-    bl 0xffffff20
-    add x0, sp, #320
-    movz x1, #0
-    str x1, [x0]
-    movz x2, #0
-    movz x3, #0
-    mov x19, x2
-    mov x20, x3
+    bl 0xffffff28
+    movz x0, #0
+    add x1, sp, #320
+    str x0, [x1]
+    movz x19, #0
+    movz x20, #0
+6:
     movz x21, #5
     movz x22, #1
     movz x23, #48
     movz x24, #4
-    cmp x19, x21
-    b.ge 0xa0
-    madd x0, x19, x23, xzr
+    cmp x20, x21
+    b.ge 0x90
+    madd x0, x20, x23, xzr
     add x1, sp, #80
     add x1, x0, x1
     add x0, x1, x24
-    mov w4, w19
-    str w4, [x0]
+    mov w2, w20
+    str w2, [x0]
     add x0, sp, #320
-    bl 0xffffff48
-    add x0, x20, x0
-    add x1, x19, x22
-    mov x3, x0
-    mov x2, x1
-    b touch
+    bl 0xffffff50
+    add x19, x19, x0
+    add x20, x20, x22
+    b 0x4c
 7:
-    add x19, sp, #328
+    add x20, sp, #328
     movz x0, #0
-    str x0, [x19]
+    str x0, [x20]
     movz x2, #0
 8:
     mov x25, x2
     movz x0, #20
     cmp x25, x0
-    b.ge 0xf4
-    ldr x26, [x19]
+    b.ge 0xe4
+    ldr x26, [x20]
     sdiv x0, x25, x21
     msub x0, x0, x21, x25
     madd x0, x0, x23, xzr
@@ -112,51 +106,50 @@ main:
     bl 0xffffff94
     add x0, x26, x0
     add x1, x25, x22
-    str x0, [x19]
+    str x0, [x20]
     mov x2, x1
-    b 0xb0
+    b 0xa0
 9:
     add x0, sp, #320
     ldar x1, [x0]
     movz x2, #0
 10:
-    mov x3, x2
     movz x0, #0
     cmp x0, x1
     cset w0, ne
-    movz x4, #10
-    cmp x3, x4
-    cset w4, lt
+    movz x3, #10
+    cmp x2, x3
+    cset w3, lt
     cmp w0, #0
-    csel w0, w4, w0, ne
+    csel w0, w3, w0, ne
     cmp w0, #0
-    b.ne 0x1c0
-    add x0, sp, #320
-    movz x4, #0
-    swpal x4, x0, [x0]
-    ldr x4, [x19]
-    movz x5, #192
-    add x6, sp, #80
-    add x5, x5, x6
-    cmp x5, x0
+    b.ne 0x1ac
+    movz x0, #0
+    add x3, sp, #320
+    swpal x0, x0, [x3]
+    ldr x3, [x20]
+    movz x4, #192
+    add x5, sp, #80
+    add x4, x4, x5
+    cmp x4, x0
     cset w0, eq
     uxtb w0, w0
+    add x0, x3, x0
+    movz x3, #65521
+    movk x3, #65535, lsl #16
+    str x0, [x20]
+    add x4, sp, #320
+    ldar x4, [x4]
+    movz x5, #0
+    cmp x5, x4
+    cset w4, eq
+    uxtb w4, w4
     add x0, x4, x0
-    movz x4, #65521
-    movk x4, #65535, lsl #16
-    str x0, [x19]
-    add x5, sp, #320
-    ldar x5, [x5]
-    movz x6, #0
-    cmp x6, x5
-    cset w5, eq
-    uxtb w5, w5
-    add x0, x5, x0
-    add x5, x20, x0
-    add x5, x5, x3
-    str x0, [x19]
-    udiv x0, x5, x4
-    msub x0, x0, x4, x5
+    add x4, x0, x19
+    add x4, x4, x2
+    str x0, [x20]
+    udiv x0, x4, x3
+    msub x0, x0, x3, x4
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -169,56 +162,52 @@ main:
     add sp, sp, #336
     ret
 11:
-    ldr x0, [x19]
-    movz x4, #7
-    madd x0, x0, x4, xzr
-    add x4, x1, x24
-    ldr w4, [x4]
-    ldrb w5, [x1]
-    mov w4, w4
+    ldr x0, [x20]
+    movz x3, #7
+    madd x0, x0, x3, xzr
+    add x3, x1, x24
+    ldr w3, [x3]
+    ldrb w4, [x1]
+    mov w3, w3
+    add x0, x0, x3
+    movz x3, #16
+    add x3, x3, x1
+    ldr x3, [x3]
+    movz x5, #40
+    add x5, x5, x1
+    ldr x5, [x5]
+    uxtb w4, w4
     add x0, x0, x4
-    movz x4, #16
-    add x4, x4, x1
-    ldr x4, [x4]
-    movz x6, #40
-    add x6, x6, x1
-    ldr x6, [x6]
-    uxtb w5, w5
-    add x0, x0, x5
-    add x0, x0, x4
-    eor x0, x0, x6
-    str x0, [x19]
+    add x0, x0, x3
+    eor x0, x0, x5
+    str x0, [x20]
     movz x0, #8
     add x0, x0, x1
-    add x3, x3, x22
+    add x2, x2, x22
     ldr x1, [x0]
-    mov x2, x3
-    b 0x100
+    b 0xf0
 =========== OPT LEVEL: none ===========
 push:
     mov x7, x0
-    movz x6, #8
-    add x5, x1, x6
-    movz x0, #0
+    movz x4, #8
+    add x6, x1, x4
+    movz x2, #0
 1:
-    cmp x0, x6
-    b.ge 3
-    ldar x4, [x7]
-    str x4, [x5]
-    mov x2, x7
-    mov x3, x4
-    casl x3, x1, [x2]
-    movz x2, #1
-    cmp x3, x4
-    b.eq 2
-    add x0, x2, x0
+    cmp x2, x4
+    b.ge 2
+    ldar x5, [x7]
+    str x5, [x6]
+    mov x0, x7
+    mov x3, x5
+    casl x3, x1, [x0]
+    movz x0, #1
+    cmp x3, x5
+    b.eq 3
+    add x2, x2, x0
     b 1
 2:
-    movz x0, #1
-    b 4
-3:
     movz x0, #0
-4:
+3:
     ret
 touch:
     movz x2, #4
@@ -262,93 +251,91 @@ main:
     movz x1, #0
     movz x2, #240
     add x0, sp, #80
-    bl 0xffffff24
-    add x1, sp, #320
-    movz x0, #0
-    str x0, [x1]
-    movz x0, #0
+    bl 0xffffff2c
     movz x1, #0
-    mov x21, x0
-    mov x25, x1
-    movz x23, #5
-    movz x19, #1
-    movz x22, #48
-    movz x20, #4
-    cmp x21, x23
-    b.ge 0x98
-    madd x1, x21, x22, xzr
+    add x0, sp, #320
+    str x1, [x0]
+    movz x19, #0
+    movz x22, #0
+6:
+    movz x24, #5
+    movz x20, #1
+    movz x23, #48
+    movz x21, #4
+    cmp x22, x24
+    b.ge 0x90
+    madd x1, x22, x23, xzr
     add x0, sp, #80
     add x1, x1, x0
-    add x0, x1, x20
-    mov w2, w21
-    str w2, [x0]
+    add x2, x1, x21
+    mov w0, w22
+    str w0, [x2]
     add x0, sp, #320
-    bl 0xffffff44
-    add x1, x25, x0
-    add x0, x21, x19
-    b 4
+    bl 0xffffff4c
+    add x19, x19, x0
+    add x22, x22, x20
+    b 0x4c
 7:
-    add x21, sp, #328
+    add x22, sp, #328
     movz x0, #0
-    str x0, [x21]
+    str x0, [x22]
     movz x0, #0
 8:
     mov x26, x0
     movz x1, #20
     cmp x26, x1
-    b.ge 0xe8
-    ldr x24, [x21]
-    sdiv x1, x26, x23
-    msub x0, x1, x23, x26
-    madd x1, x0, x22, xzr
+    b.ge 0xe0
+    ldr x25, [x22]
+    sdiv x1, x26, x24
+    msub x0, x1, x24, x26
+    madd x1, x0, x23, xzr
     add x0, sp, #80
     add x0, x1, x0
     mov x1, x26
     bl 0xffffff94
-    add x1, x24, x0
-    add x0, x26, x19
-    str x1, [x21]
-    b 0xa8
+    add x1, x25, x0
+    add x0, x26, x20
+    str x1, [x22]
+    b 0xa0
 9:
-    add x0, sp, #320
-    ldar x0, [x0]
-    movz x1, #0
-10:
-    mov x6, x1
-    movz x1, #0
-    cmp x1, x0
-    cset w2, ne
-    movz x3, #10
-    cmp x6, x3
-    cset w1, lt
-    cmp w2, #0
-    csel w1, w1, w2, ne
-    cmp w1, #0
-    b.ne 0x1b4
-    add x1, sp, #320
-    movz x0, #0
-    swpal x0, x3, [x1]
-    ldr x2, [x21]
-    movz x1, #192
-    add x0, sp, #80
-    add x0, x1, x0
-    cmp x0, x3
-    cset w0, eq
-    uxtb w0, w0
-    add x2, x2, x0
-    movz x3, #65521
-    movk x3, #65535, lsl #16
-    str x2, [x21]
     add x0, sp, #320
     ldar x1, [x0]
     movz x0, #0
-    cmp x0, x1
-    cset w0, eq
-    uxtb w0, w0
-    add x2, x0, x2
-    add x1, x25, x2
-    add x1, x1, x6
-    str x2, [x21]
+10:
+    movz x2, #0
+    cmp x2, x1
+    cset w3, ne
+    movz x2, #10
+    cmp x0, x2
+    cset w2, lt
+    cmp w3, #0
+    csel w2, w2, w3, ne
+    cmp w2, #0
+    b.ne 0x1a8
+    movz x2, #0
+    add x1, sp, #320
+    swpal x2, x4, [x1]
+    ldr x3, [x22]
+    movz x2, #192
+    add x1, sp, #80
+    add x1, x2, x1
+    cmp x1, x4
+    cset w1, eq
+    uxtb w1, w1
+    add x4, x3, x1
+    movz x3, #65521
+    movk x3, #65535, lsl #16
+    str x4, [x22]
+    add x1, sp, #320
+    ldar x2, [x1]
+    movz x1, #0
+    cmp x1, x2
+    cset w1, eq
+    uxtb w1, w1
+    add x2, x1, x4
+    add x1, x2, x19
+    add x1, x1, x0
+    str x2, [x22]
     udiv x0, x1, x3
     msub x0, x0, x3, x1
     ldr x19, [xzr]
@@ -363,54 +350,51 @@ main:
     add sp, sp, #336
     ret
 11:
-    ldr x2, [x21]
-    movz x1, #7
-    madd x2, x2, x1, xzr
-    add x1, x0, x20
-    ldr w1, [x1]
-    ldrb w5, [x0]
-    mov w1, w1
-    add x4, x2, x1
-    movz x1, #16
-    add x1, x1, x0
-    ldr x3, [x1]
-    movz x1, #40
-    add x1, x1, x0
-    ldr x2, [x1]
-    uxtb w1, w5
-    add x1, x4, x1
-    add x1, x1, x3
-    eor x1, x1, x2
-    str x1, [x21]
-    movz x1, #8
-    add x2, x1, x0
-    add x1, x6, x19
-    ldr x0, [x2]
-    b 0xf4
+    ldr x3, [x22]
+    movz x2, #7
+    madd x3, x3, x2, xzr
+    add x2, x1, x21
+    ldr w2, [x2]
+    ldrb w6, [x1]
+    mov w2, w2
+    add x5, x3, x2
+    movz x2, #16
+    add x2, x2, x1
+    ldr x4, [x2]
+    movz x2, #40
+    add x2, x2, x1
+    ldr x3, [x2]
+    uxtb w2, w6
+    add x2, x5, x2
+    add x2, x2, x4
+    eor x2, x2, x3
+    str x2, [x22]
+    movz x2, #8
+    add x1, x2, x1
+    add x0, x0, x20
+    ldr x1, [x1]
+    b 0xec
 =========== OPT LEVEL: moderate-quick ===========
 push:
-    movz x2, #8
-    add x3, x1, x2
-    movz x4, #0
+    mov x2, x0
+    movz x3, #8
+    add x4, x1, x3
+    movz x5, #0
 1:
-    cmp x4, x2
-    b.ge 3
-    ldar x5, [x0]
-    str x5, [x3]
-    mov x6, x5
-    casl x6, x1, [x0]
-    movz x7, #1
-    cmp x6, x5
-    b.eq 2
-    add x5, x7, x4
-    mov x4, x5
+    cmp x5, x3
+    b.ge 2
+    ldar x6, [x2]
+    str x6, [x4]
+    mov x7, x6
+    casl x7, x1, [x2]
+    movz x0, #1
+    cmp x7, x6
+    b.eq 3
+    add x5, x5, x0
     b 1
 2:
-    movz x0, #1
-    b 4
-3:
     movz x0, #0
-4:
+3:
     ret
 touch:
     movz x2, #4
@@ -454,44 +438,41 @@ main:
     movz x1, #0
     movz x2, #240
     add x0, sp, #80
-    bl 0xffffff20
-    add x0, sp, #320
-    movz x1, #0
-    str x1, [x0]
-    movz x2, #0
-    movz x3, #0
-    mov x19, x2
-    mov x20, x3
+    bl 0xffffff28
+    movz x0, #0
+    add x1, sp, #320
+    str x0, [x1]
+    movz x19, #0
+    movz x20, #0
+6:
     movz x21, #5
     movz x22, #1
     movz x23, #48
     movz x24, #4
-    cmp x19, x21
-    b.ge 0xa0
-    madd x0, x19, x23, xzr
+    cmp x20, x21
+    b.ge 0x90
+    madd x0, x20, x23, xzr
     add x1, sp, #80
     add x1, x0, x1
     add x0, x1, x24
-    mov w4, w19
-    str w4, [x0]
+    mov w2, w20
+    str w2, [x0]
     add x0, sp, #320
-    bl 0xffffff48
-    add x0, x20, x0
-    add x1, x19, x22
-    mov x3, x0
-    mov x2, x1
-    b touch
+    bl 0xffffff50
+    add x19, x19, x0
+    add x20, x20, x22
+    b 0x4c
 7:
-    add x19, sp, #328
+    add x20, sp, #328
     movz x0, #0
-    str x0, [x19]
+    str x0, [x20]
     movz x2, #0
 8:
     mov x25, x2
     movz x0, #20
     cmp x25, x0
-    b.ge 0xf4
-    ldr x26, [x19]
+    b.ge 0xe4
+    ldr x26, [x20]
     sdiv x0, x25, x21
     msub x0, x0, x21, x25
     madd x0, x0, x23, xzr
@@ -501,51 +482,50 @@ main:
     bl 0xffffff94
     add x0, x26, x0
     add x1, x25, x22
-    str x0, [x19]
+    str x0, [x20]
     mov x2, x1
-    b 0xb0
+    b 0xa0
 9:
     add x0, sp, #320
     ldar x1, [x0]
     movz x2, #0
 10:
-    mov x3, x2
     movz x0, #0
     cmp x0, x1
     cset w0, ne
-    movz x4, #10
-    cmp x3, x4
-    cset w4, lt
+    movz x3, #10
+    cmp x2, x3
+    cset w3, lt
     cmp w0, #0
-    csel w0, w4, w0, ne
+    csel w0, w3, w0, ne
     cmp w0, #0
-    b.ne 0x1c0
-    add x0, sp, #320
-    movz x4, #0
-    swpal x4, x0, [x0]
-    ldr x4, [x19]
-    movz x5, #192
-    add x6, sp, #80
-    add x5, x5, x6
-    cmp x5, x0
+    b.ne 0x1ac
+    movz x0, #0
+    add x3, sp, #320
+    swpal x0, x0, [x3]
+    ldr x3, [x20]
+    movz x4, #192
+    add x5, sp, #80
+    add x4, x4, x5
+    cmp x4, x0
     cset w0, eq
     uxtb w0, w0
+    add x0, x3, x0
+    movz x3, #65521
+    movk x3, #65535, lsl #16
+    str x0, [x20]
+    add x4, sp, #320
+    ldar x4, [x4]
+    movz x5, #0
+    cmp x5, x4
+    cset w4, eq
+    uxtb w4, w4
     add x0, x4, x0
-    movz x4, #65521
-    movk x4, #65535, lsl #16
-    str x0, [x19]
-    add x5, sp, #320
-    ldar x5, [x5]
-    movz x6, #0
-    cmp x6, x5
-    cset w5, eq
-    uxtb w5, w5
-    add x0, x5, x0
-    add x5, x20, x0
-    add x5, x5, x3
-    str x0, [x19]
-    udiv x0, x5, x4
-    msub x0, x0, x4, x5
+    add x4, x0, x19
+    add x4, x4, x2
+    str x0, [x20]
+    udiv x0, x4, x3
+    msub x0, x0, x3, x4
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -558,56 +538,52 @@ main:
     add sp, sp, #336
     ret
 11:
-    ldr x0, [x19]
-    movz x4, #7
-    madd x0, x0, x4, xzr
-    add x4, x1, x24
-    ldr w4, [x4]
-    ldrb w5, [x1]
-    mov w4, w4
+    ldr x0, [x20]
+    movz x3, #7
+    madd x0, x0, x3, xzr
+    add x3, x1, x24
+    ldr w3, [x3]
+    ldrb w4, [x1]
+    mov w3, w3
+    add x0, x0, x3
+    movz x3, #16
+    add x3, x3, x1
+    ldr x3, [x3]
+    movz x5, #40
+    add x5, x5, x1
+    ldr x5, [x5]
+    uxtb w4, w4
     add x0, x0, x4
-    movz x4, #16
-    add x4, x4, x1
-    ldr x4, [x4]
-    movz x6, #40
-    add x6, x6, x1
-    ldr x6, [x6]
-    uxtb w5, w5
-    add x0, x0, x5
-    add x0, x0, x4
-    eor x0, x0, x6
-    str x0, [x19]
+    add x0, x0, x3
+    eor x0, x0, x5
+    str x0, [x20]
     movz x0, #8
     add x0, x0, x1
-    add x3, x3, x22
+    add x2, x2, x22
     ldr x1, [x0]
-    mov x2, x3
-    b 0x100
+    b 0xf0
 =========== OPT LEVEL: moderate ===========
 push:
     mov x7, x0
-    movz x6, #8
-    add x5, x1, x6
-    movz x0, #0
+    movz x4, #8
+    add x6, x1, x4
+    movz x2, #0
 1:
-    cmp x0, x6
-    b.ge 3
-    ldar x4, [x7]
-    str x4, [x5]
-    mov x2, x7
-    mov x3, x4
-    casl x3, x1, [x2]
-    movz x2, #1
-    cmp x3, x4
-    b.eq 2
-    add x0, x2, x0
+    cmp x2, x4
+    b.ge 2
+    ldar x5, [x7]
+    str x5, [x6]
+    mov x0, x7
+    mov x3, x5
+    casl x3, x1, [x0]
+    movz x0, #1
+    cmp x3, x5
+    b.eq 3
+    add x2, x2, x0
     b 1
 2:
-    movz x0, #1
-    b 4
-3:
     movz x0, #0
-4:
+3:
     ret
 touch:
     movz x2, #4
@@ -651,93 +627,91 @@ main:
     movz x1, #0
     movz x2, #240
     add x0, sp, #80
-    bl 0xffffff24
-    add x1, sp, #320
-    movz x0, #0
-    str x0, [x1]
-    movz x0, #0
+    bl 0xffffff2c
     movz x1, #0
-    mov x21, x0
-    mov x25, x1
-    movz x23, #5
-    movz x19, #1
-    movz x22, #48
-    movz x20, #4
-    cmp x21, x23
-    b.ge 0x98
-    madd x1, x21, x22, xzr
+    add x0, sp, #320
+    str x1, [x0]
+    movz x19, #0
+    movz x22, #0
+6:
+    movz x24, #5
+    movz x20, #1
+    movz x23, #48
+    movz x21, #4
+    cmp x22, x24
+    b.ge 0x90
+    madd x1, x22, x23, xzr
     add x0, sp, #80
     add x1, x1, x0
-    add x0, x1, x20
-    mov w2, w21
-    str w2, [x0]
+    add x2, x1, x21
+    mov w0, w22
+    str w0, [x2]
     add x0, sp, #320
-    bl 0xffffff44
-    add x1, x25, x0
-    add x0, x21, x19
-    b 4
+    bl 0xffffff4c
+    add x19, x19, x0
+    add x22, x22, x20
+    b 0x4c
 7:
-    add x21, sp, #328
+    add x22, sp, #328
     movz x0, #0
-    str x0, [x21]
+    str x0, [x22]
     movz x0, #0
 8:
     mov x26, x0
     movz x1, #20
     cmp x26, x1
-    b.ge 0xe8
-    ldr x24, [x21]
-    sdiv x1, x26, x23
-    msub x0, x1, x23, x26
-    madd x1, x0, x22, xzr
+    b.ge 0xe0
+    ldr x25, [x22]
+    sdiv x1, x26, x24
+    msub x0, x1, x24, x26
+    madd x1, x0, x23, xzr
     add x0, sp, #80
     add x0, x1, x0
     mov x1, x26
     bl 0xffffff94
-    add x1, x24, x0
-    add x0, x26, x19
-    str x1, [x21]
-    b 0xa8
+    add x1, x25, x0
+    add x0, x26, x20
+    str x1, [x22]
+    b 0xa0
 9:
-    add x0, sp, #320
-    ldar x0, [x0]
-    movz x1, #0
-10:
-    mov x6, x1
-    movz x1, #0
-    cmp x1, x0
-    cset w2, ne
-    movz x3, #10
-    cmp x6, x3
-    cset w1, lt
-    cmp w2, #0
-    csel w1, w1, w2, ne
-    cmp w1, #0
-    b.ne 0x1b4
-    add x1, sp, #320
-    movz x0, #0
-    swpal x0, x3, [x1]
-    ldr x2, [x21]
-    movz x1, #192
-    add x0, sp, #80
-    add x0, x1, x0
-    cmp x0, x3
-    cset w0, eq
-    uxtb w0, w0
-    add x2, x2, x0
-    movz x3, #65521
-    movk x3, #65535, lsl #16
-    str x2, [x21]
     add x0, sp, #320
     ldar x1, [x0]
     movz x0, #0
-    cmp x0, x1
-    cset w0, eq
-    uxtb w0, w0
-    add x2, x0, x2
-    add x1, x25, x2
-    add x1, x1, x6
-    str x2, [x21]
+10:
+    movz x2, #0
+    cmp x2, x1
+    cset w3, ne
+    movz x2, #10
+    cmp x0, x2
+    cset w2, lt
+    cmp w3, #0
+    csel w2, w2, w3, ne
+    cmp w2, #0
+    b.ne 0x1a8
+    movz x2, #0
+    add x1, sp, #320
+    swpal x2, x4, [x1]
+    ldr x3, [x22]
+    movz x2, #192
+    add x1, sp, #80
+    add x1, x2, x1
+    cmp x1, x4
+    cset w1, eq
+    uxtb w1, w1
+    add x4, x3, x1
+    movz x3, #65521
+    movk x3, #65535, lsl #16
+    str x4, [x22]
+    add x1, sp, #320
+    ldar x2, [x1]
+    movz x1, #0
+    cmp x1, x2
+    cset w1, eq
+    uxtb w1, w1
+    add x2, x1, x4
+    add x1, x2, x19
+    add x1, x1, x0
+    str x2, [x22]
     udiv x0, x1, x3
     msub x0, x0, x3, x1
     ldr x19, [xzr]
@@ -752,49 +726,48 @@ main:
     add sp, sp, #336
     ret
 11:
-    ldr x2, [x21]
-    movz x1, #7
-    madd x2, x2, x1, xzr
-    add x1, x0, x20
-    ldr w1, [x1]
-    ldrb w5, [x0]
-    mov w1, w1
-    add x4, x2, x1
-    movz x1, #16
-    add x1, x1, x0
-    ldr x3, [x1]
-    movz x1, #40
-    add x1, x1, x0
-    ldr x2, [x1]
-    uxtb w1, w5
-    add x1, x4, x1
-    add x1, x1, x3
-    eor x1, x1, x2
-    str x1, [x21]
-    movz x1, #8
-    add x2, x1, x0
-    add x1, x6, x19
-    ldr x0, [x2]
-    b 0xf4
+    ldr x3, [x22]
+    movz x2, #7
+    madd x3, x3, x2, xzr
+    add x2, x1, x21
+    ldr w2, [x2]
+    ldrb w6, [x1]
+    mov w2, w2
+    add x5, x3, x2
+    movz x2, #16
+    add x2, x2, x1
+    ldr x4, [x2]
+    movz x2, #40
+    add x2, x2, x1
+    ldr x3, [x2]
+    uxtb w2, w6
+    add x2, x5, x2
+    add x2, x2, x4
+    eor x2, x2, x3
+    str x2, [x22]
+    movz x2, #8
+    add x1, x2, x1
+    add x0, x0, x20
+    ldr x1, [x1]
+    b 0xec
 =========== OPT LEVEL: all ===========
 push:
     mov x7, x0
-    movz x6, #8
-    add x5, x1, x6
-    movz x0, #0
+    movz x4, #8
+    add x6, x1, x4
+    movz x2, #0
 1:
-    cmp x0, x6
+    cmp x2, x4
     b.ge 2
-    ldar x4, [x7]
-    str x4, [x5]
-    mov x2, x7
-    mov x3, x4
-    casl x3, x1, [x2]
-    movz x2, #1
-    add x0, x2, x0
-    cmp x3, x4
-    b.ne 1
+    ldar x5, [x7]
+    str x5, [x6]
+    mov x0, x7
+    mov x3, x5
+    casl x3, x1, [x0]
     movz x0, #1
+    add x2, x2, x0
+    cmp x3, x5
+    b.ne 1
     b 3
 2:
     movz x0, #0
@@ -841,129 +814,117 @@ main:
     movz x1, #0
     movz x2, #240
     add x0, sp, #80
-    bl 0xffffff28
-    add x1, sp, #320
-    movz x0, #0
-    str x0, [x1]
-    movz x0, #0
+    bl 0xffffff2c
     movz x1, #0
-    mov x24, x0
-    mov x22, x1
-    movz x20, #48
-    madd x1, x24, x20, xzr
+    add x0, sp, #320
+    str x1, [x0]
+    movz x19, #0
+    movz x22, #0
+    movz x21, #48
+    madd x1, x22, x21, xzr
     add x0, sp, #80
     add x1, x1, x0
-    movz x19, #4
-    add x0, x1, x19
-    mov w2, w24
-    str w2, [x0]
+    movz x20, #4
+    add x2, x1, x20
+    mov w0, w22
+    str w0, [x2]
     add x0, sp, #320
-    bl 0xffffff48
-    movz x21, #1
-    add x0, x22, x0
-    mov x23, x0
-    movz x22, #5
-    add x0, x24, x21
-    cmp x0, x22
-    mov x1, x23
-    b.lt 3
+    bl 0xffffff4c
+    movz x23, #1
+    add x19, x19, x0
+    movz x24, #5
+    add x22, x22, x23
+    cmp x22, x24
+    b.lt touch
+    movz x22, #0
     movz x1, #0
-    movz x0, #0
 6:
-    mov x25, x0
-    mov x24, x1
-    sdiv x1, x24, x22
-    msub x0, x1, x22, x24
-    madd x1, x0, x20, xzr
+    mov x25, x1
+    sdiv x0, x1, x24
+    msub x0, x0, x24, x1
+    madd x1, x0, x21, xzr
     add x0, sp, #80
     add x0, x1, x0
-    mov x1, x24
+    mov x1, x25
     bl 0xffffff94
-    add x1, x24, x21
-    add x4, x25, x0
+    add x1, x25, x23
+    add x22, x22, x0
     movz x2, #20
     cmp x1, x2
-    mov x0, x4
-    b.lt 0xa0
+    b.lt 0x90
     add x0, sp, #320
-    ldar x3, [x0]
+    ldar x1, [x0]
     movz x0, #0
-    cmp x0, x3
-    cset w2, ne
-    movz x1, #1
-    mov x0, x2
-    cmp w2, #0
-    csel w0, w1, w0, ne
+    cmp x0, x1
+    cset w3, ne
+    movz x2, #1
+    mov x0, x3
+    cmp w3, #0
+    csel w0, w2, w0, ne
     cmp w0, #0
-    b.ne 0x110
-    movz x6, #0
-    b 0x1a8
+    b.ne 0xf8
+    movz x0, #0
+    b 0x180
 7:
-    movz x2, #0
-    mov x1, x3
+    movz x0, #0
 8:
-    movz x0, #8
-    add x3, x0, x1
-    movz x0, #7
-    madd x4, x4, x0, xzr
-    ldr x0, [x3]
-    movz x3, #0
-    cmp x3, x0
-    cset w7, ne
-    add x3, x1, x19
-    ldr w3, [x3]
-    mov w3, w3
-    add x4, x4, x3
-    ldrb w3, [x1]
-    uxtb w3, w3
-    add x4, x4, x3
-    movz x3, #16
-    add x3, x3, x1
-    ldr x3, [x3]
-    add x5, x4, x3
-    movz x3, #40
-    add x1, x3, x1
-    ldr x4, [x1]
-    movz x3, #10
-    add x6, x2, x21
-    cmp x6, x3
-    cset w1, lt
-    mov x2, x7
-    cmp w7, #0
-    csel w1, w1, w2, ne
-    eor x3, x5, x4
-    mov x2, x6
-    mov x4, x3
-    cmp w1, #0
-    mov x1, x0
-    b.ne 0x118
-    mov x4, x3
-9:
-    mov x1, x4
-    mov x0, x6
-    add x3, sp, #320
+    movz x2, #8
+    add x4, x2, x1
+    movz x2, #7
+    madd x3, x22, x2, xzr
+    ldr x5, [x4]
     movz x2, #0
-    swpal x2, x6, [x3]
-    add x2, sp, #320
-    ldar x5, [x2]
-    movz x4, #65521
-    movk x4, #65535, lsl #16
-    movz x3, #192
-    add x2, sp, #80
-    add x2, x3, x2
-    cmp x2, x6
-    cset w2, eq
+    cmp x2, x5
+    cset w6, ne
+    add x2, x1, x20
+    ldr w2, [x2]
+    mov w2, w2
+    add x3, x3, x2
+    ldrb w2, [x1]
     uxtb w2, w2
-    add x2, x1, x2
-    movz x1, #0
+    add x3, x3, x2
+    movz x2, #16
+    add x2, x2, x1
+    ldr x2, [x2]
+    add x4, x3, x2
+    movz x2, #40
+    add x1, x2, x1
+    ldr x3, [x1]
+    movz x1, #10
+    add x0, x0, x23
+    cmp x0, x1
+    cset w1, lt
+    mov x2, x6
+    cmp w6, #0
+    csel w1, w1, w2, ne
+    eor x22, x4, x3
+    cmp w1, #0
+    mov x1, x5
+    b.ne 0xfc
+9:
+    movz x2, #0
+    add x1, sp, #320
+    swpal x2, x5, [x1]
+    add x1, sp, #320
+    ldar x4, [x1]
+    movz x3, #65521
+    movk x3, #65535, lsl #16
+    movz x2, #192
+    add x1, sp, #80
+    add x1, x2, x1
     cmp x1, x5
     cset w1, eq
     uxtb w1, w1
-    add x2, x2, x1
-    add x1, x2, x23
+    add x2, x22, x1
+    movz x1, #0
+    cmp x1, x4
+    cset w1, eq
+    uxtb w1, w1
+    add x1, x2, x1
+    add x1, x1, x19
     add x1, x1, x0
-    udiv x0, x1, x4
-    msub x0, x0, x4, x1
+    udiv x0, x1, x3
+    msub x0, x0, x3, x1
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -978,157 +939,154 @@ main:
 main:
     sub sp, sp, #288
     str x19, [xzr]
-    str x20, [xzr, #8]
-    stp x29, x30, [xzr, #16]
+    stp x29, x30, [xzr, #8]
     movz x1, #0
-    add x20, sp, #272
-    movz x19, #0
+    add x19, sp, #272
     movz x2, #240
     add x0, sp, #32
     bl 0xffffffe0
-    str x19, [x20]
-    movz x1, #0
-    movz x5, #0
+    movz x0, #0
+    str x0, [x19]
+    movz x0, #0
+    movz x2, #0
 1:
     movz x7, #48
-    madd x2, x1, x7, xzr
-    add x0, sp, #32
-    add x10, x2, x0
-    movz x4, #4
-    add x2, x10, x4
-    mov w0, w1
-    str w0, [x2]
-    movz x3, #8
-    add x9, x10, x3
-    movz x0, #0
+    madd x3, x2, x7, xzr
+    add x1, sp, #32
+    add x10, x3, x1
+    movz x5, #4
+    add x3, x10, x5
+    mov w1, w2
+    str w1, [x3]
+    movz x4, #8
+    add x9, x10, x4
+    movz x1, #0
 2:
-    movz x2, #1
-    cmp x0, x3
+    movz x3, #1
+    cmp x1, x4
     b.ge 3
-    ldar x8, [x20]
+    ldar x8, [x19]
     str x8, [x9]
     mov x6, x8
-    casl x6, x10, [x20]
-    add x0, x0, x2
+    casl x6, x10, [x19]
+    add x1, x1, x3
     cmp x6, x8
     b.ne 2
-    movz x0, #1
+    movz x1, #1
     b 4
 3:
-    movz x0, #0
+    movz x1, #0
 4:
-    add x1, x2, x1
-    add x0, x0, x5
-    movz x6, #5
-    cmp x1, x6
-    mov x5, x0
+    add x2, x2, x3
+    add x0, x0, x1
+    movz x1, #5
+    cmp x2, x1
     b.lt 1
-    movz x8, #0
-    movz x5, #0
+    movz x6, #0
+    movz x9, #0
 5:
-    lsl x9, x2, x8
-    movz x1, #16
-    sdiv x10, x8, x6
-    msub x10, x10, x6, x8
+    lsl x8, x3, x9
+    movz x2, #16
+    sdiv x10, x9, x1
+    msub x10, x10, x1, x9
     madd x11, x10, x7, xzr
     add x10, sp, #32
     add x12, x11, x10
-    add x11, x12, x4
+    add x11, x12, x5
     movz x14, #3
     movz x10, #2
     ldaddal w10, w10, [x11]
-    uxtb w10, w8
+    uxtb w10, w9
     stlrb w10, [x12]
-    add x11, x12, x1
-    and x10, x8, x14
-    madd x10, x10, x3, xzr
+    add x11, x12, x2
+    and x10, x9, x14
+    madd x10, x10, x4, xzr
     add x13, x10, x11
-    add x12, x2, x8
+    add x12, x9, x3
     and x10, x12, x14
-    madd x10, x10, x3, xzr
+    madd x10, x10, x4, xzr
     add x11, x10, x11
     movz x10, #64
-    cmp x8, x10
-    csel x8, x9, x19, cc
+    cmp x9, x10
+    movz x9, #0
+    csel x8, x8, x9, cc
     ldsetal x8, x9, [x13]
     movz x8, #65280
     ldeoral x8, x8, [x11]
     movz x8, #20
     cmp x12, x8
-    add x9, x5, x9
-    mov x5, x9
-    mov x8, x12
+    add x6, x6, x9
+    mov x9, x12
     b.lt 5
-    ldar x7, [x20]
-    cmp x7, x19
-    cset w8, ne
-    movz x6, #1
-    mov x5, x8
-    cmp w8, #0
-    csel w5, w6, w5, ne
-    cmp w5, #0
+    ldar x8, [x19]
+    movz x1, #0
+    cmp x1, x8
+    cset w9, ne
+    movz x7, #1
+    mov x1, x9
+    cmp w9, #0
+    csel w1, w7, w1, ne
+    cmp w1, #0
     b.ne 6
-    movz x6, #0
+    movz x1, #0
     b 8
 6:
-    movz x6, #0
-    mov x8, x9
+    movz x1, #0
 7:
-    add x5, x7, x3
-    ldr x5, [x5]
-    cmp x5, x19
+    add x7, x8, x4
+    ldr x7, [x7]
+    movz x9, #0
+    cmp x9, x7
     cset w11, ne
     movz x9, #7
-    madd x9, x8, x9, xzr
-    add x8, x7, x4
-    ldr w8, [x8]
-    mov w8, w8
-    add x9, x9, x8
-    ldrb w8, [x7]
-    uxtb w8, w8
-    add x9, x9, x8
-    add x8, x7, x1
-    ldr x8, [x8]
-    add x9, x9, x8
-    movz x8, #40
-    add x7, x8, x7
-    ldr x8, [x7]
-    movz x7, #10
-    add x10, x6, x2
-    cmp x10, x7
+    madd x9, x6, x9, xzr
+    add x6, x8, x5
+    ldr w6, [x6]
+    mov w6, w6
+    add x9, x9, x6
+    ldrb w6, [x8]
+    uxtb w6, w6
+    add x9, x9, x6
+    add x6, x8, x2
+    ldr x6, [x6]
+    add x10, x9, x6
+    movz x6, #40
+    add x6, x6, x8
+    ldr x9, [x6]
+    movz x6, #10
+    add x1, x1, x3
+    cmp x1, x6
     cset w6, lt
-    mov x7, x11
+    mov x8, x11
     cmp w11, #0
-    csel w6, w6, w7, ne
-    eor x9, x9, x8
-    cmp w6, #0
-    mov x6, x10
-    mov x8, x9
-    mov x7, x5
+    csel w8, w6, w8, ne
+    eor x6, x10, x9
+    cmp w8, #0
+    mov x8, x7
     b.ne 7
-    mov x6, x10
 8:
-    swpal x19, x5, [x20]
-    ldar x4, [x20]
-    movz x3, #65521
-    movk x3, #65535, lsl #16
-    movz x2, #192
-    add x1, sp, #32
-    add x1, x2, x1
-    cmp x1, x5
-    cset w1, eq
-    uxtb w1, w1
-    add x2, x9, x1
-    cmp x4, x19
-    cset w1, eq
-    uxtb w1, w1
-    add x1, x2, x1
-    add x0, x1, x0
-    add x1, x0, x6
-    udiv x0, x1, x3
-    msub x0, x0, x3, x1
+    movz x2, #0
+    swpal x2, x7, [x19]
+    ldar x5, [x19]
+    movz x4, #65521
+    movk x4, #65535, lsl #16
+    movz x3, #192
+    add x2, sp, #32
+    add x2, x3, x2
+    cmp x2, x7
+    cset w2, eq
+    uxtb w2, w2
+    add x3, x6, x2
+    movz x2, #0
+    cmp x2, x5
+    cset w2, eq
+    uxtb w2, w2
+    add x2, x3, x2
+    add x0, x2, x0
+    add x1, x0, x1
+    udiv x0, x1, x4
+    msub x0, x0, x4, x1
     ldr x19, [xzr]
-    ldr x20, [xzr, #8]
-    ldp x29, x30, [xzr, #16]
+    ldp x29, x30, [xzr, #8]
     add sp, sp, #288
     ret

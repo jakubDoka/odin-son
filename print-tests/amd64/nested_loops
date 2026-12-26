@@ -1,38 +1,8 @@
 =========== OPT LEVEL: none-quick ===========
 main:
     push rbx
-    push rbp
-    xor ecx, ecx
-    xor edx, edx
-1:
-    mov rax, rdx
-    cmp rcx, 3
-    je 4
-    xor ebx, ebx
-    mov rbp, rax
-2:
-    cmp rbx, 3
-    je 3
-    mov rsi, rcx
-    imul rsi, rbx
-    add rsi, rbp
-    add rbx, 1
-    mov rbp, rsi
-    jmp 2
-3:
-    mov rbx, rcx
-    add rbx, 1
-    mov rdx, rbp
-    mov rcx, rbx
-    jmp 1
-4:
-    pop rbp
-    pop rbx
-    ret
-=========== OPT LEVEL: none ===========
-main:
-    xor ecx, ecx
     xor eax, eax
+    xor ecx, ecx
 1:
     cmp rcx, 3
     je 4
@@ -40,11 +10,32 @@ main:
 2:
     cmp rdx, 3
     je 3
-    mov rsi, rcx
-    imul rsi, rdx
-    add rsi, rax
+    mov rbx, rcx
+    imul rbx, rdx
+    add rax, rbx
     add rdx, 1
-    mov rax, rsi
+    jmp 2
+3:
+    add rcx, 1
+    jmp 1
+4:
+    pop rbx
+    ret
+=========== OPT LEVEL: none ===========
+main:
+    xor eax, eax
+    xor ecx, ecx
+1:
+    cmp rcx, 3
+    je 4
+    xor esi, esi
+2:
+    cmp rsi, 3
+    je 3
+    mov rdx, rcx
+    imul rdx, rsi
+    add rax, rdx
+    add rsi, 1
     jmp 2
 3:
     add rcx, 1
@@ -54,38 +45,8 @@ main:
 =========== OPT LEVEL: moderate-quick ===========
 main:
     push rbx
-    push rbp
-    xor ecx, ecx
-    xor edx, edx
-1:
-    mov rax, rdx
-    cmp rcx, 3
-    je 4
-    xor ebx, ebx
-    mov rbp, rax
-2:
-    cmp rbx, 3
-    je 3
-    mov rsi, rcx
-    imul rsi, rbx
-    add rsi, rbp
-    add rbx, 1
-    mov rbp, rsi
-    jmp 2
-3:
-    mov rbx, rcx
-    add rbx, 1
-    mov rdx, rbp
-    mov rcx, rbx
-    jmp 1
-4:
-    pop rbp
-    pop rbx
-    ret
-=========== OPT LEVEL: moderate ===========
-main:
-    xor ecx, ecx
     xor eax, eax
+    xor ecx, ecx
 1:
     cmp rcx, 3
     je 4
@@ -93,11 +54,32 @@ main:
 2:
     cmp rdx, 3
     je 3
-    mov rsi, rcx
-    imul rsi, rdx
-    add rsi, rax
+    mov rbx, rcx
+    imul rbx, rdx
+    add rax, rbx
     add rdx, 1
-    mov rax, rsi
+    jmp 2
+3:
+    add rcx, 1
+    jmp 1
+4:
+    pop rbx
+    ret
+=========== OPT LEVEL: moderate ===========
+main:
+    xor eax, eax
+    xor ecx, ecx
+1:
+    cmp rcx, 3
+    je 4
+    xor esi, esi
+2:
+    cmp rsi, 3
+    je 3
+    mov rdx, rcx
+    imul rdx, rsi
+    add rax, rdx
+    add rsi, 1
     jmp 2
 3:
     add rcx, 1
@@ -106,15 +88,16 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 main:
-    xor ecx, ecx
     xor esi, esi
+    xor ecx, ecx
 1:
     xor edx, edx
 2:
     mov rax, rsi
-    mov rsi, rcx
-    imul rsi, rdx
-    add rsi, rax
+    mov rdi, rcx
+    imul rdi, rdx
+    mov rsi, rax
+    add rsi, rdi
     mov rdi, rdx
     add rdi, 1
     cmp rdx, 3

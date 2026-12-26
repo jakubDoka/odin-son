@@ -718,86 +718,83 @@ main:
     cmp rax, 4
     jge 5
     movsd.q xmm2, [rip + 0xf36]
-    xor edx, edx
+    xor eax, eax
+    mov r10, rcx
 1:
     mov r15, 0x11
-    mov rbp, 3
-    mov r11, 1
-    mov r12, 7
+    xor r8d, r8d
+    mov rsi, 3
+    mov rdx, 1
+    mov rdi, 7
     movsd xmm0, xmm2
-    mov r10, -1
-    xor ebx, ebx
+    mov rcx, -1
 2:
-    mov r14, r10
+    mov r14, rcx
     add r14, 1
-    lea rax, [rcx + r14 + 0x1]
-    mov rsi, rax
-    and rsi, 1
-    mov.q [rsp - 0x8], rsi
-    cmp.b [rsp - 0x8], 0
+    lea r13, [r10 + r14 + 0x1]
+    mov r9, r13
+    and r9, 1
+    test r9b, r9b
     jne 3
-    cvtsi2sd xmm1, rbp
+    cvtsi2sd xmm1, rsi
     subsd xmm0, xmm1
     jmp 4
 3:
-    cvtsi2sd xmm1, r12
+    cvtsi2sd xmm1, rdi
     addsd xmm1, xmm0
     movsd xmm0, xmm1
 4:
-    cmp.b [rsp - 0x8], 0
-    mov r9, rbp
-    cmovne r9, r11
-    cmp.b [rsp - 0x8], 0
-    mov r13, r12
-    cmovne r13, rbp
-    cmp.b [rsp - 0x8], 0
-    mov r8, r11
-    cmovne r8, r12
-    mov rdi, rbp
+    test r9b, r9b
+    mov r12, rsi
+    cmovne r12, rdx
+    test r9b, r9b
+    mov rbp, rdi
+    cmovne rbp, rsi
+    test r9b, r9b
+    mov rbx, rdx
+    cmovne rbx, rdi
+    mov rdi, rsi
     add edi, r15d
-    mov rsi, r11
-    sub r15d, esi
-    cmp.b [rsp - 0x8], 0
+    sub r15d, edx
+    test r9b, r9b
     cmovne r15d, edi
-    cvttsd2si rdi, xmm0
-    imul rsi, rbx, 3
-    add rsi, rbp
-    and rsi, 0xffff
-    imul r11, rsi, 3
-    movsxd rsi, r15d
-    mov rbx, r11
-    add rbx, rsi
-    and rbx, 0xffff
-    add r11, rdi
-    and r11, 0xffff
-    and rax, 2
-    cmp rax, 0
-    mov rax, r11
-    cmovne rax, rbx
-    add r10, 2
-    cmp r10, 5
-    mov r12, r9
-    mov rbp, r8
-    mov rbx, rax
-    mov r11, r13
-    mov r10, r14
-    jl 2
-    imul r10, rdx, 0x101
-    imul rdx, r13, 0x100
-    add rdx, rax
-    imul rax, r8, 0x10
-    add rdx, rax
-    add rdx, r9
+    cvttsd2si r11, xmm0
+    imul rdx, r8, 3
     add rdx, rsi
-    add rdx, rdi
-    mov rax, r10
+    and rdx, 0xffff
+    imul rdi, rdx, 3
+    movsxd r9, r15d
+    mov rdx, rdi
+    add rdx, r9
+    and rdx, 0xffff
+    add rdi, r11
+    and rdi, 0xffff
+    mov rsi, r13
+    and rsi, 2
+    cmp rsi, 0
+    mov r8, rdi
+    cmovne r8, rdx
+    add rcx, 2
+    cmp rcx, 5
+    mov rdi, r12
+    mov rsi, rbx
+    mov rdx, rbp
+    mov rcx, r14
+    jl 2
+    imul rax, rax, 0x101
+    imul rdx, rbp, 0x100
+    add rdx, r8
+    imul rcx, rbx, 0x10
+    add rdx, rcx
+    add rdx, r12
+    add rdx, r9
+    add rdx, r11
     add rax, rdx
     and rax, 0x7fffffff
-    mov rdx, rcx
-    add rdx, 2
-    add rcx, 1
-    cmp rdx, 4
-    mov rdx, rax
+    mov rcx, r10
+    add rcx, 2
+    add r10, 1
+    cmp rcx, 4
     jl 1
     jmp 6
 5:

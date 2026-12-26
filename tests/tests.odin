@@ -1,4 +1,5 @@
 #+build !wasm32
+#+analysis !atomic
 package tests
 // NOTE: this file is generated: odin run bac/tag-gen
 

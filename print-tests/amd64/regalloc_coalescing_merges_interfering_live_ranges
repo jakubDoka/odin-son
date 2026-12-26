@@ -12,60 +12,57 @@ main:
     push r12
     push r13
     push r14
-    push r15
-    sub rsp, 0x78
-    mov rax, 0x31
-    mov rcx, 6
-    mov rdx, 0x13
-    mov rbx, 0xd
+    sub rsp, 0x80
+    xor eax, eax
+    mov rcx, 0x31
+    mov rdx, 6
+    mov rbx, 0x13
     mov rbp, 0xd
-    mov rsi, 0x16
-    mov rdi, 0x22
-    mov r8, 0x21
-    xor r9d, r9d
+    mov rsi, 0xd
+    mov rdi, 0x16
+    mov r8, 0x22
+    mov r9, 0x21
 2:
-    mov r10, r9
-    mov.q [rsp - 0x78], r8
-    mov r11, rdi
-    mov.q [rsp - 0x70], rsi
-    mov r12, rbx
-    mov r13, rbp
-    mov.q [rsp - 0x68], rdx
-    mov.q [rsp - 0x60], rcx
-    mov.q [rsp - 0x58], rax
-    cmp r10, 5
+    mov.q [rsp - 0x78], r9
+    mov r10, r8
+    mov.q [rsp - 0x70], rdi
+    mov r11, rsi
+    mov r12, rbp
+    mov.q [rsp - 0x68], rbx
+    mov.q [rsp - 0x60], rdx
+    mov.q [rsp - 0x58], rcx
+    cmp rax, 5
     je 3
-    mov.q r14, [rsp - 0x58]
-    mov r15, r13
-    or r15, r14
-    mov r14, r15
-    mov.q r15, [rsp - 0x70]
-    imul r14, r15
-    add r10, 1
-    and r14, 0xffff
-    mov.q rcx, [rsp - 0x58]
+    mov.q r13, [rsp - 0x58]
+    mov r14, r12
+    or r14, r13
+    mov r13, r14
+    mov.q r14, [rsp - 0x70]
+    imul r13, r14
+    add rax, 1
+    and r13, 0xffff
+    mov.q rdx, [rsp - 0x58]
     mov.q rbp, [rsp - 0x60]
-    mov.q rax, [rsp - 0x68]
+    mov.q rcx, [rsp - 0x68]
+    mov rsi, r12
     mov rbx, r13
-    mov rdx, r14
-    mov rdi, r12
     mov r8, r11
-    mov.q rsi, [rsp - 0x78]
     mov r9, r10
+    mov.q rdi, [rsp - 0x78]
     jmp 2
 3:
     mov.q rax, [rsp - 0x68]
     shl rax, 1
-    mov.q [rsp - 0x50], r13
-    mov.q [rsp - 0x48], r12
-    mov rcx, 0x10
-    mov.q [rsp - 0x40], r11
-    mov rdx, 0x29
-    mov rbx, 0x19
+    xor ecx, ecx
+    mov.q [rsp - 0x50], r12
+    mov.q [rsp - 0x48], r11
+    mov rdx, 0x10
+    mov.q [rsp - 0x40], r10
+    mov rbx, 0x29
     mov rbp, 1
-    xor esi, esi
+    mov rsi, 0x19
 4:
-    mov.q [rsp - 0x38], rbx
+    mov.q [rsp - 0x38], rsi
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp - 0x40]
     mov.q [rsp - 0x30], r15
@@ -75,12 +72,12 @@ main:
     mov.q r15, [rsp - 0x48]
     mov.q [rsp - 0x20], r15
     mov.q r15, [rsp - 0x80]
-    mov.q [rsp - 0x18], rdx
+    mov.q [rsp - 0x18], rbx
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp - 0x50]
     mov.q [rsp - 0x10], r15
     mov.q r15, [rsp - 0x80]
-    mov.q [rsp - 0x8], rcx
+    mov.q [rsp - 0x8], rdx
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp - 0x60]
     mov.q [rsp], r15
@@ -89,8 +86,9 @@ main:
     mov.q r15, [rsp - 0x58]
     mov.q [rsp + 0x8], r15
     mov.q r15, [rsp - 0x80]
-    cmp rsi, 5
+    cmp rcx, 5
     je 7
+    xor edi, edi
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp + 0x8]
     mov.q [rsp + 0x10], r15
@@ -115,7 +113,6 @@ main:
     mov.q r15, [rsp - 0x38]
     mov.q [rsp + 0x38], r15
     mov.q r15, [rsp - 0x80]
-    xor edi, edi
 5:
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp + 0x38]
@@ -149,8 +146,7 @@ main:
     mov r8, r9
     and r8, 0xffff
     mov.q [rsp + 0x70], r8
-    mov r8, rdi
-    add r8, 1
+    add rdi, 1
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp + 0x68]
     mov.q [rsp + 0x28], r15
@@ -175,7 +171,6 @@ main:
     mov.q r15, [rsp + 0x70]
     mov.q [rsp + 0x30], r15
     mov.q r15, [rsp - 0x80]
-    mov rdi, r8
     jmp 5
 6:
     mov.q rdi, [rsp - 0x10]
@@ -195,10 +190,9 @@ main:
     mov r8, r9
     mov.q r9, [rsp - 0x18]
     imul r8, r9
-    mov r9, rsi
-    add r9, 1
+    add rcx, 1
     and r8, 0xffff
-    mov.q rdx, [rsp + 0x68]
+    mov.q rbx, [rsp + 0x68]
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp - 0x8]
     mov.q [rsp - 0x58], r15
@@ -209,14 +203,13 @@ main:
     mov.q r15, [rsp + 0x58]
     mov.q [rsp - 0x50], r15
     mov.q r15, [rsp - 0x80]
-    mov.q rcx, [rsp + 0x50]
+    mov.q rdx, [rsp + 0x50]
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp + 0x48]
     mov.q [rsp - 0x40], r15
     mov.q r15, [rsp - 0x80]
-    mov.q rbx, [rsp + 0x40]
+    mov.q rsi, [rsp + 0x40]
     mov.q [rsp - 0x48], r8
-    mov rsi, r9
     jmp 4
 7:
     mov.q rax, [rsp + 0x8]
@@ -267,8 +260,7 @@ main:
     cqo
     idiv rcx
     mov rax, rdx
-    add rsp, 0x78
-    pop r15
+    add rsp, 0x80
     pop r14
     pop r13
     pop r12
@@ -290,142 +282,133 @@ main:
     push r13
     push r14
     push r15
-    mov rsi, 0x31
-    mov rdx, 6
-    mov rdi, 0x13
-    mov r8, 0xd
-    mov rcx, 0xd
-    mov r9, 0x16
-    mov r10, 0x22
-    mov r11, 0x21
     xor eax, eax
+    mov rdx, 0x31
+    mov rcx, 6
+    mov r11, 0x13
+    mov rsi, 0xd
+    mov rdi, 0xd
+    mov r8, 0x16
+    mov r10, 0x22
+    mov r9, 0x21
 2:
-    mov r13, r11
-    mov.q [rsp - 0x30], r10
-    mov r14, r9
-    mov r10, r8
-    mov r9, rcx
-    mov r8, rdi
-    mov r15, rdx
-    mov.q [rsp - 0x20], rsi
+    mov.q [rsp - 0x10], r9
+    mov r15, r10
+    mov.q [rsp - 0x18], r8
+    mov r10, rdi
+    mov r13, rsi
+    mov r14, rcx
+    mov.q [rsp - 0x38], rdx
     cmp rax, 5
     je 3
-    mov.q rcx, [rsp - 0x20]
-    mov rdx, r9
-    or rdx, rcx
-    imul rdx, r14
-    mov rdi, rdx
+    mov.q rdx, [rsp - 0x38]
+    mov rcx, r13
+    or rcx, rdx
+    mov r8, rcx
+    mov.q rcx, [rsp - 0x18]
+    imul r8, rcx
     add rax, 1
-    and rdi, 0xffff
-    mov.q rdx, [rsp - 0x20]
-    mov rcx, r15
-    mov rsi, r8
-    mov r8, r9
-    mov.q r11, [rsp - 0x30]
-    mov r9, r13
+    and r8, 0xffff
+    mov.q rcx, [rsp - 0x38]
+    mov rsi, r14
+    mov rdx, r11
+    mov rdi, r13
+    mov r11, r8
+    mov r9, r15
+    mov.q r8, [rsp - 0x10]
     jmp 2
 3:
-    mov rax, r8
+    mov rax, r11
     shl rax, 1
-    mov.q [rsp - 0x8], rax
+    mov.q [rsp - 0x20], rax
+    xor eax, eax
     mov rcx, 0x10
     mov rdx, 0x29
-    mov rdi, 0x19
     mov rsi, 1
-    xor eax, eax
+    mov rdi, 0x19
 4:
     mov rbx, rdi
     mov r12, rsi
     mov rbp, r10
     mov rdi, rdx
-    mov r11, r9
+    mov r10, r13
     mov r9, rcx
-    mov r10, r15
+    mov r8, r14
     cmp rax, 5
     je 7
-    mov.q [rsp - 0x28], r11
     xor ecx, ecx
+    mov r13, r10
 5:
-    mov.q [rsp - 0x10], rbx
-    mov.q [rsp - 0x38], r15
-    mov.q r15, [rsp - 0x30]
-    mov.q [rsp - 0x18], r15
-    mov.q r15, [rsp - 0x38]
+    mov.q [rsp - 0x28], rbx
+    mov.q [rsp - 0x30], r15
     mov rbx, r12
     cmp rcx, 2
     je 6
-    mov.q rdx, [rsp - 0x8]
+    mov.q rdx, [rsp - 0x20]
     mov rsi, rbp
     sub rsi, rdx
     and rsi, 0xffff
-    mov.q [rsp - 0x30], rsi
+    mov r15, rsi
     add rcx, 1
-    mov.q r12, [rsp - 0x20]
+    mov.q r12, [rsp - 0x38]
     mov rbp, rbx
-    mov.q [rsp - 0x38], r15
-    mov.q r15, [rsp - 0x28]
-    mov.q [rsp - 0x20], r15
-    mov.q r15, [rsp - 0x38]
-    mov.q rbx, [rsp - 0x18]
-    mov.q [rsp - 0x38], r15
-    mov.q r15, [rsp - 0x10]
-    mov.q [rsp - 0x28], r15
-    mov.q r15, [rsp - 0x38]
+    mov.q [rsp - 0x38], r13
+    mov.q rbx, [rsp - 0x30]
+    mov.q r13, [rsp - 0x28]
     jmp 5
 6:
-    mov rdx, r11
+    mov rdx, r10
     mov rcx, 0x19
     sub rcx, rdx
     mov rdx, rcx
-    imul rdx, r10
+    imul rdx, r8
     and rdx, 0xffff
     mov rsi, rdx
-    mov.q rcx, [rsp - 0x18]
+    mov.q rcx, [rsp - 0x30]
     sar rcx, 7
     mov rdx, rcx
     mov rcx, rsi
     and rcx, rdx
     and rcx, 0xffff
-    mov r15, rcx
+    mov r14, rcx
     mov rdx, rbx
     mov rcx, rdi
     sub rcx, rdx
     mov rdx, rcx
     imul rdx, rdi
-    mov rcx, rdx
     add rax, 1
-    and rcx, 0xffff
-    mov r10, rcx
-    mov.q rdx, [rsp - 0x20]
-    mov.q [rsp - 0x20], r9
+    and rdx, 0xffff
+    mov r10, rdx
+    mov.q rdx, [rsp - 0x38]
+    mov.q [rsp - 0x38], r9
     mov rsi, rbx
-    mov.q r9, [rsp - 0x28]
-    mov.q rcx, [rsp - 0x18]
-    mov.q [rsp - 0x30], rbp
-    mov.q rdi, [rsp - 0x10]
+    mov.q rcx, [rsp - 0x30]
+    mov r15, rbp
+    mov.q rdi, [rsp - 0x28]
     jmp 4
 7:
-    mov.q rax, [rsp - 0x20]
+    mov.q rax, [rsp - 0x38]
     imul rax, rax, 2
-    imul rcx, r13, 3
+    mov.q rcx, [rsp - 0x10]
+    imul rcx, rcx, 3
     add rax, rcx
-    lea rcx, [rax + r14*4]
-    mov.q rax, [rsp - 0x30]
-    imul rax, rax, 5
+    mov.q rcx, [rsp - 0x18]
+    lea rcx, [rax + rcx*4]
+    imul rax, r15, 5
     add rcx, rax
-    mov.q rsi, [rsp - 0x20]
+    mov.q rsi, [rsp - 0x38]
     and rsi, 7
     add rsi, 1
-    mov rax, r11
+    mov rax, r10
     cqo
     idiv rsi
-    add rax, r11
+    add rax, r10
     and rax, 0xffff
     imul rax, rax, 6
     add rcx, rax
-    imul rax, r10, 7
+    imul rax, r8, 7
     add rcx, rax
-    lea rax, [rcx + r8*8]
+    lea rax, [rcx + r11*8]
     imul rcx, r9, 9
     add rax, rcx
     add rax, 0xe6
@@ -462,60 +445,57 @@ main:
     push r12
     push r13
     push r14
-    push r15
-    sub rsp, 0x78
-    mov rax, 0x31
-    mov rcx, 6
-    mov rdx, 0x13
-    mov rbx, 0xd
+    sub rsp, 0x80
+    xor eax, eax
+    mov rcx, 0x31
+    mov rdx, 6
+    mov rbx, 0x13
     mov rbp, 0xd
-    mov rsi, 0x16
-    mov rdi, 0x22
-    mov r8, 0x21
-    xor r9d, r9d
+    mov rsi, 0xd
+    mov rdi, 0x16
+    mov r8, 0x22
+    mov r9, 0x21
 2:
-    mov r10, r9
-    mov.q [rsp - 0x78], r8
-    mov r11, rdi
-    mov.q [rsp - 0x70], rsi
-    mov r12, rbx
-    mov r13, rbp
-    mov.q [rsp - 0x68], rdx
-    mov.q [rsp - 0x60], rcx
-    mov.q [rsp - 0x58], rax
-    cmp r10, 5
+    mov.q [rsp - 0x78], r9
+    mov r10, r8
+    mov.q [rsp - 0x70], rdi
+    mov r11, rsi
+    mov r12, rbp
+    mov.q [rsp - 0x68], rbx
+    mov.q [rsp - 0x60], rdx
+    mov.q [rsp - 0x58], rcx
+    cmp rax, 5
     je 3
-    mov.q r14, [rsp - 0x58]
-    mov r15, r13
-    or r15, r14
-    mov r14, r15
-    mov.q r15, [rsp - 0x70]
-    imul r14, r15
-    add r10, 1
-    and r14, 0xffff
-    mov.q rcx, [rsp - 0x58]
+    mov.q r13, [rsp - 0x58]
+    mov r14, r12
+    or r14, r13
+    mov r13, r14
+    mov.q r14, [rsp - 0x70]
+    imul r13, r14
+    add rax, 1
+    and r13, 0xffff
+    mov.q rdx, [rsp - 0x58]
     mov.q rbp, [rsp - 0x60]
-    mov.q rax, [rsp - 0x68]
+    mov.q rcx, [rsp - 0x68]
+    mov rsi, r12
     mov rbx, r13
-    mov rdx, r14
-    mov rdi, r12
     mov r8, r11
-    mov.q rsi, [rsp - 0x78]
     mov r9, r10
+    mov.q rdi, [rsp - 0x78]
     jmp 2
 3:
     mov.q rax, [rsp - 0x68]
     shl rax, 1
-    mov.q [rsp - 0x50], r13
-    mov.q [rsp - 0x48], r12
-    mov rcx, 0x10
-    mov.q [rsp - 0x40], r11
-    mov rdx, 0x29
-    mov rbx, 0x19
+    xor ecx, ecx
+    mov.q [rsp - 0x50], r12
+    mov.q [rsp - 0x48], r11
+    mov rdx, 0x10
+    mov.q [rsp - 0x40], r10
+    mov rbx, 0x29
     mov rbp, 1
-    xor esi, esi
+    mov rsi, 0x19
 4:
-    mov.q [rsp - 0x38], rbx
+    mov.q [rsp - 0x38], rsi
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp - 0x40]
     mov.q [rsp - 0x30], r15
@@ -525,12 +505,12 @@ main:
     mov.q r15, [rsp - 0x48]
     mov.q [rsp - 0x20], r15
     mov.q r15, [rsp - 0x80]
-    mov.q [rsp - 0x18], rdx
+    mov.q [rsp - 0x18], rbx
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp - 0x50]
     mov.q [rsp - 0x10], r15
     mov.q r15, [rsp - 0x80]
-    mov.q [rsp - 0x8], rcx
+    mov.q [rsp - 0x8], rdx
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp - 0x60]
     mov.q [rsp], r15
@@ -539,8 +519,9 @@ main:
     mov.q r15, [rsp - 0x58]
     mov.q [rsp + 0x8], r15
     mov.q r15, [rsp - 0x80]
-    cmp rsi, 5
+    cmp rcx, 5
     je 7
+    xor edi, edi
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp + 0x8]
     mov.q [rsp + 0x10], r15
@@ -565,7 +546,6 @@ main:
     mov.q r15, [rsp - 0x38]
     mov.q [rsp + 0x38], r15
     mov.q r15, [rsp - 0x80]
-    xor edi, edi
 5:
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp + 0x38]
@@ -599,8 +579,7 @@ main:
     mov r8, r9
     and r8, 0xffff
     mov.q [rsp + 0x70], r8
-    mov r8, rdi
-    add r8, 1
+    add rdi, 1
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp + 0x68]
     mov.q [rsp + 0x28], r15
@@ -625,7 +604,6 @@ main:
     mov.q r15, [rsp + 0x70]
     mov.q [rsp + 0x30], r15
     mov.q r15, [rsp - 0x80]
-    mov rdi, r8
     jmp 5
 6:
     mov.q rdi, [rsp - 0x10]
@@ -645,10 +623,9 @@ main:
     mov r8, r9
     mov.q r9, [rsp - 0x18]
     imul r8, r9
-    mov r9, rsi
-    add r9, 1
+    add rcx, 1
     and r8, 0xffff
-    mov.q rdx, [rsp + 0x68]
+    mov.q rbx, [rsp + 0x68]
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp - 0x8]
     mov.q [rsp - 0x58], r15
@@ -659,14 +636,13 @@ main:
     mov.q r15, [rsp + 0x58]
     mov.q [rsp - 0x50], r15
     mov.q r15, [rsp - 0x80]
-    mov.q rcx, [rsp + 0x50]
+    mov.q rdx, [rsp + 0x50]
     mov.q [rsp - 0x80], r15
     mov.q r15, [rsp + 0x48]
     mov.q [rsp - 0x40], r15
     mov.q r15, [rsp - 0x80]
-    mov.q rbx, [rsp + 0x40]
+    mov.q rsi, [rsp + 0x40]
     mov.q [rsp - 0x48], r8
-    mov rsi, r9
     jmp 4
 7:
     mov.q rax, [rsp + 0x8]
@@ -717,8 +693,7 @@ main:
     cqo
     idiv rcx
     mov rax, rdx
-    add rsp, 0x78
-    pop r15
+    add rsp, 0x80
     pop r14
     pop r13
     pop r12
@@ -740,142 +715,133 @@ main:
     push r13
     push r14
     push r15
-    mov rsi, 0x31
-    mov rdx, 6
-    mov rdi, 0x13
-    mov r8, 0xd
-    mov rcx, 0xd
-    mov r9, 0x16
-    mov r10, 0x22
-    mov r11, 0x21
     xor eax, eax
+    mov rdx, 0x31
+    mov rcx, 6
+    mov r11, 0x13
+    mov rsi, 0xd
+    mov rdi, 0xd
+    mov r8, 0x16
+    mov r10, 0x22
+    mov r9, 0x21
 2:
-    mov r13, r11
-    mov.q [rsp - 0x30], r10
-    mov r14, r9
-    mov r10, r8
-    mov r9, rcx
-    mov r8, rdi
-    mov r15, rdx
-    mov.q [rsp - 0x20], rsi
+    mov.q [rsp - 0x10], r9
+    mov r15, r10
+    mov.q [rsp - 0x18], r8
+    mov r10, rdi
+    mov r13, rsi
+    mov r14, rcx
+    mov.q [rsp - 0x38], rdx
     cmp rax, 5
     je 3
-    mov.q rcx, [rsp - 0x20]
-    mov rdx, r9
-    or rdx, rcx
-    imul rdx, r14
-    mov rdi, rdx
+    mov.q rdx, [rsp - 0x38]
+    mov rcx, r13
+    or rcx, rdx
+    mov r8, rcx
+    mov.q rcx, [rsp - 0x18]
+    imul r8, rcx
     add rax, 1
-    and rdi, 0xffff
-    mov.q rdx, [rsp - 0x20]
-    mov rcx, r15
-    mov rsi, r8
-    mov r8, r9
-    mov.q r11, [rsp - 0x30]
-    mov r9, r13
+    and r8, 0xffff
+    mov.q rcx, [rsp - 0x38]
+    mov rsi, r14
+    mov rdx, r11
+    mov rdi, r13
+    mov r11, r8
+    mov r9, r15
+    mov.q r8, [rsp - 0x10]
     jmp 2
 3:
-    mov rax, r8
+    mov rax, r11
     shl rax, 1
-    mov.q [rsp - 0x8], rax
+    mov.q [rsp - 0x20], rax
+    xor eax, eax
     mov rcx, 0x10
     mov rdx, 0x29
-    mov rdi, 0x19
     mov rsi, 1
-    xor eax, eax
+    mov rdi, 0x19
 4:
     mov rbx, rdi
     mov r12, rsi
     mov rbp, r10
     mov rdi, rdx
-    mov r11, r9
+    mov r10, r13
     mov r9, rcx
-    mov r10, r15
+    mov r8, r14
     cmp rax, 5
     je 7
-    mov.q [rsp - 0x28], r11
     xor ecx, ecx
+    mov r13, r10
 5:
-    mov.q [rsp - 0x10], rbx
-    mov.q [rsp - 0x38], r15
-    mov.q r15, [rsp - 0x30]
-    mov.q [rsp - 0x18], r15
-    mov.q r15, [rsp - 0x38]
+    mov.q [rsp - 0x28], rbx
+    mov.q [rsp - 0x30], r15
     mov rbx, r12
     cmp rcx, 2
     je 6
-    mov.q rdx, [rsp - 0x8]
+    mov.q rdx, [rsp - 0x20]
     mov rsi, rbp
     sub rsi, rdx
     and rsi, 0xffff
-    mov.q [rsp - 0x30], rsi
+    mov r15, rsi
     add rcx, 1
-    mov.q r12, [rsp - 0x20]
+    mov.q r12, [rsp - 0x38]
     mov rbp, rbx
-    mov.q [rsp - 0x38], r15
-    mov.q r15, [rsp - 0x28]
-    mov.q [rsp - 0x20], r15
-    mov.q r15, [rsp - 0x38]
-    mov.q rbx, [rsp - 0x18]
-    mov.q [rsp - 0x38], r15
-    mov.q r15, [rsp - 0x10]
-    mov.q [rsp - 0x28], r15
-    mov.q r15, [rsp - 0x38]
+    mov.q [rsp - 0x38], r13
+    mov.q rbx, [rsp - 0x30]
+    mov.q r13, [rsp - 0x28]
     jmp 5
 6:
-    mov rdx, r11
+    mov rdx, r10
     mov rcx, 0x19
     sub rcx, rdx
     mov rdx, rcx
-    imul rdx, r10
+    imul rdx, r8
     and rdx, 0xffff
     mov rsi, rdx
-    mov.q rcx, [rsp - 0x18]
+    mov.q rcx, [rsp - 0x30]
     sar rcx, 7
     mov rdx, rcx
     mov rcx, rsi
     and rcx, rdx
     and rcx, 0xffff
-    mov r15, rcx
+    mov r14, rcx
     mov rdx, rbx
     mov rcx, rdi
     sub rcx, rdx
     mov rdx, rcx
     imul rdx, rdi
-    mov rcx, rdx
     add rax, 1
-    and rcx, 0xffff
-    mov r10, rcx
-    mov.q rdx, [rsp - 0x20]
-    mov.q [rsp - 0x20], r9
+    and rdx, 0xffff
+    mov r10, rdx
+    mov.q rdx, [rsp - 0x38]
+    mov.q [rsp - 0x38], r9
     mov rsi, rbx
-    mov.q r9, [rsp - 0x28]
-    mov.q rcx, [rsp - 0x18]
-    mov.q [rsp - 0x30], rbp
-    mov.q rdi, [rsp - 0x10]
+    mov.q rcx, [rsp - 0x30]
+    mov r15, rbp
+    mov.q rdi, [rsp - 0x28]
     jmp 4
 7:
-    mov.q rax, [rsp - 0x20]
+    mov.q rax, [rsp - 0x38]
     imul rax, rax, 2
-    imul rcx, r13, 3
+    mov.q rcx, [rsp - 0x10]
+    imul rcx, rcx, 3
     add rax, rcx
-    lea rcx, [rax + r14*4]
-    mov.q rax, [rsp - 0x30]
-    imul rax, rax, 5
+    mov.q rcx, [rsp - 0x18]
+    lea rcx, [rax + rcx*4]
+    imul rax, r15, 5
     add rcx, rax
-    mov.q rsi, [rsp - 0x20]
+    mov.q rsi, [rsp - 0x38]
     and rsi, 7
     add rsi, 1
-    mov rax, r11
+    mov rax, r10
     cqo
     idiv rsi
-    add rax, r11
+    add rax, r10
     and rax, 0xffff
     imul rax, rax, 6
     add rcx, rax
-    imul rax, r10, 7
+    imul rax, r8, 7
     add rcx, rax
-    lea rax, [rcx + r8*8]
+    lea rax, [rcx + r11*8]
     imul rcx, r9, 9
     add rax, rcx
     add rax, 0xe6
@@ -913,144 +879,142 @@ main:
     push r13
     push r14
     push r15
-    mov rcx, 0x31
-    mov rdi, 6
+    mov rdx, 0x31
+    mov r8, 6
     mov r11, 0x13
-    mov r8, 0xd
-    mov rdx, 0xd
+    mov rsi, 0xd
+    mov rcx, 0xd
     mov r9, 0x16
     mov rbx, 0x22
     mov r10, 0x21
     xor eax, eax
 2:
     mov r15, r10
-    mov.q [rsp - 0x40], rbx
+    mov.q [rsp - 0x30], rbx
     mov r14, r9
-    mov.q [rsp - 0x30], r8
-    mov.q [rsp - 0x50], rdx
+    mov.q [rsp - 0x20], rcx
+    mov.q [rsp - 0x40], rsi
     mov rbp, r11
-    mov.q [rsp - 0x48], rdi
-    mov.q [rsp - 0x38], rcx
-    mov.q rdx, [rsp - 0x38]
-    mov.q rcx, [rsp - 0x50]
-    or rcx, rdx
-    imul rcx, r14
-    mov r9, rcx
+    mov.q [rsp - 0x38], r8
+    mov.q [rsp - 0x28], rdx
+    mov.q rcx, [rsp - 0x28]
+    mov.q rdx, [rsp - 0x40]
+    or rdx, rcx
+    imul rdx, r14
+    mov r9, rdx
     and r9, 0xffff
-    mov rsi, rax
-    add rsi, 1
-    mov.q rdi, [rsp - 0x38]
-    mov.q rdx, [rsp - 0x48]
-    mov rcx, rbp
-    mov.q r8, [rsp - 0x50]
+    mov rdi, rax
+    add rdi, 1
+    mov.q r8, [rsp - 0x28]
+    mov.q rsi, [rsp - 0x38]
+    mov rdx, rbp
+    mov.q rcx, [rsp - 0x40]
     mov r11, r9
-    mov.q rbx, [rsp - 0x30]
-    mov.q r10, [rsp - 0x40]
+    mov.q rbx, [rsp - 0x20]
+    mov.q r10, [rsp - 0x30]
     mov r9, r15
     cmp rax, 5
-    mov rax, rsi
+    mov rax, rdi
     jne 2
     mov rax, rbp
     shl rax, 1
-    mov.q [rsp - 0x10], rax
-    mov rdi, 0x10
-    mov rdx, 0x29
-    mov rsi, 0x19
-    mov rcx, 1
+    mov.q [rsp - 0x8], rax
     xor eax, eax
+    mov rdx, 0x10
+    mov rdi, 0x29
+    mov rsi, 1
+    mov rcx, 0x19
 3:
-    mov r12, rsi
-    mov r13, rcx
-    mov.q [rsp - 0x18], rdx
-    mov.q [rsp - 0x20], rdi
-    mov.q rsi, [rsp - 0x50]
+    mov r12, rcx
+    mov r13, rsi
+    mov.q [rsp - 0x10], rdx
+    mov.q rsi, [rsp - 0x40]
     xor ecx, ecx
 4:
     mov r9, r12
-    mov.q [rsp - 0x58], r15
-    mov.q r15, [rsp - 0x30]
-    mov.q [rsp - 0x28], r15
-    mov.q r15, [rsp - 0x58]
-    mov.q r11, [rsp - 0x40]
-    mov rbx, rsi
+    mov.q [rsp - 0x48], r15
+    mov.q r15, [rsp - 0x20]
+    mov.q [rsp - 0x18], r15
+    mov.q r15, [rsp - 0x48]
+    mov.q rbx, [rsp - 0x30]
+    mov r11, rsi
     mov r10, r13
-    mov.q r8, [rsp - 0x38]
-    mov.q rsi, [rsp - 0x10]
-    mov.q rdx, [rsp - 0x28]
+    mov.q r8, [rsp - 0x28]
+    mov.q rsi, [rsp - 0x8]
+    mov.q rdx, [rsp - 0x18]
     sub rdx, rsi
     mov rsi, rdx
     mov rdx, rcx
     add rdx, 1
     and rsi, 0xffff
-    mov.q [rsp - 0x40], rsi
+    mov.q [rsp - 0x30], rsi
     mov r13, r8
-    mov.q [rsp - 0x30], r10
-    mov.q [rsp - 0x38], rbx
-    mov r12, r11
+    mov.q [rsp - 0x20], r10
+    mov.q [rsp - 0x28], r11
+    mov r12, rbx
     mov rsi, r9
     cmp rcx, 2
     mov rcx, rdx
     jne 4
-    mov.q rdx, [rsp - 0x50]
     mov rcx, 0x19
+    mov.q rdx, [rsp - 0x40]
     sub rcx, rdx
-    mov.q rdx, [rsp - 0x48]
+    mov.q rdx, [rsp - 0x38]
     imul rdx, rcx
     and rdx, 0xffff
     add rax, 1
-    mov rcx, r11
+    mov rcx, rbx
     sar rcx, 7
     and rdx, rcx
     mov rcx, rdx
     and rcx, 0xffff
     mov r13, rcx
     mov rdx, r10
-    mov.q rcx, [rsp - 0x18]
+    mov rcx, rdi
     sub rcx, rdx
     mov rdx, rcx
-    mov.q rcx, [rsp - 0x18]
-    imul rdx, rcx
+    imul rdx, rdi
     and rdx, 0xffff
     mov r12, rdx
     cmp rax, 5
-    mov rdx, r8
-    mov.q [rsp - 0x58], r15
-    mov.q r15, [rsp - 0x20]
-    mov.q [rsp - 0x38], r15
-    mov.q r15, [rsp - 0x58]
-    mov.q [rsp - 0x48], r13
-    mov rcx, r10
-    mov.q [rsp - 0x50], rbx
-    mov rdi, r11
-    mov.q [rsp - 0x58], r15
-    mov.q r15, [rsp - 0x28]
-    mov.q [rsp - 0x40], r15
-    mov.q r15, [rsp - 0x58]
-    mov rsi, r9
-    mov.q [rsp - 0x30], r12
+    mov rdi, r8
+    mov.q [rsp - 0x48], r15
+    mov.q r15, [rsp - 0x10]
+    mov.q [rsp - 0x28], r15
+    mov.q r15, [rsp - 0x48]
+    mov.q [rsp - 0x38], r13
+    mov rsi, r10
+    mov.q [rsp - 0x40], r11
+    mov rdx, rbx
+    mov.q [rsp - 0x48], r15
+    mov.q r15, [rsp - 0x18]
+    mov.q [rsp - 0x30], r15
+    mov.q r15, [rsp - 0x48]
+    mov rcx, r9
+    mov.q [rsp - 0x20], r12
     jne 3
-    mov.q rax, [rsp - 0x20]
+    mov.q rax, [rsp - 0x10]
     imul rax, rax, 2
     imul rcx, r15, 3
     add rax, rcx
-    lea rsi, [rax + r14*4]
-    mov.q rax, [rsp - 0x28]
+    lea rcx, [rax + r14*4]
+    mov.q rax, [rsp - 0x18]
     imul rax, rax, 5
-    add rsi, rax
-    mov.q rcx, [rsp - 0x20]
-    and rcx, 7
-    add rcx, 1
-    mov rax, rbx
+    add rcx, rax
+    mov.q rsi, [rsp - 0x10]
+    and rsi, 7
+    add rsi, 1
+    mov rax, r11
     cqo
-    idiv rcx
-    add rax, rbx
+    idiv rsi
+    add rax, r11
     and rax, 0xffff
     imul rax, rax, 6
-    add rsi, rax
+    add rcx, rax
     imul rax, r13, 7
-    add rsi, rax
-    lea rax, [rsi + rbp*8]
-    imul rcx, r11, 9
+    add rcx, rax
+    lea rax, [rcx + rbp*8]
+    imul rcx, rbx, 9
     add rax, rcx
     add rax, 0xe6
     imul rcx, r10, 0xb

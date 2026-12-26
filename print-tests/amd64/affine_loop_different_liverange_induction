@@ -1,32 +1,30 @@
 =========== OPT LEVEL: none-quick ===========
 main:
-    push rbx
     pxor xmm0, xmm0
-    movups.x [rsp - 0x30], xmm0
-    movups.x [rsp - 0x40], xmm0
-    movups.x [rsp - 0x10], xmm0
-    movups.x [rsp - 0x20], xmm0
-    xor eax, eax
+    movups.x [rsp - 0x38], xmm0
+    movups.x [rsp - 0x48], xmm0
+    movups.x [rsp - 0x18], xmm0
+    movups.x [rsp - 0x28], xmm0
     xor ecx, ecx
 1:
     cmp rcx, 8
     jl 2
-    pop rbx
+    xor eax, eax
     ret
 2:
-    mov.q [rsp + rcx*8 - 0x40], rcx
-    mov rdx, rcx
+    mov.q [rsp + rcx*8 - 0x48], rcx
+    mov rax, rcx
+    add rax, 1
+    mov rdx, rax
+    sar rdx, 0x3f
+    shr rdx, 0x3f
+    lea rdx, [rcx + rdx + 0x1]
+    sar rdx, 1
+    imul rdx, rdx, 2
     add rdx, 1
-    mov rbx, rdx
-    sar rbx, 0x3f
-    shr rbx, 0x3f
-    lea rbx, [rcx + rbx + 0x1]
-    sar rbx, 1
-    imul rbx, rbx, 2
-    add rbx, 1
-    cmp rdx, 4
-    cmovg rdx, rbx
-    mov rcx, rdx
+    cmp rax, 4
+    cmovg rax, rdx
+    mov rcx, rax
     jmp 1
 =========== OPT LEVEL: none ===========
 main:
@@ -36,55 +34,53 @@ main:
     movups.x [rsp - 0x18], xmm0
     movups.x [rsp - 0x28], xmm0
     xor eax, eax
-    xor ecx, ecx
 1:
-    cmp rcx, 8
+    cmp rax, 8
     jl 2
+    xor eax, eax
     ret
 2:
-    mov.q [rsp + rcx*8 - 0x48], rcx
-    mov rsi, rcx
-    add rsi, 1
-    mov rdx, rsi
-    sar rdx, 0x3f
-    shr rdx, 0x3f
-    lea rcx, [rcx + rdx + 0x1]
-    sar rcx, 1
-    imul rdx, rcx, 2
+    mov.q [rsp + rax*8 - 0x48], rax
+    mov rdx, rax
     add rdx, 1
-    cmp rsi, 4
-    mov rcx, rsi
-    cmovg rcx, rdx
+    mov rcx, rdx
+    sar rcx, 0x3f
+    shr rcx, 0x3f
+    lea rax, [rax + rcx + 0x1]
+    sar rax, 1
+    imul rcx, rax, 2
+    add rcx, 1
+    cmp rdx, 4
+    mov rax, rdx
+    cmovg rax, rcx
     jmp 1
 =========== OPT LEVEL: moderate-quick ===========
 main:
-    push rbx
     pxor xmm0, xmm0
-    movups.x [rsp - 0x30], xmm0
-    movups.x [rsp - 0x40], xmm0
-    movups.x [rsp - 0x10], xmm0
-    movups.x [rsp - 0x20], xmm0
-    xor eax, eax
+    movups.x [rsp - 0x38], xmm0
+    movups.x [rsp - 0x48], xmm0
+    movups.x [rsp - 0x18], xmm0
+    movups.x [rsp - 0x28], xmm0
     xor ecx, ecx
 1:
     cmp rcx, 8
     jl 2
-    pop rbx
+    xor eax, eax
     ret
 2:
-    mov.q [rsp + rcx*8 - 0x40], rcx
-    mov rdx, rcx
+    mov.q [rsp + rcx*8 - 0x48], rcx
+    mov rax, rcx
+    add rax, 1
+    mov rdx, rax
+    sar rdx, 0x3f
+    shr rdx, 0x3f
+    lea rdx, [rcx + rdx + 0x1]
+    sar rdx, 1
+    imul rdx, rdx, 2
     add rdx, 1
-    mov rbx, rdx
-    sar rbx, 0x3f
-    shr rbx, 0x3f
-    lea rbx, [rcx + rbx + 0x1]
-    sar rbx, 1
-    imul rbx, rbx, 2
-    add rbx, 1
-    cmp rdx, 4
-    cmovg rdx, rbx
-    mov rcx, rdx
+    cmp rax, 4
+    cmovg rax, rdx
+    mov rcx, rax
     jmp 1
 =========== OPT LEVEL: moderate ===========
 main:
@@ -94,25 +90,25 @@ main:
     movups.x [rsp - 0x18], xmm0
     movups.x [rsp - 0x28], xmm0
     xor eax, eax
-    xor ecx, ecx
 1:
-    cmp rcx, 8
+    cmp rax, 8
     jl 2
+    xor eax, eax
     ret
 2:
-    mov.q [rsp + rcx*8 - 0x48], rcx
-    mov rsi, rcx
-    add rsi, 1
-    mov rdx, rsi
-    sar rdx, 0x3f
-    shr rdx, 0x3f
-    lea rcx, [rcx + rdx + 0x1]
-    sar rcx, 1
-    imul rdx, rcx, 2
+    mov.q [rsp + rax*8 - 0x48], rax
+    mov rdx, rax
     add rdx, 1
-    cmp rsi, 4
-    mov rcx, rsi
-    cmovg rcx, rdx
+    mov rcx, rdx
+    sar rcx, 0x3f
+    shr rcx, 0x3f
+    lea rax, [rax + rcx + 0x1]
+    sar rax, 1
+    imul rcx, rax, 2
+    add rcx, 1
+    cmp rdx, 4
+    mov rax, rdx
+    cmovg rax, rcx
     jmp 1
 =========== OPT LEVEL: all ===========
 main:
@@ -122,22 +118,22 @@ main:
     movups.x [rsp - 0x18], xmm0
     movups.x [rsp - 0x28], xmm0
     xor eax, eax
-    xor ecx, ecx
 1:
-    mov.q [rsp + rcx*8 - 0x48], rcx
-    mov rsi, rcx
-    add rsi, 1
-    mov rdx, rsi
-    sar rdx, 0x3f
-    shr rdx, 0x3f
-    lea rcx, [rcx + rdx + 0x1]
-    sar rcx, 1
-    imul rdx, rcx, 2
+    mov.q [rsp + rax*8 - 0x48], rax
+    mov rdx, rax
     add rdx, 1
-    cmp rsi, 4
-    mov rcx, rsi
-    cmovg rcx, rdx
-    cmp rcx, 8
+    mov rcx, rdx
+    sar rcx, 0x3f
+    shr rcx, 0x3f
+    lea rax, [rax + rcx + 0x1]
+    sar rax, 1
+    imul rcx, rax, 2
+    add rcx, 1
+    cmp rdx, 4
+    mov rax, rdx
+    cmovg rax, rcx
+    cmp rax, 8
     jl 1
+    xor eax, eax
     ret
 =========== OPT LEVEL: aggresive ===========

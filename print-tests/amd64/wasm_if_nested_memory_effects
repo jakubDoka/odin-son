@@ -494,10 +494,9 @@ main:
     mov.q [rsp], 0
     mov.q rcx, [rip + 0xe13]
     sub rcx, 1
-    xor eax, eax
-    mov rdx, rcx
-    add rdx, 1
-    cmp rdx, 0x10
+    mov rax, rcx
+    add rax, 1
+    cmp rax, 0x10
     jge 11
     xor ebx, ebx
 10:
@@ -508,19 +507,21 @@ main:
     mov rbp, rax
     mov rsi, rbp
     call choose
-    mov.q rsi, [rsp]
-    imul rdx, rbx, 0x101
-    add rdx, rax
-    and rdx, 0x7fffffff
-    mov rax, r12
-    add rax, 2
-    cmp rax, 0x10
+    mov rcx, rax
+    mov.q rax, [rsp]
+    imul rbx, rbx, 0x101
+    add rbx, rcx
+    and rbx, 0x7fffffff
+    mov rcx, r12
+    add rcx, 2
+    cmp rcx, 0x10
     mov rcx, rbp
-    mov rbx, rdx
     jl 10
-    mov rax, rsi
-    add rax, rdx
+    add rax, rbx
+    jmp 12
 11:
+    xor eax, eax
+12:
     add rsp, 0x10
     pop r12
     pop rbp
@@ -530,11 +531,11 @@ main:
 main:
     mov.q rcx, [rip + 0xf61]
     sub rcx, 1
-    xor eax, eax
-    mov rdx, rcx
-    add rdx, 1
-    cmp rdx, 0x10
+    mov rax, rcx
+    add rax, 1
+    cmp rax, 0x10
     jge 2
+    xor eax, eax
     mov r9, rcx
 1:
     mov rdi, 0x12
@@ -576,5 +577,8 @@ main:
     mov r9, rcx
     jl 1
     add rax, rsi
+    jmp 3
 2:
+    xor eax, eax
+3:
     ret

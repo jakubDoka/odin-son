@@ -9,21 +9,19 @@ sum_ints:
 1:
     mov rbp, rdx
     mov r12, rcx
-    cmp.q r12, [rbx + 0x8]
+    cmp.q rbp, [rbx + 0x8]
     jge 2
     mov rdi, rbx
-    mov rsi, r12
+    mov rsi, rbp
     call vec_at int
+    add rbp, 1
     mov rsi, r12
-    add rsi, 1
-    mov rdi, rbp
-    add.q rdi, [rax]
-    mov rax, rdi
+    add.q rsi, [rax]
     mov rcx, rsi
-    mov rdx, rax
+    mov rdx, rbp
     jmp 1
 2:
-    mov rax, rbp
+    mov rax, r12
     pop r12
     pop rbp
     pop rbx
@@ -42,7 +40,7 @@ main:
     xor esi, esi
     mov rdx, 0x80
     lea rdi, [rsp]
-    call -0xcf
+    call -0xc9
     pxor xmm0, xmm0
     movups.x [rsp + 0xc0], xmm0
     lea rax, [rsp + 0x80]
@@ -96,7 +94,7 @@ vec_push main.Pair:
     imul rax, rax, 0x10
     add rdi, rax
     mov rdx, 0x10
-    call -0x28d
+    call -0x287
     add.q [rbx + 0x8], 1
     pop rbx
     ret
@@ -116,18 +114,18 @@ sum_ints:
 1:
     mov rbp, rcx
     mov rbx, rdx
-    cmp.q rbx, [r12 + 0x8]
+    cmp.q rbp, [r12 + 0x8]
     jge 2
     mov rdi, r12
-    mov rsi, rbx
+    mov rsi, rbp
     call vec_at int
-    mov rdx, rbx
-    add rdx, 1
     mov rcx, rbp
-    add.q rcx, [rax]
+    add rcx, 1
+    mov rdx, rbx
+    add.q rdx, [rax]
     jmp 1
 2:
-    mov rax, rbp
+    mov rax, rbx
     pop r12
     pop rbp
     pop rbx
@@ -220,21 +218,19 @@ sum_ints:
 1:
     mov rbp, rdx
     mov r12, rcx
-    cmp.q r12, [rbx + 0x8]
+    cmp.q rbp, [rbx + 0x8]
     jge 2
     mov rdi, rbx
-    mov rsi, r12
+    mov rsi, rbp
     call vec_at int
+    add rbp, 1
     mov rsi, r12
-    add rsi, 1
-    mov rdi, rbp
-    add.q rdi, [rax]
-    mov rax, rdi
+    add.q rsi, [rax]
     mov rcx, rsi
-    mov rdx, rax
+    mov rdx, rbp
     jmp 1
 2:
-    mov rax, rbp
+    mov rax, r12
     pop r12
     pop rbp
     pop rbx
@@ -253,7 +249,7 @@ main:
     xor esi, esi
     mov rdx, 0x80
     lea rdi, [rsp]
-    call -0xcf
+    call -0xc9
     pxor xmm0, xmm0
     movups.x [rsp + 0xc0], xmm0
     lea rax, [rsp + 0x80]
@@ -307,7 +303,7 @@ vec_push main.Pair:
     imul rax, rax, 0x10
     add rdi, rax
     mov rdx, 0x10
-    call -0x28d
+    call -0x287
     add.q [rbx + 0x8], 1
     pop rbx
     ret
@@ -327,18 +323,18 @@ sum_ints:
 1:
     mov rbp, rcx
     mov rbx, rdx
-    cmp.q rbx, [r12 + 0x8]
+    cmp.q rbp, [r12 + 0x8]
     jge 2
     mov rdi, r12
-    mov rsi, rbx
+    mov rsi, rbp
     call vec_at int
-    mov rdx, rbx
-    add rdx, 1
     mov rcx, rbp
-    add.q rcx, [rax]
+    add rcx, 1
+    mov rdx, rbx
+    add.q rdx, [rax]
     jmp 1
 2:
-    mov rax, rbp
+    mov rax, rbx
     pop r12
     pop rbp
     pop rbx
@@ -568,26 +564,25 @@ main:
     mov rdx, 0x10
     call -0x1a4
     add.q [rsp + 0xe8], 1
-    xor eax, eax
     cmp.q [rsp + 0xc8], 0
     jle 2
-    xor ecx, ecx
     xor eax, eax
+    xor ecx, ecx
 1:
-    mov.q rdi, [rsp + 0xc0]
-    mov rsi, rcx
-    add rsi, 1
-    cmp.q rsi, [rsp + 0xc8]
-    setge r8b
-    movzx r8d, r8b
-    mov rdx, rax
-    add.q rdx, [rdi + rcx*8]
-    test r8b, r8b
-    mov rcx, rsi
-    mov rax, rdx
+    mov.q rsi, [rsp + 0xc0]
+    mov rdx, rcx
+    add rdx, 1
+    cmp.q rdx, [rsp + 0xc8]
+    setge dil
+    movzx edi, dil
+    add.q rax, [rsi + rcx*8]
+    test dil, dil
+    mov rcx, rdx
     je 1
-    mov rax, rdx
+    jmp 3
 2:
+    xor eax, eax
+3:
     mov.q rcx, [rsp + 0xe0]
     add.q rax, [rcx]
     add.q rax, [rcx + 0x8]

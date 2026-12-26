@@ -1,32 +1,28 @@
 =========== OPT LEVEL: none-quick ===========
 main:
-    movz x1, #0
     movz x0, #0
+    movz x1, #0
 1:
     movz x2, #1
     movz x3, #2
-    add x4, x1, x2
-    cmp x3, x4
-    b.eq 4
+    add x1, x1, x2
+    cmp x3, x1
+    b.eq 3
     movz x3, #3
-    cmp x3, x4
+    cmp x3, x1
     b.eq 2
     movz x3, #10
-    add x3, x3, x0
-    mov x0, x3
-    mov x1, x4
+    add x0, x0, x3
     b 1
 2:
-    mov x1, x0
+    add x0, x0, x2
+    b 2
 3:
-    add x1, x1, x2
-    b 3
-4:
     ret
 =========== OPT LEVEL: none ===========
 main:
-    movz x2, #0
     movz x0, #0
+    movz x2, #0
 1:
     movz x3, #1
     movz x1, #2
@@ -37,7 +33,7 @@ main:
     cmp x1, x2
     b.eq 2
     movz x1, #10
-    add x0, x1, x0
+    add x0, x0, x1
     b 1
 2:
     add x0, x0, x3
@@ -46,33 +42,29 @@ main:
     ret
 =========== OPT LEVEL: moderate-quick ===========
 main:
-    movz x1, #0
     movz x0, #0
+    movz x1, #0
 1:
     movz x2, #1
     movz x3, #2
-    add x4, x1, x2
-    cmp x3, x4
-    b.eq 4
+    add x1, x1, x2
+    cmp x3, x1
+    b.eq 3
     movz x3, #3
-    cmp x3, x4
+    cmp x3, x1
     b.eq 2
     movz x3, #10
-    add x3, x3, x0
-    mov x0, x3
-    mov x1, x4
+    add x0, x0, x3
     b 1
 2:
-    mov x1, x0
+    add x0, x0, x2
+    b 2
 3:
-    add x1, x1, x2
-    b 3
-4:
     ret
 =========== OPT LEVEL: moderate ===========
 main:
-    movz x2, #0
     movz x0, #0
+    movz x2, #0
 1:
     movz x3, #1
     movz x1, #2
@@ -83,7 +75,7 @@ main:
     cmp x1, x2
     b.eq 2
     movz x1, #10
-    add x0, x1, x0
+    add x0, x0, x1
     b 1
 2:
     add x0, x0, x3
@@ -92,19 +84,19 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 main:
+    movz x4, #0
     movz x2, #0
-    movz x3, #0
 1:
-    mov x0, x3
+    mov x0, x2
     movz x1, #1
-    movz x3, #2
-    add x2, x2, x1
-    cmp x3, x2
+    movz x2, #2
+    add x4, x4, x1
+    cmp x2, x4
     b.eq 3
-    movz x3, #10
-    movz x4, #3
-    add x3, x3, x0
-    cmp x4, x2
+    movz x2, #10
+    movz x3, #3
+    add x2, x2, x0
+    cmp x3, x4
     b.ne 1
 2:
     add x0, x0, x1

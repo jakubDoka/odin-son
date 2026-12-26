@@ -24,8 +24,7 @@ main:
     mov rbp, rbx
 4:
     mov rsi, rbp
-    mov rdi, rdx
-    cmp rdi, 2
+    cmp rdx, 2
     jl 5
     mov rax, rsi
     add rax, 0x20
@@ -36,9 +35,7 @@ main:
 5:
     mov rax, rsi
     add rax, 7
-    mov rsi, rdi
-    add rsi, 1
-    mov rdx, rsi
+    add rdx, 1
     mov rbp, rax
     jmp 4
 6:
@@ -120,8 +117,7 @@ main:
     mov rbp, rbx
 4:
     mov rsi, rbp
-    mov rdi, rdx
-    cmp rdi, 2
+    cmp rdx, 2
     jl 5
     mov rax, rsi
     add rax, 0x20
@@ -132,9 +128,7 @@ main:
 5:
     mov rax, rsi
     add rax, 7
-    mov rsi, rdi
-    add rsi, 1
-    mov rdx, rsi
+    add rdx, 1
     mov rbp, rax
     jmp 4
 6:
@@ -211,15 +205,16 @@ main:
     call less
     test al, al
     jne 5
-    xor ecx, ecx
-    mov rax, rbx
+    mov rcx, rbx
+    xor eax, eax
 4:
-    mov rsi, rax
-    mov rdx, rcx
-    mov rax, rsi
-    add rax, 7
-    add rcx, 1
-    cmp rdx, 2
+    mov rsi, rcx
+    mov rcx, rsi
+    add rcx, 7
+    mov rdx, rax
+    add rdx, 1
+    cmp rax, 2
+    mov rax, rdx
     jl 4
     mov rax, rsi
     add rax, 0x20
@@ -237,14 +232,14 @@ main:
     jmp 3
 =========== OPT LEVEL: aggresive ===========
 main:
-    xor edx, edx
     xor esi, esi
+    xor edx, edx
 1:
     mov rcx, rsi
     mov rax, rdx
     add rax, 1
-    mov rsi, rax
-    add rsi, rcx
+    mov rsi, rcx
+    add rsi, rax
     cmp rdx, 4
     mov rdx, rax
     jl 1

@@ -89,6 +89,8 @@ rust_type :: proc(g: ^Rust_Gen, ty: ^runtime.Type_Info, hint := "") -> string {
 			t.capacity,
 			rust_type(g, t.elem, hint),
 		)
+	case ^runtime.Type_Info_Map:
+		return rust_type(g, type_info_of(runtime.Raw_Map))
 	}
 	name := hint
 	if t, ok := ty.variant.(^runtime.Type_Info_Named); ok {

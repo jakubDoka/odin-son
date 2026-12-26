@@ -455,6 +455,8 @@ typedef struct {
 				depth,
 				visit(type_info_of(runtime.Raw_Dynamic_Array), coll, seen),
 			)
+		case ^runtime.Type_Info_Map:
+			depth = visit(type_info_of(runtime.Raw_Map), coll, seen)
 		case ^runtime.Type_Info_Array:
 			depth = max(depth, visit(t.elem, coll, seen))
 		case ^runtime.Type_Info_Fixed_Capacity_Dynamic_Array:
@@ -684,6 +686,9 @@ typedef struct {
 				fmt.sbprint(f, "}")
 				name^ = {}
 			}
+		case ^runtime.Type_Info_Map:
+			assert(mode == .Field)
+			c_display_type(f, type_info_of(runtime.Raw_Map), mode, name, depth)
 		case ^runtime.Type_Info_Enum:
 			switch mode {
 			case .Field:

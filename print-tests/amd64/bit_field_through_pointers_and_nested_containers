@@ -134,22 +134,20 @@ main:
     xor rax, rbp
     imul rax, rax, 3
     xor rax, rcx
-    xor ecx, ecx
+    xor ebx, ebx
 6:
-    mov rbx, rcx
     imul rbp, rax, 3
     cmp rbx, 3
     jge 7
     movzx.w edi, [rsp + rbx*2 + 0x4]
     call bits
     xor rax, rbp
-    movzx.w edx, [rsp + rbx*2 + 0x4]
-    shl dx, 7
-    sar dx, 0xa
-    movsx rdx, dl
+    movzx.w ecx, [rsp + rbx*2 + 0x4]
+    shl cx, 7
+    sar cx, 0xa
+    movsx rcx, cl
     add rbx, 1
-    add rax, rdx
-    mov rcx, rbx
+    add rax, rcx
     jmp 6
 7:
     movzx.b ebx, [rsp]
@@ -157,27 +155,26 @@ main:
     mov.q [rsp + 0x10], 0
     xor ecx, ecx
 8:
-    mov rdx, rcx
-    cmp rdx, 4
+    cmp rcx, 4
     jge 9
-    movzx.w esi, [rsp + rdx*2 + 0x10]
-    and si, 0x3ff
-    mov rdi, rdx
-    add di, 0x30
-    shl di, 0xa
-    and di, -0x400
-    or si, di
-    and si, -0x1f9
-    mov rdi, rdx
-    sub dil, 2
-    movsx rdi, dil
-    shl di, 3
-    and di, 0x1f8
-    or si, di
-    mov rdi, rdx
-    add rdi, 1
-    mov.w [rsp + rdx*2 + 0x10], si
-    mov rcx, rdi
+    movzx.w edx, [rsp + rcx*2 + 0x10]
+    and dx, 0x3ff
+    mov rsi, rcx
+    add si, 0x30
+    shl si, 0xa
+    and si, -0x400
+    or dx, si
+    and dx, -0x1f9
+    mov rsi, rcx
+    sub sil, 2
+    movsx rsi, sil
+    shl si, 3
+    and si, 0x1f8
+    or dx, si
+    mov rsi, rcx
+    add rsi, 1
+    mov.w [rsp + rcx*2 + 0x10], dx
+    mov rcx, rsi
     jmp 8
 9:
     movzx.w ecx, [rsp + 0x14]
@@ -186,81 +183,76 @@ main:
     and cx, -0x201
     or cx, 0x200
     mov.w [rsp + 0x14], cx
-    xor ecx, ecx
+    xor ebp, ebp
 10:
-    mov rbp, rcx
     cmp rbp, 4
     jge 11
     movzx.w edi, [rsp + rbp*2 + 0x10]
     call bits
     imul rbx, rbx, 5
-    mov rdx, rbp
-    add rdx, 1
+    add rbp, 1
     add rbx, rax
-    mov rcx, rdx
     jmp 10
 11:
-    lea rdi, [rip + 0xbcd]
+    lea rdi, [rip + 0xbdf]
     mov sil, 1
-    movzx.w eax, [rip + 0xbc2]
+    movzx.w eax, [rip + 0xbd4]
     and ax, -0x1f9
     or ax, 0x100
     and ax, 0x3ff
     or ax, -0x400
-    mov.w [rip + 0xba2], ax
+    mov.w [rip + 0xbb4], ax
     mov dl, 0x1f
     call poke
-    movzx.w eax, [rip + 0xb9c]
+    movzx.w eax, [rip + 0xbae]
     and ax, -8
     or ax, 7
-    mov.w [rip + 0xb88], ax
-    movzx.w eax, [rip + 0xb7c]
+    mov.w [rip + 0xb9a], ax
+    movzx.w eax, [rip + 0xb8e]
     and ax, 0x3ff
-    movzx.w ecx, [rip + 0xb7c]
+    movzx.w ecx, [rip + 0xb8e]
     shr cx, 0xa
     and cx, 0x3f
     add cx, 1
     shl cx, 0xa
     and cx, -0x400
     or ax, cx
-    mov.w [rip + 0xb46], ax
-    movzx.w edi, [rip + 0xb38]
+    mov.w [rip + 0xb58], ax
+    movzx.w edi, [rip + 0xb4a]
     call bits
     mov rbp, rax
-    movzx.w edi, [rip + 0xb32]
+    movzx.w edi, [rip + 0xb44]
     call bits
     mov r12, rax
-    movzx.w edi, [rip + 0xb1e]
+    movzx.w edi, [rip + 0xb30]
     call bits
     mov r13, rax
-    movzx.w r14d, [rip + 0xb1c]
+    movzx.w r14d, [rip + 0xb2e]
     xor eax, eax
 12:
-    mov rcx, rax
-    movzx.w edi, [rip + 0xb10]
-    cmp rcx, 5
+    movzx.w edi, [rip + 0xb25]
+    cmp rax, 5
     jge 13
+    mov rcx, rdi
+    and cx, 0x3ff
     mov rdx, rdi
-    and dx, 0x3ff
-    mov rsi, rdi
-    shr si, 0xa
-    and si, 0x3f
-    add si, 0xd
-    shl si, 0xa
-    and si, -0x400
-    or dx, si
-    mov rsi, rdx
-    and si, -0x1f9
-    shl dx, 7
-    sar dx, 0xa
-    sub dl, 9
-    movsx rdx, dl
-    shl dx, 3
-    and dx, 0x1f8
-    or si, dx
-    add rcx, 1
-    mov.w [rip + 0xa9e], si
-    mov rax, rcx
+    shr dx, 0xa
+    and dx, 0x3f
+    add dx, 0xd
+    shl dx, 0xa
+    and dx, -0x400
+    or cx, dx
+    mov rdx, rcx
+    and dx, -0x1f9
+    shl cx, 7
+    sar cx, 0xa
+    sub cl, 9
+    movsx rcx, cl
+    shl cx, 3
+    and cx, 0x1f8
+    or dx, cx
+    add rax, 1
+    mov.w [rip + 0xab3], dx
     jmp 12
 13:
     call bits
@@ -414,9 +406,8 @@ main:
     xor rdx, rbp
     imul rax, rdx, 3
     xor rax, rcx
-    xor ecx, ecx
+    xor ebx, ebx
 6:
-    mov rbx, rcx
     imul rbp, rax, 3
     cmp rbx, 3
     jge 7
@@ -426,10 +417,9 @@ main:
     movzx.w ecx, [rsp + rbx*2 + 0x4]
     shl cx, 7
     sar cx, 0xa
-    movsx rdx, cl
-    mov rcx, rbx
-    add rcx, 1
-    add rax, rdx
+    movsx rcx, cl
+    add rbx, 1
+    add rax, rcx
     jmp 6
 7:
     movzx.b ebx, [rsp]
@@ -476,45 +466,44 @@ main:
     add rbx, rax
     jmp 10
 11:
-    lea rdi, [rip + 0xc10]
+    lea rdi, [rip + 0xc16]
     mov sil, 1
-    movzx.w eax, [rip + 0xc05]
+    movzx.w eax, [rip + 0xc0b]
     and ax, -0x1f9
     or ax, 0x100
     and ax, 0x3ff
     or ax, -0x400
-    mov.w [rip + 0xbe5], ax
+    mov.w [rip + 0xbeb], ax
     mov dl, 0x1f
     call poke
-    movzx.w eax, [rip + 0xbdf]
+    movzx.w eax, [rip + 0xbe5]
     and ax, -8
     or ax, 7
-    mov.w [rip + 0xbcb], ax
-    movzx.w ecx, [rip + 0xbbf]
+    mov.w [rip + 0xbd1], ax
+    movzx.w ecx, [rip + 0xbc5]
     and cx, 0x3ff
-    movzx.w eax, [rip + 0xbbf]
+    movzx.w eax, [rip + 0xbc5]
     shr ax, 0xa
     and ax, 0x3f
     add ax, 1
     shl ax, 0xa
     and ax, -0x400
     or cx, ax
-    mov.w [rip + 0xb89], cx
-    movzx.w edi, [rip + 0xb7b]
+    mov.w [rip + 0xb8f], cx
+    movzx.w edi, [rip + 0xb81]
     call bits
     mov r14, rax
-    movzx.w edi, [rip + 0xb75]
+    movzx.w edi, [rip + 0xb7b]
     call bits
     mov r13, rax
-    movzx.w edi, [rip + 0xb61]
+    movzx.w edi, [rip + 0xb67]
     call bits
     mov r12, rax
-    movzx.w ebp, [rip + 0xb5f]
-    xor eax, eax
+    movzx.w ebp, [rip + 0xb65]
+    xor ecx, ecx
 12:
-    mov rdx, rax
-    movzx.w edi, [rip + 0xb53]
-    cmp rdx, 5
+    movzx.w edi, [rip + 0xb5c]
+    cmp rcx, 5
     jge 13
     mov rax, rdi
     and ax, 0x3ff
@@ -524,18 +513,17 @@ main:
     shl di, 0xa
     and di, -0x400
     or ax, di
-    mov rcx, rax
-    and cx, -0x1f9
+    mov rdx, rax
+    and dx, -0x1f9
     shl ax, 7
     sar ax, 0xa
     sub al, 9
     movsx rax, al
     shl ax, 3
     and ax, 0x1f8
-    or cx, ax
-    mov rax, rdx
-    add rax, 1
-    mov.w [rip + 0xae1], cx
+    or dx, ax
+    add rcx, 1
+    mov.w [rip + 0xaed], dx
     jmp 12
 13:
     call bits
@@ -696,22 +684,20 @@ main:
     xor rax, rbp
     imul rax, rax, 3
     xor rax, rcx
-    xor ecx, ecx
+    xor ebx, ebx
 6:
-    mov rbx, rcx
     imul rbp, rax, 3
     cmp rbx, 3
     jge 7
     movzx.w edi, [rsp + rbx*2 + 0x4]
     call bits
     xor rax, rbp
-    movzx.w edx, [rsp + rbx*2 + 0x4]
-    shl dx, 7
-    sar dx, 0xa
-    movsx rdx, dl
+    movzx.w ecx, [rsp + rbx*2 + 0x4]
+    shl cx, 7
+    sar cx, 0xa
+    movsx rcx, cl
     add rbx, 1
-    add rax, rdx
-    mov rcx, rbx
+    add rax, rcx
     jmp 6
 7:
     movzx.b ebx, [rsp]
@@ -719,27 +705,26 @@ main:
     mov.q [rsp + 0x10], 0
     xor ecx, ecx
 8:
-    mov rdx, rcx
-    cmp rdx, 4
+    cmp rcx, 4
     jge 9
-    movzx.w esi, [rsp + rdx*2 + 0x10]
-    and si, 0x3ff
-    mov rdi, rdx
-    add di, 0x30
-    shl di, 0xa
-    and di, -0x400
-    or si, di
-    and si, -0x1f9
-    mov rdi, rdx
-    sub dil, 2
-    movsx rdi, dil
-    shl di, 3
-    and di, 0x1f8
-    or si, di
-    mov rdi, rdx
-    add rdi, 1
-    mov.w [rsp + rdx*2 + 0x10], si
-    mov rcx, rdi
+    movzx.w edx, [rsp + rcx*2 + 0x10]
+    and dx, 0x3ff
+    mov rsi, rcx
+    add si, 0x30
+    shl si, 0xa
+    and si, -0x400
+    or dx, si
+    and dx, -0x1f9
+    mov rsi, rcx
+    sub sil, 2
+    movsx rsi, sil
+    shl si, 3
+    and si, 0x1f8
+    or dx, si
+    mov rsi, rcx
+    add rsi, 1
+    mov.w [rsp + rcx*2 + 0x10], dx
+    mov rcx, rsi
     jmp 8
 9:
     movzx.w ecx, [rsp + 0x14]
@@ -748,81 +733,76 @@ main:
     and cx, -0x201
     or cx, 0x200
     mov.w [rsp + 0x14], cx
-    xor ecx, ecx
+    xor ebp, ebp
 10:
-    mov rbp, rcx
     cmp rbp, 4
     jge 11
     movzx.w edi, [rsp + rbp*2 + 0x10]
     call bits
     imul rbx, rbx, 5
-    mov rdx, rbp
-    add rdx, 1
+    add rbp, 1
     add rbx, rax
-    mov rcx, rdx
     jmp 10
 11:
-    lea rdi, [rip + 0xbcd]
+    lea rdi, [rip + 0xbdf]
     mov sil, 1
-    movzx.w eax, [rip + 0xbc2]
+    movzx.w eax, [rip + 0xbd4]
     and ax, -0x1f9
     or ax, 0x100
     and ax, 0x3ff
     or ax, -0x400
-    mov.w [rip + 0xba2], ax
+    mov.w [rip + 0xbb4], ax
     mov dl, 0x1f
     call poke
-    movzx.w eax, [rip + 0xb9c]
+    movzx.w eax, [rip + 0xbae]
     and ax, -8
     or ax, 7
-    mov.w [rip + 0xb88], ax
-    movzx.w eax, [rip + 0xb7c]
+    mov.w [rip + 0xb9a], ax
+    movzx.w eax, [rip + 0xb8e]
     and ax, 0x3ff
-    movzx.w ecx, [rip + 0xb7c]
+    movzx.w ecx, [rip + 0xb8e]
     shr cx, 0xa
     and cx, 0x3f
     add cx, 1
     shl cx, 0xa
     and cx, -0x400
     or ax, cx
-    mov.w [rip + 0xb46], ax
-    movzx.w edi, [rip + 0xb38]
+    mov.w [rip + 0xb58], ax
+    movzx.w edi, [rip + 0xb4a]
     call bits
     mov rbp, rax
-    movzx.w edi, [rip + 0xb32]
+    movzx.w edi, [rip + 0xb44]
     call bits
     mov r12, rax
-    movzx.w edi, [rip + 0xb1e]
+    movzx.w edi, [rip + 0xb30]
     call bits
     mov r13, rax
-    movzx.w r14d, [rip + 0xb1c]
+    movzx.w r14d, [rip + 0xb2e]
     xor eax, eax
 12:
-    mov rcx, rax
-    movzx.w edi, [rip + 0xb10]
-    cmp rcx, 5
+    movzx.w edi, [rip + 0xb25]
+    cmp rax, 5
     jge 13
+    mov rcx, rdi
+    and cx, 0x3ff
     mov rdx, rdi
-    and dx, 0x3ff
-    mov rsi, rdi
-    shr si, 0xa
-    and si, 0x3f
-    add si, 0xd
-    shl si, 0xa
-    and si, -0x400
-    or dx, si
-    mov rsi, rdx
-    and si, -0x1f9
-    shl dx, 7
-    sar dx, 0xa
-    sub dl, 9
-    movsx rdx, dl
-    shl dx, 3
-    and dx, 0x1f8
-    or si, dx
-    add rcx, 1
-    mov.w [rip + 0xa9e], si
-    mov rax, rcx
+    shr dx, 0xa
+    and dx, 0x3f
+    add dx, 0xd
+    shl dx, 0xa
+    and dx, -0x400
+    or cx, dx
+    mov rdx, rcx
+    and dx, -0x1f9
+    shl cx, 7
+    sar cx, 0xa
+    sub cl, 9
+    movsx rcx, cl
+    shl cx, 3
+    and cx, 0x1f8
+    or dx, cx
+    add rax, 1
+    mov.w [rip + 0xab3], dx
     jmp 12
 13:
     call bits
@@ -976,9 +956,8 @@ main:
     xor rdx, rbp
     imul rax, rdx, 3
     xor rax, rcx
-    xor ecx, ecx
+    xor ebx, ebx
 6:
-    mov rbx, rcx
     imul rbp, rax, 3
     cmp rbx, 3
     jge 7
@@ -988,10 +967,9 @@ main:
     movzx.w ecx, [rsp + rbx*2 + 0x4]
     shl cx, 7
     sar cx, 0xa
-    movsx rdx, cl
-    mov rcx, rbx
-    add rcx, 1
-    add rax, rdx
+    movsx rcx, cl
+    add rbx, 1
+    add rax, rcx
     jmp 6
 7:
     movzx.b ebx, [rsp]
@@ -1038,45 +1016,44 @@ main:
     add rbx, rax
     jmp 10
 11:
-    lea rdi, [rip + 0xc10]
+    lea rdi, [rip + 0xc16]
     mov sil, 1
-    movzx.w eax, [rip + 0xc05]
+    movzx.w eax, [rip + 0xc0b]
     and ax, -0x1f9
     or ax, 0x100
     and ax, 0x3ff
     or ax, -0x400
-    mov.w [rip + 0xbe5], ax
+    mov.w [rip + 0xbeb], ax
     mov dl, 0x1f
     call poke
-    movzx.w eax, [rip + 0xbdf]
+    movzx.w eax, [rip + 0xbe5]
     and ax, -8
     or ax, 7
-    mov.w [rip + 0xbcb], ax
-    movzx.w ecx, [rip + 0xbbf]
+    mov.w [rip + 0xbd1], ax
+    movzx.w ecx, [rip + 0xbc5]
     and cx, 0x3ff
-    movzx.w eax, [rip + 0xbbf]
+    movzx.w eax, [rip + 0xbc5]
     shr ax, 0xa
     and ax, 0x3f
     add ax, 1
     shl ax, 0xa
     and ax, -0x400
     or cx, ax
-    mov.w [rip + 0xb89], cx
-    movzx.w edi, [rip + 0xb7b]
+    mov.w [rip + 0xb8f], cx
+    movzx.w edi, [rip + 0xb81]
     call bits
     mov r14, rax
-    movzx.w edi, [rip + 0xb75]
+    movzx.w edi, [rip + 0xb7b]
     call bits
     mov r13, rax
-    movzx.w edi, [rip + 0xb61]
+    movzx.w edi, [rip + 0xb67]
     call bits
     mov r12, rax
-    movzx.w ebp, [rip + 0xb5f]
-    xor eax, eax
+    movzx.w ebp, [rip + 0xb65]
+    xor ecx, ecx
 12:
-    mov rdx, rax
-    movzx.w edi, [rip + 0xb53]
-    cmp rdx, 5
+    movzx.w edi, [rip + 0xb5c]
+    cmp rcx, 5
     jge 13
     mov rax, rdi
     and ax, 0x3ff
@@ -1086,18 +1063,17 @@ main:
     shl di, 0xa
     and di, -0x400
     or ax, di
-    mov rcx, rax
-    and cx, -0x1f9
+    mov rdx, rax
+    and dx, -0x1f9
     shl ax, 7
     sar ax, 0xa
     sub al, 9
     movsx rax, al
     shl ax, 3
     and ax, 0x1f8
-    or cx, ax
-    mov rax, rdx
-    add rax, 1
-    mov.w [rip + 0xae1], cx
+    or dx, ax
+    add rcx, 1
+    mov.w [rip + 0xaed], dx
     jmp 12
 13:
     call bits
@@ -1248,9 +1224,8 @@ main:
     xor rdx, rbp
     imul rbx, rdx, 3
     xor rbx, rax
-    xor esi, esi
+    xor ebp, ebp
 5:
-    mov rbp, rsi
     movzx.w edi, [rsp + rbp*2 + 0x4]
     call bits
     mov.d edx, [rsp + 0xc]
@@ -1265,6 +1240,7 @@ main:
     movsx rax, al
     add rbx, rax
     cmp rsi, 3
+    mov rbp, rsi
     jl 5
     mov.q [rsp + 0x10], 0
     xor eax, eax
@@ -1366,8 +1342,9 @@ main:
     or cx, dx
     mov.w [rip + 0xafe], cx
     mov rcx, rax
-    add rax, 1
-    cmp rcx, 5
+    add rcx, 1
+    cmp rax, 5
+    mov rax, rcx
     jl 10
     call bits
     mov rdx, rax
@@ -1456,9 +1433,9 @@ main:
     xor edx, edx
 2:
     mov r9, rdx
-    movzx.w ecx, [rsp + 0x2]
-    mov r8, rcx
-    and r8w, -0x1f9
+    movzx.w r8d, [rsp + 0x2]
+    mov rcx, r8
+    and cx, -0x1f9
     mov sil, 6
     mov rdi, 3
     mov rax, r9
@@ -1468,33 +1445,33 @@ main:
     cqo
     idiv rdi
     lea rdi, [rsp + rdx*2 + 0x4]
-    shl cx, 7
-    sar cx, 0xa
-    mov rax, rcx
+    shl r8w, 7
+    sar r8w, 0xa
+    mov rax, r8
     sub al, 0x11
     movsx rax, al
     shl ax, 3
     and ax, 0x1f8
-    or r8w, ax
-    mov.w [rsp + 0x2], r8w
-    movzx.w eax, [rsp + r9*2 + 0x4]
-    and ax, -8
-    mov rcx, r9
-    add cl, 2
-    movzx ecx, cl
-    and cx, 7
-    or ax, cx
-    and ax, 0x3ff
-    mov rcx, r9
-    imul cx, cx, 9
-    shl cx, 0xa
-    and cx, -0x400
-    or ax, cx
-    mov.w [rsp + r9*2 + 0x4], ax
+    or cx, ax
+    mov.w [rsp + 0x2], cx
+    movzx.w ecx, [rsp + r9*2 + 0x4]
+    and cx, -8
+    mov rax, r9
+    add al, 2
+    movzx eax, al
+    and ax, 7
+    or cx, ax
+    and cx, 0x3ff
+    mov rax, r9
+    imul ax, ax, 9
+    shl ax, 0xa
+    and ax, -0x400
+    or cx, ax
+    mov.w [rsp + r9*2 + 0x4], cx
     mov dl, -4
     call poke
-    movzx.b eax, [rsp]
-    mov.d ecx, [rsp + 0xc]
+    movzx.b ecx, [rsp]
+    mov.d eax, [rsp + 0xc]
     movzx.w edi, [rsp + 0x2]
     cmp r12, 3
     mov rdx, r12
@@ -1505,20 +1482,19 @@ main:
     xor rsi, rdx
     imul rdx, rsi, 3
     xor rdx, rdi
-    xor esi, esi
+    xor r8d, r8d
 3:
-    movzx.w r8d, [rsp + rsi*2 + 0x4]
+    movzx.w edi, [rsp + r8*2 + 0x4]
     imul rdx, rdx, 3
-    movzx edi, r8w
-    xor rdx, rdi
-    shl r8w, 7
-    sar r8w, 0xa
-    mov rdi, r8
-    movsx r8, dil
-    add rsi, 1
-    mov rdi, rsi
-    add rdx, r8
-    cmp rdi, 3
+    movzx esi, di
+    xor rdx, rsi
+    shl di, 7
+    sar di, 0xa
+    mov rsi, rdi
+    movsx rsi, sil
+    add r8, 1
+    add rdx, rsi
+    cmp r8, 3
     jl 3
     mov.q [rsp + 0x10], 0
     xor esi, esi
@@ -1550,46 +1526,45 @@ main:
     or si, 0x200
     mov.w [rsp + 0x14], si
     imul rbx, rdx, 3
-    xor rbx, rax
     xor rbx, rcx
-    xor eax, eax
+    xor rbx, rax
+    xor ecx, ecx
 6:
     imul rbx, rbx, 5
-    movzx.w edx, [rsp + rax*2 + 0x10]
-    add rax, 1
-    mov rcx, rax
-    add rbx, rdx
+    movzx.w eax, [rsp + rcx*2 + 0x10]
+    add rcx, 1
+    add rbx, rax
     cmp rcx, 4
     jl 6
-    lea rdi, [rip + 0xc51]
+    lea rdi, [rip + 0xc57]
     mov sil, 1
-    movzx.w eax, [rip + 0xc46]
+    movzx.w eax, [rip + 0xc4c]
     and ax, -0x1f9
     or ax, 0x100
     and ax, 0x3ff
     or ax, -0x400
-    mov.w [rip + 0xc26], ax
+    mov.w [rip + 0xc2c], ax
     mov dl, 0x1f
     call poke
-    movzx.w r10d, [rip + 0xc20]
+    movzx.w r10d, [rip + 0xc26]
     and r10w, -8
     or r10w, 7
-    mov.w [rip + 0xc0c], r10w
-    movzx.w edx, [rip + 0xc00]
+    mov.w [rip + 0xc12], r10w
+    movzx.w edx, [rip + 0xc06]
     and dx, 0x3ff
-    movzx.w eax, [rip + 0xc00]
+    movzx.w eax, [rip + 0xc06]
     shr ax, 0xa
     and ax, 0x3f
     add ax, 1
     shl ax, 0xa
     and ax, -0x400
     or dx, ax
-    mov.w [rip + 0xbca], dx
-    movzx.w eax, [rip + 0xbd0]
-    movzx.w r9d, [rip + 0xbb4]
+    mov.w [rip + 0xbd0], dx
+    movzx.w eax, [rip + 0xbd6]
+    movzx.w r9d, [rip + 0xbba]
     xor esi, esi
 7:
-    movzx.w ecx, [rip + 0xbbf]
+    movzx.w ecx, [rip + 0xbc5]
     mov r8, rcx
     and r8w, 0x3ff
     mov rdi, rcx
@@ -1608,10 +1583,11 @@ main:
     shl r8w, 3
     and r8w, 0x1f8
     or di, r8w
-    mov.w [rip + 0xb61], di
+    mov.w [rip + 0xb67], di
     mov rdi, rsi
-    add rsi, 1
-    cmp rdi, 5
+    add rdi, 1
+    cmp rsi, 5
+    mov rsi, rdi
     jl 7
     imul rdi, rbx, 7
     xor rdi, r9

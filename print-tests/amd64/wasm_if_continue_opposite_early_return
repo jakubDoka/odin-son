@@ -330,10 +330,9 @@ main:
     mov.q [rsp], 0
     mov.q rcx, [rip + 0xea9]
     sub rcx, 1
-    xor eax, eax
-    mov rdx, rcx
-    add rdx, 1
-    cmp rdx, 0x10
+    mov rax, rcx
+    add rax, 1
+    cmp rax, 0x10
     jge 9
     xor ebx, ebx
 8:
@@ -344,19 +343,21 @@ main:
     mov rbp, rax
     mov rsi, rbp
     call choose
-    mov.q rsi, [rsp]
-    imul rdx, rbx, 0x101
-    add rdx, rax
-    and rdx, 0x7fffffff
-    mov rax, r12
-    add rax, 2
-    cmp rax, 0x10
+    mov rcx, rax
+    mov.q rax, [rsp]
+    imul rbx, rbx, 0x101
+    add rbx, rcx
+    and rbx, 0x7fffffff
+    mov rcx, r12
+    add rcx, 2
+    cmp rcx, 0x10
     mov rcx, rbp
-    mov rbx, rdx
     jl 8
-    mov rax, rsi
-    add rax, rdx
+    add rax, rbx
+    jmp 10
 9:
+    xor eax, eax
+10:
     add rsp, 0x10
     pop r12
     pop rbp
@@ -369,50 +370,49 @@ main:
     mov rax, rcx
     add rax, 1
     cmp rax, 0x10
-    jge 6
-    mov rax, rcx
-    xor edx, edx
+    jge 7
+    xor eax, eax
 1:
     mov rsi, -1
-    xor ecx, ecx
+    xor edx, edx
 2:
-    lea r8, [rax + rcx + 0x1]
+    lea r8, [rcx + rdx + 0x1]
     mov r9, r8
     and r9, 3
-    imul rdi, rcx, 3
+    imul rdi, rdx, 3
     add rdi, 0x43
     and rdi, 0xffff
     cmp r9, 1
-    jne 3
+    jne 4
     and r8, 0xe
     cmp r8, 0
-    je 5
-    jmp 4
+    je 3
+    jmp 5
 3:
-    cmp r9, 0
-    cmove rdi, rcx
+    mov rdi, rdx
+    jmp 6
 4:
-    mov rcx, rsi
-    add rcx, 2
-    add rsi, 1
-    cmp rcx, 2
-    mov rcx, rdi
-    jl 2
-    mov rcx, rdi
+    cmp r9, 0
+    cmove rdi, rdx
 5:
-    imul rsi, rdx, 0x101
-    add rsi, rcx
-    and rsi, 0x7fffffff
-    mov rdx, rax
-    add rdx, 2
-    add rax, 1
-    cmp rdx, 0x10
     mov rdx, rsi
-    jl 1
-    mov rax, rsi
-    add rax, rcx
-    jmp 7
+    add rdx, 2
+    add rsi, 1
+    cmp rdx, 2
+    mov rdx, rdi
+    jl 2
 6:
-    xor eax, eax
+    imul rax, rax, 0x101
+    add rax, rdi
+    and rax, 0x7fffffff
+    mov rdx, rcx
+    add rdx, 2
+    add rcx, 1
+    cmp rdx, 0x10
+    jl 1
+    add rax, rdi
+    jmp 8
 7:
+    xor eax, eax
+8:
     ret

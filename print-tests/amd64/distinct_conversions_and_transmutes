@@ -31,15 +31,16 @@ main:
     add.q rbx, [rsp + 0x18]
     add rbx, 0x12
     cmp rbx, 3
-    setg cl
-    movzx ecx, cl
-    xor ebp, ebp
+    setg al
+    movzx eax, al
+    xor ecx, ecx
+    mov rbp, rax
 5:
-    test cl, cl
+    test bpl, bpl
     jne 6
-    movzx.b eax, [rip + 0xec4]
+    movzx.b eax, [rip + 0xec1]
     mov r12, rax
-    mov.q r13, [rip + 0xeaf]
+    mov.q r13, [rip + 0xeac]
     mov.q [rsp + 0x30], 2
     mov.q [rsp + 0x38], 0
     mov.q [rsp + 0x40], 1
@@ -53,21 +54,20 @@ main:
     call classify
     mov r15, rax
     lea rdi, [rsp + 0x20]
-    lea rsi, [rip + 0xe3b]
+    lea rsi, [rip + 0xe38]
     mov rdx, 0x10
-    call -0x1d1
+    call -0x1d4
     mov.q rdx, [rsp + 0x20]
     mov rax, 1
-    mov rsi, r12
-    xor edi, edi
-    test sil, sil
-    cmovne rdi, rax
-    add rdi, rbx
+    xor esi, esi
+    test r12b, r12b
+    cmovne rsi, rax
+    add rsi, rbx
     imul rax, r13, 0x10
-    add rdi, rax
+    add rsi, rax
     mov rax, r14
     add rax, r15
-    lea rax, [rdi + rax + 0x2]
+    lea rax, [rsi + rax + 0x2]
     mov.q rsi, [rsp + 0x28]
     imul rdx, rsi
     add rax, rdx
@@ -81,14 +81,12 @@ main:
     pop rbx
     ret
 6:
-    cmp rbp, 2
+    cmp rcx, 2
     setl al
     movzx eax, al
-    mov rdx, rbp
-    add rdx, 1
+    add rcx, 1
     add rbx, 1
-    mov rcx, rax
-    mov rbp, rdx
+    mov rbp, rax
     jmp 5
 =========== OPT LEVEL: none ===========
 classify:
@@ -129,20 +127,20 @@ main:
     test cl, cl
     jne 6
     movzx.b eax, [rip + 0xeec]
-    mov r12, rax
+    mov r14, rax
     mov.q rbp, [rip + 0xed7]
     mov.q [rsp + 0x30], 2
     mov.q [rsp + 0x38], 0
     mov.q [rsp + 0x40], 1
     lea rdi, [rsp + 0x30]
     call classify
-    mov r14, rax
+    mov r13, rax
     mov.q [rsp + 0x48], 0
     mov.q [rsp + 0x50], 3
     mov.q [rsp + 0x58], 2
     lea rdi, [rsp + 0x48]
     call classify
-    mov r13, rax
+    mov r12, rax
     lea rdi, [rsp + 0x20]
     lea rsi, [rip + 0xe63]
     mov rdx, 0x10
@@ -150,13 +148,13 @@ main:
     mov.q rdx, [rsp + 0x20]
     mov rax, 1
     xor esi, esi
-    test r12b, r12b
+    test r14b, r14b
     cmovne rsi, rax
     add rsi, rbx
     imul rax, rbp, 0x10
     add rsi, rax
-    mov rax, r14
-    add rax, r13
+    mov rax, r13
+    add rax, r12
     lea rax, [rsi + rax + 0x2]
     mov.q rcx, [rsp + 0x28]
     imul rdx, rcx
@@ -200,49 +198,54 @@ main:
     push r13
     push r14
     push r15
-    sub rsp, 0x48
-    mov rbx, 0x19
-    mov cl, 1
-    xor ebp, ebp
+    sub rsp, 0x58
+    mov rax, 0x19
+    mov.q [rsp + 0x48], rax
+    xor ecx, ecx
+    mov bl, 1
 5:
-    test cl, cl
+    mov.q [rsp + 0x40], r15
+    mov.q r15, [rsp + 0x48]
+    mov.q [rsp + 0x50], r15
+    mov.q r15, [rsp + 0x40]
+    test bl, bl
     jne 6
-    movzx.b eax, [rip + 0xefd]
-    mov r12, rax
-    mov.q r13, [rip + 0xee8]
+    movzx.b eax, [rip + 0xee4]
+    mov rbp, rax
+    mov.q r12, [rip + 0xecf]
     mov.q [rsp + 0x10], 2
     mov.q [rsp + 0x18], 0
     mov.q [rsp + 0x20], 1
     lea rdi, [rsp + 0x10]
     call classify
-    mov r14, rax
+    mov r13, rax
     mov.q [rsp + 0x28], 0
     mov.q [rsp + 0x30], 3
     mov.q [rsp + 0x38], 2
     lea rdi, [rsp + 0x28]
     call classify
-    mov r15, rax
+    mov r14, rax
     lea rdi, [rsp]
-    lea rsi, [rip + 0xe75]
+    lea rsi, [rip + 0xe5c]
     mov rax, 1
-    mov rdx, r12
-    xor r12d, r12d
-    test dl, dl
-    cmovne r12, rax
-    add r12, rbx
+    xor r15d, r15d
+    test bpl, bpl
+    cmovne r15, rax
+    mov.q rax, [rsp + 0x50]
+    add r15, rax
     mov rdx, 0x10
-    call -0x1ae
+    call -0x1c9
     mov.q rdx, [rsp]
-    imul rax, r13, 0x10
-    add r12, rax
-    mov rax, r14
-    add rax, r15
-    lea rax, [r12 + rax + 0x2]
-    mov.q rsi, [rsp + 0x8]
-    imul rdx, rsi
+    imul rax, r12, 0x10
+    add r15, rax
+    mov rax, r13
+    add rax, r14
+    lea rax, [r15 + rax + 0x2]
+    mov.q rbp, [rsp + 0x8]
+    imul rdx, rbp
     add rax, rdx
     add rax, 0xf
-    add rsp, 0x48
+    add rsp, 0x58
     pop r15
     pop r14
     pop r13
@@ -251,14 +254,14 @@ main:
     pop rbx
     ret
 6:
-    cmp rbp, 2
+    cmp rcx, 2
     setl al
     movzx eax, al
-    mov rdx, rbp
+    add rcx, 1
+    mov.q rdx, [rsp + 0x50]
     add rdx, 1
-    add rbx, 1
-    mov rcx, rax
-    mov rbp, rdx
+    mov.q [rsp + 0x48], rdx
+    mov rbx, rax
     jmp 5
 =========== OPT LEVEL: moderate ===========
 classify:
@@ -286,31 +289,31 @@ main:
     push r15
     sub rsp, 0x48
     mov rbx, 0x19
-    mov cl, 1
-    xor eax, eax
+    xor ecx, ecx
+    mov al, 1
 5:
-    test cl, cl
+    test al, al
     jne 6
     movzx.b eax, [rip + 0xf23]
-    mov r13, rax
+    mov r15, rax
     mov.q r12, [rip + 0xf0e]
     mov.q [rsp + 0x10], 2
     mov.q [rsp + 0x18], 0
     mov.q [rsp + 0x20], 1
     lea rdi, [rsp + 0x10]
     call classify
-    mov r15, rax
+    mov r14, rax
     mov.q [rsp + 0x28], 0
     mov.q [rsp + 0x30], 3
     mov.q [rsp + 0x38], 2
     lea rdi, [rsp + 0x28]
     call classify
-    mov r14, rax
+    mov r13, rax
     lea rdi, [rsp]
     lea rsi, [rip + 0xe9b]
     mov rax, 1
     xor ebp, ebp
-    test r13b, r13b
+    test r15b, r15b
     cmovne rbp, rax
     add rbp, rbx
     mov rdx, 0x10
@@ -318,8 +321,8 @@ main:
     mov.q rdx, [rsp]
     imul rax, r12, 0x10
     add rbp, rax
-    mov rax, r15
-    add rax, r14
+    mov rax, r14
+    add rax, r13
     lea rax, [rbp + rax + 0x2]
     mov.q rcx, [rsp + 0x8]
     imul rdx, rcx
@@ -334,10 +337,10 @@ main:
     pop rbx
     ret
 6:
-    cmp rax, 2
-    setl cl
-    movzx ecx, cl
-    add rax, 1
+    cmp rcx, 2
+    setl al
+    movzx eax, al
+    add rcx, 1
     add rbx, 1
     jmp 5
 =========== OPT LEVEL: all ===========
@@ -382,25 +385,25 @@ main:
     mov rsi, rcx
     jne 5
     movzx.b eax, [rip + 0xef7]
-    mov r13, rax
+    mov r15, rax
     mov.q r12, [rip + 0xee2]
     mov.q [rsp + 0x10], 2
     mov.q [rsp + 0x18], 0
     mov.q [rsp + 0x20], 1
     lea rdi, [rsp + 0x10]
     call classify
-    mov r15, rax
+    mov r14, rax
     mov.q [rsp + 0x28], 0
     mov.q [rsp + 0x30], 3
     mov.q [rsp + 0x38], 2
     lea rdi, [rsp + 0x28]
     call classify
-    mov r14, rax
+    mov r13, rax
     lea rdi, [rsp]
     lea rsi, [rip + 0xe6f]
     mov rax, 1
     xor ebp, ebp
-    test r13b, r13b
+    test r15b, r15b
     cmovne rbp, rax
     add rbp, rbx
     mov rdx, 0x10
@@ -408,8 +411,8 @@ main:
     mov.q rdx, [rsp]
     imul rax, r12, 0x10
     add rbp, rax
-    mov rax, r15
-    add rax, r14
+    mov rax, r14
+    add rax, r13
     lea rax, [rbp + rax + 0x2]
     mov.q rcx, [rsp + 0x8]
     imul rdx, rcx

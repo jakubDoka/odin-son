@@ -383,30 +383,30 @@ main:
 main:
     push rbx
     push rbp
-    mov.q rdx, [rip + 0xf5d]
-    sub rdx, 1
-    xor eax, eax
-    mov rcx, rdx
-    add rcx, 1
-    cmp rcx, 8
+    mov.q rcx, [rip + 0xf5d]
+    sub rcx, 1
+    mov rax, rcx
+    add rax, 1
+    cmp rax, 8
     jge 2
-    mov r10, rdx
+    xor eax, eax
+    mov r10, rcx
 1:
     mov rdi, 0x11
     mov rsi, 0x23
     mov rdx, 0x35
     mov rcx, r10
     add rcx, 1
-    mov r9, rcx
-    and r9, 2
     mov r8, rcx
-    and r8, 4
-    cmp r8, 0
+    and r8, 2
+    mov r9, rcx
+    and r9, 4
+    cmp r9, 0
     setne bpl
     movzx ebp, bpl
-    cmp r9, r8
+    cmp r8, r9
     cmove rsi, rdi
-    cmp r9, 0
+    cmp r8, 0
     setne bl
     movzx ebx, bl
     mov rdi, rcx
@@ -442,7 +442,10 @@ main:
     cmp rdx, 8
     mov r10, rcx
     jl 1
+    jmp 3
 2:
+    xor eax, eax
+3:
     pop rbp
     pop rbx
     ret

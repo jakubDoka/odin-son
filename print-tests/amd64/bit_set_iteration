@@ -675,9 +675,9 @@ colors:
     jne 1
     ret
 digits:
-    xor eax, eax
     cmp dil, 0
     je 5
+    xor eax, eax
     mov rcx, rdi
 3:
     mov rdx, rcx
@@ -688,7 +688,7 @@ digits:
     cmp rdx, 7
     je 4
     cmp rdx, 8
-    jg 5
+    jg 6
     imul rax, rax, 0x10
     add rax, rdx
 4:
@@ -698,7 +698,10 @@ digits:
     cmp dl, 0
     mov rcx, rdx
     jne 3
+    jmp 6
 5:
+    xor eax, eax
+6:
     ret
 around:
     mov rdx, rdi
@@ -735,44 +738,45 @@ huge:
     jne -0x32
     ret
 nested:
-    xor eax, eax
     cmp dil, 0
-    je 11
+    je 12
+    xor eax, eax
     mov rcx, rdi
-9:
+10:
     mov rdx, rcx
     or dx, 0x100
     tzcnt dx, dx
-    movzx edx, dx
-    add rdx, 3
-    mov rdi, rax
-    mov rax, rsi
-10:
-    mov r10, rdi
-    mov r8, rax
-    sub r8b, 1
-    mov rdi, rax
-    or di, 0x100
-    tzcnt di, di
-    add dil, 2
-    movzx edi, dil
-    mov r9, rdx
-    imul r9, rdi
-    and r8b, al
-    mov rdi, r10
-    add rdi, r9
-    cmp al, 0
-    mov rax, r8
-    jne 10
+    movzx r9d, dx
+    add r9, 3
+    mov rdx, rsi
+11:
+    mov r10, rax
+    mov rdi, rdx
+    sub dil, 1
+    mov rax, rdx
+    or ax, 0x100
+    tzcnt ax, ax
+    add al, 2
+    movzx eax, al
+    mov r8, r9
+    imul r8, rax
+    and dil, dl
+    mov rax, r10
+    add rax, r8
+    cmp dl, 0
+    mov rdx, rdi
+    jne 11
     mov rax, rcx
     sub al, 1
     and al, cl
     cmp al, 0
     mov rcx, rax
     mov rax, r10
-    jne 9
+    jne 10
     mov rax, r10
-11:
+    jmp +0x3
+12:
+    xor eax, eax
     ret
 main:
     push rbx
@@ -845,7 +849,7 @@ main:
     mov r12, rax
     xor edi, edi
     call colors
-    xor esi, esi
+    xor edi, edi
     mov cl, 0x79
 3:
     mov rdx, rcx
@@ -854,66 +858,61 @@ main:
     movzx edx, dx
     add rdx, 3
     cmp rdx, 7
-    je 5
+    je 4
     cmp rdx, 8
-    jg 4
-    imul rsi, rsi, 0x10
-    add rsi, rdx
-    jmp 5
+    jg 5
+    imul rdi, rdi, 0x10
+    add rdi, rdx
 4:
-    mov rdi, rsi
-    jmp 6
-5:
     mov rdx, rcx
     sub dl, 1
     and dl, cl
     cmp dl, 0
     mov rcx, rdx
     jne 3
-    mov rdi, rsi
+5:
+    mov dl, -0x7b
+    xor ecx, ecx
 6:
-    mov cl, -0x7b
-    xor edx, edx
-7:
-    mov rsi, rdx
-    imul rdx, rsi, 0x10
-    mov r8, rcx
+    mov rsi, rcx
+    imul rcx, rsi, 0x10
+    mov r8, rdx
     sub r8b, 1
-    mov r9, rcx
+    mov r9, rdx
     or r9w, 0x100
     tzcnt r9w, r9w
     movzx r9d, r9w
     add r9, -2
-    add rdx, r9
-    add rdx, 2
-    and r8b, cl
-    cmp cl, 0
-    mov rcx, r8
-    jne 7
-    movabs rcx, -0x7ffffffdffffffff
-    xor r8d, r8d
-8:
+    add rcx, r9
+    add rcx, 2
+    and r8b, dl
+    cmp dl, 0
     mov rdx, r8
-    imul r8, rdx, 0x40
-    mov r10, rcx
+    jne 6
+    movabs r8, -0x7ffffffdffffffff
+    xor ecx, ecx
+7:
+    mov rdx, rcx
+    imul rcx, rdx, 0x40
+    mov r10, r8
     tzcnt r10, r10
-    mov r9, rcx
+    mov r9, r8
     sub r9, 1
-    add r8, r10
-    and r9, rcx
-    cmp rcx, 0
-    mov rcx, r9
-    jne 8
-    mov r8b, 3
+    add rcx, r10
+    and r9, r8
+    cmp r8, 0
+    mov r8, r9
+    jne 7
     xor r11d, r11d
-9:
+    mov r8b, 3
+8:
     mov rcx, r8
     or cx, 0x100
     tzcnt cx, cx
     movzx r10d, cx
     add r10, 3
     mov r9b, 0x22
-10:
+9:
     mov rcx, r11
     mov r11, r9
     sub r11b, 1
@@ -921,24 +920,23 @@ main:
     or bx, 0x100
     tzcnt bx, bx
     add bl, 2
-    movzx ebp, bl
-    mov rbx, r10
-    imul rbx, rbp
-    mov rbp, rcx
-    add rbp, rbx
-    mov rbx, r11
-    and bl, r9b
+    movzx ebx, bl
+    mov rbp, r10
+    imul rbp, rbx
+    mov rbx, rcx
+    add rbx, rbp
+    and r11b, r9b
     cmp r9b, 0
-    mov r11, rbp
-    mov r9, rbx
-    jne 10
+    mov r9, r11
+    mov r11, rbx
+    jne 9
     mov r9, r8
     sub r9b, 1
     and r9b, r8b
     cmp r9b, 0
-    mov r11, rcx
     mov r8, r9
-    jne 9
+    mov r11, rcx
+    jne 8
     imul r8, r12, 0x1000
     add r8, rax
     imul rax, r8, 0x1000

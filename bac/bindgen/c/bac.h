@@ -161,6 +161,7 @@ typedef bac_u8 runtime_Allocator_Error;
 typedef bac_u8 runtime_Allocator_Mode;
 typedef struct runtime_Maybe_T_Node_ID runtime_Maybe_T_Node_ID;
 typedef struct runtime_Raw_Dynamic_Array runtime_Raw_Dynamic_Array;
+typedef struct runtime_Raw_Map runtime_Raw_Map;
 typedef struct runtime_Source_Code_Location runtime_Source_Code_Location;
 typedef bac_Node_ID (*bac_PS_Peep_Fn)(bac_PS_Peep_Ctx, bac_Expanded_Node);
 typedef runtime_Maybe_T_Node_ID (*bac_Peep_Fn)(bac_Peep_Ctx, bac_Expanded_Node);
@@ -888,6 +889,11 @@ struct runtime_Raw_Dynamic_Array {
 	bac_int cap;
 	runtime_Allocator allocator;
 };
+struct runtime_Raw_Map {
+	bac_uintptr data;
+	bac_uintptr len;
+	runtime_Allocator allocator;
+};
 struct Dyn_Arr_Of_bac_Dbg_Data_Def {
 	bac_Dbg_Data_Def *data;
 	bac_int len, cap;
@@ -968,6 +974,7 @@ struct bac_Dbg_Data {
 };
 struct bac_Schedule {
 	Dyn_Arr_Of_bac_Basic_Block bbs;
+	runtime_Raw_Map lcas;
 };
 struct bac_Codegen_Emit_Ctx {
 	bac_Proc *prc;

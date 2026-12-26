@@ -13,45 +13,41 @@ main:
     movz x0, #0
     add x1, sp, #32
     str x0, [x1]
+    movz x19, #0
     movz x2, #0
-    movz x3, #0
 2:
-    mov x4, x3
+    mov x3, x2
     movz x0, #8
-    cmp x4, x0
+    cmp x3, x0
     b.lt 0x34
-    b 0x58
+    b 0x54
 3:
     movz x0, #1
-    cmp x0, x4
-    b.eq 0x88
+    cmp x0, x3
+    b.eq 0x84
     movz x0, #5
-    cmp x0, x4
-    b.eq 0x58
-    add x0, x4, x2
-    mov x19, x0
-    b 0x8c
+    cmp x0, x3
+    b.eq 0x54
+    add x19, x3, x19
+    b 0x84
 4:
     add x0, sp, #32
     ldr x0, [x0]
     movz x1, #10
     madd x0, x0, x1, xzr
-    add x0, x0, x2
+    add x0, x0, x19
     movz x1, #100
-    madd x1, x1, x4, xzr
+    madd x1, x1, x3, xzr
     add x0, x0, x1
     ldr x19, [xzr]
     ldp x29, x30, [xzr, #8]
     add sp, sp, #48
     ret
 5:
-    mov x19, x2
-6:
     add x1, sp, #32
-    mov x0, x4
+    mov x0, x3
     bl 0xffffffe8
-    mov x2, x19
-    mov x3, x0
+    mov x2, x0
     b 0x20
 =========== OPT LEVEL: none ===========
 step:
@@ -116,45 +112,41 @@ main:
     movz x0, #0
     add x1, sp, #32
     str x0, [x1]
+    movz x19, #0
     movz x2, #0
-    movz x3, #0
 2:
-    mov x4, x3
+    mov x3, x2
     movz x0, #8
-    cmp x4, x0
+    cmp x3, x0
     b.lt 0x34
-    b 0x58
+    b 0x54
 3:
     movz x0, #1
-    cmp x0, x4
-    b.eq 0x88
+    cmp x0, x3
+    b.eq 0x84
     movz x0, #5
-    cmp x0, x4
-    b.eq 0x58
-    add x0, x4, x2
-    mov x19, x0
-    b 0x8c
+    cmp x0, x3
+    b.eq 0x54
+    add x19, x3, x19
+    b 0x84
 4:
     add x0, sp, #32
     ldr x0, [x0]
     movz x1, #10
     madd x0, x0, x1, xzr
-    add x0, x0, x2
+    add x0, x0, x19
     movz x1, #100
-    madd x1, x1, x4, xzr
+    madd x1, x1, x3, xzr
     add x0, x0, x1
     ldr x19, [xzr]
     ldp x29, x30, [xzr, #8]
     add sp, sp, #48
     ret
 5:
-    mov x19, x2
-6:
     add x1, sp, #32
-    mov x0, x4
+    mov x0, x3
     bl 0xffffffe8
-    mov x2, x19
-    mov x3, x0
+    mov x2, x0
     b 0x20
 =========== OPT LEVEL: moderate ===========
 step:
@@ -222,44 +214,39 @@ main:
     add x0, sp, #48
     str x1, [x0]
     movz x0, #0
-    movz x2, #0
+    movz x20, #0
 2:
     movz x19, #100
-    movz x20, #10
+    movz x21, #10
     movz x1, #1
     cmp x1, x0
     b.eq 0x6c
     movz x1, #5
     cmp x1, x0
     b.eq 0x50
-    add x21, x2, x0
-    b 0x70
+    add x20, x20, x0
+    b 0x6c
 3:
     add x1, sp, #48
     ldr x1, [x1]
-    madd x1, x1, x20, xzr
-    add x1, x1, x2
+    madd x1, x1, x21, xzr
+    add x1, x1, x20
     madd x0, x0, x19, xzr
     add x0, x1, x0
-    b 0xa8
+    b 0x98
 4:
-    mov x21, x2
-5:
     add x1, sp, #48
     bl 0xffffffe8
-    mov x1, x0
-    add x2, sp, #48
-    ldr x3, [x2]
-    movz x2, #8
-    cmp x0, x2
-    mov x2, x21
-    mov x0, x1
+    add x1, sp, #48
+    ldr x2, [x1]
+    movz x1, #8
+    cmp x0, x1
     b.lt 0x28
-    madd x0, x3, x20, xzr
-    add x2, x0, x21
-    madd x0, x1, x19, xzr
-    add x0, x2, x0
-6:
+    madd x1, x2, x21, xzr
+    add x1, x1, x20
+    madd x0, x0, x19, xzr
+    add x0, x1, x0
+5:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
@@ -268,40 +255,35 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    movz x0, #0
-    movz x1, #0
     movz x2, #0
+    movz x3, #0
+    movz x1, #0
 1:
-    movz x8, #1
-    movz x7, #10
-    movz x6, #100
-    cmp x1, x8
+    movz x6, #1
+    movz x5, #10
+    movz x4, #100
+    cmp x2, x6
     b.eq 3
-    movz x3, #5
-    cmp x3, x1
+    movz x0, #5
+    cmp x0, x2
     b.eq 2
-    add x5, x2, x1
-    b 4
+    add x3, x3, x2
+    b 3
 2:
-    madd x0, x0, x7, xzr
-    add x2, x0, x2
-    madd x0, x1, x6, xzr
-    add x0, x2, x0
-    b 5
-3:
-    mov x5, x2
-4:
-    add x4, x1, x8
-    add x3, x0, x8
-    movz x0, #8
-    cmp x4, x0
-    mov x2, x5
-    mov x1, x4
-    mov x0, x3
-    b.lt 1
-    madd x0, x3, x7, xzr
-    add x1, x0, x5
-    madd x0, x4, x6, xzr
+    madd x0, x1, x5, xzr
+    add x1, x0, x3
+    madd x0, x2, x4, xzr
     add x0, x1, x0
-5:
+    b 4
+3:
+    add x2, x2, x6
+    add x1, x1, x6
+    movz x0, #8
+    cmp x2, x0
+    b.lt 1
+    madd x0, x1, x5, xzr
+    add x1, x0, x3
+    madd x0, x2, x4, xzr
+    add x0, x1, x0
+4:
     ret

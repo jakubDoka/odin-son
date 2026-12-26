@@ -57,6 +57,7 @@ main :: proc() {
 		defer os.close(file)
 
 		os.write_string(file, "#+build !wasm32\n")
+		os.write_string(file, "#+analysis !atomic\n")
 		os.write_string(file, "package tests\n")
 		os.write_string(file, "// NOTE: this file is generated: " + COMMAND)
 		os.write_string(file, "\n\n")

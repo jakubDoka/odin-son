@@ -493,14 +493,13 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    mov.q rdx, [rip + 0xf61]
-    sub rdx, 1
-    xor eax, eax
-    mov rcx, rdx
-    add rcx, 1
-    cmp rcx, 0x10
+    mov.q rcx, [rip + 0xf61]
+    sub rcx, 1
+    mov rax, rcx
+    add rax, 1
+    cmp rax, 0x10
     jge 5
-    mov rcx, rdx
+    xor eax, eax
 1:
     mov r9, rcx
     add r9, 1
@@ -547,5 +546,8 @@ main:
     cmp rcx, 0x10
     mov rcx, r9
     jl 1
+    jmp 6
 5:
+    xor eax, eax
+6:
     ret

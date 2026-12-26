@@ -687,9 +687,10 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 40)]
+    #[abi(size = 72)]
     pub struct Schedule {
         #[abi(offset = 0)] pub r#bbs: DynamicArray<Basic_Block>,
+        #[abi(offset = 40)] pub r#lcas: runtime_Raw_Map,
     }
 }
 crate::abi_enum! {
@@ -1358,6 +1359,16 @@ crate::abi_struct! {
         #[abi(offset = 8)] pub r#instrs: DynamicArray<Node_ID>,
         #[abi(offset = 48)] pub r#offset: u32,
         #[abi(offset = 56)] pub r#loop_tree: *mut Loop_Tree,
+    }
+}
+crate::abi_struct! {
+    #[derive(AbiStruct)]
+    #[repr(C, align(8))]
+    #[abi(size = 32)]
+    pub struct runtime_Raw_Map {
+        #[abi(offset = 0)] pub r#data: usize,
+        #[abi(offset = 8)] pub r#len: usize,
+        #[abi(offset = 16)] pub r#allocator: runtime_Allocator,
     }
 }
 crate::abi_struct! {

@@ -675,36 +675,37 @@ main:
     adr x0, 0xf68
     ldr x1, [x0]
     movz x0, #1
-    sub x1, x1, x0
-    movz x21, #16
-    movz x0, #0
-    mov x20, x0
+    sub x2, x1, x0
+    movz x20, #16
     movz x0, #1
-    add x0, x0, x1
-    cmp x0, x21
-    b.ge 0x184
-    mov x24, x20
-    mov x22, x1
+    add x0, x0, x2
+    cmp x0, x20
+    b.ge 0x18c
+    movz x1, #0
+    mov x21, x2
 2:
-    add x1, sp, #64
-    str x20, [x1]
+    mov x24, x1
+    movz x1, #0
+    add x0, sp, #64
+    str x1, [x0]
     movz x0, #1
-    add x19, x0, x22
+    add x19, x0, x21
     movz x0, #6
     and x23, x0, x19
+    movz x22, #0
     movz x0, #1
     and x0, x0, x19
     uxtb w0, w0
     cmp w0, #0
-    b.ne 0xd0
+    b.ne 0xd4
     movz x1, #5
     add x0, sp, #64
     bl 0xffffffe8
-    cmp x23, x20
-    b.eq 0xc0
+    cmp x22, x23
+    b.eq 0xc4
     movz x0, #4
     cmp x0, x23
-    b.eq 0xb0
+    b.eq 0xb4
     add x0, sp, #64
     movz x1, #8
     bl 0xffffffe8
@@ -720,20 +721,20 @@ main:
     bl 0xffffffe8
     b 7
 5:
-    cmp x23, x20
-    b.eq 0x104
+    cmp x22, x23
+    b.eq 0x108
     movz x0, #2
     cmp x0, x23
-    b.eq 0xf4
+    b.eq 0xf8
     movz x1, #3
     add x0, sp, #64
     bl 0xffffffe8
-    b 0x110
+    b 0x114
 6:
     add x0, sp, #64
     movz x1, #2
     bl 0xffffffe8
-    b 0x110
+    b 0x114
 7:
     movz x1, #1
     add x0, sp, #64
@@ -745,12 +746,13 @@ main:
 9:
     movz x0, #8
     and x1, x0, x19
-    cmp x1, x20
-    b.ne 0x13c
+    movz x0, #0
+    cmp x1, x0
+    b.ne 0x144
     movz x1, #10
     add x0, sp, #64
     bl 0xffffffe8
-    b 0x148
+    b 0x150
 10:
     movz x1, #9
     add x0, sp, #64
@@ -765,14 +767,14 @@ main:
     movk x0, #32767, lsl #16
     and x0, x1, x0
     movz x1, #2
-    add x1, x1, x22
-    cmp x1, x21
-    mov x24, x0
-    mov x22, x19
-    b.lt 0x54
-    b 0x188
+    add x1, x1, x21
+    cmp x1, x20
+    mov x1, x0
+    mov x21, x19
+    b.lt 0x4c
+    b 0x190
 12:
-    mov x0, x20
+    movz x0, #0
 13:
     ldr x19, [xzr]
     ldr x20, [xzr, #8]

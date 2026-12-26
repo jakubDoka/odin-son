@@ -1,7 +1,6 @@
 =========== OPT LEVEL: none-quick ===========
 fill_sum:
     push rbx
-    push rbp
     mov rcx, rsi
     sub rcx, 1
     add rcx, rdi
@@ -14,13 +13,10 @@ fill_sum:
     add rbx, rdx
     mov.b [rbx], 7
     movzx.b ebx, [rcx]
-    mov rbp, rax
-    add rbp, rbx
+    add rax, rbx
     add rdx, 1
-    mov rax, rbp
     jmp 1
 2:
-    pop rbp
     pop rbx
     ret
 main:
@@ -33,20 +29,20 @@ main:
     ret
 =========== OPT LEVEL: none ===========
 fill_sum:
-    mov rdx, rsi
-    sub rdx, 1
-    add rdx, rdi
-    xor ecx, ecx
+    mov r8, rsi
+    sub r8, 1
+    add r8, rdi
+    xor edx, edx
     xor eax, eax
 1:
-    cmp rcx, rsi
+    cmp rdx, rsi
     jge 2
-    mov r8, rdi
-    add r8, rcx
-    mov.b [r8], 7
-    movzx.b r8d, [rdx]
-    add rax, r8
-    add rcx, 1
+    mov rcx, rdi
+    add rcx, rdx
+    mov.b [rcx], 7
+    movzx.b ecx, [r8]
+    add rax, rcx
+    add rdx, 1
     jmp 1
 2:
     ret
@@ -61,7 +57,6 @@ main:
 =========== OPT LEVEL: moderate-quick ===========
 fill_sum:
     push rbx
-    push rbp
     mov rcx, rsi
     sub rcx, 1
     add rcx, rdi
@@ -74,13 +69,10 @@ fill_sum:
     add rbx, rdx
     mov.b [rbx], 7
     movzx.b ebx, [rcx]
-    mov rbp, rax
-    add rbp, rbx
+    add rax, rbx
     add rdx, 1
-    mov rax, rbp
     jmp 1
 2:
-    pop rbp
     pop rbx
     ret
 main:
@@ -93,20 +85,20 @@ main:
     ret
 =========== OPT LEVEL: moderate ===========
 fill_sum:
-    mov rdx, rsi
-    sub rdx, 1
-    add rdx, rdi
-    xor ecx, ecx
+    mov r8, rsi
+    sub r8, 1
+    add r8, rdi
+    xor edx, edx
     xor eax, eax
 1:
-    cmp rcx, rsi
+    cmp rdx, rsi
     jge 2
-    mov r8, rdi
-    add r8, rcx
-    mov.b [r8], 7
-    movzx.b r8d, [rdx]
-    add rax, r8
-    add rcx, 1
+    mov rcx, rdi
+    add rcx, rdx
+    mov.b [rcx], 7
+    movzx.b ecx, [r8]
+    add rax, rcx
+    add rdx, 1
     jmp 1
 2:
     ret
@@ -120,27 +112,26 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 fill_sum:
-    xor eax, eax
     cmp rsi, 0
     jle 2
-    mov r9, rsi
-    sub r9, 1
-    add r9, rdi
+    mov r8, rsi
+    sub r8, 1
+    add r8, rdi
+    xor edx, edx
     xor eax, eax
-    xor ecx, ecx
 1:
-    mov rdx, rdi
-    add rdx, rcx
-    mov.b [rdx], 7
-    movzx.b r8d, [r9]
-    add rcx, 1
-    mov rdx, rax
-    add rdx, r8
-    cmp rcx, rsi
-    mov rax, rdx
+    mov rcx, rdi
+    add rcx, rdx
+    mov.b [rcx], 7
+    movzx.b ecx, [r8]
+    add rdx, 1
+    add rax, rcx
+    cmp rdx, rsi
     jl 1
-    mov rax, rdx
+    jmp 3
 2:
+    xor eax, eax
+3:
     ret
 main:
     sub rsp, 8
@@ -154,14 +145,12 @@ main:
 main:
     mov.d [rsp - 0x8], 0
     xor edx, edx
-    xor ecx, ecx
+    xor eax, eax
 1:
-    mov.b [rsp + rcx - 0x8], 7
-    movzx.b esi, [rsp - 0x5]
-    add rcx, 1
-    mov rax, rdx
-    add rax, rsi
-    cmp rcx, 4
-    mov rdx, rax
+    mov.b [rsp + rdx - 0x8], 7
+    movzx.b ecx, [rsp - 0x5]
+    add rdx, 1
+    add rax, rcx
+    cmp rdx, 4
     jl 1
     ret

@@ -37,10 +37,88 @@ regalloc :: proc(
 	mode: Mode,
 	scratch := context.allocator,
 ) -> bac.Regalloc_Output {
+
 	if prc.node_spec.collect_meta == nil do return {}
 
 	if prc.node_spec.pre_regalloc_hook != nil {
 		prc.node_spec.pre_regalloc_hook(ra, prc, sched)
+	}
+
+	prc.dont_intern = true
+	split_phi_inits: {
+		context.allocator, _ = arna.scrath(prc.temps, scratch)
+
+		cans: [dynamic]Node_ID
+		node2bb := make([]u32, prc.gvn)
+
+		for &bb, i in sched.bbs {
+			head := expand_node(prc, bb.head)
+			if head.itype == .Loop {
+				for out in head.outs {
+					onode := expand_node(prc, out.id)
+					if onode.itype == .Phi && onode.itype > .Mem {
+						if bac.has_flag(prc, onode.inps[1], .Clonable) &&
+						   get_node(prc, onode.inps[1]).output_count > 1 &&
+						   !arna.simd_containt(cans[:], onode.inps[1]) {
+							append(&cans, onode.inps[1])
+						}
+					}
+				}
+			}
+
+			for instr in bb.instrs {
+				node2bb[bac.node_gvn(prc, instr)] = u32(i)
+			}
+		}
+
+		for can in cans {
+			cnode := expand_node(prc, can)
+			cbidx := node2bb[cnode.gvn]
+
+			max_use := 0
+			min_loop := max(int)
+			loop_cnt := 0
+			for out in cnode.outs {
+				onode := expand_node(prc, out.id)
+				if onode.itype == .Phi && get_node(prc, onode.inps[0]).itype == .Loop {
+					min_loop = min(min_loop, int(node2bb[onode.gvn]))
+					loop_cnt += 1
+				} else {
+					max_use = max(max_use, int(node2bb[onode.gvn]))
+				}
+			}
+
+			if max_use < min_loop && loop_cnt == 1 do continue
+
+			cidx :=
+				arna.simd_search(sched.bbs[cbidx].instrs[:], can) or_else panic("")
+			ordered_remove(&sched.bbs[cbidx].instrs, cidx)
+
+			#reverse for out in cnode.outs {
+				onode := expand_node(prc, out.id)
+				bidx := node2bb[onode.gvn]
+
+				blk := &sched.bbs[bidx]
+				idx: int
+				if onode.itype == .Phi {
+					head := expand_node(prc, blk.head)
+					last := head.inps[out.idx - 1]
+
+					blk = &sched.bbs[node2bb[bac.node_gvn(prc, last)]]
+					idx = len(blk.instrs) - 1
+				} else {
+					idx = arna.simd_search(blk.instrs[:], out.id) or_else panic("")
+				}
+
+				canc := can
+				if get_node(prc, canc).output_count > 1 {
+					canc = bac.clone(prc, canc)
+					bac.set_input(prc, out.id, out.idx, canc)
+				}
+
+				inject_at(&blk.instrs, idx, canc)
+			}
+		}
 	}
 
 	base := int(prc.gvn)
@@ -50,6 +128,7 @@ regalloc :: proc(
 		if ok {
 			bac.add_efficiency_stat(prc, .regalloc_rounds, total, base)
 			when bac.REGLOGS do fmt.println("regalloc rounds:", i)
+			prc.dont_intern = false
 			return res
 		}
 		total += int(prc.gvn)
@@ -72,9 +151,6 @@ regalloc_round :: proc(
 	res.computed = true
 
 	context.allocator, _ = arna.scrath(prc.temps, scratch)
-
-	prc.dont_intern = true
-	defer prc.dont_intern = false
 
 	Instr_Placement :: struct {
 		block: u32,

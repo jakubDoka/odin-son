@@ -348,27 +348,27 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    movz x11, #1
+    movz x9, #1
     movz x10, #8
     adr x0, 0xf80
     ldr x0, [x0]
-    sub x0, x0, x11
-    movz x9, #0
-    add x1, x0, x11
-    cmp x1, x10
+    sub x1, x0, x9
+    add x0, x1, x9
+    cmp x0, x10
     b.ge 7
-    movz x1, #0
+    movz x0, #0
 1:
     movz x8, #2
-    add x7, x0, x11
+    add x7, x1, x9
     and x6, x7, x8
     movz x2, #4
     and x5, x2, x7
-    and x2, x7, x11
+    and x2, x7, x9
     uxtb w2, w2
     cmp w2, #0
     b.ne 3
-    cmp x5, x9
+    movz x2, #0
+    cmp x2, x5
     b.ne 2
     movz x4, #71
     b 4
@@ -376,13 +376,14 @@ main:
     movz x2, #53
     b 6
 3:
-    cmp x6, x9
+    movz x2, #0
+    cmp x2, x6
     b.ne 5
     movz x4, #35
 4:
     movz x2, #3
     madd x2, x2, x4, xzr
-    add x3, x2, x11
+    add x3, x2, x9
     movz x2, #5
     madd x2, x2, x4, xzr
     add x2, x2, x8
@@ -394,13 +395,11 @@ main:
 5:
     movz x2, #17
 6:
-    add x2, x1, x2
-    add x0, x0, x8
-    cmp x0, x10
-    mov x1, x2
-    mov x0, x7
+    add x0, x0, x2
+    add x1, x1, x8
+    cmp x1, x10
+    mov x1, x7
     b.lt 1
-    mov x0, x2
     b 8
 7:
     movz x0, #0

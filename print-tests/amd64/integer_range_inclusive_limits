@@ -7,95 +7,67 @@ main:
     xor edx, edx
 1:
     movzx ebx, al
-    mov rbp, rcx
-    add rbp, 1
-    mov rsi, rdx
-    add rsi, rbx
-    cmp rbp, 3
+    add rdx, 1
+    add rcx, rbx
+    cmp rdx, 3
     jg 2
     cmp al, -1
     je 2
     add al, 1
-    mov rcx, rbp
-    mov rdx, rsi
     jmp 1
 2:
     mov al, 0x7e
-    mov rcx, rsi
-    mov rdx, rbp
 3:
     movsx rbx, al
-    mov rbp, rdx
-    add rbp, 1
-    mov rsi, rcx
-    add rsi, rbx
-    cmp rbp, 6
+    add rdx, 1
+    add rcx, rbx
+    cmp rdx, 6
     jg 4
     cmp al, 0x7f
     je 4
     add al, 1
-    mov rdx, rbp
-    mov rcx, rsi
     jmp 3
 4:
     xor eax, eax
-    mov rcx, -2
-    mov rdx, rsi
-    mov rbx, rbp
+    mov rbx, -2
 5:
-    mov rbp, rcx
+    mov rbp, rbx
     and rbp, 0xff
     add rbp, rax
-    mov rsi, rbx
-    add rsi, 1
-    mov rdi, rdx
-    add rdi, rbp
-    cmp rsi, 9
+    add rdx, 1
+    add rcx, rbp
+    cmp rdx, 9
     jg 6
-    cmp rcx, -1
+    cmp rbx, -1
     je 6
-    mov rbp, rax
-    add rbp, 1
-    mov r8, rcx
-    add r8, 1
-    mov rdx, rdi
-    mov rbx, rsi
-    mov rax, rbp
-    mov rcx, r8
+    add rax, 1
+    add rbx, 1
     jmp 5
 6:
     movabs rax, 0x7ffffffffffffffe
-    mov rcx, rdi
-    mov rdx, rsi
 7:
     mov rbx, rax
     and rbx, 0xff
-    mov rbp, rdx
-    add rbp, 1
-    mov rsi, rcx
-    add rsi, rbx
-    cmp rbp, 0xc
+    add rdx, 1
+    add rcx, rbx
+    cmp rdx, 0xc
     jg 8
     movabs rbx, 0x7fffffffffffffff
     cmp rbx, rax
     je 8
-    mov rbx, rax
-    add rbx, 1
-    mov rcx, rsi
-    mov rdx, rbp
-    mov rax, rbx
+    add rax, 1
     jmp 7
 8:
-    imul rax, rbp, 0x3e8
-    add rax, rsi
+    imul rax, rdx, 0x3e8
+    add rax, rcx
     pop rbp
     pop rbx
     ret
 =========== OPT LEVEL: none ===========
 main:
     mov dl, -2
-    xor edi, edi
     xor ecx, ecx
+    xor edi, edi
 1:
     movzx eax, dl
     add rdi, 1
@@ -119,19 +91,19 @@ main:
     add dl, 1
     jmp 3
 4:
-    xor edx, edx
+    xor esi, esi
     mov rax, -2
 5:
-    mov rsi, rax
-    and rsi, 0xff
-    add rsi, rdx
+    mov rdx, rax
+    and rdx, 0xff
+    add rdx, rsi
     add rdi, 1
-    add rcx, rsi
+    add rcx, rdx
     cmp rdi, 9
     jg 6
     cmp rax, -1
     je 6
-    add rdx, 1
+    add rsi, 1
     add rax, 1
     jmp 5
 6:
@@ -161,95 +133,67 @@ main:
     xor edx, edx
 1:
     movzx ebx, al
-    mov rbp, rcx
-    add rbp, 1
-    mov rsi, rdx
-    add rsi, rbx
-    cmp rbp, 3
+    add rdx, 1
+    add rcx, rbx
+    cmp rdx, 3
     jg 2
     cmp al, -1
     je 2
     add al, 1
-    mov rcx, rbp
-    mov rdx, rsi
     jmp 1
 2:
     mov al, 0x7e
-    mov rcx, rsi
-    mov rdx, rbp
 3:
     movsx rbx, al
-    mov rbp, rdx
-    add rbp, 1
-    mov rsi, rcx
-    add rsi, rbx
-    cmp rbp, 6
+    add rdx, 1
+    add rcx, rbx
+    cmp rdx, 6
     jg 4
     cmp al, 0x7f
     je 4
     add al, 1
-    mov rdx, rbp
-    mov rcx, rsi
     jmp 3
 4:
     xor eax, eax
-    mov rcx, -2
-    mov rdx, rsi
-    mov rbx, rbp
+    mov rbx, -2
 5:
-    mov rbp, rcx
+    mov rbp, rbx
     and rbp, 0xff
     add rbp, rax
-    mov rsi, rbx
-    add rsi, 1
-    mov rdi, rdx
-    add rdi, rbp
-    cmp rsi, 9
+    add rdx, 1
+    add rcx, rbp
+    cmp rdx, 9
     jg 6
-    cmp rcx, -1
+    cmp rbx, -1
     je 6
-    mov rbp, rax
-    add rbp, 1
-    mov r8, rcx
-    add r8, 1
-    mov rdx, rdi
-    mov rbx, rsi
-    mov rax, rbp
-    mov rcx, r8
+    add rax, 1
+    add rbx, 1
     jmp 5
 6:
     movabs rax, 0x7ffffffffffffffe
-    mov rcx, rdi
-    mov rdx, rsi
 7:
     mov rbx, rax
     and rbx, 0xff
-    mov rbp, rdx
-    add rbp, 1
-    mov rsi, rcx
-    add rsi, rbx
-    cmp rbp, 0xc
+    add rdx, 1
+    add rcx, rbx
+    cmp rdx, 0xc
     jg 8
     movabs rbx, 0x7fffffffffffffff
     cmp rbx, rax
     je 8
-    mov rbx, rax
-    add rbx, 1
-    mov rcx, rsi
-    mov rdx, rbp
-    mov rax, rbx
+    add rax, 1
     jmp 7
 8:
-    imul rax, rbp, 0x3e8
-    add rax, rsi
+    imul rax, rdx, 0x3e8
+    add rax, rcx
     pop rbp
     pop rbx
     ret
 =========== OPT LEVEL: moderate ===========
 main:
     mov dl, -2
-    xor edi, edi
     xor ecx, ecx
+    xor edi, edi
 1:
     movzx eax, dl
     add rdi, 1
@@ -273,19 +217,19 @@ main:
     add dl, 1
     jmp 3
 4:
-    xor edx, edx
+    xor esi, esi
     mov rax, -2
 5:
-    mov rsi, rax
-    and rsi, 0xff
-    add rsi, rdx
+    mov rdx, rax
+    and rdx, 0xff
+    add rdx, rsi
     add rdi, 1
-    add rcx, rsi
+    add rcx, rdx
     cmp rdi, 9
     jg 6
     cmp rax, -1
     je 6
-    add rdx, 1
+    add rsi, 1
     add rax, 1
     jmp 5
 6:
@@ -308,83 +252,67 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 main:
-    xor edi, edi
-    xor esi, esi
-    mov al, -2
+    xor ecx, ecx
+    xor eax, eax
+    mov dl, -2
 1:
-    movzx r8d, al
-    mov rdx, rdi
-    add rdx, 1
-    mov rcx, rsi
-    add rcx, r8
-    cmp rdx, 3
+    movzx esi, dl
+    add rax, 1
+    add rcx, rsi
+    cmp rax, 3
     jg 2
-    mov r8, rax
-    add r8b, 1
-    cmp al, -1
-    mov rdi, rdx
-    mov rsi, rcx
-    mov rax, r8
+    mov rsi, rdx
+    add sil, 1
+    cmp dl, -1
+    mov rdx, rsi
     jne 1
 2:
-    mov al, 0x7e
+    mov dl, 0x7e
 3:
-    movsx rsi, al
-    mov rdi, rdx
-    add rdi, 1
-    mov r8, rcx
-    add r8, rsi
-    cmp rdi, 6
+    movsx rsi, dl
+    add rax, 1
+    add rcx, rsi
+    cmp rax, 6
     jg 4
-    mov rsi, rax
+    mov rsi, rdx
     add sil, 1
-    cmp al, 0x7f
-    mov rdx, rdi
-    mov rcx, r8
-    mov rax, rsi
+    cmp dl, 0x7f
+    mov rdx, rsi
     jne 3
 4:
-    mov rax, -2
-    xor ecx, ecx
+    xor edi, edi
+    mov rdx, -2
 5:
-    mov r9, rax
-    and r9, 0xff
-    add r9, rcx
-    mov rdx, rdi
-    add rdx, 1
-    mov rsi, r8
-    add rsi, r9
-    cmp rdx, 9
+    mov rsi, rdx
+    and rsi, 0xff
+    add rsi, rdi
+    add rax, 1
+    add rcx, rsi
+    cmp rax, 9
     jg 6
-    mov r9, rax
-    add r9, 1
-    add rcx, 1
-    cmp rax, -1
-    mov r8, rsi
-    mov rdi, rdx
-    mov rax, r9
+    mov rsi, rdx
+    add rsi, 1
+    add rdi, 1
+    cmp rdx, -1
+    mov rdx, rsi
     jne 5
 6:
-    movabs rax, 0x7ffffffffffffffe
+    movabs rdx, 0x7ffffffffffffffe
 7:
-    mov rdi, rax
-    and rdi, 0xff
-    mov r8, rdx
-    add r8, 1
-    mov rcx, rsi
-    add rcx, rdi
-    cmp r8, 0xc
+    mov rsi, rdx
+    and rsi, 0xff
+    add rax, 1
+    add rcx, rsi
+    cmp rax, 0xc
     jg 8
-    movabs rdx, 0x7fffffffffffffff
-    mov rdi, rax
-    add rdi, 1
-    cmp rdx, rax
-    mov rsi, rcx
-    mov rdx, r8
-    mov rax, rdi
+    movabs rdi, 0x7fffffffffffffff
+    mov rsi, rdx
+    add rsi, 1
+    cmp rdi, rdx
+    mov rdx, rsi
     jne 7
 8:
-    imul rax, r8, 0x3e8
+    imul rax, rax, 0x3e8
     add rax, rcx
     ret
 =========== OPT LEVEL: aggresive ===========

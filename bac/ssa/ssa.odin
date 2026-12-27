@@ -592,33 +592,13 @@ get_scope_value :: proc(
 	return val
 }
 
-should_debug_track :: proc(prc: ^bac.Proc, value: Node_ID) -> bool {
-	return prc.has_dbg && get_node(prc, value).dt > .Mem
-}
-
 /// declare a scalar value or a memory thread that should have phys generated
 /// based on updates done by set_scope_value and must be accessed trough
 /// get_scope_value, it retunrs the index withing the scope by which you can
 /// acces and modify the value.
 @(tag = "api,priority=99")
-push_scope_value :: proc(
-	prc: ^bac.Proc,
-	scope: Node_ID,
-	value: Node_ID,
-	name: string,
-	type: u64,
-) -> (
-	id: int,
-) {
-	scope_node := get_node(prc, scope)
-	assert(Node_Type(scope_node.rtype) == .Scope)
-	if should_debug_track(prc, value) {
-		decl := bac.add_dbg_sym_decl(prc, name)
-		bac.get_extra(prc, decl, bac.Dbg_Sym).name = name
-		bac.get_extra(prc, decl, bac.Dbg_Sym).type = type
-		update := bac.add_dbg_sym_update(prc, "init", value, decl)
-		bac.connect(prc, scope, update)
-	}
+push_scope_value :: proc(prc: ^bac.Proc, scope: Node_ID, value: Node_ID) -> int {
+	assert(Node_Type(get_node(prc, scope).rtype) == .Scope)
 	return bac.connect(prc, scope, value)
 }
 
@@ -631,17 +611,12 @@ set_scope_value :: proc(
 	#any_int idx: int,
 	value: Node_ID,
 ) {
-	prev_value := get_scope_value(prc, scope, idx)
-	if should_debug_track(prc, prev_value) {
-		prev_dbg := get_scope_value(prc, scope, idx - 1)
-		update := bac.add_dbg_sym_update(prc, "dbgu", value, prev_dbg)
-		bac.set_input(prc, scope, idx - 1, update)
-	}
+	// NOTE: the loop header still needs a phi for the overwritten value
+	get_scope_value(prc, scope, idx)
 	bac.set_input(prc, scope, idx, value)
 }
 
-/// Delete the scope properly. This is nescessary to generate a proper debug
-/// info.
+/// Delete the scope and all the values it holds.
 @(tag = "api,priority=99")
 delete_scope :: proc(prc: ^bac.Proc, scope: Node_ID) {
 	truncate_scope(prc, scope, 1)
@@ -652,26 +627,6 @@ delete_scope :: proc(prc: ^bac.Proc, scope: Node_ID) {
 /// called at the end of a lexical scope.
 @(tag = "api,priority=99")
 truncate_scope :: proc(prc: ^bac.Proc, scope: Node_ID, #any_int to_len: int) {
-	snode := expand_node(prc, scope)
-
-	if prc.has_dbg && scope != 0 {
-		context.allocator, _ = arna.scrath(prc.temps)
-		vars: [dynamic]Node_ID
-		append(&vars, snode.inps[0])
-
-		for i in to_len ..< int(snode.input_count) {
-			vl := get_scope_value(prc, scope, i)
-			if should_debug_track(prc, vl) {
-				append(&vars, get_scope_value(prc, scope, i - 1))
-			}
-		}
-
-		if len(vars) > 1 {
-			dbg_scope := bac.add_dbg_scope(prc, "dbgsp", vars[:])
-			bac.connect(prc, prc.end, dbg_scope)
-		}
-	}
-
 	bac.truncate_inputs(prc, scope, to_len)
 }
 
@@ -933,7 +888,7 @@ inline_graph :: proc(prc: ^bac.Proc, call: Node_ID, from: ^bac.Proc) {
 
 		for out in rnode.outs {
 			onode := expand_node(ctx.from, out.id)
-			if !bac.is_cfg(ctx.from, out.id) && onode.itype != .Dbg_Scope do continue
+			if !bac.is_cfg(ctx.from, out.id) do continue
 
 			if onode.itype == .Loop && out.idx == 1 {
 				proj := ctx.projection[onode.gvn]
@@ -1424,23 +1379,23 @@ make_builtin_proc :: proc(prc: ^Proc, name: Builtin_Proc) {
 
 	scope := add_scope(prc, "scp", prc.entry)
 
-	memv := push_scope_value(prc, scope, mem, "", 0)
+	memv := push_scope_value(prc, scope, mem)
 
 	dst := bac.add_param(prc, "dst", .I64, prc.entry, 0)
-	dstv := push_scope_value(prc, scope, dst, "", 0)
+	dstv := push_scope_value(prc, scope, dst)
 
 	val, src: Node_ID
 	srcv: int
 	switch name {
 	case .memmove:
 		src = bac.add_param(prc, "src", .I64, prc.entry, 1)
-		srcv = push_scope_value(prc, scope, src, "", 0)
+		srcv = push_scope_value(prc, scope, src)
 	case .memset:
 		val = bac.add_param(prc, "val", .I8, prc.entry, 1)
 	}
 
 	len := bac.add_param(prc, "len", .I64, prc.entry, 2)
-	lenv := push_scope_value(prc, scope, len, "", 0)
+	lenv := push_scope_value(prc, scope, len)
 
 	move_if: If_State
 	if name == .memmove {

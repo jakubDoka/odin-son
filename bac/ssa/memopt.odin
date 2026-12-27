@@ -57,6 +57,8 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 	mismatches := 0
 	sroa: for mout in bac.get_outputs(prc, emem) {
 		mnode, slot, addr_id, addr := expand_local(prc, mout.id) or_continue
+		// NOTE: a declared variable has to stay in its slot for the debugger
+		if prc.has_dbg && len(mnode.inps) > 1 do continue
 
 		total += 1
 

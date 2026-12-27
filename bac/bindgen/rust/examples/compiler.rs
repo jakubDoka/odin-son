@@ -86,7 +86,7 @@ impl<'s, 'p, 'a> Compiler<'s, 'p, 'a> {
                 self.next();
                 let value = self.expression();
                 self.next();
-                let slot = builder.push_scope_value(self.scope, value, "variable", 0);
+                let slot = builder.push_scope_value(self.scope, value);
                 self.variables.push((name, slot));
             }
             "loop" => {

@@ -1324,7 +1324,7 @@ meta_of_raw :: proc(
 	case:
 		fallthrough
 	case .Nil ..=
-	     .Dbg_Scope,
+	     .Dbg_Sym_Decl,
 	     .Simd_Reduce_Add_Bisect,
 	     .Splat,
 	     .Simd_Extract_Lsbs,
@@ -1627,7 +1627,6 @@ emit_proc :: proc(ectx: bac.Codegen_Emit_Ctx) -> bac.Codegen_Emit_Output {
 	ctx.inner = ectx
 	ctx.code_start = ctx.code.pos
 	ctx.constants_start = ctx.constants.pos
-	ctx.instr_offsets = make([]u32, ctx.gvn)
 
 	if ctx.abi == nil {
 		ctx.abi = &CC_TABLE[AMD64_SYSTEMV_CC]
@@ -1899,15 +1898,13 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: Node_ID, is_consecutive: bool) {
 
 	type := atype(node)
 
-	ctx.instr_offsets[node.gvn] = u32(ctx.code.pos)
-
 	switch type {
 	case .Thread_Id, .Lane_Id, .Uniform_Addr:
 		unreachable()
 	case:
 		fallthrough
 	case .Nil ..=
-	     .Dbg_Scope,
+	     .Dbg_Sym_Decl,
 	     .Simd_Reduce_Add_Bisect,
 	     .Splat,
 	     .Simd_Extract_Lsbs,

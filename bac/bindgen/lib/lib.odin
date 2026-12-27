@@ -69,13 +69,11 @@ bac_push_scope_value :: proc "c" (
 	prc: ^bac.Proc,
 	scope: bac.Node_ID,
 	value: bac.Node_ID,
-	name: string,
-	type: u64,
 ) -> (
 	int,
 ) {
 	context = {}
-	return bac_ssa.push_scope_value(prc, scope, value, name, type)
+	return bac_ssa.push_scope_value(prc, scope, value)
 }
 
 @(export)
@@ -395,18 +393,6 @@ bac_add_copy :: proc "c" (
 }
 
 @(export)
-bac_add_dbg_scope :: proc "c" (
-	prc: ^bac.Proc,
-	name: string,
-	inputs: []bac.Node_ID,
-) -> (
-	bac.Node_ID,
-) {
-	context = {}
-	return bac.add_dbg_scope(prc, name, inputs)
-}
-
-@(export)
 bac_add_dbg_sym_decl :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
@@ -415,19 +401,6 @@ bac_add_dbg_sym_decl :: proc "c" (
 ) {
 	context = {}
 	return bac.add_dbg_sym_decl(prc, name)
-}
-
-@(export)
-bac_add_dbg_sym_update :: proc "c" (
-	prc: ^bac.Proc,
-	name: string,
-	new_value: bac.Node_ID,
-	prev_update: bac.Node_ID,
-) -> (
-	bac.Node_ID,
-) {
-	context = {}
-	return bac.add_dbg_sym_update(prc, name, new_value, prev_update)
 }
 
 @(export)

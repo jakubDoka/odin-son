@@ -125,8 +125,6 @@ when SPEC_NOT_PRESENT {
 		End,
 		// Dbg
 		Dbg_Sym_Decl,
-		Dbg_Sym_Update,
-		Dbg_Scope,
 		// block tails
 		If,
 		Jump,
@@ -3002,7 +3000,7 @@ has_flag_node :: #force_inline proc(
 }
 
 is_end_ctrl :: proc(prc: ^Proc, node: Node_ID) -> bool {
-	return get_node(prc, node).itype not_in bit_set[Node_Type]{.Dbg_Scope, .Nil}
+	return get_node(prc, node).itype != .Nil
 }
 
 truncate_inputs :: proc(prc: ^Proc, scope: Node_ID, #any_int to_len: int) {

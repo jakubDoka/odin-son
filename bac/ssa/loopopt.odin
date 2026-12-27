@@ -81,6 +81,24 @@ loopopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 			}
 
 			if !already_latch {
+				// NOTE: a store without control that only feeds the backedge lives in
+				// the latch block, folding the latch into the If would hoist it in
+				// front of the exit
+				floating_store := false
+				for out in hnode.outs {
+					phi := expand_node(ctx, out.id)
+					if phi.itype != .Phi || phi.dt != .Mem do continue
+
+					back := expand_node(ctx, phi.inps[2])
+					stores := back.itype == .Merge_Mem ? back.inps : phi.inps[2:]
+					for store in stores {
+						snode := expand_node(ctx, store)
+						floating_store ||=
+							snode.is_store && snode.inps[0] == 0 && len(snode.outs) == 1
+					}
+				}
+				if floating_store do continue
+
 				bac.subsume(ctx, bnd.inps[0], hnode.inps[1])
 				continue
 			}

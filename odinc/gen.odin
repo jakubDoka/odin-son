@@ -808,19 +808,16 @@ add_var :: proc(ctx: ^Gen_Ctx, var: typecheck.Variable) {
 	//append(&ctx.decls, typecheck.Local_Decl{var.name, var.type})
 }
 
-push_scope_value :: proc(
-	ctx: ^Gen_Ctx,
-	name: ^ast.Node,
-	value: Node_ID,
-	ty: Type,
-) -> int {
-	return ssa.push_scope_value(
-		ctx,
-		ctx.node_scope,
-		value,
-		typecheck.src_of(ctx.file^, name),
-		u64(ty),
-	)
+push_scope_value :: proc(ctx: ^Gen_Ctx, value: Node_ID) -> int {
+	return ssa.push_scope_value(ctx, ctx.node_scope, value)
+}
+
+// NOTE: bac only describes variables that live in memory, so debug builds keep
+// every named variable in a stack slot
+spill_var :: proc(ctx: ^Gen_Ctx, name: string, value: Node_ID, ty: Type) -> Node_ID {
+	ptr := alloca(ctx, name, ty, zeroed = false)
+	store_value(ctx, name, ptr, Value{id = value}, ty)
+	return ptr
 }
 
 emit_proc :: proc(
@@ -855,7 +852,7 @@ emit_proc :: proc(
 	rmem := ssa.start_proc(ctx, &ctx.mems.prc, &arna.scratch)
 
 	ctx.node_scope = ssa.add_scope(ctx, "scope", ctx.entry)
-	ctx.mem_slot = push_scope_value(ctx, nil, rmem, .Void)
+	ctx.mem_slot = push_scope_value(ctx, rmem)
 
 	rabi := typecheck.ret_abi(prc.rets[:])
 	ctx.ret_ptrs = nil
@@ -883,7 +880,7 @@ emit_proc :: proc(
 		if shader_entry {
 			if kind, builtin := typecheck.shader_builtin(name.name); builtin {
 				value := bac.add_raw(ctx, name.name, u16(kind), .I32, {ctx.entry})
-				idx := push_scope_value(ctx, name, value, par)
+				idx := push_scope_value(ctx, value)
 				add_var(ctx, {name.name, idx, par, nil, {}})
 				continue
 			}
@@ -906,8 +903,10 @@ emit_proc :: proc(
 		apar, value := arg_gen_next(ctx, &gen, par, "arg") or_continue
 
 		value_idx: typecheck.Varuable_Idx
-		if apar.scalar && !apar.by_ptr {
-			value_idx = push_scope_value(ctx, name, value, par)
+		if apar.scalar && !apar.by_ptr && ctx.has_dbg {
+			value_idx = spill_var(ctx, name.name, value, par)
+		} else if apar.scalar && !apar.by_ptr {
+			value_idx = push_scope_value(ctx, value)
 		} else {
 			value_idx = value
 		}
@@ -1361,7 +1360,7 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 		if d.op.kind == .Cmp_And || d.op.kind == .Cmp_Or {
 			lhs := emit_rvalue(ctx, {}, d.left)
 			base := get_node(ctx, ctx.node_scope).input_count
-			slot := push_scope_value(ctx, nil, lhs, .Bool)
+			slot := push_scope_value(ctx, lhs)
 			state: ssa.If_State
 			ssa.start_if(ctx, ctx.node_scope, &state, lhs)
 			if d.op.kind == .Cmp_Or {
@@ -1565,7 +1564,14 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 					if name == "_" do continue
 					flags := typecheck.get_node_vflags(name_node)
 					get_node(ctx, values[i]).name = name
-					idx := push_scope_value(ctx, name_node, values[i], types[i])
+					idx: typecheck.Varuable_Idx
+					if ctx.has_dbg {
+						ptr := spill_var(ctx, name, values[i], types[i])
+						bac.pin(ctx, ptr)
+						idx = ptr
+					} else {
+						idx = push_scope_value(ctx, values[i])
+					}
 					add_var(ctx, {name, idx, types[i], name_node, flags})
 				}
 				break
@@ -1594,9 +1600,13 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 				if r.is_lvalue {
 					bac.pin(ctx, r.id)
 					add_var(ctx, {name, r.id, vty, d.names[i], flags})
+				} else if ctx.has_dbg {
+					ptr := spill_var(ctx, name, r.id, vty)
+					bac.pin(ctx, ptr)
+					add_var(ctx, {name, ptr, vty, d.names[i], flags})
 				} else {
 					get_node(ctx, r.id).name = name
-					idx := push_scope_value(ctx, d.names[i], r.id, vty)
+					idx := push_scope_value(ctx, r.id)
 					add_var(ctx, {name, idx, vty, d.names[i], flags})
 				}
 			}
@@ -1651,7 +1661,9 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 				bac.pin(ctx, ptr)
 
 				add_var(ctx, {name, ptr, vty, d.names[i], flags})
-			} else if .Referenced in flags || type_to_dt(vty) == .Void {
+			} else if .Referenced in flags ||
+			   type_to_dt(vty) == .Void ||
+			   ctx.has_dbg {
 				ptr := alloca(ctx, name, vty, zeroed = type_to_dt(vty) == .Void)
 				bac.pin(ctx, ptr)
 
@@ -1668,7 +1680,7 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 				value := emit_rvalue(ctx, {}, d.values[i])
 
 				get_node(ctx, value).name = name
-				idx := push_scope_value(ctx, d.names[i], value, vty)
+				idx := push_scope_value(ctx, value)
 				add_var(ctx, {name, idx, vty, d.names[i], flags})
 			}
 		}
@@ -1989,7 +2001,7 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 			bac.pin(ctx, dest)
 		} else {
 			zero := bac.add_c_int(ctx, "zero", dt, 0)
-			slot = push_scope_value(ctx, nil, zero, ty)
+			slot = push_scope_value(ctx, zero)
 		}
 
 		state: ssa.If_State
@@ -2062,8 +2074,8 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 	case ^ast.Switch_Stmt:
 		cond_ty := get_node_type(d.cond)
 		wide := typecheck.is_wide(cond_ty)
-		condv := emit_nodes(ctx, {}, d.cond).id
-		if !wide do condv = to_rvalue(ctx, Value(condv), d.cond)
+		scrutinee := emit_nodes(ctx, {}, d.cond)
+		condv := wide ? scrutinee.id : to_rvalue(ctx, scrutinee, d.cond)
 		bac.pin(ctx, condv)
 
 		body := d.body.derived.(^ast.Block_Stmt)
@@ -2221,17 +2233,12 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 			elem_ty := get_node_type(interval.left)
 			dt := type_to_dt(elem_ty)
 			first := emit_rvalue(ctx, {}, interval.left)
-			value_slot := push_scope_value(
-				ctx,
-				slice.get(d.vals, 0) or_else nil,
-				first,
-				elem_ty,
-			)
+			value_slot := push_scope_value(ctx, first)
 
 			idx_slot := -1
 			if len(d.vals) > 1 {
 				zero := bac.add_c_int(ctx, "rz", .I64, 0)
-				idx_slot = push_scope_value(ctx, d.vals[1], zero, .Int)
+				idx_slot = push_scope_value(ctx, zero)
 			}
 
 			loop_state := typecheck.Loop_State {
@@ -2290,17 +2297,10 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 		if bs, is_set := unpack_type(expr_ty).(^typecheck.Bit_Set); is_set {
 			set_dt := type_to_dt(expr_ty)
 			elem_dt := type_to_dt(bs.elem)
-			rest_slot := push_scope_value(
-				ctx,
-				nil,
-				emit_rvalue(ctx, {}, d.expr),
-				expr_ty,
-			)
+			rest_slot := push_scope_value(ctx, emit_rvalue(ctx, {}, d.expr))
 			elem_slot := push_scope_value(
 				ctx,
-				slice.get(d.vals, 0) or_else nil,
 				bac.add_c_int(ctx, "bsez", elem_dt, 0),
-				bs.elem,
 			)
 
 			loop_state := typecheck.Loop_State {
@@ -2374,12 +2374,7 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 
 		stride := type_size(elem_ty)
 		iinit := bac.add_c_int(ctx, "rz", .I64, 0)
-		idx_slot := push_scope_value(
-			ctx,
-			slice.get(d.vals, 1) or_else nil,
-			iinit,
-			.I64,
-		)
+		idx_slot := push_scope_value(ctx, iinit)
 
 		loop_state: typecheck.Loop_State
 		loop_state.label = typecheck.src_of(ctx.file^, d.label)

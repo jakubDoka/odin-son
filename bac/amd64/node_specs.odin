@@ -196,8 +196,6 @@ Node_Type :: enum u16 {
 	Call_End,
 	End,
 	Dbg_Sym_Decl,
-	Dbg_Sym_Update,
-	Dbg_Scope,
 	If,
 	Jump,
 	Trap,

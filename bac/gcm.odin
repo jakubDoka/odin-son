@@ -465,7 +465,7 @@ schedule_graph :: proc(
 		ready := true
 		free := false
 
-		PINNED_NODES :: bit_set[Node_Type]{.Phi, .Param, .Ret, .Dbg_Scope}
+		PINNED_NODES :: bit_set[Node_Type]{.Phi, .Param, .Ret}
 
 		lca := ctx.late_schedules[node.gvn]
 

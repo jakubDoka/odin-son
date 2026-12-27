@@ -69,9 +69,9 @@ main :: proc() {
 	scope := ssa.add_scope(&prc, "scope", prc.entry)
 	// we dont push mem in this case since we have no memops, but it would be
 	// part of the scope
-	n := ssa.push_scope_value(&prc, scope, n_arg, "n", 0)
-	a := ssa.push_scope_value(&prc, scope, zero, "a", 0)
-	b := ssa.push_scope_value(&prc, scope, one, "b", 0)
+	n := ssa.push_scope_value(&prc, scope, n_arg)
+	a := ssa.push_scope_value(&prc, scope, zero)
+	b := ssa.push_scope_value(&prc, scope, one)
 
 	loop: ssa.Loop_State
 	ssa.start_loop(&prc, scope, &loop); {

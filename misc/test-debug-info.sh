@@ -105,56 +105,6 @@ EOF
 	fi
 }
 
-check_edge_locations() {
-	local binary="$1"
-	local spill_pc clobber_pc commands raw
-
-	spill_pc="$(
-		objdump -d --no-show-raw-insn --disassemble=main "$binary" |
-		awk '!found && /push.*\(%rsp\)/ { getline; getline; sub(/:/, "", $1); print $1; found = 1 }'
-	)"
-	clobber_pc="$(
-		objdump -d --disassemble=digit_value "$binary" |
-		awk '!found && /mov.*\$0xffffffffffffffff,%rax/ { getline; sub(/:/, "", $1); print $1; found = 1 }'
-	)"
-	if [ -z "$spill_pc" ] || [ -z "$clobber_pc" ]; then
-		echo "expected spill copy and branch clobber instructions in $binary" >&2
-		return 1
-	fi
-
-	commands="$WORK/edge-locations.gdb"
-	raw="$WORK/edge-locations.raw"
-	cat >"$commands" <<EOF
-set pagination off
-set confirm off
-set debuginfod enabled off
-set disable-randomization off
-break *0x$spill_pc
-run
-printf "SPILL %lld\\n", v4
-EOF
-	if ! gdb -q -nx -batch -x "$commands" "$binary" >"$raw" 2>&1; then
-		cat "$raw" >&2
-		return 1
-	fi
-	if ! gdb -q -nx -batch \
-		-ex 'set pagination off' \
-		-ex 'set debuginfod enabled off' \
-		-ex "break *0x$clobber_pc" \
-		-ex start \
-		-ex 'call (long) digit_value(11)' \
-		-ex 'print c' \
-		"$binary" >>"$raw" 2>&1; then
-		cat "$raw" >&2
-		return 1
-	fi
-	if ! grep -q '^SPILL 5$' "$raw" || ! grep -q '^\$1 = 11$' "$raw"; then
-		echo "spill or branch-edge location is incorrect in $binary" >&2
-		cat "$raw" >&2
-		return 1
-	fi
-}
-
 EXPECTED="$WORK/odin.states"
 run_gdb "$ODIN_BIN" "$EXPECTED"
 
@@ -169,8 +119,8 @@ for level in "${LEVELS[@]}"; do
 	zig cc "$obj" -o "$bin"
 	readelf --debug-dump=loc "$obj" >"$dwarf"
 	readelf --debug-dump=info "$obj" >"$dwarf_info"
-	if ! grep -q 'DW_OP_reg' "$dwarf" || ! grep -q 'DW_OP_breg' "$dwarf"; then
-		echo "[$level] expected register and spill location ranges" >&2
+	if ! grep -q 'DW_OP_breg' "$dwarf"; then
+		echo "[$level] expected stack slot locations" >&2
 		exit 1
 	fi
 	if ! grep -q 'DW_TAG_structure_type' "$dwarf_info" ||
@@ -182,9 +132,6 @@ for level in "${LEVELS[@]}"; do
 
 	run_gdb "$bin" "$actual"
 	check_struct_type "$bin"
-	if [ "$level" = none ]; then
-		check_edge_locations "$bin"
-	fi
 	if ! diff -u "$EXPECTED" "$actual"; then
 		echo "[$level] GDB state differs from Odin" >&2
 		exit 1

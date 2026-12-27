@@ -276,7 +276,7 @@ meta_of :: proc(
 	}
 
 	#partial switch xtype(node) {
-	case .Nil ..= .Dbg_Scope:
+	case .Nil ..= .Dbg_Sym_Decl:
 		fmt.panicf("should not reach these: %v", node)
 	case .Poison ..= .Global:
 		return {out = out}
@@ -384,7 +384,6 @@ emit_proc :: proc(ectx: bac.Codegen_Emit_Ctx) -> bac.Codegen_Emit_Output {
 	ctx.inner = ectx
 	ctx.code_start = ctx.code.pos
 	ctx.constants_start = ctx.constants.pos
-	ctx.instr_offsets = make([]u32, ctx.gvn)
 
 	if ctx.abi == nil {
 		ctx.abi = &CC_TABLE[XELP_CC]
@@ -465,7 +464,7 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: bac.Node_ID, block_idx: int) {
 	node := expand_node(ctx, instr)
 
 	#partial switch xtype(node) {
-	case .Nil ..= .Dbg_Scope:
+	case .Nil ..= .Dbg_Sym_Decl:
 		fmt.panicf("should not reach these: %v", node)
 	case .Poison ..= .Phi, .Pair_Undef:
 	case .CInt:

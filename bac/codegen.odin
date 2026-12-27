@@ -62,11 +62,7 @@ Dbg_Data :: struct {
 
 Dbg_Data_Sym :: struct {
 	using inner: Dbg_Sym,
-	defs:        [dynamic]Dbg_Data_Def,
-}
-
-Dbg_Data_Def :: struct {
-	node: Node_ID,
+	local:       Node_ID,
 }
 
 Call_Conv :: struct {
@@ -158,7 +154,6 @@ Codegen_Emit_Ctx :: struct {
 	stack_param_offset: [][dynamic]i32,
 	spill_slot_base:    []i32,
 	spill_slot_size:    []i32,
-	instr_offsets:      []u32,
 	code_start:         uint,
 	constants_start:    uint,
 	last_off:           uint,
@@ -219,11 +214,7 @@ Codegen_Output_Bufs :: struct {
 	intrinsics.type_struct_field_count(Codegen_Emit_Buf),
 )
 
-Dbg_Location_Kind :: enum u8 {
-	Register,
-	Register_Offset,
-}
-
+/// The variable lives at `reg + offset` for code in `[start, end)`.
 Dbg_Location :: struct {
 	using sym: Dbg_Sym,
 	start:     u32,
@@ -231,7 +222,6 @@ Dbg_Location :: struct {
 	symbol:    u32,
 	offset:    i32,
 	reg:       Reg,
-	kind:      Dbg_Location_Kind,
 }
 
 Reloc_Kind :: enum u32 {
@@ -385,11 +375,11 @@ mount_sloc :: proc(ctx: ^Codegen_Emit_Ctx, node: Node_ID) {
 	ctx.last_off = ctx.code.pos
 }
 
-/// Call this after scheduling the graph and before register allocation. It will
-/// strip the debug info related nodes. This is a no-op if the debug info is not
-/// enabled so you can call this unconditionally. The `data` param will be
-/// initialized with the debug info. The graph from this point on should not be
-/// modified because the `data` relyes on the node ids not changing.
+/// Call this after scheduling the graph and before register allocation. It
+/// detaches the variable declarations from their locals and collects them into
+/// `data`. This is a no-op if the debug info is not enabled so you can call
+/// this unconditionally. The graph from this point on should not be modified
+/// because the `data` relyes on the node ids not changing.
 @(tag = "api,priority=94")
 take_dbg_data :: proc(
 	prc: ^Proc,
@@ -397,120 +387,33 @@ take_dbg_data :: proc(
 	data: ^Dbg_Data,
 	scratch := context.allocator,
 ) {
-	context.allocator, _ = arna.scrath(prc.temps, scratch)
-
 	if !prc.has_dbg do return
 
-	Ctx :: struct {
-		using prc:   ^Proc,
-		using sched: ^Schedule,
-	}
-
-	ctx: Ctx
-	ctx.prc = prc
-	ctx.sched = sched
-
 	data.syms = make([dynamic]Dbg_Data_Sym, scratch)
-	phys_to_break: [dynamic]Node_ID
 
-	node_to_sym := make([]u32, ctx.gvn)
-	for &bb in ctx.bbs {
+	for bb in sched.bbs {
 		for instr in bb.instrs {
-			inode := expand_node(ctx, instr)
+			inode := expand_node(prc, instr)
+			if inode.itype != .Local || len(inode.inps) == 1 do continue
 
-			#partial switch inode.itype {
-			case .Local:
-				if 1 < len(inode.inps) {
-					sym := node_to_sym[inode.gvn]
-					append(&data.syms[sym].defs, {instr})
-					truncate_inputs(ctx, instr, 1)
-				}
-				continue
-			case .Dbg_Scope:
-				continue
-			case .Dbg_Sym_Decl:
-				node_to_sym[inode.gvn] = u32(len(data.syms))
-				append(
-					&data.syms,
-					{
-						get_extra(ctx, inode, Dbg_Sym)^,
-						make([dynamic]Dbg_Data_Def, scratch),
-					},
-				)
-			case .Dbg_Sym_Update:
-				sym := node_to_sym[inode.gvn]
-
-				if get_node(ctx, inode.inps[0]).output_count > 1 {
-					append(&data.syms[sym].defs, {inode.inps[0]})
-				}
-			case:
-				if inode.itype != .Phi || inode.dt != .Void {
-					continue
-				} else {
-					if get_node(ctx, inode.inps[0]).itype == .Loop {
-						append(&phys_to_break, instr)
-					}
-				}
-			}
-
-			for out in inode.outs {
-				node_to_sym[get_node(ctx, out.id).gvn] = node_to_sym[inode.gvn]
-			}
+			decl := get_node(prc, inode.inps[1])
+			fmt.assertf(decl.itype == .Dbg_Sym_Decl, "%v", decl)
+			sym := get_extra(prc, decl, Dbg_Sym)^
+			append(&data.syms, Dbg_Data_Sym{sym, instr})
+			truncate_inputs(prc, instr, 1)
 		}
 	}
 
-	for phy in phys_to_break {
-		set_input(ctx, phy, 2, 0)
-	}
-
-	for einp, i in get_inputs(ctx, ctx.end) {
-		if get_node(ctx, einp).itype == .Dbg_Scope {
-			set_input(ctx, ctx.end, i, 0)
-		}
-	}
-
-	for &bb in ctx.bbs {
+	for &bb in sched.bbs {
 		keep := 0
 		for instr in bb.instrs {
-			inode := get_node(ctx, instr)
-			fmt.assertf(
-				inode.itype not_in
-				bit_set[Node_Type]{.Dbg_Sym_Update, .Dbg_Scope, .Dbg_Sym_Decl},
-				"%v",
-				inode,
-			)
-
-			if inode.rtype != DEAD_NODE_KIND {
+			if get_node(prc, instr).rtype != DEAD_NODE_KIND {
 				bb.instrs[keep] = instr
 				keep += 1
 			}
 		}
 		resize(&bb.instrs, keep)
 	}
-
-	{
-		keep := 0
-		for sym in data.syms {
-			if sym.inner != {} {
-				data.syms[keep] = sym
-				keep += 1
-			}
-		}
-		resize(&data.syms, keep)
-	}
-
-	for &sym in data.syms {
-		keep := 0
-		for def in sym.defs {
-			if get_node(ctx, def.node).rtype != DEAD_NODE_KIND {
-				sym.defs[keep] = def
-				keep += 1
-			}
-		}
-		resize(&sym.defs, keep)
-	}
-
-	schedule_graph(prc, sched, .for_regalloc, scratch)
 }
 
 reg_of :: proc(ctx: Codegen_Emit_Ctx, id: Node_ID) -> Reg {
@@ -520,171 +423,14 @@ reg_of :: proc(ctx: Codegen_Emit_Ctx, id: Node_ID) -> Reg {
 }
 
 emit_dbg_locations :: proc(ctx: Codegen_Emit_Ctx) {
-	context.allocator, _ = arna.scrath(ctx.prc.temps)
-
-	rsp := ctx.abi.stack_pointer
-
-	dbg_loc_start := ctx.dbg_locs.pos
-
-	node_to_block := make([]u32, ctx.gvn)
-
-	for bb, bidx in ctx.bbs {
-		for instr in bb.instrs {
-			node_to_block[get_node(ctx, instr).gvn] = u32(bidx)
+	for sym, i in ctx.syms {
+		add_dbg_location(ctx.dbg_locs)^ = {
+			sym    = sym.inner,
+			end    = u32(ctx.code.pos - ctx.code_start),
+			symbol = u32(i),
+			offset = i32(get_extra(ctx, sym.local, Local).offset),
+			reg    = ctx.abi.stack_pointer,
 		}
-	}
-
-	Join_Block :: struct {
-		node:          Node_ID,
-		reached_count: u16,
-	}
-
-	block_base := ctx.gvn - u32(len(ctx.bbs))
-	append(&ctx.bbs, Basic_Block{offset = u32(ctx.code.pos)})
-
-	join_blocks: [dynamic]Join_Block
-	frontier: [dynamic]u32
-
-	for &sym, sidx in ctx.syms {
-		sym.defs.allocator = context.allocator
-
-		for cursor := 0; cursor < len(sym.defs); cursor += 1 {
-			// NOTE: there can be leftovers from clogged regions from the prefious
-			// round since we never pop incomplete joins
-			clear(&join_blocks)
-
-			def := sym.defs[cursor].node
-			dnode := get_node(ctx, def)
-
-			if dnode.itype == .Local {
-				offset := get_extra(ctx, dnode, Local).offset
-
-				add_dbg_location(ctx.dbg_locs)^ = {
-					sym    = sym.inner,
-					start  = u32(ctx.code_start),
-					end    = u32(ctx.code.pos),
-					symbol = u32(sidx),
-					offset = i32(offset),
-					reg    = rsp,
-					kind   = .Register_Offset,
-				}
-
-				continue
-			}
-
-			block := node_to_block[dnode.gvn]
-			append(&frontier, block)
-
-			reg := reg_of(ctx, def)
-			loc_reg := reg
-			location_kind := Dbg_Location_Kind.Register
-			offset := spill_slot_offset(ctx, reg)
-			if int(reg.index) >= ctx.spill_boundary[reg.kind] {
-				loc_reg = rsp
-				location_kind = .Register_Offset
-			}
-
-			skip, ok := slice.linear_search(ctx.bbs[block].instrs[:], def)
-			assert(ok)
-			skip += 1
-
-			search: for bidx in pop_safe(&frontier) {
-				block := &ctx.bbs[bidx]
-
-				start_offset :=
-					ctx.instr_offsets[get_node(ctx, block.instrs[skip]).gvn]
-				to_check := block.instrs[skip:]
-
-				for tc in to_check {
-					tcnode := expand_node(ctx, tc)
-
-					if tcnode.itype == .Phi &&
-					   slice.contains(tcnode.inps[1:], def) &&
-					   !slice.contains(sym.defs[:], {tc}) {
-						append(&sym.defs, {tc})
-						continue
-					}
-
-					if tcnode.itype == .Split &&
-					   tcnode.inps[0] == def &&
-					   !slice.contains(sym.defs[:], {tc}) {
-						append(&sym.defs, {tc})
-						continue
-					}
-
-					if int(tcnode.gvn) < len(ctx.allocs) && reg_of(ctx, tc) == reg {
-						{
-							add_dbg_location(ctx.dbg_locs)^ = {
-								sym    = sym.inner,
-								start  = start_offset,
-								end    = ctx.instr_offsets[tcnode.gvn],
-								symbol = u32(sidx),
-								offset = i32(offset),
-								reg    = loc_reg,
-								kind   = location_kind,
-							}
-
-							assert(tc != def)
-
-							continue search
-						}
-					}
-
-				}
-
-				add_dbg_location(ctx.dbg_locs)^ = {
-					sym    = sym.inner,
-					start  = start_offset,
-					end    = ctx.bbs[bidx + 1].offset,
-					symbol = u32(sidx),
-					offset = i32(offset),
-					reg    = loc_reg,
-					kind   = location_kind,
-				}
-
-				// NOTE: an If can lead straight to a join once its empty branch is
-				// gone, the other successor still has to be walked
-				successors: for out in get_outputs(ctx, block.tail) {
-					oblk := get_node(ctx, out.id)
-					if oblk.itype == .End do continue
-					if out.idx == 1 && oblk.itype == .Loop do continue
-
-					bb_idx := oblk.gvn - block_base
-
-					if oblk.itype == .Region {
-						ready := false
-						for &blk in join_blocks {
-							if out.id == blk.node {
-								blk.reached_count += 1
-								if blk.reached_count < oblk.input_count {
-									continue successors
-								}
-								ready = true
-							}
-						}
-
-						if !ready {
-							append(&join_blocks, Join_Block{out.id, 1})
-							continue successors
-						}
-					}
-
-					append(&frontier, bb_idx)
-				}
-
-				skip = 0
-			}
-		}
-	}
-
-	dbg_locs := mem.slice_data_cast(
-		[]Dbg_Location,
-		ctx.dbg_locs.ptr[dbg_loc_start:ctx.dbg_locs.pos],
-	)
-
-	for &loc in dbg_locs {
-		loc.start -= u32(ctx.code_start)
-		loc.end -= u32(ctx.code_start)
 	}
 }
 

@@ -370,21 +370,6 @@ peep :: proc(
 	}
 
 	#partial match: switch node.itype {
-	case .Dbg_Scope:
-		// NOTE: this also covers nil node
-		if get_node(ctx, node.inps[0]).output_count <= 1 {
-			return 0
-		}
-	case .Dbg_Sym_Update:
-		prev := expand_node(ctx, node.inps[1])
-		prevv := expand_node(ctx, node.inps[0])
-		if prev.itype == .Dbg_Sym_Update && prev.inps[0] == node.inps[0] {
-			return node.inps[1]
-		}
-		if prevv.itype == .Phi &&
-		   (prev.itype != .Phi || prev.inps[0] != prevv.inps[0]) {
-			return node.inps[1]
-		}
 	case .End:
 		zcnt := 0
 		for inp in node.inps[1:] {
@@ -453,6 +438,9 @@ peep :: proc(
 		if !is_complete do break match
 
 		slot := expand_node(ctx, node.inps[0])
+		// NOTE: a declared variable has to stay in its slot for the debugger
+		if ctx.has_dbg && len(slot.inps) > 1 do break match
+
 		root := expand_node(ctx, slot.inps[0])
 		mark_dead: {
 			if root.itype != .Mem do break mark_dead
@@ -1740,9 +1728,7 @@ peep :: proc(
 
 		successors: [dynamic]bac.Node_Output
 		for out in bac.get_outputs(ctx, ctrl) {
-			// NOTE: the debug scope is pinned to the control, it would pull the
-			// values it holds in front of the loop
-			if bac.is_cfg(ctx, out.id) || get_node(ctx, out.id).itype == .Dbg_Scope {
+			if bac.is_cfg(ctx, out.id) {
 				append(&successors, out)
 			}
 		}

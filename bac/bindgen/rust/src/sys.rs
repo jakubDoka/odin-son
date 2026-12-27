@@ -54,13 +54,7 @@ unsafe extern "C" {
     ) -> Node_ID;
     pub fn bac_delete_scope(r#prc: *mut Proc, r#scope: Node_ID);
     pub fn bac_merge_return(r#prc: *mut Proc, r#args: Slice<Node_ID>) -> Node_ID;
-    pub fn bac_push_scope_value(
-        r#prc: *mut Proc,
-        r#scope: Node_ID,
-        r#value: Node_ID,
-        r#name: String,
-        r#type: u64,
-    ) -> isize;
+    pub fn bac_push_scope_value(r#prc: *mut Proc, r#scope: Node_ID, r#value: Node_ID) -> isize;
     pub fn bac_set_scope_value(r#prc: *mut Proc, r#scope: Node_ID, r#idx: isize, r#value: Node_ID);
     pub fn bac_truncate_scope(r#prc: *mut Proc, r#scope: Node_ID, r#to_len: isize);
     pub fn bac_compile(r#ctx: Codegen_Emit_Ctx) -> Codegen_Output;
@@ -167,15 +161,7 @@ unsafe extern "C" {
         r#src: Node_ID,
         r#size: Node_ID,
     ) -> Node_ID;
-    pub fn bac_add_dbg_scope(r#prc: *mut Proc, r#name: String, r#inputs: Slice<Node_ID>)
-    -> Node_ID;
     pub fn bac_add_dbg_sym_decl(r#prc: *mut Proc, r#name: String) -> Node_ID;
-    pub fn bac_add_dbg_sym_update(
-        r#prc: *mut Proc,
-        r#name: String,
-        r#new_value: Node_ID,
-        r#prev_update: Node_ID,
-    ) -> Node_ID;
     pub fn bac_add_efficiency_stat(
         r#stats: *mut Stats,
         r#kind: Efficiency_Stat_Kind,
@@ -505,8 +491,6 @@ crate::abi_enum! {
         Call_End,
         End,
         Dbg_Sym_Decl,
-        Dbg_Sym_Update,
-        Dbg_Scope,
         If,
         Jump,
         Trap,
@@ -625,7 +609,7 @@ const _: () = assert!(core::mem::align_of::<Node_ID>() == 4);
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 272)]
+    #[abi(size = 256)]
     pub struct Codegen_Emit_Ctx {
         #[abi(offset = 0)] pub r#prc: *mut Proc,
         #[abi(offset = 8)] pub r#schedule: *mut Schedule,
@@ -641,11 +625,10 @@ crate::abi_struct! {
         #[abi(offset = 176)] pub r#stack_param_offset: Slice<DynamicArray<i32>>,
         #[abi(offset = 192)] pub r#spill_slot_base: Slice<i32>,
         #[abi(offset = 208)] pub r#spill_slot_size: Slice<i32>,
-        #[abi(offset = 224)] pub r#instr_offsets: Slice<u32>,
-        #[abi(offset = 240)] pub r#code_start: usize,
-        #[abi(offset = 248)] pub r#constants_start: usize,
-        #[abi(offset = 256)] pub r#last_off: usize,
-        #[abi(offset = 264)] pub r#sloc: Sloc,
+        #[abi(offset = 224)] pub r#code_start: usize,
+        #[abi(offset = 232)] pub r#constants_start: usize,
+        #[abi(offset = 240)] pub r#last_off: usize,
+        #[abi(offset = 248)] pub r#sloc: Sloc,
     }
 }
 crate::abi_struct! {
@@ -803,7 +786,7 @@ crate::abi_enum! {
     #[repr(u16)]
     #[abi(raw = Bin_Op_Raw, counter = Bin_Op_Counter, size = 2, align = 2)]
     pub enum Bin_Op {
-        Add = 28,
+        Add = 26,
         Sub,
         And,
         Or,
@@ -927,7 +910,7 @@ crate::abi_enum! {
     #[repr(u16)]
     #[abi(raw = Un_Op_Raw, counter = Un_Op_Counter, size = 2, align = 2)]
     pub enum Un_Op {
-        Neg = 67,
+        Neg = 65,
         Not,
         Cast,
         Conv,
@@ -1007,8 +990,6 @@ crate::abi_enum! {
         Call_End,
         End,
         Dbg_Sym_Decl,
-        Dbg_Sym_Update,
-        Dbg_Scope,
         If,
         Jump,
         Trap,
@@ -1374,10 +1355,10 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 64)]
+    #[abi(size = 32)]
     pub struct Dbg_Data_Sym {
         #[abi(offset = 0)] pub r#inner: Dbg_Sym,
-        #[abi(offset = 24)] pub r#defs: DynamicArray<Dbg_Data_Def>,
+        #[abi(offset = 24)] pub r#local: Node_ID,
     }
 }
 crate::abi_struct! {
@@ -1590,7 +1571,7 @@ crate::abi_enum! {
     #[repr(u32)]
     #[abi(raw = Sym_Ref_Type_Raw, counter = Sym_Ref_Type_Counter, size = 4, align = 4)]
     pub enum Sym_Ref_Type {
-        Func = 14,
+        Func = 12,
     }
 }
 crate::abi_struct! {
@@ -1865,7 +1846,6 @@ crate::abi_struct! {
         #[abi(offset = 32)] pub r#symbol: u32,
         #[abi(offset = 36)] pub r#offset: i32,
         #[abi(offset = 40)] pub r#reg: Reg,
-        #[abi(offset = 42)] pub r#kind: Dbg_Location_Kind,
     }
 }
 crate::abi_struct! {
@@ -1886,14 +1866,6 @@ crate::abi_struct! {
     pub struct Dbg_Sym {
         #[abi(offset = 0)] pub r#name: String,
         #[abi(offset = 16)] pub r#type: u64,
-    }
-}
-crate::abi_struct! {
-    #[derive(AbiStruct)]
-    #[repr(C, align(4))]
-    #[abi(size = 4)]
-    pub struct Dbg_Data_Def {
-        #[abi(offset = 0)] pub r#node: Node_ID,
     }
 }
 crate::abi_struct! {
@@ -2106,14 +2078,5 @@ crate::abi_enum! {
         Restore_Reg,
         Remember_State,
         Restore_State,
-    }
-}
-crate::abi_enum! {
-    #[derive(AbiEnum)]
-    #[repr(u8)]
-    #[abi(raw = Dbg_Location_Kind_Raw, counter = Dbg_Location_Kind_Counter, size = 1, align = 1)]
-    pub enum Dbg_Location_Kind {
-        Register = 0,
-        Register_Offset,
     }
 }

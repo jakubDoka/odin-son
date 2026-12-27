@@ -419,7 +419,7 @@ meta_of :: #force_inline proc(
 	case:
 		fallthrough
 	case .Nil ..=
-	     .Dbg_Scope,
+	     .Dbg_Sym_Decl,
 	     .Simd_Reduce_Add_Bisect,
 	     .Simd_Extract_Lsbs,
 	     .U_Mul_Hi,
@@ -620,7 +620,7 @@ pre_regalloc_hook :: proc(
 		case:
 			fallthrough
 		case .Nil ..=
-		     .Dbg_Scope,
+		     .Dbg_Sym_Decl,
 		     .Simd_Reduce_Add_Bisect,
 		     .Simd_Extract_Lsbs,
 		     .Get_Local,
@@ -1078,7 +1078,7 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: bac.Node_ID, block_idx: int) {
 	case:
 		fallthrough
 	case .Nil ..=
-	     .Dbg_Scope,
+	     .Dbg_Sym_Decl,
 	     .Simd_Reduce_Add_Bisect,
 	     .Simd_Extract_Lsbs,
 	     .Neg,

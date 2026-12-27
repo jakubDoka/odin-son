@@ -600,47 +600,8 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 		put_u64(&dbg_info, 0)
 		put_u64(&dbg_info, u64(len(prc.out.code)))
 
-		seen: [dynamic]u32
 		for loc in prc.out.dbg_locs {
-			if slice.contains(seen[:], loc.symbol) do continue
-			append(&seen, loc.symbol)
-
-			ranges: [dynamic]bac.Dbg_Location
-			for candidate in prc.out.dbg_locs {
-				if candidate.symbol == loc.symbol && candidate.start < candidate.end {
-					append(&ranges, candidate)
-				}
-			}
-			if len(ranges) == 0 do continue
-
-			for j := 1; j < len(ranges); j += 1 {
-				key := ranges[j]
-				k := j - 1
-				for k >= 0 && ranges[k].start > key.start {
-					ranges[k + 1] = ranges[k]
-					k -= 1
-				}
-				ranges[k + 1] = key
-			}
-			keep := 0
-			for item in ranges {
-				candidate := item
-				if keep > 0 && candidate.start <= ranges[keep - 1].end {
-					prev := &ranges[keep - 1]
-					if candidate.kind == prev.kind &&
-					   candidate.reg == prev.reg &&
-					   candidate.offset == prev.offset {
-						prev.end = max(prev.end, candidate.end)
-						continue
-					}
-					prev.end = candidate.start
-					if prev.start >= prev.end do keep -= 1
-				}
-				if candidate.start >= candidate.end do continue
-				ranges[keep] = candidate
-				keep += 1
-			}
-			resize(&ranges, keep)
+			if loc.start >= loc.end do continue
 
 			loc_off := u32(len(dbg_loc))
 			put_u64(&dbg_loc, ~u64(0))
@@ -656,32 +617,20 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 			)
 			put_u64(&dbg_loc, 0)
 
-			for location in ranges {
-				put_u64(&dbg_loc, u64(location.start))
-				put_u64(&dbg_loc, u64(location.end))
+			put_u64(&dbg_loc, u64(loc.start))
+			put_u64(&dbg_loc, u64(loc.end))
 
-				expr: [dynamic]u8
-				reg := dwarf_reg(location.reg)
-				switch location.kind {
-				case .Register:
-					if reg < 32 {
-						append(&expr, u8(DW_OP_REG0 + reg))
-					} else {
-						append(&expr, DW_OP_REGX)
-						uleb(&expr, reg)
-					}
-				case .Register_Offset:
-					if reg < 32 {
-						append(&expr, u8(DW_OP_BREG0 + reg))
-					} else {
-						append(&expr, DW_OP_BREGX)
-						uleb(&expr, reg)
-					}
-					sleb(&expr, i64(location.offset))
-				}
-				put_u16(&dbg_loc, u16(len(expr)))
-				append(&dbg_loc, ..expr[:])
+			expr: [dynamic]u8
+			reg := dwarf_reg(loc.reg)
+			if reg < 32 {
+				append(&expr, u8(DW_OP_BREG0 + reg))
+			} else {
+				append(&expr, DW_OP_BREGX)
+				uleb(&expr, reg)
 			}
+			sleb(&expr, i64(loc.offset))
+			put_u16(&dbg_loc, u16(len(expr)))
+			append(&dbg_loc, ..expr[:])
 			put_u64(&dbg_loc, 0)
 			put_u64(&dbg_loc, 0)
 
@@ -1353,9 +1302,7 @@ emit_elf :: proc(ctx: ^Gen_Ctx, allocator := context.allocator) -> []u8 {
 	DW_LINE_BASE :: 0xfb // -5 as u8
 	DW_LINE_RANGE :: 14
 	DW_OPCODE_BASE :: 13
-	DW_OP_REG0 :: 0x50
 	DW_OP_BREG0 :: 0x70
-	DW_OP_REGX :: 0x90
 	DW_OP_BREGX :: 0x92
 
 	dwarf_reg :: proc(reg: bac.Reg) -> u64 {

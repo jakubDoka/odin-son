@@ -23,16 +23,8 @@ impl Proc<'_> {
         let result = NodeId(result);
         result
     }
-    pub unsafe fn r#push_scope_value(
-        &self,
-        r#scope: NodeId,
-        r#value: NodeId,
-        r#name: &str,
-        r#type: u64,
-    ) -> isize {
-        let result = unsafe {
-            sys::bac_push_scope_value(self.raw_ptr(), r#scope.0, r#value.0, r#name.into(), r#type)
-        };
+    pub unsafe fn r#push_scope_value(&self, r#scope: NodeId, r#value: NodeId) -> isize {
+        let result = unsafe { sys::bac_push_scope_value(self.raw_ptr(), r#scope.0, r#value.0) };
         result
     }
     pub unsafe fn r#set_scope_value(&self, r#scope: NodeId, r#idx: isize, r#value: NodeId) {
@@ -131,36 +123,8 @@ impl Proc<'_> {
         let result = NodeId(result);
         result
     }
-    pub unsafe fn r#add_dbg_scope(&self, r#name: &str, r#inputs: &[NodeId]) -> NodeId {
-        let result = unsafe {
-            sys::bac_add_dbg_scope(
-                self.raw_ptr(),
-                r#name.into(),
-                sys::Slice::from(r#inputs).cast(),
-            )
-        };
-        let result = NodeId(result);
-        result
-    }
     pub unsafe fn r#add_dbg_sym_decl(&self, r#name: &str) -> NodeId {
         let result = unsafe { sys::bac_add_dbg_sym_decl(self.raw_ptr(), r#name.into()) };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_dbg_sym_update(
-        &self,
-        r#name: &str,
-        r#new_value: NodeId,
-        r#prev_update: NodeId,
-    ) -> NodeId {
-        let result = unsafe {
-            sys::bac_add_dbg_sym_update(
-                self.raw_ptr(),
-                r#name.into(),
-                r#new_value.0,
-                r#prev_update.0,
-            )
-        };
         let result = NodeId(result);
         result
     }
@@ -817,19 +781,10 @@ impl Builder<'_> {
             result
         })
     }
-    pub fn r#push_scope_value(
-        &self,
-        r#scope: &Node,
-        r#value: &Node,
-        r#name: &'static str,
-        r#type: u64,
-    ) -> isize {
+    pub fn r#push_scope_value(&self, r#scope: &Node, r#value: &Node) -> isize {
         let r#scope = self.check(r#scope);
         let r#value = self.check(r#value);
-        let result = unsafe {
-            self.proc
-                .r#push_scope_value(r#scope, r#value, r#name, r#type)
-        };
+        let result = unsafe { self.proc.r#push_scope_value(r#scope, r#value) };
         result
     }
     pub fn r#set_scope_value(&self, r#scope: &Node, r#idx: isize, r#value: &Node) {
@@ -915,30 +870,8 @@ impl Builder<'_> {
         let result = unsafe { self.proc.get_node(result) };
         result
     }
-    pub fn r#add_dbg_scope(&self, r#name: &'static str, r#inputs: &[&Node]) -> &Node {
-        self.proc.with_node_ids(r#inputs, |r#inputs| {
-            let result = unsafe { self.proc.r#add_dbg_scope(r#name, r#inputs) };
-            let result = unsafe { self.proc.get_node(result) };
-            result
-        })
-    }
     pub fn r#add_dbg_sym_decl(&self, r#name: &'static str) -> &Node {
         let result = unsafe { self.proc.r#add_dbg_sym_decl(r#name) };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#add_dbg_sym_update(
-        &self,
-        r#name: &'static str,
-        r#new_value: &Node,
-        r#prev_update: &Node,
-    ) -> &Node {
-        let r#new_value = self.check(r#new_value);
-        let r#prev_update = self.check(r#prev_update);
-        let result = unsafe {
-            self.proc
-                .r#add_dbg_sym_update(r#name, r#new_value, r#prev_update)
-        };
         let result = unsafe { self.proc.get_node(result) };
         result
     }

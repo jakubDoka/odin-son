@@ -418,7 +418,7 @@ meta_of :: #force_inline proc(
 		unreachable()
 	case:
 		fallthrough
-	case .Nil ..= .Dbg_Scope, .Simd_Extract_Lsbs, .Simd_Extract_Msbs, .Popcnt:
+	case .Nil ..= .Dbg_Sym_Decl, .Simd_Extract_Lsbs, .Simd_Extract_Msbs, .Popcnt:
 		fmt.panicf("should not reach this: %v", node)
 	case .Poison ..= .Global, .Jump, .Always, .Trap, .Fence:
 		return {out = IOUT}
@@ -821,7 +821,7 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: bac.Node_ID, is_consecutive: bool) {
 	case:
 		fallthrough
 	case .Nil ..=
-	     .Dbg_Scope,
+	     .Dbg_Sym_Decl,
 	     .Simd_Extract_Lsbs,
 	     .Simd_Extract_Msbs,
 	     .Popcnt,

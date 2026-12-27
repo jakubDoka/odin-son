@@ -1,5 +1,5 @@
 package bac
-// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta/meta.odin(1081:2)
+// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta/meta.odin(1076:2)
 
 INHERITANCE_TABLE :: []u16{		0b1, // Nil
 		0b1, // Entry
@@ -10,8 +10,6 @@ INHERITANCE_TABLE :: []u16{		0b1, // Nil
 		0b1, // Call_End
 		0b100, // End
 		0b1000, // Dbg_Sym_Decl
-		0b100, // Dbg_Sym_Update
-		0b100, // Dbg_Scope
 		0b1, // If
 		0b1, // Jump
 		0b1, // Trap
@@ -93,8 +91,6 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		1, // Call_End -> Cfg
 		0, // End -> No_Extra
 		6, // Dbg_Sym_Decl -> Dbg_Sym
-		0, // Dbg_Sym_Update -> No_Extra
-		0, // Dbg_Scope -> No_Extra
 		1, // If -> Cfg
 		1, // Jump -> Cfg
 		1, // Trap -> Cfg
@@ -177,8 +173,6 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		{Class_Flag.Is_Basic_Block_Start}, // Call_End
 		{}, // End
 		{}, // Dbg_Sym_Decl
-		{}, // Dbg_Sym_Update
-		{}, // Dbg_Scope
 		{}, // If
 		{}, // Jump
 		{}, // Trap
@@ -261,8 +255,6 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		Cfg,
 		No_Extra,
 		Dbg_Sym,
-		No_Extra,
-		No_Extra,
 		Cfg,
 		Cfg,
 		Cfg,
@@ -384,8 +376,6 @@ Node_Type :: enum u16 {
 	Call_End,
 	End,
 	Dbg_Sym_Decl,
-	Dbg_Sym_Update,
-	Dbg_Scope,
 	If,
 	Jump,
 	Trap,
@@ -490,12 +480,6 @@ add_end :: #force_inline proc(prc: ^Proc, name: string, inputs: []Node_ID) -> (_
 add_dbg_sym_decl :: #force_inline proc(prc: ^Proc, name: string) -> (_id: Node_ID) {
 	return add_raw(prc, name, u16(Node_Type.Dbg_Sym_Decl), .Void, {}, extra = &Dbg_Sym{
 	})
-}
-add_dbg_sym_update :: #force_inline proc(prc: ^Proc, name: string, new_value: Node_ID, prev_update: Node_ID) -> (_id: Node_ID) {
-	return add_raw(prc, name, u16(Node_Type.Dbg_Sym_Update), .Void, {new_value, prev_update})
-}
-add_dbg_scope :: #force_inline proc(prc: ^Proc, name: string, inputs: []Node_ID) -> (_id: Node_ID) {
-	return add_raw(prc, name, u16(Node_Type.Dbg_Scope), .Void, inputs)
 }
 add_if :: #force_inline proc(prc: ^Proc, name: string, ctrl: Node_ID, cond: Node_ID) -> (_id: Node_ID) {
 	return add_raw(prc, name, u16(Node_Type.If), .Void, {ctrl, cond}, extra = &Cfg{

@@ -783,6 +783,20 @@ inline_graph :: proc(prc: ^bac.Proc, call: Node_ID, from: ^bac.Proc) {
 				arg = bac.get_inputs(prc, stores[0].id)[3]
 			}
 		}
+
+		// NOTE: a caller can pass a small integer widened (C ABI extension), the
+		// callee only sees the low part, users like stores size off the value
+		arg_dt := bac.node_dt(prc, arg)
+		if pnode.itype != .Local && arg_dt != pnode.dt {
+			fmt.assertf(
+				.I8 <= pnode.dt && pnode.dt < arg_dt && arg_dt <= .I64,
+				"%v %v",
+				pnode,
+				arg_dt,
+			)
+			arg = bac.add_un_op(prc, "inlnarrow", .U_Conv, pnode.dt, arg)
+		}
+
 		assert(ctx.projection[pnode.gvn] == 0)
 		ctx.projection[pnode.gvn] = arg
 	}

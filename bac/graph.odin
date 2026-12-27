@@ -557,8 +557,9 @@ Proc_Meta :: struct {
 	min_idepth:     u32,
 	max_idepth:     u32,
 	using config:   struct {
-		has_dbg:   bool,
-		opt_flags: Opt_Flags,
+		has_dbg:                  bool,
+		unconstrained_dbg_memopt: bool,
+		opt_flags:                Opt_Flags,
 	},
 	using pinned:   struct {
 		entry: Node_ID,

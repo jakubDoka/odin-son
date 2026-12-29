@@ -200,30 +200,30 @@ enum {
 	bac_Atomic_Op_Xor = 6,
 };
 enum {
-	bac_Bin_Op_Add = 26,
-	bac_Bin_Op_Sub = 27,
-	bac_Bin_Op_And = 28,
-	bac_Bin_Op_Or = 29,
-	bac_Bin_Op_Xor = 30,
-	bac_Bin_Op_Eq = 31,
-	bac_Bin_Op_Ne = 32,
-	bac_Bin_Op_Le = 33,
-	bac_Bin_Op_Lt = 34,
-	bac_Bin_Op_Gt = 35,
-	bac_Bin_Op_Ge = 36,
-	bac_Bin_Op_U_Lt = 37,
-	bac_Bin_Op_U_Gt = 38,
-	bac_Bin_Op_U_Le = 39,
-	bac_Bin_Op_U_Ge = 40,
-	bac_Bin_Op_Shl = 41,
-	bac_Bin_Op_Shr = 42,
-	bac_Bin_Op_U_Shr = 43,
-	bac_Bin_Op_Mul = 44,
-	bac_Bin_Op_Div = 45,
-	bac_Bin_Op_U_Div = 46,
-	bac_Bin_Op_Rem = 47,
-	bac_Bin_Op_U_Rem = 48,
-	bac_Bin_Op_U_Mul_Hi = 49,
+	bac_Bin_Op_Add = 27,
+	bac_Bin_Op_Sub = 28,
+	bac_Bin_Op_And = 29,
+	bac_Bin_Op_Or = 30,
+	bac_Bin_Op_Xor = 31,
+	bac_Bin_Op_Eq = 32,
+	bac_Bin_Op_Ne = 33,
+	bac_Bin_Op_Le = 34,
+	bac_Bin_Op_Lt = 35,
+	bac_Bin_Op_Gt = 36,
+	bac_Bin_Op_Ge = 37,
+	bac_Bin_Op_U_Lt = 38,
+	bac_Bin_Op_U_Gt = 39,
+	bac_Bin_Op_U_Le = 40,
+	bac_Bin_Op_U_Ge = 41,
+	bac_Bin_Op_Shl = 42,
+	bac_Bin_Op_Shr = 43,
+	bac_Bin_Op_U_Shr = 44,
+	bac_Bin_Op_Mul = 45,
+	bac_Bin_Op_Div = 46,
+	bac_Bin_Op_U_Div = 47,
+	bac_Bin_Op_Rem = 48,
+	bac_Bin_Op_U_Rem = 49,
+	bac_Bin_Op_U_Mul_Hi = 50,
 };
 struct bac_Cfg {
 	bac_u32 idepth;
@@ -361,66 +361,67 @@ enum {
 	bac_Node_Type_Split_Mem = 17,
 	bac_Node_Type_Merge_Mem = 18,
 	bac_Node_Type_Sym = 19,
-	bac_Node_Type_Local = 20,
-	bac_Node_Type_Global = 21,
-	bac_Node_Type_Param = 22,
-	bac_Node_Type_Ret = 23,
-	bac_Node_Type_Phi = 24,
-	bac_Node_Type_CInt = 25,
-	bac_Node_Type_Add = 26,
-	bac_Node_Type_Sub = 27,
-	bac_Node_Type_And = 28,
-	bac_Node_Type_Or = 29,
-	bac_Node_Type_Xor = 30,
-	bac_Node_Type_Eq = 31,
-	bac_Node_Type_Ne = 32,
-	bac_Node_Type_Le = 33,
-	bac_Node_Type_Lt = 34,
-	bac_Node_Type_Gt = 35,
-	bac_Node_Type_Ge = 36,
-	bac_Node_Type_U_Lt = 37,
-	bac_Node_Type_U_Gt = 38,
-	bac_Node_Type_U_Le = 39,
-	bac_Node_Type_U_Ge = 40,
-	bac_Node_Type_Shl = 41,
-	bac_Node_Type_Shr = 42,
-	bac_Node_Type_U_Shr = 43,
-	bac_Node_Type_Mul = 44,
-	bac_Node_Type_Div = 45,
-	bac_Node_Type_U_Div = 46,
-	bac_Node_Type_Rem = 47,
-	bac_Node_Type_U_Rem = 48,
-	bac_Node_Type_U_Mul_Hi = 49,
-	bac_Node_Type_Split = 50,
-	bac_Node_Type_Local_Addr = 51,
-	bac_Node_Type_Global_Addr = 52,
-	bac_Node_Type_Proc_Addr = 53,
-	bac_Node_Type_Copy = 54,
-	bac_Node_Type_Set = 55,
-	bac_Node_Type_Store = 56,
-	bac_Node_Type_Load = 57,
-	bac_Node_Type_Read = 58,
-	bac_Node_Type_Write = 59,
-	bac_Node_Type_Atomic_Load = 60,
-	bac_Node_Type_Atomic_Store = 61,
-	bac_Node_Type_Atomic_Rmw = 62,
-	bac_Node_Type_Atomic_Cas = 63,
-	bac_Node_Type_Fence = 64,
-	bac_Node_Type_Neg = 65,
-	bac_Node_Type_Not = 66,
-	bac_Node_Type_Cast = 67,
-	bac_Node_Type_Conv = 68,
-	bac_Node_Type_U_Conv = 69,
-	bac_Node_Type_Splat = 70,
-	bac_Node_Type_Ctz = 71,
-	bac_Node_Type_Popcnt = 72,
-	bac_Node_Type_Simd_Extract_Lsbs = 73,
-	bac_Node_Type_Simd_Extract_Msbs = 74,
-	bac_Node_Type_Simd_Reduce_Add_Bisect = 75,
-	bac_Node_Type_Select = 76,
-	bac_Node_Type_Thread_Id = 77,
-	bac_Node_Type_Lane_Id = 78,
-	bac_Node_Type_Uniform_Addr = 79,
+	bac_Node_Type_Proc_Scope = 20,
+	bac_Node_Type_Local = 21,
+	bac_Node_Type_Global = 22,
+	bac_Node_Type_Param = 23,
+	bac_Node_Type_Ret = 24,
+	bac_Node_Type_Phi = 25,
+	bac_Node_Type_CInt = 26,
+	bac_Node_Type_Add = 27,
+	bac_Node_Type_Sub = 28,
+	bac_Node_Type_And = 29,
+	bac_Node_Type_Or = 30,
+	bac_Node_Type_Xor = 31,
+	bac_Node_Type_Eq = 32,
+	bac_Node_Type_Ne = 33,
+	bac_Node_Type_Le = 34,
+	bac_Node_Type_Lt = 35,
+	bac_Node_Type_Gt = 36,
+	bac_Node_Type_Ge = 37,
+	bac_Node_Type_U_Lt = 38,
+	bac_Node_Type_U_Gt = 39,
+	bac_Node_Type_U_Le = 40,
+	bac_Node_Type_U_Ge = 41,
+	bac_Node_Type_Shl = 42,
+	bac_Node_Type_Shr = 43,
+	bac_Node_Type_U_Shr = 44,
+	bac_Node_Type_Mul = 45,
+	bac_Node_Type_Div = 46,
+	bac_Node_Type_U_Div = 47,
+	bac_Node_Type_Rem = 48,
+	bac_Node_Type_U_Rem = 49,
+	bac_Node_Type_U_Mul_Hi = 50,
+	bac_Node_Type_Split = 51,
+	bac_Node_Type_Local_Addr = 52,
+	bac_Node_Type_Global_Addr = 53,
+	bac_Node_Type_Proc_Addr = 54,
+	bac_Node_Type_Copy = 55,
+	bac_Node_Type_Set = 56,
+	bac_Node_Type_Store = 57,
+	bac_Node_Type_Load = 58,
+	bac_Node_Type_Read = 59,
+	bac_Node_Type_Write = 60,
+	bac_Node_Type_Atomic_Load = 61,
+	bac_Node_Type_Atomic_Store = 62,
+	bac_Node_Type_Atomic_Rmw = 63,
+	bac_Node_Type_Atomic_Cas = 64,
+	bac_Node_Type_Fence = 65,
+	bac_Node_Type_Neg = 66,
+	bac_Node_Type_Not = 67,
+	bac_Node_Type_Cast = 68,
+	bac_Node_Type_Conv = 69,
+	bac_Node_Type_U_Conv = 70,
+	bac_Node_Type_Splat = 71,
+	bac_Node_Type_Ctz = 72,
+	bac_Node_Type_Popcnt = 73,
+	bac_Node_Type_Simd_Extract_Lsbs = 74,
+	bac_Node_Type_Simd_Extract_Msbs = 75,
+	bac_Node_Type_Simd_Reduce_Add_Bisect = 76,
+	bac_Node_Type_Select = 77,
+	bac_Node_Type_Thread_Id = 78,
+	bac_Node_Type_Lane_Id = 79,
+	bac_Node_Type_Uniform_Addr = 80,
 };
 enum {
 };
@@ -470,17 +471,17 @@ enum {
 	bac_Sym_Ref_Type_Func = 12,
 };
 enum {
-	bac_Un_Op_Neg = 65,
-	bac_Un_Op_Not = 66,
-	bac_Un_Op_Cast = 67,
-	bac_Un_Op_Conv = 68,
-	bac_Un_Op_U_Conv = 69,
-	bac_Un_Op_Splat = 70,
-	bac_Un_Op_Ctz = 71,
-	bac_Un_Op_Popcnt = 72,
-	bac_Un_Op_Simd_Extract_Lsbs = 73,
-	bac_Un_Op_Simd_Extract_Msbs = 74,
-	bac_Un_Op_Simd_Reduce_Add_Bisect = 75,
+	bac_Un_Op_Neg = 66,
+	bac_Un_Op_Not = 67,
+	bac_Un_Op_Cast = 68,
+	bac_Un_Op_Conv = 69,
+	bac_Un_Op_U_Conv = 70,
+	bac_Un_Op_Splat = 71,
+	bac_Un_Op_Ctz = 72,
+	bac_Un_Op_Popcnt = 73,
+	bac_Un_Op_Simd_Extract_Lsbs = 74,
+	bac_Un_Op_Simd_Extract_Msbs = 75,
+	bac_Un_Op_Simd_Reduce_Add_Bisect = 76,
 };
 enum {
 	bac_ssa_Loop_Control_Break = 0,
@@ -1006,11 +1007,13 @@ struct bac_Proc_Meta {
 	bac_u32 max_idepth;
 	struct {
 		_Bool has_dbg;
+		_Bool unconstrained_dbg_memopt;
 		bac_Bs_Opt_Flag opt_flags;
 	} config;
 	struct {
 		bac_Node_ID entry;
 		bac_Node_ID end;
+		bac_Node_ID root_scope;
 	} pinned;
 	struct {
 		bac_Node_ID cmem;
@@ -1125,6 +1128,10 @@ extern void bac_mount_stencil(bac_Proc *prc, bac_Stencil stencil);
 /// Good strategy is to optimize the `from` before inlining to maximize inline
 /// performance since same code does not get copyes and reoptimized
 /// redundantly.
+///
+/// The root scope of `from` becomes a child of the scope the `call` was made
+/// in, so the locals of the inlined body can share stack space with the locals
+/// of its siblings, but not with the locals of the bodies enclosing it.
 extern void bac_inline_graph(bac_Proc *prc, bac_Node_ID call, bac_Proc *from);
 /// This just expands the `from` into a graph, refer to `inline_graph` for
 /// docs.
@@ -1184,7 +1191,7 @@ extern bac_Node_ID bac_add_global_addr(bac_Proc *prc, bac_String name, bac_Node_
 extern bac_Node_ID bac_add_if(bac_Proc *prc, bac_String name, bac_Node_ID ctrl, bac_Node_ID cond);
 extern bac_Node_ID bac_add_jump(bac_Proc *prc, bac_String name, bac_Node_ID ctrl);
 extern bac_Node_ID bac_add_load(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID ctrl, bac_Node_ID mem, bac_Node_ID addr);
-extern bac_Node_ID bac_add_local(bac_Proc *prc, bac_String name, bac_Node_ID mem);
+extern bac_Node_ID bac_add_local(bac_Proc *prc, bac_String name, bac_Node_ID mem, bac_Node_ID scope);
 extern bac_Node_ID bac_add_local_addr(bac_Proc *prc, bac_String name, bac_Node_ID local);
 extern bac_Node_ID bac_add_loop(bac_Proc *prc, bac_String name, bac_Node_ID ctrl);
 extern bac_Node_ID bac_add_mem(bac_Proc *prc, bac_String name, bac_Node_ID ctrl);
@@ -1193,6 +1200,7 @@ extern bac_Node_ID bac_add_param(bac_Proc *prc, bac_String name, bac_Node_Dataty
 extern bac_Node_ID bac_add_phi(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID reg, bac_Node_ID lhs, bac_Node_ID rhs);
 extern bac_Node_ID bac_add_poison(bac_Proc *prc, bac_String name);
 extern bac_Node_ID bac_add_proc_addr(bac_Proc *prc, bac_String name, bac_u32 idx);
+extern bac_Node_ID bac_add_proc_scope(bac_Proc *prc, bac_String name, bac_Node_ID parent);
 extern bac_Node_ID bac_add_read(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID ctrl, bac_Node_ID mem, bac_Node_ID addr);
 extern bac_Node_ID bac_add_region(bac_Proc *prc, bac_String name, Slice_Of_bac_Node_ID inputs);
 extern bac_Node_ID bac_add_ret(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID call_end, bac_u32 idx);

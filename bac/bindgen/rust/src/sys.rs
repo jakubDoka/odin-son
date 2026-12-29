@@ -195,7 +195,12 @@ unsafe extern "C" {
         r#mem: Node_ID,
         r#addr: Node_ID,
     ) -> Node_ID;
-    pub fn bac_add_local(r#prc: *mut Proc, r#name: String, r#mem: Node_ID) -> Node_ID;
+    pub fn bac_add_local(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#mem: Node_ID,
+        r#scope: Node_ID,
+    ) -> Node_ID;
     pub fn bac_add_local_addr(r#prc: *mut Proc, r#name: String, r#local: Node_ID) -> Node_ID;
     pub fn bac_add_loop(r#prc: *mut Proc, r#name: String, r#ctrl: Node_ID) -> Node_ID;
     pub fn bac_add_mem(r#prc: *mut Proc, r#name: String, r#ctrl: Node_ID) -> Node_ID;
@@ -218,6 +223,7 @@ unsafe extern "C" {
     ) -> Node_ID;
     pub fn bac_add_poison(r#prc: *mut Proc, r#name: String) -> Node_ID;
     pub fn bac_add_proc_addr(r#prc: *mut Proc, r#name: String, r#idx: u32) -> Node_ID;
+    pub fn bac_add_proc_scope(r#prc: *mut Proc, r#name: String, r#parent: Node_ID) -> Node_ID;
     pub fn bac_add_read(
         r#prc: *mut Proc,
         r#name: String,
@@ -502,6 +508,7 @@ crate::abi_enum! {
         Split_Mem,
         Merge_Mem,
         Sym,
+        Proc_Scope,
         Local,
         Global,
         Param,
@@ -786,7 +793,7 @@ crate::abi_enum! {
     #[repr(u16)]
     #[abi(raw = Bin_Op_Raw, counter = Bin_Op_Counter, size = 2, align = 2)]
     pub enum Bin_Op {
-        Add = 26,
+        Add = 27,
         Sub,
         And,
         Or,
@@ -910,7 +917,7 @@ crate::abi_enum! {
     #[repr(u16)]
     #[abi(raw = Un_Op_Raw, counter = Un_Op_Counter, size = 2, align = 2)]
     pub enum Un_Op {
-        Neg = 65,
+        Neg = 66,
         Not,
         Cast,
         Conv,
@@ -1001,6 +1008,7 @@ crate::abi_enum! {
         Split_Mem,
         Merge_Mem,
         Sym,
+        Proc_Scope,
         Local,
         Global,
         Param,
@@ -1273,7 +1281,7 @@ crate::abi_struct! {
         #[abi(offset = 152)] pub r#max_idepth: u32,
         #[abi(offset = 156)] pub r#config: Proc_Meta_config,
         #[abi(offset = 160)] pub r#pinned: Proc_Meta_pinned,
-        #[abi(offset = 168)] pub r#cached: Proc_Meta_cached,
+        #[abi(offset = 172)] pub r#cached: Proc_Meta_cached,
     }
 }
 pub type Proc_computed_passes = u8;
@@ -1652,19 +1660,21 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(1))]
-    #[abi(size = 2)]
+    #[abi(size = 3)]
     pub struct Proc_Meta_config {
         #[abi(offset = 0)] pub r#has_dbg: bool,
-        #[abi(offset = 1)] pub r#opt_flags: Proc_Meta_config_opt_flags,
+        #[abi(offset = 1)] pub r#unconstrained_dbg_memopt: bool,
+        #[abi(offset = 2)] pub r#opt_flags: Proc_Meta_config_opt_flags,
     }
 }
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(4))]
-    #[abi(size = 8)]
+    #[abi(size = 12)]
     pub struct Proc_Meta_pinned {
         #[abi(offset = 0)] pub r#entry: Node_ID,
         #[abi(offset = 4)] pub r#end: Node_ID,
+        #[abi(offset = 8)] pub r#root_scope: Node_ID,
     }
 }
 crate::abi_struct! {

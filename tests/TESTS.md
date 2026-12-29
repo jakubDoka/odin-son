@@ -13772,3 +13772,25 @@ main :: proc() -> int {
 	return run(&s)
 }
 ```
+
+#### commutative mul hi keeps its rax operand in place
+```odin
+package main
+
+mix :: proc(p, q, r: ^u64) {
+	x := p^
+	r^ = x
+	q^ = intrinsics.fixed_point_mul(x, 0xabcc77118461cefd, 64)
+}
+
+main :: proc() -> int {
+	vals := [3]u64{0x5543df729c000, 0x1234_5678_9abc, 0xffff_ffff_ffff}
+	r := 0
+	for &v in vals {
+		h, c: u64
+		mix(&v, &h, &c)
+		r = r * 31 + int(h & 0xffff) + int(c & 0xff)
+	}
+	return r
+}
+```

@@ -532,11 +532,12 @@ bac_add_local :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	mem: bac.Node_ID,
+	scope: bac.Node_ID,
 ) -> (
 	bac.Node_ID,
 ) {
 	context = {}
-	return bac.add_local(prc, name, mem)
+	return bac.add_local(prc, name, mem, scope)
 }
 
 @(export)
@@ -637,6 +638,18 @@ bac_add_proc_addr :: proc "c" (
 ) {
 	context = {}
 	return bac.add_proc_addr(prc, name, idx)
+}
+
+@(export)
+bac_add_proc_scope :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+	parent: bac.Node_ID,
+) -> (
+	bac.Node_ID,
+) {
+	context = {}
+	return bac.add_proc_scope(prc, name, parent)
 }
 
 @(export)

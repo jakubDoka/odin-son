@@ -26399,6 +26399,48 @@ main :: proc() -> int {
 }
 `, main_())
 }
+@(test) commutative_mul_hi_keeps_its_rax_operand_in_place :: proc(t: ^testing.T) {
+
+
+
+mix :: proc(p, q, r: ^u64) {
+	x := p^
+	r^ = x
+	q^ = intrinsics.fixed_point_mul(x, 0xabcc77118461cefd, 64)
+}
+
+main_ :: proc() -> int {
+	vals := [3]u64{0x5543df729c000, 0x1234_5678_9abc, 0xffff_ffff_ffff}
+	r := 0
+	for &v in vals {
+		h, c: u64
+		mix(&v, &h, &c)
+		r = r * 31 + int(h & 0xffff) + int(c & 0xff)
+	}
+	return r
+}
+
+run_test(t, `commutative_mul_hi_keeps_its_rax_operand_in_place`, `
+package main
+
+mix :: proc(p, q, r: ^u64) {
+	x := p^
+	r^ = x
+	q^ = intrinsics.fixed_point_mul(x, 0xabcc77118461cefd, 64)
+}
+
+main :: proc() -> int {
+	vals := [3]u64{0x5543df729c000, 0x1234_5678_9abc, 0xffff_ffff_ffff}
+	r := 0
+	for &v in vals {
+		h, c: u64
+		mix(&v, &h, &c)
+		r = r * 31 + int(h & 0xffff) + int(c & 0xff)
+	}
+	return r
+}
+`, main_())
+}
 @(test) fuzz_0092546c2ab7b49f :: proc(t: ^testing.T) {
 run_test(t, "fuzz_0092546c2ab7b49f", string(#load("../fuzz/crashes/0092546c2ab7b49f.odin")), 0,
 				diff = false, no_run = true)
@@ -28420,6 +28462,7 @@ NAMES := []string{
 `simd_qword_lanes_compare_whole_qwords`,
 `simd_byte_compare_mask_extracted_as_wider_lanes`,
 `simd_arithmetic_on_vectors_at_odd_offsets`,
+`commutative_mul_hi_keeps_its_rax_operand_in_place`,
 `fuzz_0092546c2ab7b49f`,
 `fuzz_00f1be4a1ea4c499`,
 `fuzz_0203aad88c140351`,
@@ -41566,6 +41609,26 @@ main :: proc() -> int {
 	return run(&s)
 }
 `,
+`
+package main
+
+mix :: proc(p, q, r: ^u64) {
+	x := p^
+	r^ = x
+	q^ = intrinsics.fixed_point_mul(x, 0xabcc77118461cefd, 64)
+}
+
+main :: proc() -> int {
+	vals := [3]u64{0x5543df729c000, 0x1234_5678_9abc, 0xffff_ffff_ffff}
+	r := 0
+	for &v in vals {
+		h, c: u64
+		mix(&v, &h, &c)
+		r = r * 31 + int(h & 0xffff) + int(c & 0xff)
+	}
+	return r
+}
+`,
 `#load("../fuzz/crashes/0092546c2ab7b49f.odin")`,
 `#load("../fuzz/crashes/00f1be4a1ea4c499.odin")`,
 `#load("../fuzz/crashes/0203aad88c140351.odin")`,
@@ -41968,6 +42031,7 @@ main :: proc() -> int {
 `#load("../fuzz/crashes/regalloc_ioob.odin")`,
 }
 IS_FUZZ := []bool{
+false,
 false,
 false,
 false,

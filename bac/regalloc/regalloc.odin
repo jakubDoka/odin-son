@@ -306,12 +306,27 @@ regalloc_round :: proc(
 						lrg = unify(lrg, ctx.lrg_table[onode.gvn])
 					}
 
-					umask := rm_get_use(ctx, onode, o.idx)
-					intersect(lrg, umask)
 					lrg.must_spill |= onode.must_spill
 				}
 
 				ctx.lrg_table[inode.gvn] = lrg
+			}
+		}
+	}
+
+	// NOTE: a commutative use reached later can still swap its inputs, so the
+	// slot masks are known only once every def was visited, eg. `U_Mul_Hi` would
+	// keep `RAX` on the operand that moved to the other slot
+	for bb in sched.bbs {
+		for instr in bb.instrs {
+			inode := expand_node(prc, instr)
+			if !is_def(ctx, inode) do continue
+
+			lrg := find(ctx.lrg_table[inode.gvn])
+			for o in inode.outs {
+				onode := expand_node(prc, o.id)
+				if !is_data_dep(ctx, onode, o.idx) do continue
+				intersect(lrg, rm_get_use(ctx, onode, o.idx))
 			}
 		}
 	}
@@ -1530,11 +1545,9 @@ regalloc_round :: proc(
 					// NOTE: the Mem projection of an atomic only orders the memory, it
 					// does not read the register, so none of the splits redirect it
 					if get_node(prc, out.id).itype == .Mem do continue
-					if get_node(prc, out.id).itype == .Split {
-						block, placement := get_node_block_and_idx(ctx, m)
-						if block.instrs[placement + 1] == out.id {
-							continue
-						}
+					if get_node(prc, out.id).itype == .Split &&
+					   follows_def(ctx, m, out.id) {
+						continue
 					}
 					is_internal = false
 				}
@@ -1545,6 +1558,10 @@ regalloc_round :: proc(
 				fmt.assertf(fnode.output_count > 0, "%v", members)
 
 				outs := slice.clone(bac.get_outputs(prc, m))
+
+				// NOTE: a def that is cloned instead of split would otherwise keep its
+				// range up to uses that are already splits, and fail the same way again
+				remat := fnode.itype != .Split && should_clone(ctx, m)
 
 				if fnode.itype != .Split {
 					rload: bool
@@ -1565,7 +1582,11 @@ regalloc_round :: proc(
 					if out_node.itype == .Mem do continue
 
 					split := id
-					if !is_split_point(ctx, out_node) {
+					if !is_split_point(ctx, out_node) ||
+					   (remat &&
+							   id == m &&
+							   int(out_node.gvn) < len(ctx.instr_placement) &&
+							   !follows_def(ctx, m, out.id)) {
 						split = split_before(ctx, out.id, out.idx, "suse", redirect = id)
 						inserted_splits += 1
 					}
@@ -2138,6 +2159,14 @@ regalloc_round :: proc(
 		return members[:]
 	}
 
+	follows_def :: proc(ctx: Ctx, def, use: Node_ID) -> bool {
+		block, placement := get_node_block_and_idx(ctx, def)
+		return(
+			placement + 1 < len(block.instrs) &&
+			block.instrs[placement + 1] == use \
+		)
+	}
+
 	before_kill :: proc(ctx: Ctx, def, use: Node_ID, kill: [2]int) -> bool {
 		unode := get_node(ctx.prc, use)
 		if unode.itype == .Phi ||
@@ -2310,7 +2339,9 @@ regalloc_round :: proc(
 		// extending at most one input over that range keeps the pressure.
 		for out in node.outs {
 			onode := get_node(prc, out.id)
-			if int(onode.gvn) >= len(ctx.gmetas) do return false
+			// NOTE: uses placed earlier this round have no metadata, refusing because
+			// of them makes every later use of the def a split instead of a clone
+			if int(onode.gvn) >= len(ctx.gmetas) do continue
 
 			// A clone defines the same register class, only a split can move the
 			// value into a register the use accepts.

@@ -434,6 +434,12 @@ emit_dbg_locations :: proc(ctx: Codegen_Emit_Ctx) {
 	}
 }
 
+call_reg_arg_count :: proc(prc: ^Proc, inps: []Node_ID) -> (count: int) {
+	count = len(inps)
+	for ; get_node(prc, inps[count - 1]).itype == .Local; count -= 1 {}
+	return
+}
+
 cc_node_meta :: proc(
 	prc: ^Proc,
 	ra: ^Regalloc,
@@ -452,9 +458,7 @@ cc_node_meta :: proc(
 		cc = &ra.cc_table[0]
 	}
 
-	real_len := len(node.inps)
-	for ; get_node(prc, node.inps[real_len - 1]).itype == .Local;
-	    real_len -= 1 {}
+	real_len := call_reg_arg_count(prc, node.inps)
 
 	nmasks := make([]RM_Intern_Idx, real_len - prefix)
 	arg_end := real_len

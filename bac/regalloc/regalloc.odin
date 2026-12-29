@@ -320,13 +320,13 @@ regalloc_round :: proc(
 	for bb in sched.bbs {
 		for instr in bb.instrs {
 			inode := expand_node(prc, instr)
-			if !is_def(ctx, inode) do continue
 
-			lrg := find(ctx.lrg_table[inode.gvn])
-			for o in inode.outs {
-				onode := expand_node(prc, o.id)
-				if !is_data_dep(ctx, onode, o.idx) do continue
-				intersect(lrg, rm_get_use(ctx, onode, o.idx))
+			if inode.itype == .Phi do continue
+
+			for inp, i in data_deps(ctx, inode) {
+				innode := get_node(prc, inp)
+				i := int(ctx.gmetas[inode.gvn].input_start) + i
+				intersect(find(ctx.lrg_table[innode.gvn]), rm_get_use(ctx, inode, i))
 			}
 		}
 	}

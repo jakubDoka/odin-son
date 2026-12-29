@@ -140,6 +140,7 @@ when SPEC_NOT_PRESENT {
 		Sym,
 		Local,
 		Global,
+		Local_Scope,
 		// abi
 		Param,
 		Ret,

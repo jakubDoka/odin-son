@@ -667,9 +667,7 @@ pre_regalloc_hook :: proc(
 
 			prefix = min(prefix, u16(len(node.inps)))
 
-			real_len := len(node.inps)
-			for ; get_node(ctx, node.inps[real_len - 1]).itype == .Local;
-			    real_len -= 1 {}
+			real_len := bac.call_reg_arg_count(ctx, node.inps)
 
 			return {
 				is_mem = node.itype == .Call,
@@ -1367,9 +1365,7 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: bac.Node_ID, block_idx: int) {
 			emit(ctx.code, {0, 0, 0, 0})
 			emit_leb(ctx.code, u64(0)) // table idx
 
-			real_len := len(node.inps)
-			for ; get_node(ctx, node.inps[real_len - 1]).itype == .Local;
-			    real_len -= 1 {}
+			real_len := bac.call_reg_arg_count(ctx, node.inps)
 
 			params := make([]bac.Param_Spec, real_len - bac.CALL_PREFIX - 1)
 

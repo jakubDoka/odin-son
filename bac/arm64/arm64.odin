@@ -1503,8 +1503,7 @@ emit_instr :: proc(ctx: ^$C/Ctx, instr: bac.Node_ID, is_consecutive: bool) {
 			if bac.is_indirect_call(node) {
 				op = 0xd63f0000
 
-				idx := len(node.inps) - 1
-				for ; get_node(ctx, node.inps[idx]).itype == .Local; idx -= 1 {}
+				idx := bac.call_reg_arg_count(ctx, node.inps) - 1
 				ptr := reg_of(ctx, node.inps[idx])
 
 				emit_op(ctx.code, op | u32(ptr.index) << 5)

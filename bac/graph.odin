@@ -334,8 +334,9 @@ Local :: struct {
 		offset: i32,
 	},
 	using __:    bit_field u32 {
-		idx:      u32  | 31,
-		is_param: bool | 1,
+		idx:       u32  | 28,
+		align_pow: u32  | 3,
+		is_param:  bool | 1,
 	},
 }
 
@@ -623,8 +624,9 @@ pass_quard :: #force_inline proc(
 }
 
 @(tag = "api")
-set_local_size :: proc(prc: ^Proc, loc: Node_ID, size: i32) {
+set_local_layout :: proc(prc: ^Proc, loc: Node_ID, size: i32, align: u32) {
 	get_extra(prc, loc, Local).size = size
+	get_extra(prc, loc, Local).align_pow = intrinsics.count_trailing_zeros(align)
 }
 
 is_thread_local_global :: proc(prc: ^Proc, id: Node_ID) -> bool {

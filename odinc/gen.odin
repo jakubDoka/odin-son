@@ -21,6 +21,7 @@ CALL_PREFIX :: bac.CALL_PREFIX
 get_node_type :: typecheck.get_node_type
 type_to_dt :: typecheck.type_to_dt
 type_size :: typecheck.type_size
+type_align :: typecheck.type_align
 unpack_type :: typecheck.unpack_type
 
 Gen_Ctx :: typecheck.Gen_Ctx
@@ -512,11 +513,12 @@ alloca :: proc(
 	is_arg := false,
 ) -> Node_ID {
 	root := is_arg ? ctx.entry : bac.find_node(ctx, .Mem)
-	alloca := bac.add_local(ctx, name, root, ctx.local_scope)
+	alloca := bac.add_local(ctx, name, root, is_arg ? 0 : ctx.local_scope)
 
 	size := i32(min(type_size(ty), int(max(i32))))
+	align := u32(min(type_align(ty), int(max(u32))))
 
-	bac.set_local_size(ctx, alloca, size)
+	bac.set_local_layout(ctx, alloca, size, align)
 	ptr := bac.add_local_addr(ctx, name, alloca)
 
 	if zeroed {

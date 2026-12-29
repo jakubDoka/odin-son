@@ -261,6 +261,11 @@ peep :: proc(
 	kind := node.itype
 
 	#partial switch kind {
+	case .Local_Scope:
+		if len(node.outs) == 1 &&
+		   get_node(ctx, node.outs[0].id).itype == .Local_Scope {
+			return node.inps[0]
+		}
 	case .Add ..= .U_Rem, .Neg, .Not:
 		min_width := ctx.smallest_type
 		if bac.operation_datatype(ctx, node) >= min_width ||

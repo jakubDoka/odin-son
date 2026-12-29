@@ -1419,28 +1419,37 @@ main:
     push r12
     push r13
     sub rsp, 0x38
-    mov.d [rsp + 0x1d], 0x4030201
-    mov.w [rsp + 0x21], 0x605
-    mov.b [rsp + 0x23], 7
+    mov.d [rsp + 0x16], 0x4030201
+    mov.w [rsp + 0x1a], 0x605
+    mov.b [rsp + 0x1c], 7
     movabs rax, 0xf0e0d0c0b0a0908
-    mov.q [rsp + 0x24], rax
-    mov.d edx, [rsp + 0x25]
-    mov.q rcx, [rsp + 0x1d]
-    movzx.b eax, [rsp + 0x2b]
-    movzx.w esi, [rsp + 0x29]
+    mov.q [rsp + 0x1d], rax
+    mov.d edx, [rsp + 0x1e]
+    mov.q rcx, [rsp + 0x16]
+    movzx.b eax, [rsp + 0x24]
+    movzx.w esi, [rsp + 0x22]
     shl rsi, 0x20
     or rdx, rsi
-    mov.q [rsp + 0x7], rcx
+    mov.q [rsp], rcx
     shl rax, 0x30
     or rdx, rax
     mov rax, rdx
-    mov.d [rsp + 0xf], eax
+    mov.d [rsp + 0x8], eax
     mov rax, rdx
     shr rax, 0x20
-    mov.w [rsp + 0x13], ax
+    mov.w [rsp + 0xc], ax
     shr rdx, 0x30
     mov rax, rdx
-    mov.b [rsp + 0x15], al
+    mov.b [rsp + 0xe], al
+    mov.d edi, [rsp]
+    movzx.w eax, [rsp + 0x4]
+    shl rax, 0x20
+    or rdi, rax
+    movzx.b eax, [rsp + 0x6]
+    shl rax, 0x30
+    or rdi, rax
+    call kentus
+    mov r13, rax
     mov.d edi, [rsp + 0x7]
     movzx.w eax, [rsp + 0xb]
     shl rax, 0x20
@@ -1449,32 +1458,23 @@ main:
     shl rax, 0x30
     or rdi, rax
     call kentus
-    mov r13, rax
-    mov.d edi, [rsp + 0xe]
-    movzx.w eax, [rsp + 0x12]
-    shl rax, 0x20
-    or rdi, rax
-    movzx.b eax, [rsp + 0x14]
-    shl rax, 0x30
-    or rdi, rax
-    call kentus
     mov r12, rax
-    movzx.b ebx, [rsp + 0x15]
+    movzx.b ebx, [rsp + 0xe]
     call return_stru3
     mov rcx, rax
-    mov.d [rsp + 0x16], ecx
+    mov.d [rsp + 0x25], ecx
     mov rcx, rax
     shr rcx, 0x20
-    mov.w [rsp + 0x1a], cx
+    mov.w [rsp + 0x29], cx
     shr rax, 0x30
-    mov.b [rsp + 0x1c], al
-    movzx.b ebp, [rsp + 0x1b]
+    mov.b [rsp + 0x2b], al
+    movzx.b ebp, [rsp + 0x2a]
     call return_stru3
     mov rdx, rax
     mov rcx, rax
-    mov.d [rsp], ecx
+    mov.d [rsp + 0xf], ecx
     shr rax, 0x20
-    mov.w [rsp + 0x4], ax
+    mov.w [rsp + 0x13], ax
     mov rax, r13
     add al, r12b
     add al, bl
@@ -1482,8 +1482,8 @@ main:
     lea rax, [rax + rbp + 0xec]
     mov rcx, rdx
     shr rcx, 0x30
-    mov.b [rsp + 0x6], cl
-    movzx.b ecx, [rsp + 0x2]
+    mov.b [rsp + 0x15], cl
+    movzx.b ecx, [rsp + 0x11]
     add rax, rcx
     add rax, 0x4e85
     add rsp, 0x38
@@ -1515,7 +1515,7 @@ return_stru3:
     lea rdi, [rsp]
     xor esi, esi
     mov rdx, 7
-    call -0x1d1
+    call -0x1d0
     mov.w [rsp], 0x201
     mov.b [rsp + 0x2], 3
     mov.d [rsp + 0x3], 0x7060504
@@ -1533,7 +1533,7 @@ return_stru4:
     lea rdi, [rsp]
     xor esi, esi
     mov rdx, 0xf
-    call -0x221
+    call -0x220
     call return_stru3
     mov rcx, rax
     mov.d [rsp], ecx

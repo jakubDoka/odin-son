@@ -200,27 +200,27 @@ main:
 main:
     sub rsp, 0x238
     xor esi, esi
-    lea rdi, [rsp]
+    lea rdi, [rsp + 0x30]
     mov rdx, 0x200
-    call -0x3d
+    call -0x3e
     xor eax, eax
 1:
-    mov.q [rsp + rax*8], 0x55
-    mov.q rcx, [rsp + 0x18]
+    mov.q [rsp + rax*8 + 0x30], 0x55
+    mov.q rcx, [rsp + 0x48]
     add rax, 1
     cmp rax, 0x40
     jl 1
     pxor xmm0, xmm0
-    movups.x [rsp + 0x200], xmm0
-    mov.q [rsp + 0x210], 0
-    movups.x [rsp + 0x220], xmm0
-    mov.q [rsp + 0x218], 5
-    mov.q rdx, [rsp + 0x200]
-    add.q rdx, [rsp + 0x208]
-    add.q rdx, [rsp + 0x210]
-    mov.q rax, [rsp + 0x220]
+    movups.x [rsp], xmm0
+    mov.q [rsp + 0x10], 0
+    movups.x [rsp + 0x20], xmm0
+    mov.q [rsp + 0x18], 5
+    mov.q rdx, [rsp]
+    add.q rdx, [rsp + 0x8]
+    add.q rdx, [rsp + 0x10]
+    mov.q rax, [rsp + 0x20]
     lea rax, [rdx + rax + 0x5]
-    add.q rax, [rsp + 0x228]
+    add.q rax, [rsp + 0x28]
     add rax, rcx
     mov rcx, 0xfb
     cqo

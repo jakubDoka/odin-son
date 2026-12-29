@@ -401,7 +401,7 @@ take_dbg_data :: proc(
 			fmt.assertf(decl.itype == .Dbg_Sym_Decl, "%v", decl)
 			sym := get_extra(prc, decl, Dbg_Sym)^
 			append(&data.syms, Dbg_Data_Sym{sym, instr})
-			truncate_inputs(prc, instr, 1)
+			truncate_inputs(prc, instr, 2)
 		}
 	}
 
@@ -770,38 +770,73 @@ layout_locals :: proc(ctx: ^Proc, schedule: ^Schedule, stack_size: ^i32) {
 	emem := find_node(ctx, .Mem)
 	mem_outs := get_outputs(ctx, emem)
 
-	Local_Slot :: bit_field u64 {
-		node:     Node_ID | 32,
-		priority: i32     | 32,
+	Layout_Instr :: struct {
+		kind:  Layout_Instr_Kind,
+		local: Node_ID,
 	}
-	locals: [dynamic]Local_Slot
+
+	Layout_Instr_Kind :: enum i32 {
+		push,
+		push_boundary,
+		pop_boundary,
+	}
+
+	instrs: [dynamic]Layout_Instr
 
 	for mout in mem_outs {
 		mnode := expand_node(ctx, mout.id)
-		if mnode.itype == .Local {
-			extra := get_extra(ctx, mnode, Local)
-			append(
-				&locals,
-				Local_Slot {
-					node = mout.id,
-					priority = 32 - intrinsics.count_trailing_zeros(extra.size),
-				},
-			)
+		extra := get_extra(ctx, mnode, Local)
+		if extra != nil && mnode.inps[1] == 0 {
+			append(&instrs, Layout_Instr{kind = .push, local = mout.id})
 		}
 	}
 
-	// NOTE: the largest power of two dividing the size goes first from a 16
-	// aligned base, so every local is aligned to min(16, that power)
-	sort.quick_sort(locals[:])
-	if len(locals) != 0 {
-		stack_size^ = i32(mem.align_forward_int(int(stack_size^), 16))
+	compile :: proc(ctx: ^Proc, root: Node_ID, instrs: ^[dynamic]Layout_Instr) {
+		append(instrs, Layout_Instr{kind = .push_boundary})
+
+		start := len(instrs)
+
+		for out in get_outputs(ctx, root) {
+			if get_node(ctx, out.id).itype == .Local {
+				append(instrs, Layout_Instr{kind = .push, local = out.id})
+			}
+		}
+
+		context.user_ptr = ctx
+		slice.sort_by_key(instrs[start:], proc(v: Layout_Instr) -> u32 {
+			return 8 - get_extra((^Proc)(context.user_ptr), v.local, Local).align_pow
+		})
+
+		for out in get_outputs(ctx, root) {
+			if get_node(ctx, out.id).itype == .Local_Scope {
+				compile(ctx, out.id, instrs)
+			}
+		}
+
+		append(instrs, Layout_Instr{kind = .pop_boundary})
 	}
 
-	for loc in locals {
-		extra := get_extra(ctx, loc.node, Local)
-		stack_size^ += extra.size
-		extra.offset = stack_size^ - extra.size
+	compile(ctx, find_node(ctx, .Local_Scope), &instrs)
+
+	cursor := stack_size^
+	max_size := cursor
+	boundaries: [dynamic]i32
+	for instr in instrs {
+		switch instr.kind {
+		case .push:
+			extra := get_extra(ctx, instr.local, Local)
+			cursor = i32(mem.align_forward_int(int(cursor), 1 << extra.align_pow))
+			cursor += extra.size
+			extra.offset = cursor - extra.size
+			max_size = max(max_size, cursor)
+		case .push_boundary:
+			append(&boundaries, cursor)
+		case .pop_boundary:
+			cursor = pop(&boundaries)
+		}
 	}
+
+	stack_size^ = max_size
 }
 
 uleb :: proc(b: ^[dynamic]u8, value: u64) {

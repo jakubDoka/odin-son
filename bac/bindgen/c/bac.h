@@ -361,8 +361,8 @@ enum {
 	bac_Node_Type_Split_Mem = 17,
 	bac_Node_Type_Merge_Mem = 18,
 	bac_Node_Type_Sym = 19,
-	bac_Node_Type_Proc_Scope = 20,
-	bac_Node_Type_Local = 21,
+	bac_Node_Type_Local = 20,
+	bac_Node_Type_Local_Scope = 21,
 	bac_Node_Type_Global = 22,
 	bac_Node_Type_Param = 23,
 	bac_Node_Type_Ret = 24,
@@ -1013,7 +1013,6 @@ struct bac_Proc_Meta {
 	struct {
 		bac_Node_ID entry;
 		bac_Node_ID end;
-		bac_Node_ID root_scope;
 	} pinned;
 	struct {
 		bac_Node_ID cmem;
@@ -1128,10 +1127,6 @@ extern void bac_mount_stencil(bac_Proc *prc, bac_Stencil stencil);
 /// Good strategy is to optimize the `from` before inlining to maximize inline
 /// performance since same code does not get copyes and reoptimized
 /// redundantly.
-///
-/// The root scope of `from` becomes a child of the scope the `call` was made
-/// in, so the locals of the inlined body can share stack space with the locals
-/// of its siblings, but not with the locals of the bodies enclosing it.
 extern void bac_inline_graph(bac_Proc *prc, bac_Node_ID call, bac_Proc *from);
 /// This just expands the `from` into a graph, refer to `inline_graph` for
 /// docs.
@@ -1193,6 +1188,7 @@ extern bac_Node_ID bac_add_jump(bac_Proc *prc, bac_String name, bac_Node_ID ctrl
 extern bac_Node_ID bac_add_load(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID ctrl, bac_Node_ID mem, bac_Node_ID addr);
 extern bac_Node_ID bac_add_local(bac_Proc *prc, bac_String name, bac_Node_ID mem, bac_Node_ID scope);
 extern bac_Node_ID bac_add_local_addr(bac_Proc *prc, bac_String name, bac_Node_ID local);
+extern bac_Node_ID bac_add_local_scope(bac_Proc *prc, bac_String name, bac_Node_ID parent);
 extern bac_Node_ID bac_add_loop(bac_Proc *prc, bac_String name, bac_Node_ID ctrl);
 extern bac_Node_ID bac_add_mem(bac_Proc *prc, bac_String name, bac_Node_ID ctrl);
 extern bac_Node_ID bac_add_merge_mem(bac_Proc *prc, bac_String name, Slice_Of_bac_Node_ID inputs);
@@ -1200,7 +1196,6 @@ extern bac_Node_ID bac_add_param(bac_Proc *prc, bac_String name, bac_Node_Dataty
 extern bac_Node_ID bac_add_phi(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID reg, bac_Node_ID lhs, bac_Node_ID rhs);
 extern bac_Node_ID bac_add_poison(bac_Proc *prc, bac_String name);
 extern bac_Node_ID bac_add_proc_addr(bac_Proc *prc, bac_String name, bac_u32 idx);
-extern bac_Node_ID bac_add_proc_scope(bac_Proc *prc, bac_String name, bac_Node_ID parent);
 extern bac_Node_ID bac_add_read(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID ctrl, bac_Node_ID mem, bac_Node_ID addr);
 extern bac_Node_ID bac_add_region(bac_Proc *prc, bac_String name, Slice_Of_bac_Node_ID inputs);
 extern bac_Node_ID bac_add_ret(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID call_end, bac_u32 idx);

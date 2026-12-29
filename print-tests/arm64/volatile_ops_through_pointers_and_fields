@@ -6,37 +6,37 @@ poke:
     strb w2, [x0]
     movz x2, #2
     add x2, x2, x0
-    movz x3, #4
-    add x3, x3, x0
-    movz x4, #16
+    mov w3, w1
+    movz x4, #4
     add x4, x4, x0
-    mov w5, w1
-    ucvtf s0, x5
+    ucvtf d0, x3
+    movz x5, #8
+    add x5, x5, x0
     uxth w6, w1
     uxth w6, w6
-    ucvtf d1, x5
+    ucvtf s1, x3
     movz x7, #24
     add x7, x7, x0
-    movz x8, #8
-    add x0, x8, x0
     movz x8, #256
     sub w6, w6, w8
     uxth w6, w6
     strh w6, [x2]
+    movz x2, #16
+    add x0, x2, x0
     movz x2, #1
     movk x2, #1, lsl #16
     madd x1, x2, x1, xzr
-    str w1, [x3]
+    str w1, [x4]
     movz x1, #32
-    lsl x1, x5, x1
-    str x1, [x0]
-    adr x0, 0xf64
-    ldr s2, [x0]
-    fmul s0, s0, s2
-    str s0, [x4]
+    lsl x1, x3, x1
+    str x1, [x5]
+    adr x1, 0xf64
+    ldr s2, [x1]
+    fmul s1, s1, s2
+    str s1, [x0]
     adr x0, 0xf6c
-    ldr d0, [x0]
-    fadd d0, d1, d0
+    ldr d1, [x0]
+    fadd d0, d0, d1
     str d0, [x7]
     ret
 peek:
@@ -45,23 +45,23 @@ peek:
     add x2, x2, x0
     ldrh w2, [x2]
     uxtb w1, w1
-    movz x3, #16
-    movz x4, #4
-    add x4, x4, x0
-    ldr w4, [x4]
+    movz x3, #4
+    add x3, x3, x0
+    ldr w3, [x3]
+    movz x4, #16
     movz x5, #8
     add x5, x5, x0
     ldr x5, [x5]
-    add x6, x0, x3
+    add x6, x0, x4
     ldr s0, [x6]
     movz x6, #24
     add x0, x6, x0
     ldr d1, [x0]
     invalid
     add x0, x1, x0
-    mov w1, w4
+    mov w1, w3
     eor x0, x0, x1
-    lsr x1, x5, x3
+    lsr x1, x5, x4
     add x0, x0, x1
     adr x1, 0xee0
     ldr s2, [x1]
@@ -196,38 +196,38 @@ poke:
     uxtb w2, w1
     strb w2, [x0]
     movz x2, #2
-    add x4, x2, x0
+    add x5, x2, x0
+    mov w4, w1
     movz x2, #4
-    add x3, x2, x0
-    movz x2, #16
-    add x6, x2, x0
-    mov w5, w1
-    ucvtf s2, x5
-    uxth w2, w1
-    uxth w2, w2
-    ucvtf d1, x5
+    add x2, x2, x0
+    ucvtf d2, x4
+    movz x3, #8
+    add x6, x3, x0
+    uxth w3, w1
+    uxth w3, w3
+    ucvtf s1, x4
     movz x7, #24
     add x8, x7, x0
-    movz x7, #8
-    add x7, x7, x0
-    movz x0, #256
-    sub w0, w2, w0
-    uxth w0, w0
-    strh w0, [x4]
+    movz x7, #256
+    sub w3, w3, w7
+    uxth w3, w3
+    strh w3, [x5]
+    movz x3, #16
+    add x3, x3, x0
     movz x0, #1
     movk x0, #1, lsl #16
     madd x0, x0, x1, xzr
-    str w0, [x3]
+    str w0, [x2]
     movz x0, #32
-    lsl x0, x5, x0
-    str x0, [x7]
+    lsl x0, x4, x0
+    str x0, [x6]
     adr x0, 0xf80
     ldr s0, [x0]
-    fmul s0, s2, s0
-    str s0, [x6]
+    fmul s0, s1, s0
+    str s0, [x3]
     adr x0, 0xf88
     ldr d0, [x0]
-    fadd d0, d1, d0
+    fadd d0, d2, d0
     str d0, [x8]
     ret
 peek:
@@ -235,24 +235,24 @@ peek:
     movz x1, #2
     add x1, x1, x0
     ldrh w4, [x1]
-    uxtb w3, w2
-    movz x2, #16
+    uxtb w2, w2
     movz x1, #4
     add x1, x1, x0
-    ldr w6, [x1]
-    movz x1, #8
-    add x1, x1, x0
-    ldr x5, [x1]
-    add x1, x0, x2
-    ldr s2, [x1]
-    movz x1, #24
-    add x0, x1, x0
+    ldr w1, [x1]
+    movz x6, #16
+    movz x3, #8
+    add x3, x3, x0
+    ldr x5, [x3]
+    add x3, x0, x6
+    ldr s2, [x3]
+    movz x3, #24
+    add x0, x3, x0
     ldr d1, [x0]
     invalid
-    add x1, x3, x0
-    mov w0, w6
-    eor x1, x1, x0
-    lsr x0, x5, x2
+    add x2, x2, x0
+    mov w0, w1
+    eor x1, x2, x0
+    lsr x0, x5, x6
     add x1, x1, x0
     adr x0, 0xefc
     ldr s0, [x0]
@@ -388,37 +388,37 @@ poke:
     strb w2, [x0]
     movz x2, #2
     add x2, x2, x0
-    movz x3, #4
-    add x3, x3, x0
-    movz x4, #16
+    mov w3, w1
+    movz x4, #4
     add x4, x4, x0
-    mov w5, w1
-    ucvtf s0, x5
+    ucvtf d0, x3
+    movz x5, #8
+    add x5, x5, x0
     uxth w6, w1
     uxth w6, w6
-    ucvtf d1, x5
+    ucvtf s1, x3
     movz x7, #24
     add x7, x7, x0
-    movz x8, #8
-    add x0, x8, x0
     movz x8, #256
     sub w6, w6, w8
     uxth w6, w6
     strh w6, [x2]
+    movz x2, #16
+    add x0, x2, x0
     movz x2, #1
     movk x2, #1, lsl #16
     madd x1, x2, x1, xzr
-    str w1, [x3]
+    str w1, [x4]
     movz x1, #32
-    lsl x1, x5, x1
-    str x1, [x0]
-    adr x0, 0xf64
-    ldr s2, [x0]
-    fmul s0, s0, s2
-    str s0, [x4]
+    lsl x1, x3, x1
+    str x1, [x5]
+    adr x1, 0xf64
+    ldr s2, [x1]
+    fmul s1, s1, s2
+    str s1, [x0]
     adr x0, 0xf6c
-    ldr d0, [x0]
-    fadd d0, d1, d0
+    ldr d1, [x0]
+    fadd d0, d0, d1
     str d0, [x7]
     ret
 peek:
@@ -427,23 +427,23 @@ peek:
     add x2, x2, x0
     ldrh w2, [x2]
     uxtb w1, w1
-    movz x3, #16
-    movz x4, #4
-    add x4, x4, x0
-    ldr w4, [x4]
+    movz x3, #4
+    add x3, x3, x0
+    ldr w3, [x3]
+    movz x4, #16
     movz x5, #8
     add x5, x5, x0
     ldr x5, [x5]
-    add x6, x0, x3
+    add x6, x0, x4
     ldr s0, [x6]
     movz x6, #24
     add x0, x6, x0
     ldr d1, [x0]
     invalid
     add x0, x1, x0
-    mov w1, w4
+    mov w1, w3
     eor x0, x0, x1
-    lsr x1, x5, x3
+    lsr x1, x5, x4
     add x0, x0, x1
     adr x1, 0xee0
     ldr s2, [x1]
@@ -578,38 +578,38 @@ poke:
     uxtb w2, w1
     strb w2, [x0]
     movz x2, #2
-    add x4, x2, x0
+    add x5, x2, x0
+    mov w4, w1
     movz x2, #4
-    add x3, x2, x0
-    movz x2, #16
-    add x6, x2, x0
-    mov w5, w1
-    ucvtf s2, x5
-    uxth w2, w1
-    uxth w2, w2
-    ucvtf d1, x5
+    add x2, x2, x0
+    ucvtf d2, x4
+    movz x3, #8
+    add x6, x3, x0
+    uxth w3, w1
+    uxth w3, w3
+    ucvtf s1, x4
     movz x7, #24
     add x8, x7, x0
-    movz x7, #8
-    add x7, x7, x0
-    movz x0, #256
-    sub w0, w2, w0
-    uxth w0, w0
-    strh w0, [x4]
+    movz x7, #256
+    sub w3, w3, w7
+    uxth w3, w3
+    strh w3, [x5]
+    movz x3, #16
+    add x3, x3, x0
     movz x0, #1
     movk x0, #1, lsl #16
     madd x0, x0, x1, xzr
-    str w0, [x3]
+    str w0, [x2]
     movz x0, #32
-    lsl x0, x5, x0
-    str x0, [x7]
+    lsl x0, x4, x0
+    str x0, [x6]
     adr x0, 0xf80
     ldr s0, [x0]
-    fmul s0, s2, s0
-    str s0, [x6]
+    fmul s0, s1, s0
+    str s0, [x3]
     adr x0, 0xf88
     ldr d0, [x0]
-    fadd d0, d1, d0
+    fadd d0, d2, d0
     str d0, [x8]
     ret
 peek:
@@ -617,24 +617,24 @@ peek:
     movz x1, #2
     add x1, x1, x0
     ldrh w4, [x1]
-    uxtb w3, w2
-    movz x2, #16
+    uxtb w2, w2
     movz x1, #4
     add x1, x1, x0
-    ldr w6, [x1]
-    movz x1, #8
-    add x1, x1, x0
-    ldr x5, [x1]
-    add x1, x0, x2
-    ldr s2, [x1]
-    movz x1, #24
-    add x0, x1, x0
+    ldr w1, [x1]
+    movz x6, #16
+    movz x3, #8
+    add x3, x3, x0
+    ldr x5, [x3]
+    add x3, x0, x6
+    ldr s2, [x3]
+    movz x3, #24
+    add x0, x3, x0
     ldr d1, [x0]
     invalid
-    add x1, x3, x0
-    mov w0, w6
-    eor x1, x1, x0
-    lsr x0, x5, x2
+    add x2, x2, x0
+    mov w0, w1
+    eor x1, x2, x0
+    lsr x0, x5, x6
     add x1, x1, x0
     adr x0, 0xefc
     ldr s0, [x0]
@@ -769,38 +769,38 @@ poke:
     uxtb w2, w1
     strb w2, [x0]
     movz x2, #2
-    add x4, x2, x0
+    add x5, x2, x0
+    mov w4, w1
     movz x2, #4
-    add x3, x2, x0
-    movz x2, #16
-    add x6, x2, x0
-    mov w5, w1
-    ucvtf s2, x5
-    uxth w2, w1
-    uxth w2, w2
-    ucvtf d1, x5
+    add x2, x2, x0
+    ucvtf d2, x4
+    movz x3, #8
+    add x6, x3, x0
+    uxth w3, w1
+    uxth w3, w3
+    ucvtf s1, x4
     movz x7, #24
     add x8, x7, x0
-    movz x7, #8
-    add x7, x7, x0
-    movz x0, #256
-    sub w0, w2, w0
-    uxth w0, w0
-    strh w0, [x4]
+    movz x7, #256
+    sub w3, w3, w7
+    uxth w3, w3
+    strh w3, [x5]
+    movz x3, #16
+    add x3, x3, x0
     movz x0, #1
     movk x0, #1, lsl #16
     madd x0, x0, x1, xzr
-    str w0, [x3]
+    str w0, [x2]
     movz x0, #32
-    lsl x0, x5, x0
-    str x0, [x7]
+    lsl x0, x4, x0
+    str x0, [x6]
     adr x0, 0xf80
     ldr s0, [x0]
-    fmul s0, s2, s0
-    str s0, [x6]
+    fmul s0, s1, s0
+    str s0, [x3]
     adr x0, 0xf88
     ldr d0, [x0]
-    fadd d0, d1, d0
+    fadd d0, d2, d0
     str d0, [x8]
     ret
 peek:
@@ -808,24 +808,24 @@ peek:
     movz x1, #2
     add x1, x1, x0
     ldrh w4, [x1]
-    uxtb w3, w2
-    movz x2, #16
+    uxtb w2, w2
     movz x1, #4
     add x1, x1, x0
-    ldr w6, [x1]
-    movz x1, #8
-    add x1, x1, x0
-    ldr x5, [x1]
-    add x1, x0, x2
-    ldr s2, [x1]
-    movz x1, #24
-    add x0, x1, x0
+    ldr w1, [x1]
+    movz x6, #16
+    movz x3, #8
+    add x3, x3, x0
+    ldr x5, [x3]
+    add x3, x0, x6
+    ldr s2, [x3]
+    movz x3, #24
+    add x0, x3, x0
     ldr d1, [x0]
     invalid
-    add x1, x3, x0
-    mov w0, w6
-    eor x1, x1, x0
-    lsr x0, x5, x2
+    add x2, x2, x0
+    mov w0, w1
+    eor x1, x2, x0
+    lsr x0, x5, x6
     add x1, x1, x0
     adr x0, 0xefc
     ldr s0, [x0]

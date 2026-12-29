@@ -64,6 +64,7 @@ Gen_Ctx :: struct {
 	using types:   ^Types,
 	using prc:     bac.Proc,
 	node_scope:    Node_ID,
+	local_scope:   Node_ID,
 	mem_slot:      int,
 	loop:          ^Loop_State,
 	file:          ^ast.File,

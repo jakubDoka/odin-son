@@ -7,17 +7,17 @@ digits:
     uxtb w0, w0
     movz x4, #0
     lsl w5, w2, w0
-    movz x6, #32
     sub x1, x1, x3
     uxtb w1, w1
     uxtb w1, w1
-    lsl w3, w2, w1
-    cmp w0, w6
+    movz x3, #32
+    lsl w6, w2, w1
+    cmp w0, w3
     csel w0, w5, w4, cc
     uxtb w0, w0
     uxtb w0, w0
-    cmp w1, w6
-    csel w1, w3, w4, cc
+    cmp w1, w3
+    csel w1, w6, w4, cc
     uxtb w1, w1
     uxtb w1, w1
     orr w0, w0, w1
@@ -76,8 +76,8 @@ huge:
     movz x2, #1
     lsl x3, x2, x0
     movz x4, #64
-    lsl x2, x2, x1
     movz x5, #0
+    lsl x2, x2, x1
     cmp x0, x4
     csel x0, x3, x5, cc
     cmp x1, x4
@@ -87,11 +87,11 @@ huge:
 tests:
     movz x2, #1
     uxtb w0, w0
+    movz x3, #3
+    sub x1, x1, x3
+    uxtb w1, w1
+    uxtb w1, w1
     movz x3, #1
-    movz x4, #3
-    sub x1, x1, x4
-    uxtb w1, w1
-    uxtb w1, w1
     lsr w4, w0, w1
     movz x5, #0
     movz x6, #32
@@ -264,30 +264,30 @@ main:
     ret
 =========== OPT LEVEL: none ===========
 digits:
-    movz x3, #1
-    movz x2, #3
-    sub x0, x0, x2
+    movz x2, #1
+    movz x3, #3
+    sub x0, x0, x3
     uxtb w0, w0
-    uxtb w0, w0
-    movz x6, #0
-    lsl w5, w3, w0
-    movz x4, #32
-    sub x1, x1, x2
+    uxtb w5, w0
+    movz x4, #0
+    lsl w0, w2, w5
+    sub x1, x1, x3
     uxtb w1, w1
     uxtb w7, w1
-    lsl w2, w3, w7
-    cmp w0, w4
-    csel w0, w5, w6, cc
+    movz x6, #32
+    lsl w3, w2, w7
+    cmp w5, w6
+    csel w0, w0, w4, cc
     uxtb w0, w0
     uxtb w1, w0
-    cmp w7, w4
-    csel w0, w2, w6, cc
+    cmp w7, w6
+    csel w0, w3, w4, cc
     uxtb w0, w0
     uxtb w0, w0
     orr w0, w1, w0
     uxtb w0, w0
     uxtb w0, w0
-    orr w0, w0, w3
+    orr w0, w0, w2
     uxtb w0, w0
     ret
 around:
@@ -340,65 +340,65 @@ huge:
     movz x2, #1
     lsl x3, x2, x0
     movz x5, #64
-    lsl x4, x2, x1
-    movz x2, #0
+    movz x4, #0
+    lsl x2, x2, x1
     cmp x0, x5
-    csel x0, x3, x2, cc
+    csel x0, x3, x4, cc
     cmp x1, x5
-    csel x1, x4, x2, cc
+    csel x1, x2, x4, cc
     orr x0, x0, x1
     ret
 tests:
     movz x2, #1
-    uxtb w3, w0
-    movz x0, #1
-    movz x4, #3
-    sub x1, x1, x4
+    uxtb w0, w0
+    movz x3, #3
+    sub x1, x1, x3
     uxtb w1, w1
     uxtb w6, w1
-    lsr w5, w3, w6
-    movz x1, #0
+    movz x1, #1
+    lsr w5, w0, w6
+    movz x3, #0
     movz x4, #32
     cmp w6, w4
-    csel w4, w5, w1, cc
+    csel w4, w5, w3, cc
     uxtb w4, w4
     uxtb w4, w4
-    and w4, w4, w0
+    and w4, w4, w1
     uxtb w4, w4
     movz x5, #0
     cmp w4, #0
     csel x7, x2, x5, ne
-    mvn w2, w3
+    mvn w2, w0
     uxtb w2, w2
     uxtb w2, w2
-    and w2, w2, w0
+    and w2, w2, w1
     uxtb w2, w2
     uxtb w2, w2
-    cmp w2, w1
+    cmp w2, w3
     cset w2, eq
     uxtb w6, w2
     movz x2, #2
     orr x5, x2, x7
     uxtb w2, w4
-    cmp w2, w1
+    cmp w2, w3
     csel x5, x5, x7, eq
     movz x2, #4
     orr x4, x2, x5
     movz x2, #186
-    and w2, w2, w3
+    and w2, w2, w0
     uxtb w2, w2
     uxtb w2, w2
-    cmp w2, w1
-    csel x2, x4, x5, eq
-    movz x1, #8
-    orr x1, x1, x2
-    cmp w3, w0
+    cmp w2, w3
+    csel x3, x4, x5, eq
+    movz x2, #8
+    orr x2, x2, x3
+    cmp w0, w1
     cset w0, ne
     uxtb w0, w0
     and w0, w6, w0
     uxtb w0, w0
     cmp w0, #0
-    csel x0, x1, x2, ne
+    csel x0, x2, x3, ne
     ret
 main:
     sub sp, sp, #96
@@ -535,17 +535,17 @@ digits:
     uxtb w0, w0
     movz x4, #0
     lsl w5, w2, w0
-    movz x6, #32
     sub x1, x1, x3
     uxtb w1, w1
     uxtb w1, w1
-    lsl w3, w2, w1
-    cmp w0, w6
+    movz x3, #32
+    lsl w6, w2, w1
+    cmp w0, w3
     csel w0, w5, w4, cc
     uxtb w0, w0
     uxtb w0, w0
-    cmp w1, w6
-    csel w1, w3, w4, cc
+    cmp w1, w3
+    csel w1, w6, w4, cc
     uxtb w1, w1
     uxtb w1, w1
     orr w0, w0, w1
@@ -600,8 +600,8 @@ huge:
     movz x2, #1
     lsl x3, x2, x0
     movz x4, #64
-    lsl x2, x2, x1
     movz x5, #0
+    lsl x2, x2, x1
     cmp x0, x4
     csel x0, x3, x5, cc
     cmp x1, x4
@@ -616,43 +616,43 @@ tests:
     sub x1, x1, x4
     uxtb w1, w1
     uxtb w1, w1
-    movz x4, #0
-    lsr w5, w0, w1
-    bic w6, w3, w0
-    uxtb w6, w6
-    uxtb w6, w6
-    cmp w6, w4
-    cset w6, eq
-    uxtb w6, w6
-    movz x7, #32
-    cmp w1, w7
-    csel w1, w5, w4, cc
+    lsr w4, w0, w1
+    movz x5, #0
+    movz x6, #32
+    cmp w1, w6
+    csel w1, w4, w5, cc
     uxtb w1, w1
     uxtb w1, w1
     and w1, w1, w3
     uxtb w1, w1
-    movz x5, #0
+    bic w4, w3, w0
+    uxtb w4, w4
+    uxtb w4, w4
+    cmp w4, w5
+    cset w4, eq
+    uxtb w4, w4
+    movz x6, #0
     cmp w1, #0
-    csel x2, x2, x5, ne
-    movz x5, #2
-    orr x5, x5, x2
+    csel x2, x2, x6, ne
+    movz x6, #2
+    orr x6, x6, x2
     uxtb w1, w1
-    cmp w1, w4
-    csel x1, x5, x2, eq
+    cmp w1, w5
+    csel x1, x6, x2, eq
     movz x2, #4
     orr x2, x2, x1
-    movz x5, #186
-    and w5, w5, w0
-    uxtb w5, w5
-    uxtb w5, w5
-    cmp w5, w4
+    movz x6, #186
+    and w6, w6, w0
+    uxtb w6, w6
+    uxtb w6, w6
+    cmp w6, w5
     csel x1, x2, x1, eq
     movz x2, #8
     orr x2, x2, x1
     cmp w0, w3
     cset w0, ne
     uxtb w0, w0
-    and w0, w6, w0
+    and w0, w4, w0
     uxtb w0, w0
     cmp w0, #0
     csel x0, x2, x1, ne
@@ -786,19 +786,19 @@ digits:
     movz x2, #3
     sub x0, x0, x2
     uxtb w0, w0
-    uxtb w6, w0
+    uxtb w0, w0
     movz x5, #0
-    lsl w4, w3, w6
-    movz x0, #32
+    lsl w4, w3, w0
     sub x1, x1, x2
     uxtb w1, w1
     uxtb w7, w1
+    movz x6, #32
     lsl w2, w3, w7
-    cmp w6, w0
-    csel w1, w4, w5, cc
-    uxtb w1, w1
-    uxtb w1, w1
-    cmp w7, w0
+    cmp w0, w6
+    csel w0, w4, w5, cc
+    uxtb w0, w0
+    uxtb w1, w0
+    cmp w7, w6
     csel w0, w2, w5, cc
     uxtb w0, w0
     uxtb w0, w0
@@ -854,12 +854,12 @@ huge:
     movz x2, #1
     lsl x3, x2, x0
     movz x5, #64
-    lsl x4, x2, x1
-    movz x2, #0
+    movz x4, #0
+    lsl x2, x2, x1
     cmp x0, x5
-    csel x0, x3, x2, cc
+    csel x0, x3, x4, cc
     cmp x1, x5
-    csel x1, x4, x2, cc
+    csel x1, x2, x4, cc
     orr x0, x0, x1
     ret
 tests:
@@ -869,22 +869,22 @@ tests:
     movz x4, #3
     sub x1, x1, x4
     uxtb w1, w1
-    uxtb w7, w1
-    movz x6, #0
-    lsr w4, w3, w7
-    bic w1, w0, w3
-    uxtb w1, w1
-    uxtb w1, w1
-    cmp w1, w6
-    cset w1, eq
     uxtb w5, w1
+    lsr w4, w3, w5
+    movz x6, #0
     movz x1, #32
-    cmp w7, w1
+    cmp w5, w1
     csel w1, w4, w6, cc
     uxtb w1, w1
     uxtb w1, w1
     and w1, w1, w0
     uxtb w1, w1
+    bic w4, w0, w3
+    uxtb w4, w4
+    uxtb w4, w4
+    cmp w4, w6
+    cset w4, eq
+    uxtb w5, w4
     movz x4, #0
     cmp w1, #0
     csel x4, x2, x4, ne
@@ -1040,19 +1040,19 @@ digits:
     movz x2, #3
     sub x0, x0, x2
     uxtb w0, w0
-    uxtb w6, w0
+    uxtb w0, w0
     movz x5, #0
-    lsl w4, w3, w6
-    movz x0, #32
+    lsl w4, w3, w0
     sub x1, x1, x2
     uxtb w1, w1
     uxtb w7, w1
+    movz x6, #32
     lsl w2, w3, w7
-    cmp w6, w0
-    csel w1, w4, w5, cc
-    uxtb w1, w1
-    uxtb w1, w1
-    cmp w7, w0
+    cmp w0, w6
+    csel w0, w4, w5, cc
+    uxtb w0, w0
+    uxtb w1, w0
+    cmp w7, w6
     csel w0, w2, w5, cc
     uxtb w0, w0
     uxtb w0, w0
@@ -1108,12 +1108,12 @@ huge:
     movz x2, #1
     lsl x3, x2, x0
     movz x5, #64
-    lsl x4, x2, x1
-    movz x2, #0
+    movz x4, #0
+    lsl x2, x2, x1
     cmp x0, x5
-    csel x0, x3, x2, cc
+    csel x0, x3, x4, cc
     cmp x1, x5
-    csel x1, x4, x2, cc
+    csel x1, x2, x4, cc
     orr x0, x0, x1
     ret
 tests:
@@ -1123,22 +1123,22 @@ tests:
     movz x4, #3
     sub x1, x1, x4
     uxtb w1, w1
-    uxtb w7, w1
-    movz x6, #0
-    lsr w4, w3, w7
-    bic w1, w0, w3
-    uxtb w1, w1
-    uxtb w1, w1
-    cmp w1, w6
-    cset w1, eq
     uxtb w5, w1
+    lsr w4, w3, w5
+    movz x6, #0
     movz x1, #32
-    cmp w7, w1
+    cmp w5, w1
     csel w1, w4, w6, cc
     uxtb w1, w1
     uxtb w1, w1
     and w1, w1, w0
     uxtb w1, w1
+    bic w4, w0, w3
+    uxtb w4, w4
+    uxtb w4, w4
+    cmp w4, w6
+    cset w4, eq
+    uxtb w5, w4
     movz x4, #0
     cmp w1, #0
     csel x4, x2, x4, ne
@@ -1294,19 +1294,19 @@ digits:
     movz x2, #3
     sub x0, x0, x2
     uxtb w0, w0
-    uxtb w6, w0
+    uxtb w0, w0
     movz x5, #0
-    lsl w4, w3, w6
-    movz x0, #32
+    lsl w4, w3, w0
     sub x1, x1, x2
     uxtb w1, w1
     uxtb w7, w1
+    movz x6, #32
     lsl w2, w3, w7
-    cmp w6, w0
-    csel w1, w4, w5, cc
-    uxtb w1, w1
-    uxtb w1, w1
-    cmp w7, w0
+    cmp w0, w6
+    csel w0, w4, w5, cc
+    uxtb w0, w0
+    uxtb w1, w0
+    cmp w7, w6
     csel w0, w2, w5, cc
     uxtb w0, w0
     uxtb w0, w0
@@ -1348,22 +1348,22 @@ tests:
     movz x4, #3
     sub x1, x1, x4
     uxtb w1, w1
-    uxtb w7, w1
-    movz x6, #0
-    lsr w4, w3, w7
-    bic w1, w0, w3
-    uxtb w1, w1
-    uxtb w1, w1
-    cmp w1, w6
-    cset w1, eq
     uxtb w5, w1
+    lsr w4, w3, w5
+    movz x6, #0
     movz x1, #32
-    cmp w7, w1
+    cmp w5, w1
     csel w1, w4, w6, cc
     uxtb w1, w1
     uxtb w1, w1
     and w1, w1, w0
     uxtb w1, w1
+    bic w4, w0, w3
+    uxtb w4, w4
+    uxtb w4, w4
+    cmp w4, w6
+    cset w4, eq
+    uxtb w5, w4
     movz x4, #0
     cmp w1, #0
     csel x4, x2, x4, ne

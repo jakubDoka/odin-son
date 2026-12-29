@@ -208,6 +208,7 @@ Node_Type :: enum u16 {
 	Merge_Mem,
 	Sym,
 	Local,
+	Local_Scope,
 	Global,
 	Param,
 	Ret,

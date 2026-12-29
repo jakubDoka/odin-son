@@ -196,6 +196,11 @@ impl Proc<'_> {
         let result = NodeId(result);
         result
     }
+    pub unsafe fn r#add_local_scope(&self, r#name: &str, r#parent: NodeId) -> NodeId {
+        let result = unsafe { sys::bac_add_local_scope(self.raw_ptr(), r#name.into(), r#parent.0) };
+        let result = NodeId(result);
+        result
+    }
     pub unsafe fn r#add_loop(&self, r#name: &str, r#ctrl: NodeId) -> NodeId {
         let result = unsafe { sys::bac_add_loop(self.raw_ptr(), r#name.into(), r#ctrl.0) };
         let result = NodeId(result);
@@ -257,11 +262,6 @@ impl Proc<'_> {
     }
     pub unsafe fn r#add_proc_addr(&self, r#name: &str, r#idx: u32) -> NodeId {
         let result = unsafe { sys::bac_add_proc_addr(self.raw_ptr(), r#name.into(), r#idx) };
-        let result = NodeId(result);
-        result
-    }
-    pub unsafe fn r#add_proc_scope(&self, r#name: &str, r#parent: NodeId) -> NodeId {
-        let result = unsafe { sys::bac_add_proc_scope(self.raw_ptr(), r#name.into(), r#parent.0) };
         let result = NodeId(result);
         result
     }
@@ -946,6 +946,12 @@ impl Builder<'_> {
         let result = unsafe { self.proc.get_node(result) };
         result
     }
+    pub fn r#add_local_scope(&self, r#name: &'static str, r#parent: &Node) -> &Node {
+        let r#parent = self.check(r#parent);
+        let result = unsafe { self.proc.r#add_local_scope(r#name, r#parent) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
     pub fn r#add_loop(&self, r#name: &'static str, r#ctrl: &Node) -> &Node {
         let r#ctrl = self.check(r#ctrl);
         let result = unsafe { self.proc.r#add_loop(r#name, r#ctrl) };
@@ -999,12 +1005,6 @@ impl Builder<'_> {
     }
     pub fn r#add_proc_addr(&self, r#name: &'static str, r#idx: u32) -> &Node {
         let result = unsafe { self.proc.r#add_proc_addr(r#name, r#idx) };
-        let result = unsafe { self.proc.get_node(result) };
-        result
-    }
-    pub fn r#add_proc_scope(&self, r#name: &'static str, r#parent: &Node) -> &Node {
-        let r#parent = self.check(r#parent);
-        let result = unsafe { self.proc.r#add_proc_scope(r#name, r#parent) };
         let result = unsafe { self.proc.get_node(result) };
         result
     }

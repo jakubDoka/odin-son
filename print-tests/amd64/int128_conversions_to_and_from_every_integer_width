@@ -17,8 +17,8 @@ widen:
     mov rbx, rax
     movzx eax, bl
     mov rbp, rax
-    mov rdi, rbp
     xor esi, esi
+    mov rdi, rbp
     call fold
     mov.q [rsp + 0x8], rax
     movsx rax, bl
@@ -87,8 +87,8 @@ widen:
     mov.q rsi, [rsp + 0x28]
     call fold
     mov r12, rax
-    mov rdi, rbp
     xor esi, esi
+    mov rdi, rbp
     call fold
     mov rbp, rax
     mov.q rax, [rsp]
@@ -162,20 +162,20 @@ narrow:
     imul rax, rcx, 0x1f
     mov ecx, ebx
     add rax, rcx
-    movsxd rcx, ebx
-    imul rcx, rcx, 3
-    add rax, rcx
-    imul rcx, rdi, 5
-    add rax, rcx
-    imul rcx, rdi, 7
-    add rax, rcx
-    imul rax, rax, 0x1f
-    add rax, rdi
     or rsi, rdi
     cmp rsi, 0
     setne cl
     movzx ecx, cl
     movzx ecx, cl
+    movsxd rdx, ebx
+    imul rdx, rdx, 3
+    add rax, rdx
+    imul rdx, rdi, 5
+    add rax, rdx
+    imul rdx, rdi, 7
+    add rax, rdx
+    imul rax, rax, 0x1f
+    add rax, rdi
     imul rdx, rdi, 3
     add rax, rdx
     imul rdx, rcx, 5
@@ -274,8 +274,8 @@ widen:
     mov rbx, rax
     movzx eax, bl
     mov.q [rsp + 0x40], rax
-    mov.q rdi, [rsp + 0x40]
     xor esi, esi
+    mov.q rdi, [rsp + 0x40]
     call fold
     mov.q [rsp + 0x38], rax
     movsx rax, bl
@@ -342,8 +342,8 @@ widen:
     mov rsi, rbx
     call fold
     mov rbp, rax
-    mov.q rdi, [rsp + 0x40]
     xor esi, esi
+    mov.q rdi, [rsp + 0x40]
     call fold
     mov rbx, rax
     mov.q rax, [rsp + 0x48]
@@ -415,6 +415,11 @@ narrow:
     imul rdx, r8, 0x1f
     mov ecx, eax
     add rdx, rcx
+    or rsi, rdi
+    cmp rsi, 0
+    setne cl
+    movzx ecx, cl
+    movzx esi, cl
     movsxd rax, eax
     imul rax, rax, 3
     add rdx, rax
@@ -422,20 +427,15 @@ narrow:
     add rdx, rax
     imul rax, rdi, 7
     add rdx, rax
-    imul rax, rdx, 0x1f
-    add rax, rdi
-    or rsi, rdi
-    cmp rsi, 0
-    setne cl
-    movzx ecx, cl
-    movzx edx, cl
-    imul rcx, rdi, 3
-    add rax, rcx
-    imul rcx, rdx, 5
-    add rax, rcx
-    imul rcx, rdx, 7
-    add rax, rcx
-    imul rax, rax, 0x1f
+    imul rcx, rdx, 0x1f
+    add rcx, rdi
+    imul rax, rdi, 3
+    add rcx, rax
+    imul rax, rsi, 5
+    add rcx, rax
+    imul rax, rsi, 7
+    add rcx, rax
+    imul rax, rcx, 0x1f
     mov rcx, rdi
     movzx ecx, cl
     add rax, rcx
@@ -520,8 +520,8 @@ widen:
     mov rbx, rax
     movzx eax, bl
     mov rbp, rax
-    mov rdi, rbp
     xor esi, esi
+    mov rdi, rbp
     call fold
     mov.q [rsp + 0x8], rax
     movsx rax, bl
@@ -590,8 +590,8 @@ widen:
     mov.q rsi, [rsp + 0x28]
     call fold
     mov r12, rax
-    mov rdi, rbp
     xor esi, esi
+    mov rdi, rbp
     call fold
     mov rbp, rax
     mov.q rax, [rsp]
@@ -665,20 +665,20 @@ narrow:
     imul rax, rcx, 0x1f
     mov ecx, ebx
     add rax, rcx
-    movsxd rcx, ebx
-    imul rcx, rcx, 3
-    add rax, rcx
-    imul rcx, rdi, 5
-    add rax, rcx
-    imul rcx, rdi, 7
-    add rax, rcx
-    imul rax, rax, 0x1f
-    add rax, rdi
     or rsi, rdi
     cmp rsi, 0
     setne cl
     movzx ecx, cl
     movzx ecx, cl
+    movsxd rdx, ebx
+    imul rdx, rdx, 3
+    add rax, rdx
+    imul rdx, rdi, 5
+    add rax, rdx
+    imul rdx, rdi, 7
+    add rax, rdx
+    imul rax, rax, 0x1f
+    add rax, rdi
     imul rdx, rdi, 3
     add rax, rdx
     imul rdx, rcx, 5
@@ -777,8 +777,8 @@ widen:
     mov rbx, rax
     movzx eax, bl
     mov.q [rsp + 0x40], rax
-    mov.q rdi, [rsp + 0x40]
     xor esi, esi
+    mov.q rdi, [rsp + 0x40]
     call fold
     mov.q [rsp + 0x38], rax
     movsx rax, bl
@@ -845,8 +845,8 @@ widen:
     mov rsi, rbx
     call fold
     mov rbp, rax
-    mov.q rdi, [rsp + 0x40]
     xor esi, esi
+    mov.q rdi, [rsp + 0x40]
     call fold
     mov rbx, rax
     mov.q rax, [rsp + 0x48]
@@ -918,6 +918,11 @@ narrow:
     imul rdx, r8, 0x1f
     mov ecx, eax
     add rdx, rcx
+    or rsi, rdi
+    cmp rsi, 0
+    setne cl
+    movzx ecx, cl
+    movzx esi, cl
     movsxd rax, eax
     imul rax, rax, 3
     add rdx, rax
@@ -925,20 +930,15 @@ narrow:
     add rdx, rax
     imul rax, rdi, 7
     add rdx, rax
-    imul rax, rdx, 0x1f
-    add rax, rdi
-    or rsi, rdi
-    cmp rsi, 0
-    setne cl
-    movzx ecx, cl
-    movzx edx, cl
-    imul rcx, rdi, 3
-    add rax, rcx
-    imul rcx, rdx, 5
-    add rax, rcx
-    imul rcx, rdx, 7
-    add rax, rcx
-    imul rax, rax, 0x1f
+    imul rcx, rdx, 0x1f
+    add rcx, rdi
+    imul rax, rdi, 3
+    add rcx, rax
+    imul rax, rsi, 5
+    add rcx, rax
+    imul rax, rsi, 7
+    add rcx, rax
+    imul rax, rcx, 0x1f
     mov rcx, rdi
     movzx ecx, cl
     add rax, rcx
@@ -1023,8 +1023,8 @@ widen:
     mov rbx, rax
     movzx eax, bl
     mov.q [rsp + 0x40], rax
-    mov.q rdi, [rsp + 0x40]
     xor esi, esi
+    mov.q rdi, [rsp + 0x40]
     call fold
     mov.q [rsp + 0x38], rax
     movsx rax, bl
@@ -1091,8 +1091,8 @@ widen:
     mov rsi, rbx
     call fold
     mov rbp, rax
-    mov.q rdi, [rsp + 0x40]
     xor esi, esi
+    mov.q rdi, [rsp + 0x40]
     call fold
     mov rbx, rax
     mov.q rax, [rsp + 0x48]
@@ -1164,6 +1164,11 @@ narrow:
     imul rdx, r8, 0x1f
     mov ecx, eax
     add rdx, rcx
+    or rsi, rdi
+    cmp rsi, 0
+    setne cl
+    movzx ecx, cl
+    movzx esi, cl
     movsxd rax, eax
     imul rax, rax, 3
     add rdx, rax
@@ -1171,20 +1176,15 @@ narrow:
     add rdx, rax
     imul rax, rdi, 7
     add rdx, rax
-    imul rax, rdx, 0x1f
-    add rax, rdi
-    or rsi, rdi
-    cmp rsi, 0
-    setne cl
-    movzx ecx, cl
-    movzx edx, cl
-    imul rcx, rdi, 3
-    add rax, rcx
-    imul rcx, rdx, 5
-    add rax, rcx
-    imul rcx, rdx, 7
-    add rax, rcx
-    imul rax, rax, 0x1f
+    imul rcx, rdx, 0x1f
+    add rcx, rdi
+    imul rax, rdi, 3
+    add rcx, rax
+    imul rax, rsi, 5
+    add rcx, rax
+    imul rax, rsi, 7
+    add rcx, rax
+    imul rax, rcx, 0x1f
     mov rcx, rdi
     movzx ecx, cl
     add rax, rcx

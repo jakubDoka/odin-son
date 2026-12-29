@@ -19,7 +19,7 @@ Tag :: struct #align (4) {
 Stable_Id :: [int(NODE_NAMES)]u32
 Tag_Name :: [int(NODE_NAMES)]string
 
-CALL_PREFIX :: 3
+CALL_PREFIX :: 4
 RET_PREFIX :: 2
 DEAD_LOCAL: i32 : -1
 PRECISION :: size_of(u32)
@@ -139,8 +139,8 @@ when SPEC_NOT_PRESENT {
 		Merge_Mem,
 		Sym,
 		Local,
-		Global,
 		Local_Scope,
+		Global,
 		// abi
 		Param,
 		Ret,

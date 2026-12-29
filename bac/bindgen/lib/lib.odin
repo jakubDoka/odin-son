@@ -553,6 +553,18 @@ bac_add_local_addr :: proc "c" (
 }
 
 @(export)
+bac_add_local_scope :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+	parent: bac.Node_ID,
+) -> (
+	bac.Node_ID,
+) {
+	context = {}
+	return bac.add_local_scope(prc, name, parent)
+}
+
+@(export)
 bac_add_loop :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
@@ -638,18 +650,6 @@ bac_add_proc_addr :: proc "c" (
 ) {
 	context = {}
 	return bac.add_proc_addr(prc, name, idx)
-}
-
-@(export)
-bac_add_proc_scope :: proc "c" (
-	prc: ^bac.Proc,
-	name: string,
-	parent: bac.Node_ID,
-) -> (
-	bac.Node_ID,
-) {
-	context = {}
-	return bac.add_proc_scope(prc, name, parent)
 }
 
 @(export)

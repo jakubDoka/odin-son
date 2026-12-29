@@ -1,5 +1,5 @@
 package bac
-// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta/meta.odin(1076:2)
+// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta/meta.odin(1082:2)
 
 INHERITANCE_TABLE :: []u16{		0b1, // Nil
 		0b1, // Entry
@@ -22,6 +22,7 @@ INHERITANCE_TABLE :: []u16{		0b1, // Nil
 		0b100, // Merge_Mem
 		0b100, // Sym
 		0b100000, // Local
+		0b100, // Local_Scope
 		0b1000000, // Global
 		0b10000000, // Param
 		0b10000000, // Ret
@@ -103,6 +104,7 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		0, // Merge_Mem -> No_Extra
 		0, // Sym -> No_Extra
 		2, // Local -> Local
+		0, // Local_Scope -> No_Extra
 		1, // Global -> Global
 		1, // Param -> Tup
 		1, // Ret -> Tup
@@ -185,6 +187,7 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		{Class_Flag.Store}, // Merge_Mem
 		{}, // Sym
 		{}, // Local
+		{}, // Local_Scope
 		{Class_Flag.Interned}, // Global
 		{}, // Param
 		{}, // Ret
@@ -267,6 +270,7 @@ NODE_EXTRA_SIZES :: []u8{		1, // Nil -> Cfg
 		No_Extra,
 		No_Extra,
 		Local,
+		No_Extra,
 		Global,
 		Tup,
 		Tup,
@@ -388,6 +392,7 @@ Node_Type :: enum u16 {
 	Merge_Mem,
 	Sym,
 	Local,
+	Local_Scope,
 	Global,
 	Param,
 	Ret,
@@ -524,9 +529,13 @@ add_sym :: #force_inline proc(prc: ^Proc, name: string, entry: Node_ID) -> (_id:
 	return add_raw(prc, name, u16(Node_Type.Sym), .Void, {entry})
 }
 @(tag = "api")
-add_local :: #force_inline proc(prc: ^Proc, name: string, mem: Node_ID) -> (_id: Node_ID) {
-	return add_raw(prc, name, u16(Node_Type.Local), .Void, {mem}, extra = &Local{
+add_local :: #force_inline proc(prc: ^Proc, name: string, mem: Node_ID, scope: Node_ID) -> (_id: Node_ID) {
+	return add_raw(prc, name, u16(Node_Type.Local), .Void, {mem, scope}, extra = &Local{
 	})
+}
+@(tag = "api")
+add_local_scope :: #force_inline proc(prc: ^Proc, name: string, parent: Node_ID) -> (_id: Node_ID) {
+	return add_raw(prc, name, u16(Node_Type.Local_Scope), .Void, {parent})
 }
 @(tag = "api")
 add_global :: #force_inline proc(prc: ^Proc, name: string, extra: Global) -> (_id: Node_ID) {

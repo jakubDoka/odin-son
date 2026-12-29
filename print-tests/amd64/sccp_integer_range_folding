@@ -1,28 +1,25 @@
 =========== OPT LEVEL: none-quick ===========
 check:
     push rbx
-    push rbp
     mov rax, rsi
-    mov rcx, rdi
-    and rcx, 7
-    mov rdx, rcx
+    and rdi, 7
+    mov rcx, 4
+    mov rdx, rdi
     add rdx, 0x802
-    mov rbx, 4
-    mov rbp, 2
+    mov rbx, 2
     test al, al
-    cmovne rbp, rbx
-    mov rax, rbp
+    cmovne rbx, rcx
+    mov rax, rbx
     add rax, 0x804
-    cmp rcx, rbp
+    cmp rdi, rbx
     cmovl rax, rdx
-    pop rbp
     pop rbx
     ret
 main:
     push rbx
     push rbp
     push r12
-    mov.q rdi, [rip + 0xeef]
+    mov.q rdi, [rip + 0xef6]
     mov sil, 1
     call check
     mov rbx, rax
@@ -53,9 +50,9 @@ main:
 =========== OPT LEVEL: none ===========
 check:
     and rdi, 7
+    mov rax, 4
     mov rcx, rdi
     add rcx, 0x802
-    mov rax, 4
     mov rdx, 2
     test sil, sil
     cmovne rdx, rax
@@ -99,28 +96,25 @@ main:
 =========== OPT LEVEL: moderate-quick ===========
 check:
     push rbx
-    push rbp
     mov rax, rsi
-    mov rcx, rdi
-    and rcx, 7
-    mov rdx, rcx
+    and rdi, 7
+    mov rcx, 4
+    mov rdx, rdi
     add rdx, 0x802
-    mov rbx, 4
-    mov rbp, 2
+    mov rbx, 2
     test al, al
-    cmovne rbp, rbx
-    mov rax, rbp
+    cmovne rbx, rcx
+    mov rax, rbx
     add rax, 0x804
-    cmp rcx, rbp
+    cmp rdi, rbx
     cmovl rax, rdx
-    pop rbp
     pop rbx
     ret
 main:
     push rbx
     push rbp
     push r12
-    mov.q rdi, [rip + 0xeef]
+    mov.q rdi, [rip + 0xef6]
     mov sil, 1
     call check
     mov rbx, rax
@@ -151,9 +145,9 @@ main:
 =========== OPT LEVEL: moderate ===========
 check:
     and rdi, 7
+    mov rax, 4
     mov rcx, rdi
     add rcx, 0x802
-    mov rax, 4
     mov rdx, 2
     test sil, sil
     cmovne rdx, rax
@@ -197,9 +191,9 @@ main:
 =========== OPT LEVEL: all ===========
 check:
     and rdi, 7
+    mov rax, 4
     mov rcx, rdi
     add rcx, 0x802
-    mov rax, 4
     mov rdx, 2
     test sil, sil
     cmovne rdx, rax

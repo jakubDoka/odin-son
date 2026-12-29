@@ -439,7 +439,7 @@ peep :: proc(
 
 		slot := expand_node(ctx, node.inps[0])
 		// NOTE: a declared variable has to stay in its slot for the debugger
-		if ctx.has_dbg && len(slot.inps) > 1 do break match
+		if !bac.local_can_optimize(ctx, len(slot.inps)) do break match
 
 		root := expand_node(ctx, slot.inps[0])
 		mark_dead: {

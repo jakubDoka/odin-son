@@ -19,11 +19,11 @@ check u8:
     push rbx
     push rbp
     push r12
-    mov rcx, rdi
-    mov rbx, rsi
-    mov rbp, rdx
-    mov rax, rcx
-    add al, bl
+    mov rcx, rdx
+    mov rbx, rdi
+    mov rbp, rsi
+    mov rax, rbx
+    add al, bpl
     mov rsi, rax
     mov rax, 1
     mov rdx, rsi
@@ -62,53 +62,50 @@ check u8:
     mov rax, rdi
     add rax, 8
     mov r8, rax
-    mov rax, rcx
+    mov r9b, 7
+    mov rax, rbx
     shl al, 1
     shr al, 1
-    mov r9, rax
-    mov r10b, 7
-    xor r11d, r11d
-    sub r11b, bl
-    shr r11b, 1
-    mov rdx, rcx
-    mov rax, rbx
+    mov r10, rax
+    mov rdx, rbx
+    mov rax, rbp
     imul dl
     movzx eax, al
-    div r10b
-    mov r12, rax
-    mov rax, rbx
-    mov rdx, rbp
-    sub dl, al
-    mov rax, rdx
-    add al, 1
+    div r9b
+    mov r11, rax
+    xor eax, eax
+    sub al, bpl
     shr al, 1
-    cmp r11b, al
+    mov rdx, rcx
+    sub dl, bpl
+    add dl, 1
+    shr dl, 1
+    cmp al, dl
     mov rax, rdi
     cmove rax, r8
     mov rdx, rax
     add rdx, 0x10
-    not cl
-    shr cl, 1
-    cmp cl, 2
+    not bl
+    shr bl, 1
+    cmp bl, 2
     cmove rax, rdx
-    mov rcx, rax
-    mov rax, rcx
+    mov rbx, rax
+    mov rax, rbx
     add rax, 0x20
     mov rdi, rax
-    mov rax, rbp
+    mov rax, rcx
     sub al, 0x3b
     movzx eax, al
-    div r10b
-    cmp r12b, al
-    mov rax, rcx
+    div r9b
+    cmp r11b, al
+    mov rax, rbx
     cmove rax, rdi
-    mov rcx, rax
-    add rcx, 0x40
-    mov rdx, rbp
-    sub dl, 0xb
-    shr dl, 1
-    cmp r9b, dl
-    cmove rax, rcx
+    mov rdx, rax
+    add rdx, 0x40
+    sub cl, 0xb
+    shr cl, 1
+    cmp r10b, cl
+    cmove rax, rdx
     mov rcx, rax
     add rcx, 0x80
     mov rdx, rsi
@@ -122,7 +119,7 @@ check u8:
     cmove rax, rcx
     mov rcx, rax
     add rcx, 0x200
-    cmp sil, bl
+    cmp sil, bpl
     cmovb rax, rcx
     pop r12
     pop rbp
@@ -131,10 +128,9 @@ check u8:
 check u16:
     push rbx
     push rbp
-    push r12
-    mov rcx, rdi
-    mov rbx, rdx
-    mov rax, rcx
+    mov rcx, rdx
+    mov rbx, rdi
+    mov rax, rbx
     add ax, si
     mov rbp, rax
     mov rax, 1
@@ -173,50 +169,49 @@ check u16:
     mov rax, rdi
     add rax, 8
     mov r8, rax
-    mov rax, rcx
+    mov r9, 7
+    mov rax, rbx
     shl ax, 1
     shr ax, 1
-    mov r9, rax
-    mov r10, 7
-    xor r11d, r11d
-    sub r11w, si
-    shr r11w, 1
-    mov rax, rcx
+    mov r10, rax
+    mov rax, rbx
     imul ax, si
     xor rdx, rdx
-    div r10w
-    mov r12, rax
-    mov rax, rbx
+    div r9w
+    mov r11, rax
+    xor eax, eax
     sub ax, si
-    add ax, 1
     shr ax, 1
-    cmp r11w, ax
+    mov rdx, rcx
+    sub dx, si
+    add dx, 1
+    shr dx, 1
+    cmp ax, dx
     mov rax, rdi
     cmove rax, r8
     mov rdx, rax
     add rdx, 0x10
-    not cx
-    shr cx, 1
-    cmp cx, 2
+    not bx
+    shr bx, 1
+    cmp bx, 2
     cmove rax, rdx
-    mov rcx, rax
-    mov rax, rcx
+    mov rbx, rax
+    mov rax, rbx
     add rax, 0x20
     mov rdi, rax
-    mov rax, rbx
+    mov rax, rcx
     sub ax, 0x3b
     xor rdx, rdx
-    div r10w
-    cmp r12w, ax
-    mov rax, rcx
+    div r9w
+    cmp r11w, ax
+    mov rax, rbx
     cmove rax, rdi
-    mov rcx, rax
-    add rcx, 0x40
-    mov rdx, rbx
-    sub dx, 0xb
-    shr dx, 1
-    cmp r9w, dx
-    cmove rax, rcx
+    mov rdx, rax
+    add rdx, 0x40
+    sub cx, 0xb
+    shr cx, 1
+    cmp r10w, cx
+    cmove rax, rdx
     mov rcx, rax
     add rcx, 0x80
     mov rdx, rbp
@@ -232,7 +227,6 @@ check u16:
     add rcx, 0x200
     cmp bp, si
     cmovb rax, rcx
-    pop r12
     pop rbp
     pop rbx
     ret
@@ -256,28 +250,28 @@ check u8:
     push rbx
     push rbp
     push r12
-    mov r8, rdi
+    mov r8, rdx
+    mov r9, rdi
     mov r12, rsi
-    mov rbp, rdx
-    mov rcx, r8
+    mov rcx, r9
     add cl, r12b
-    mov rbx, rcx
-    mov rax, 1
-    mov rcx, rbx
-    shr cl, 1
+    mov rbp, rcx
+    mov rcx, 1
+    mov rax, rbp
+    shr al, 1
     xor edi, edi
-    cmp cl, 2
-    cmove rdi, rax
+    cmp al, 2
+    cmove rdi, rcx
     mov rcx, rdi
     add rcx, 2
     mov sil, 3
-    mov rax, rbx
+    mov rax, rbp
     movzx eax, al
     div sil
     movsx edx, ah
     cmp dl, 1
     cmove rdi, rcx
-    mov rcx, rbx
+    mov rcx, rbp
     add cl, 1
     mov al, -0x38
     movzx eax, al
@@ -288,35 +282,34 @@ check u8:
 2:
     add rdi, 4
 3:
-    mov r11, rdi
-    mov rax, r11
+    mov rbx, rdi
+    mov rax, rbx
     add rax, 8
     mov rdi, rax
-    mov rax, r8
+    mov cl, 7
+    mov rax, r9
     shl al, 1
     shr al, 1
-    mov r10, rax
-    mov cl, 7
-    xor esi, esi
-    sub sil, r12b
-    shr sil, 1
-    mov rdx, r8
+    mov r11, rax
+    mov rdx, r9
     mov rax, r12
     imul dl
     movzx eax, al
     div cl
-    mov r9, rax
-    mov rdx, r12
-    mov rax, rbp
-    sub al, dl
+    mov r10, rax
+    xor esi, esi
+    sub sil, r12b
+    shr sil, 1
+    mov rax, r8
+    sub al, r12b
     add al, 1
     shr al, 1
     cmp sil, al
-    mov rdx, r11
+    mov rdx, rbx
     cmove rdx, rdi
     mov rax, rdx
     add rax, 0x10
-    mov rsi, r8
+    mov rsi, r9
     not sil
     shr sil, 1
     cmp sil, 2
@@ -324,34 +317,34 @@ check u8:
     mov rdi, rdx
     mov rsi, rdi
     add rsi, 0x20
-    mov rax, rbp
+    mov rax, r8
     sub al, 0x3b
     movzx eax, al
     div cl
-    cmp r9b, al
+    cmp r10b, al
     cmove rdi, rsi
     mov rax, rdi
     add rax, 0x40
-    mov rcx, rbp
-    sub cl, 0xb
-    shr cl, 1
-    cmp r10b, cl
+    mov rdx, r8
+    sub dl, 0xb
+    shr dl, 1
+    cmp r11b, dl
     mov rcx, rdi
     cmove rcx, rax
     mov rax, rcx
     add rax, 0x80
-    mov rdx, rbx
+    mov rdx, rbp
     and dl, -2
     shr dl, 1
     cmp dl, 2
     cmove rcx, rax
     mov rax, rcx
     add rax, 0x100
-    cmp bl, 4
+    cmp bpl, 4
     cmove rcx, rax
     mov rax, rcx
     add rax, 0x200
-    cmp bl, r12b
+    cmp bpl, r12b
     cmovb rcx, rax
     mov rax, rcx
     pop r12
@@ -361,10 +354,9 @@ check u8:
 check u16:
     push rbx
     push rbp
-    push r12
-    mov r12, rdi
-    mov rbp, rdx
-    mov rax, r12
+    mov r9, rdx
+    mov rbp, rdi
+    mov rax, rbp
     add ax, si
     mov rbx, rax
     mov rdx, 1
@@ -373,53 +365,53 @@ check u16:
     xor eax, eax
     cmp cx, 2
     cmove rax, rdx
-    mov r8, rax
-    mov rcx, r8
-    add rcx, 2
+    mov rcx, rax
+    mov r8, rcx
+    add r8, 2
     mov rdi, 3
     mov rax, rbx
     xor rdx, rdx
     div di
     cmp dx, 1
-    cmove r8, rcx
-    mov rcx, rbx
-    add cx, 1
+    cmove rcx, r8
+    mov rdi, rbx
+    add di, 1
     mov rax, 0xc8
     xor rdx, rdx
-    div cx
+    div di
     cmp ax, 0x28
     je 5
     jmp 6
 5:
-    add r8, 4
+    add rcx, 4
 6:
-    mov r11, r8
-    mov rax, r11
+    mov r8, rcx
+    mov rax, r8
     add rax, 8
-    mov r8, rax
-    mov rax, r12
+    mov rdi, rax
+    mov rcx, 7
+    mov rax, rbp
     shl ax, 1
     shr ax, 1
-    mov r10, rax
-    mov rcx, 7
-    xor edi, edi
-    sub di, si
-    shr di, 1
-    mov rax, r12
+    mov r11, rax
+    mov rax, rbp
     imul ax, si
     xor rdx, rdx
     div cx
-    mov r9, rax
-    mov rax, rbp
+    mov r10, rax
+    xor edx, edx
+    sub dx, si
+    shr dx, 1
+    mov rax, r9
     sub ax, si
     add ax, 1
     shr ax, 1
-    cmp di, ax
-    mov rdx, r11
-    cmove rdx, r8
+    cmp dx, ax
+    mov rdx, r8
+    cmove rdx, rdi
     mov rdi, rdx
     add rdi, 0x10
-    mov rax, r12
+    mov rax, rbp
     not ax
     shr ax, 1
     cmp ax, 2
@@ -428,18 +420,18 @@ check u16:
     mov rax, rdi
     add rax, 0x20
     mov r8, rax
-    mov rax, rbp
+    mov rax, r9
     sub ax, 0x3b
     xor rdx, rdx
     div cx
-    cmp r9w, ax
+    cmp r10w, ax
     cmove rdi, r8
     mov rax, rdi
     add rax, 0x40
-    mov rcx, rbp
-    sub cx, 0xb
-    shr cx, 1
-    cmp r10w, cx
+    mov rdx, r9
+    sub dx, 0xb
+    shr dx, 1
+    cmp r11w, dx
     mov rcx, rdi
     cmove rcx, rax
     mov rax, rcx
@@ -458,7 +450,6 @@ check u16:
     cmp bx, si
     cmovb rcx, rax
     mov rax, rcx
-    pop r12
     pop rbp
     pop rbx
     ret
@@ -483,11 +474,11 @@ check u8:
     push rbx
     push rbp
     push r12
-    mov rcx, rdi
-    mov rbx, rsi
-    mov rbp, rdx
-    mov rax, rcx
-    add al, bl
+    mov rcx, rdx
+    mov rbx, rdi
+    mov rbp, rsi
+    mov rax, rbx
+    add al, bpl
     mov rsi, rax
     mov rax, 1
     mov rdx, rsi
@@ -526,53 +517,50 @@ check u8:
     mov rax, rdi
     add rax, 8
     mov r8, rax
-    mov rax, rcx
+    mov r9b, 7
+    mov rax, rbx
     shl al, 1
     shr al, 1
-    mov r9, rax
-    mov r10b, 7
-    xor r11d, r11d
-    sub r11b, bl
-    shr r11b, 1
-    mov rdx, rcx
-    mov rax, rbx
+    mov r10, rax
+    mov rdx, rbx
+    mov rax, rbp
     imul dl
     movzx eax, al
-    div r10b
-    mov r12, rax
-    mov rax, rbx
-    mov rdx, rbp
-    sub dl, al
-    mov rax, rdx
-    add al, 1
+    div r9b
+    mov r11, rax
+    xor eax, eax
+    sub al, bpl
     shr al, 1
-    cmp r11b, al
+    mov rdx, rcx
+    sub dl, bpl
+    add dl, 1
+    shr dl, 1
+    cmp al, dl
     mov rax, rdi
     cmove rax, r8
     mov rdx, rax
     add rdx, 0x10
-    not cl
-    shr cl, 1
-    cmp cl, 2
+    not bl
+    shr bl, 1
+    cmp bl, 2
     cmove rax, rdx
-    mov rcx, rax
-    mov rax, rcx
+    mov rbx, rax
+    mov rax, rbx
     add rax, 0x20
     mov rdi, rax
-    mov rax, rbp
+    mov rax, rcx
     sub al, 0x3b
     movzx eax, al
-    div r10b
-    cmp r12b, al
-    mov rax, rcx
+    div r9b
+    cmp r11b, al
+    mov rax, rbx
     cmove rax, rdi
-    mov rcx, rax
-    add rcx, 0x40
-    mov rdx, rbp
-    sub dl, 0xb
-    shr dl, 1
-    cmp r9b, dl
-    cmove rax, rcx
+    mov rdx, rax
+    add rdx, 0x40
+    sub cl, 0xb
+    shr cl, 1
+    cmp r10b, cl
+    cmove rax, rdx
     mov rcx, rax
     add rcx, 0x80
     mov rdx, rsi
@@ -586,7 +574,7 @@ check u8:
     cmove rax, rcx
     mov rcx, rax
     add rcx, 0x200
-    cmp sil, bl
+    cmp sil, bpl
     cmovb rax, rcx
     pop r12
     pop rbp
@@ -595,10 +583,9 @@ check u8:
 check u16:
     push rbx
     push rbp
-    push r12
-    mov rcx, rdi
-    mov rbx, rdx
-    mov rax, rcx
+    mov rcx, rdx
+    mov rbx, rdi
+    mov rax, rbx
     add ax, si
     mov rbp, rax
     mov rax, 1
@@ -637,50 +624,49 @@ check u16:
     mov rax, rdi
     add rax, 8
     mov r8, rax
-    mov rax, rcx
+    mov r9, 7
+    mov rax, rbx
     shl ax, 1
     shr ax, 1
-    mov r9, rax
-    mov r10, 7
-    xor r11d, r11d
-    sub r11w, si
-    shr r11w, 1
-    mov rax, rcx
+    mov r10, rax
+    mov rax, rbx
     imul ax, si
     xor rdx, rdx
-    div r10w
-    mov r12, rax
-    mov rax, rbx
+    div r9w
+    mov r11, rax
+    xor eax, eax
     sub ax, si
-    add ax, 1
     shr ax, 1
-    cmp r11w, ax
+    mov rdx, rcx
+    sub dx, si
+    add dx, 1
+    shr dx, 1
+    cmp ax, dx
     mov rax, rdi
     cmove rax, r8
     mov rdx, rax
     add rdx, 0x10
-    not cx
-    shr cx, 1
-    cmp cx, 2
+    not bx
+    shr bx, 1
+    cmp bx, 2
     cmove rax, rdx
-    mov rcx, rax
-    mov rax, rcx
+    mov rbx, rax
+    mov rax, rbx
     add rax, 0x20
     mov rdi, rax
-    mov rax, rbx
+    mov rax, rcx
     sub ax, 0x3b
     xor rdx, rdx
-    div r10w
-    cmp r12w, ax
-    mov rax, rcx
+    div r9w
+    cmp r11w, ax
+    mov rax, rbx
     cmove rax, rdi
-    mov rcx, rax
-    add rcx, 0x40
-    mov rdx, rbx
-    sub dx, 0xb
-    shr dx, 1
-    cmp r9w, dx
-    cmove rax, rcx
+    mov rdx, rax
+    add rdx, 0x40
+    sub cx, 0xb
+    shr cx, 1
+    cmp r10w, cx
+    cmove rax, rdx
     mov rcx, rax
     add rcx, 0x80
     mov rdx, rbp
@@ -696,7 +682,6 @@ check u16:
     add rcx, 0x200
     cmp bp, si
     cmovb rax, rcx
-    pop r12
     pop rbp
     pop rbx
     ret
@@ -720,28 +705,28 @@ check u8:
     push rbx
     push rbp
     push r12
-    mov r8, rdi
+    mov r8, rdx
+    mov r9, rdi
     mov r12, rsi
-    mov rbp, rdx
-    mov rcx, r8
+    mov rcx, r9
     add cl, r12b
-    mov rbx, rcx
-    mov rax, 1
-    mov rcx, rbx
-    shr cl, 1
+    mov rbp, rcx
+    mov rcx, 1
+    mov rax, rbp
+    shr al, 1
     xor edi, edi
-    cmp cl, 2
-    cmove rdi, rax
+    cmp al, 2
+    cmove rdi, rcx
     mov rcx, rdi
     add rcx, 2
     mov sil, 3
-    mov rax, rbx
+    mov rax, rbp
     movzx eax, al
     div sil
     movsx edx, ah
     cmp dl, 1
     cmove rdi, rcx
-    mov rcx, rbx
+    mov rcx, rbp
     add cl, 1
     mov al, -0x38
     movzx eax, al
@@ -752,35 +737,34 @@ check u8:
 2:
     add rdi, 4
 3:
-    mov r11, rdi
-    mov rax, r11
+    mov rbx, rdi
+    mov rax, rbx
     add rax, 8
     mov rdi, rax
-    mov rax, r8
+    mov cl, 7
+    mov rax, r9
     shl al, 1
     shr al, 1
-    mov r10, rax
-    mov cl, 7
-    xor esi, esi
-    sub sil, r12b
-    shr sil, 1
-    mov rdx, r8
+    mov r11, rax
+    mov rdx, r9
     mov rax, r12
     imul dl
     movzx eax, al
     div cl
-    mov r9, rax
-    mov rdx, r12
-    mov rax, rbp
-    sub al, dl
+    mov r10, rax
+    xor esi, esi
+    sub sil, r12b
+    shr sil, 1
+    mov rax, r8
+    sub al, r12b
     add al, 1
     shr al, 1
     cmp sil, al
-    mov rdx, r11
+    mov rdx, rbx
     cmove rdx, rdi
     mov rax, rdx
     add rax, 0x10
-    mov rsi, r8
+    mov rsi, r9
     not sil
     shr sil, 1
     cmp sil, 2
@@ -788,34 +772,34 @@ check u8:
     mov rdi, rdx
     mov rsi, rdi
     add rsi, 0x20
-    mov rax, rbp
+    mov rax, r8
     sub al, 0x3b
     movzx eax, al
     div cl
-    cmp r9b, al
+    cmp r10b, al
     cmove rdi, rsi
     mov rax, rdi
     add rax, 0x40
-    mov rcx, rbp
-    sub cl, 0xb
-    shr cl, 1
-    cmp r10b, cl
+    mov rdx, r8
+    sub dl, 0xb
+    shr dl, 1
+    cmp r11b, dl
     mov rcx, rdi
     cmove rcx, rax
     mov rax, rcx
     add rax, 0x80
-    mov rdx, rbx
+    mov rdx, rbp
     and dl, -2
     shr dl, 1
     cmp dl, 2
     cmove rcx, rax
     mov rax, rcx
     add rax, 0x100
-    cmp bl, 4
+    cmp bpl, 4
     cmove rcx, rax
     mov rax, rcx
     add rax, 0x200
-    cmp bl, r12b
+    cmp bpl, r12b
     cmovb rcx, rax
     mov rax, rcx
     pop r12
@@ -825,10 +809,9 @@ check u8:
 check u16:
     push rbx
     push rbp
-    push r12
-    mov r12, rdi
-    mov rbp, rdx
-    mov rax, r12
+    mov r9, rdx
+    mov rbp, rdi
+    mov rax, rbp
     add ax, si
     mov rbx, rax
     mov rdx, 1
@@ -837,53 +820,53 @@ check u16:
     xor eax, eax
     cmp cx, 2
     cmove rax, rdx
-    mov r8, rax
-    mov rcx, r8
-    add rcx, 2
+    mov rcx, rax
+    mov r8, rcx
+    add r8, 2
     mov rdi, 3
     mov rax, rbx
     xor rdx, rdx
     div di
     cmp dx, 1
-    cmove r8, rcx
-    mov rcx, rbx
-    add cx, 1
+    cmove rcx, r8
+    mov rdi, rbx
+    add di, 1
     mov rax, 0xc8
     xor rdx, rdx
-    div cx
+    div di
     cmp ax, 0x28
     je 5
     jmp 6
 5:
-    add r8, 4
+    add rcx, 4
 6:
-    mov r11, r8
-    mov rax, r11
+    mov r8, rcx
+    mov rax, r8
     add rax, 8
-    mov r8, rax
-    mov rax, r12
+    mov rdi, rax
+    mov rcx, 7
+    mov rax, rbp
     shl ax, 1
     shr ax, 1
-    mov r10, rax
-    mov rcx, 7
-    xor edi, edi
-    sub di, si
-    shr di, 1
-    mov rax, r12
+    mov r11, rax
+    mov rax, rbp
     imul ax, si
     xor rdx, rdx
     div cx
-    mov r9, rax
-    mov rax, rbp
+    mov r10, rax
+    xor edx, edx
+    sub dx, si
+    shr dx, 1
+    mov rax, r9
     sub ax, si
     add ax, 1
     shr ax, 1
-    cmp di, ax
-    mov rdx, r11
-    cmove rdx, r8
+    cmp dx, ax
+    mov rdx, r8
+    cmove rdx, rdi
     mov rdi, rdx
     add rdi, 0x10
-    mov rax, r12
+    mov rax, rbp
     not ax
     shr ax, 1
     cmp ax, 2
@@ -892,18 +875,18 @@ check u16:
     mov rax, rdi
     add rax, 0x20
     mov r8, rax
-    mov rax, rbp
+    mov rax, r9
     sub ax, 0x3b
     xor rdx, rdx
     div cx
-    cmp r9w, ax
+    cmp r10w, ax
     cmove rdi, r8
     mov rax, rdi
     add rax, 0x40
-    mov rcx, rbp
-    sub cx, 0xb
-    shr cx, 1
-    cmp r10w, cx
+    mov rdx, r9
+    sub dx, 0xb
+    shr dx, 1
+    cmp r11w, dx
     mov rcx, rdi
     cmove rcx, rax
     mov rax, rcx
@@ -922,7 +905,6 @@ check u16:
     cmp bx, si
     cmovb rcx, rax
     mov rax, rcx
-    pop r12
     pop rbp
     pop rbx
     ret
@@ -946,28 +928,28 @@ check u8:
     push rbx
     push rbp
     push r12
-    mov r8, rdi
+    mov r8, rdx
+    mov r9, rdi
     mov r12, rsi
-    mov rbp, rdx
-    mov rcx, r8
+    mov rcx, r9
     add cl, r12b
-    mov rbx, rcx
-    mov rax, 1
-    mov rcx, rbx
-    shr cl, 1
+    mov rbp, rcx
+    mov rcx, 1
+    mov rax, rbp
+    shr al, 1
     xor edi, edi
-    cmp cl, 2
-    cmove rdi, rax
+    cmp al, 2
+    cmove rdi, rcx
     mov rcx, rdi
     add rcx, 2
     mov sil, 3
-    mov rax, rbx
+    mov rax, rbp
     movzx eax, al
     div sil
     movsx edx, ah
     cmp dl, 1
     cmove rdi, rcx
-    mov rcx, rbx
+    mov rcx, rbp
     add cl, 1
     mov al, -0x38
     movzx eax, al
@@ -978,35 +960,34 @@ check u8:
 2:
     add rdi, 4
 3:
-    mov r11, rdi
-    mov rax, r11
+    mov rbx, rdi
+    mov rax, rbx
     add rax, 8
     mov rdi, rax
-    mov rax, r8
+    mov cl, 7
+    mov rax, r9
     shl al, 1
     shr al, 1
-    mov r10, rax
-    mov cl, 7
-    xor esi, esi
-    sub sil, r12b
-    shr sil, 1
-    mov rdx, r8
+    mov r11, rax
+    mov rdx, r9
     mov rax, r12
     imul dl
     movzx eax, al
     div cl
-    mov r9, rax
-    mov rdx, r12
-    mov rax, rbp
-    sub al, dl
+    mov r10, rax
+    xor esi, esi
+    sub sil, r12b
+    shr sil, 1
+    mov rax, r8
+    sub al, r12b
     add al, 1
     shr al, 1
     cmp sil, al
-    mov rdx, r11
+    mov rdx, rbx
     cmove rdx, rdi
     mov rax, rdx
     add rax, 0x10
-    mov rsi, r8
+    mov rsi, r9
     not sil
     shr sil, 1
     cmp sil, 2
@@ -1014,34 +995,34 @@ check u8:
     mov rdi, rdx
     mov rsi, rdi
     add rsi, 0x20
-    mov rax, rbp
+    mov rax, r8
     sub al, 0x3b
     movzx eax, al
     div cl
-    cmp r9b, al
+    cmp r10b, al
     cmove rdi, rsi
     mov rax, rdi
     add rax, 0x40
-    mov rcx, rbp
-    sub cl, 0xb
-    shr cl, 1
-    cmp r10b, cl
+    mov rdx, r8
+    sub dl, 0xb
+    shr dl, 1
+    cmp r11b, dl
     mov rcx, rdi
     cmove rcx, rax
     mov rax, rcx
     add rax, 0x80
-    mov rdx, rbx
+    mov rdx, rbp
     and dl, -2
     shr dl, 1
     cmp dl, 2
     cmove rcx, rax
     mov rax, rcx
     add rax, 0x100
-    cmp bl, 4
+    cmp bpl, 4
     cmove rcx, rax
     mov rax, rcx
     add rax, 0x200
-    cmp bl, r12b
+    cmp bpl, r12b
     cmovb rcx, rax
     mov rax, rcx
     pop r12
@@ -1051,10 +1032,9 @@ check u8:
 check u16:
     push rbx
     push rbp
-    push r12
-    mov r12, rdi
-    mov rbp, rdx
-    mov rax, r12
+    mov r9, rdx
+    mov rbp, rdi
+    mov rax, rbp
     add ax, si
     mov rbx, rax
     mov rdx, 1
@@ -1063,53 +1043,53 @@ check u16:
     xor eax, eax
     cmp cx, 2
     cmove rax, rdx
-    mov r8, rax
-    mov rcx, r8
-    add rcx, 2
+    mov rcx, rax
+    mov r8, rcx
+    add r8, 2
     mov rdi, 3
     mov rax, rbx
     xor rdx, rdx
     div di
     cmp dx, 1
-    cmove r8, rcx
-    mov rcx, rbx
-    add cx, 1
+    cmove rcx, r8
+    mov rdi, rbx
+    add di, 1
     mov rax, 0xc8
     xor rdx, rdx
-    div cx
+    div di
     cmp ax, 0x28
     je 5
     jmp 6
 5:
-    add r8, 4
+    add rcx, 4
 6:
-    mov r11, r8
-    mov rax, r11
+    mov r8, rcx
+    mov rax, r8
     add rax, 8
-    mov r8, rax
-    mov rax, r12
+    mov rdi, rax
+    mov rcx, 7
+    mov rax, rbp
     shl ax, 1
     shr ax, 1
-    mov r10, rax
-    mov rcx, 7
-    xor edi, edi
-    sub di, si
-    shr di, 1
-    mov rax, r12
+    mov r11, rax
+    mov rax, rbp
     imul ax, si
     xor rdx, rdx
     div cx
-    mov r9, rax
-    mov rax, rbp
+    mov r10, rax
+    xor edx, edx
+    sub dx, si
+    shr dx, 1
+    mov rax, r9
     sub ax, si
     add ax, 1
     shr ax, 1
-    cmp di, ax
-    mov rdx, r11
-    cmove rdx, r8
+    cmp dx, ax
+    mov rdx, r8
+    cmove rdx, rdi
     mov rdi, rdx
     add rdi, 0x10
-    mov rax, r12
+    mov rax, rbp
     not ax
     shr ax, 1
     cmp ax, 2
@@ -1118,18 +1098,18 @@ check u16:
     mov rax, rdi
     add rax, 0x20
     mov r8, rax
-    mov rax, rbp
+    mov rax, r9
     sub ax, 0x3b
     xor rdx, rdx
     div cx
-    cmp r9w, ax
+    cmp r10w, ax
     cmove rdi, r8
     mov rax, rdi
     add rax, 0x40
-    mov rcx, rbp
-    sub cx, 0xb
-    shr cx, 1
-    cmp r10w, cx
+    mov rdx, r9
+    sub dx, 0xb
+    shr dx, 1
+    cmp r11w, dx
     mov rcx, rdi
     cmove rcx, rax
     mov rax, rcx
@@ -1148,7 +1128,6 @@ check u16:
     cmp bx, si
     cmovb rcx, rax
     mov rax, rcx
-    pop r12
     pop rbp
     pop rbx
     ret

@@ -202,6 +202,7 @@ unsafe extern "C" {
         r#scope: Node_ID,
     ) -> Node_ID;
     pub fn bac_add_local_addr(r#prc: *mut Proc, r#name: String, r#local: Node_ID) -> Node_ID;
+    pub fn bac_add_local_scope(r#prc: *mut Proc, r#name: String, r#parent: Node_ID) -> Node_ID;
     pub fn bac_add_loop(r#prc: *mut Proc, r#name: String, r#ctrl: Node_ID) -> Node_ID;
     pub fn bac_add_mem(r#prc: *mut Proc, r#name: String, r#ctrl: Node_ID) -> Node_ID;
     pub fn bac_add_merge_mem(r#prc: *mut Proc, r#name: String, r#inputs: Slice<Node_ID>)
@@ -223,7 +224,6 @@ unsafe extern "C" {
     ) -> Node_ID;
     pub fn bac_add_poison(r#prc: *mut Proc, r#name: String) -> Node_ID;
     pub fn bac_add_proc_addr(r#prc: *mut Proc, r#name: String, r#idx: u32) -> Node_ID;
-    pub fn bac_add_proc_scope(r#prc: *mut Proc, r#name: String, r#parent: Node_ID) -> Node_ID;
     pub fn bac_add_read(
         r#prc: *mut Proc,
         r#name: String,
@@ -508,8 +508,8 @@ crate::abi_enum! {
         Split_Mem,
         Merge_Mem,
         Sym,
-        Proc_Scope,
         Local,
+        Local_Scope,
         Global,
         Param,
         Ret,
@@ -1008,8 +1008,8 @@ crate::abi_enum! {
         Split_Mem,
         Merge_Mem,
         Sym,
-        Proc_Scope,
         Local,
+        Local_Scope,
         Global,
         Param,
         Ret,
@@ -1281,7 +1281,7 @@ crate::abi_struct! {
         #[abi(offset = 152)] pub r#max_idepth: u32,
         #[abi(offset = 156)] pub r#config: Proc_Meta_config,
         #[abi(offset = 160)] pub r#pinned: Proc_Meta_pinned,
-        #[abi(offset = 172)] pub r#cached: Proc_Meta_cached,
+        #[abi(offset = 168)] pub r#cached: Proc_Meta_cached,
     }
 }
 pub type Proc_computed_passes = u8;
@@ -1670,11 +1670,10 @@ crate::abi_struct! {
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(4))]
-    #[abi(size = 12)]
+    #[abi(size = 8)]
     pub struct Proc_Meta_pinned {
         #[abi(offset = 0)] pub r#entry: Node_ID,
         #[abi(offset = 4)] pub r#end: Node_ID,
-        #[abi(offset = 8)] pub r#root_scope: Node_ID,
     }
 }
 crate::abi_struct! {

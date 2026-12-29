@@ -932,7 +932,13 @@ IDEAL_CLASSES := [bac.Node_Type]Class_Spec {
 	.Mem = {args = {"ctrl"}, default_type = .Mem, flags = {.Store}, api = true},
 	.Split_Mem = {args = {"mem"}, default_type = .Mem, flags = {.Store}},
 	.Merge_Mem = {default_type = .Mem, varargs = true, flags = {.Store}},
-	.Local = {id = bac.Local, args = {"mem"}, default_type = .Void, api = true},
+	.Local = {
+		id = bac.Local,
+		args = {"mem", "scope"},
+		default_type = .Void,
+		api = true,
+	},
+	.Local_Scope = {args = {"parent"}, default_type = .Void, api = true},
 	.Local_Addr = {
 		args = {"local"},
 		default_type = .I64,

@@ -56,6 +56,7 @@ Cfg_Start_Kind :: enum int {
 	Loop,
 }
 
+// TODO: this should not even exist at this point
 Dbg_Data :: struct {
 	syms: [dynamic]Dbg_Data_Sym,
 }
@@ -394,9 +395,9 @@ take_dbg_data :: proc(
 	for bb in sched.bbs {
 		for instr in bb.instrs {
 			inode := expand_node(prc, instr)
-			if inode.itype != .Local || len(inode.inps) == 1 do continue
+			if inode.itype != .Local || len(inode.inps) == 2 do continue
 
-			decl := get_node(prc, inode.inps[1])
+			decl := get_node(prc, inode.inps[2])
 			fmt.assertf(decl.itype == .Dbg_Sym_Decl, "%v", decl)
 			sym := get_extra(prc, decl, Dbg_Sym)^
 			append(&data.syms, Dbg_Data_Sym{sym, instr})
@@ -432,6 +433,11 @@ emit_dbg_locations :: proc(ctx: Codegen_Emit_Ctx) {
 			reg    = ctx.abi.stack_pointer,
 		}
 	}
+}
+
+local_can_optimize :: proc(prc: ^Proc, inp_count: int) -> bool {
+	// NOTE: a declared variable has to stay in its slot for the debugger
+	return !prc.has_dbg || prc.unconstrained_dbg_memopt || inp_count == 2
 }
 
 call_reg_arg_count :: proc(prc: ^Proc, inps: []Node_ID) -> (count: int) {

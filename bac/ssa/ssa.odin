@@ -350,6 +350,7 @@ make_call :: proc(
 	assert(bac.is_cfg(prc, args[0]))
 	assert(get_node(prc, args[1]).dt == .Mem)
 	assert(args[2] == 0 || get_node(prc, args[2]).itype == .Sym)
+	assert(args[3] == 0 || get_node(prc, args[2]).itype == .Local_Scope)
 
 	call := bac.add_call(prc, "call", args, extra)
 	ctrl = bac.add_call_end(prc, "calle", call)
@@ -597,7 +598,11 @@ get_scope_value :: proc(
 /// get_scope_value, it retunrs the index withing the scope by which you can
 /// acces and modify the value.
 @(tag = "api,priority=99")
-push_scope_value :: proc(prc: ^bac.Proc, scope: Node_ID, value: Node_ID) -> int {
+push_scope_value :: proc(
+	prc: ^bac.Proc,
+	scope: Node_ID,
+	value: Node_ID,
+) -> int {
 	assert(Node_Type(get_node(prc, scope).rtype) == .Scope)
 	return bac.connect(prc, scope, value)
 }
@@ -720,6 +725,7 @@ inline_graph :: proc(prc: ^bac.Proc, call: Node_ID, from: ^bac.Proc) {
 		prc:            ^bac.Proc,
 		from:           ^bac.Proc,
 		projection:     []Node_ID,
+		local_scope:    Node_ID,
 		reached_return: bool,
 	}
 
@@ -741,6 +747,14 @@ inline_graph :: proc(prc: ^bac.Proc, call: Node_ID, from: ^bac.Proc) {
 	proj_of(&ctx, bac.find_node(from, .Mem))^ = call.inps[1]
 	proj_of(&ctx, bac.find_node(from, .Sym))^ = call.inps[2]
 	proj_of(&ctx, 0)^ = 0
+
+	ctx.local_scope = call.inps[3]
+	if ctx.local_scope == 0 {
+		ctx.local_scope = bac.find_node(prc, .Local_Scope)
+	}
+	if ctx.local_scope == 0 {
+		ctx.local_scope = prc.entry
+	}
 
 	bac.assert_live_pins(from)
 
@@ -963,6 +977,11 @@ inline_graph :: proc(prc: ^bac.Proc, call: Node_ID, from: ^bac.Proc) {
 		for inp, i in node.inps[:input_cap] {
 			clone_node(ctx, inp)
 			inps[i] = proj_of(ctx, inp)^
+		}
+
+		if node.itype == .Local_Scope &&
+		   get_node(ctx.from, node.inps[0]).itype == .Entry {
+			inps[0] = ctx.local_scope
 		}
 
 		if node.itype == .Local {
@@ -1282,7 +1301,7 @@ arg_gen_next :: proc(
 		append(&gen.vls, value)
 	} else {
 		nd := apa.copied ? bac.find_node(ctx, .Mem) : ctx.entry
-		alloca := bac.add_local(ctx, name, nd)
+		alloca := bac.add_local(ctx, name, nd, 0)
 		bac.get_extra(ctx, alloca, bac.Local).size = i32(apa.real_size)
 		bac.get_extra(ctx, alloca, bac.Local).is_param = !apa.copied
 		value = bac.add_local_addr(ctx, name, alloca)

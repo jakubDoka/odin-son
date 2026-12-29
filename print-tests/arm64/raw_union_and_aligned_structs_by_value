@@ -70,13 +70,13 @@ wide:
     add sp, sp, #64
     ret
 aligned:
-    ldr x3, [x1]
-    movz x4, #8
-    madd x2, x3, x2, xzr
+    movz x3, #8
+    ldr x4, [x1]
+    madd x2, x4, x2, xzr
     str x2, [x0]
-    add x0, x0, x4
-    add x1, x1, x4
+    add x1, x1, x3
     ldr s0, [x1]
+    add x0, x0, x3
     adr x1, 0xe5c
     ldr s1, [x1]
     fadd s0, s0, s1
@@ -415,17 +415,17 @@ wide:
     add sp, sp, #64
     ret
 aligned:
-    ldr x3, [x1]
-    movz x4, #8
-    madd x2, x3, x2, xzr
+    movz x3, #8
+    ldr x4, [x1]
+    madd x2, x4, x2, xzr
     str x2, [x0]
-    add x0, x0, x4
-    add x1, x1, x4
+    add x1, x1, x3
     ldr s1, [x1]
-    adr x1, 0xe78
-    ldr s0, [x1]
+    add x1, x0, x3
+    adr x0, 0xe78
+    ldr s0, [x0]
     fadd s0, s1, s0
-    str s0, [x0]
+    str s0, [x1]
     ret
 padded:
     sub sp, sp, #48
@@ -756,13 +756,13 @@ wide:
     add sp, sp, #64
     ret
 aligned:
-    ldr x3, [x1]
-    movz x4, #8
-    madd x2, x3, x2, xzr
+    movz x3, #8
+    ldr x4, [x1]
+    madd x2, x4, x2, xzr
     str x2, [x0]
-    add x0, x0, x4
-    add x1, x1, x4
+    add x1, x1, x3
     ldr s0, [x1]
+    add x0, x0, x3
     adr x1, 0xe68
     ldr s1, [x1]
     fadd s0, s0, s1
@@ -1097,17 +1097,17 @@ wide:
     add sp, sp, #64
     ret
 aligned:
-    ldr x3, [x1]
-    movz x4, #8
-    madd x2, x3, x2, xzr
+    movz x3, #8
+    ldr x4, [x1]
+    madd x2, x4, x2, xzr
     str x2, [x0]
-    add x0, x0, x4
-    add x1, x1, x4
+    add x1, x1, x3
     ldr s1, [x1]
-    adr x1, 0xe84
-    ldr s0, [x1]
+    add x1, x0, x3
+    adr x0, 0xe84
+    ldr s0, [x0]
     fadd s0, s1, s0
-    str s0, [x0]
+    str s0, [x1]
     ret
 padded:
     sub sp, sp, #48
@@ -1437,17 +1437,17 @@ wide:
     add sp, sp, #64
     ret
 aligned:
-    ldr x3, [x1]
-    movz x4, #8
-    madd x2, x3, x2, xzr
+    movz x3, #8
+    ldr x4, [x1]
+    madd x2, x4, x2, xzr
     str x2, [x0]
-    add x0, x0, x4
-    add x1, x1, x4
+    add x1, x1, x3
     ldr s1, [x1]
-    adr x1, 0xe84
-    ldr s0, [x1]
+    add x1, x0, x3
+    adr x0, 0xe84
+    ldr s0, [x0]
     fadd s0, s1, s0
-    str s0, [x0]
+    str s0, [x1]
     ret
 padded:
     sub sp, sp, #48
@@ -1721,47 +1721,47 @@ main:
     str x26, [xzr, #56]
     str x27, [xzr, #64]
     stp x29, x30, [xzr, #72]
-    add x4, sp, #216
-    add x3, sp, #256
-    add x2, sp, #288
+    add x4, sp, #256
+    add x3, sp, #288
     movz x26, #8
     movz x25, #0
+    add x2, sp, #216
     movz x24, #0
     add x1, sp, #300
     movz x23, #4
     movz x0, #1
     movk x0, #2, lsl #32
-    str x0, [x3]
-    str x25, [x4]
-    add x0, x3, x23
-    ldr w0, [x0]
-    str w0, [x4]
-    add x6, sp, #312
-    ldr w3, [x3]
-    add x5, x2, x26
-    add x0, x4, x23
-    str w3, [x0]
-    ldr x22, [x4]
+    str x0, [x4]
     str x25, [x2]
+    add x0, x4, x23
+    ldr w0, [x0]
+    str w0, [x2]
+    add x6, sp, #312
+    ldr w4, [x4]
+    add x5, x3, x26
+    add x0, x2, x23
+    str w4, [x0]
+    ldr x22, [x2]
+    str x25, [x3]
     str w24, [x5]
     add x4, x6, x26
-    add x3, x1, x23
+    add x2, x1, x23
     movz x0, #5
     movk x0, #1, lsl #16
     str w0, [x1]
     movz x0, #2
     movk x0, #3, lsl #32
-    str x0, [x3]
-    ldr x3, [x1]
+    str x0, [x2]
+    ldr x2, [x1]
     add x0, x1, x26
     ldr w1, [x0]
-    str x3, [x6]
+    str x2, [x6]
     str w1, [x4]
     ldrh w0, [x6]
     uxth w0, w0
     add w1, w0, w1
     str w1, [x4]
-    str x3, [x2]
+    str x2, [x3]
     str w1, [x5]
     movz x0, #8
     cmp w0, w1
@@ -1770,7 +1770,7 @@ main:
     b.ne 1
     b 2
 1:
-    ldrh w0, [x2]
+    ldrh w0, [x3]
     uxth w1, w0
     movz x0, #5
     cmp w1, w0

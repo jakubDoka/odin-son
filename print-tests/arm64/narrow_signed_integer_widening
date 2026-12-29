@@ -1,13 +1,13 @@
 =========== OPT LEVEL: none-quick ===========
 Error{inst_idx = 96, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 124, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 152, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 168, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 140, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 156, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 268, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 96, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 124, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 152, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 168, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 140, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 156, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 268, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 main:
     sub sp, sp, #32
@@ -29,11 +29,11 @@ main:
     ret
 check i8:
     movz x3, #1
-    uxtb w4, w1
-    movz x5, #5
-    movz x6, #2
+    movz x4, #5
+    movz x5, #2
+    uxtb w6, w1
     uxtb w0, w0
-    add w0, w0, w4
+    add w0, w0, w6
     uxtb w0, w0
     movz x7, #0
     uxtb w8, w0
@@ -43,10 +43,10 @@ check i8:
     uxtb w11, w11
     cmp w11, w8
     csel x3, x3, x7, eq
-    eor w4, w8, w4
-    uxtb w4, w4
-    uxtb w4, w4
-    add x7, x3, x6
+    eor w6, w8, w6
+    uxtb w6, w6
+    uxtb w6, w6
+    add x7, x3, x5
     movz x11, #0
     cmp w9, w11
     csel x3, x7, x3, lt
@@ -57,12 +57,9 @@ check i8:
     csel x0, x7, x3, le
     movz x3, #8
     add x3, x3, x0
-    asr w7, w9, w6
+    asr w7, w9, w5
     uxtb w7, w7
     invalid
-    neg w8, w8
-    uxtb w8, w8
-    uxtb w8, w8
     movz x11, #3
     sdiv w11, w9, w11
     uxtb w11, w11
@@ -71,27 +68,30 @@ check i8:
     msub w9, w12, w10, w9
     uxtb w9, w9
     invalid
+    neg w8, w8
+    uxtb w8, w8
+    uxtb w8, w8
     movz x10, #3
     sdiv x10, x2, x10
     cmp x11, x10
     csel x0, x3, x0, eq
     movz x3, #16
     add x3, x3, x0
-    sdiv x10, x2, x5
-    msub x5, x10, x5, x2
-    cmp x9, x5
+    sdiv x10, x2, x4
+    msub x4, x10, x4, x2
+    cmp x9, x4
     csel x0, x3, x0, eq
     movz x3, #32
     add x3, x3, x0
-    asr x5, x2, x6
-    cmp x7, x5
+    asr x4, x2, x5
+    cmp x7, x4
     csel x0, x3, x0, eq
     movz x3, #64
     add x3, x3, x0
-    neg x5, x2
-    uxtb w5, w5
-    uxtb w5, w5
-    cmp w8, w5
+    neg x4, x2
+    uxtb w4, w4
+    uxtb w4, w4
+    cmp w8, w4
     csel x0, x3, x0, eq
     movz x3, #128
     add x3, x3, x0
@@ -99,16 +99,16 @@ check i8:
     eor x1, x1, x2
     uxtb w1, w1
     uxtb w1, w1
-    cmp w4, w1
+    cmp w6, w1
     csel x0, x3, x0, eq
     ret
 check i16:
     movz x3, #1
-    uxth w4, w1
-    movz x5, #5
-    movz x6, #2
+    movz x4, #5
+    movz x5, #2
+    uxth w6, w1
     uxth w0, w0
-    add w0, w0, w4
+    add w0, w0, w6
     uxth w0, w0
     movz x7, #0
     uxth w8, w0
@@ -118,10 +118,10 @@ check i16:
     uxth w11, w11
     cmp w11, w8
     csel x3, x3, x7, eq
-    eor w4, w8, w4
-    uxth w4, w4
-    uxth w4, w4
-    add x7, x3, x6
+    eor w6, w8, w6
+    uxth w6, w6
+    uxth w6, w6
+    add x7, x3, x5
     movz x11, #0
     cmp w9, w11
     csel x3, x7, x3, lt
@@ -132,12 +132,9 @@ check i16:
     csel x0, x7, x3, le
     movz x3, #8
     add x3, x3, x0
-    asr w7, w9, w6
+    asr w7, w9, w5
     uxth w7, w7
     invalid
-    neg w8, w8
-    uxth w8, w8
-    uxth w8, w8
     movz x11, #3
     sdiv w11, w9, w11
     uxth w11, w11
@@ -146,27 +143,30 @@ check i16:
     msub w9, w12, w10, w9
     uxth w9, w9
     invalid
+    neg w8, w8
+    uxth w8, w8
+    uxth w8, w8
     movz x10, #3
     sdiv x10, x2, x10
     cmp x11, x10
     csel x0, x3, x0, eq
     movz x3, #16
     add x3, x3, x0
-    sdiv x10, x2, x5
-    msub x5, x10, x5, x2
-    cmp x9, x5
+    sdiv x10, x2, x4
+    msub x4, x10, x4, x2
+    cmp x9, x4
     csel x0, x3, x0, eq
     movz x3, #32
     add x3, x3, x0
-    asr x5, x2, x6
-    cmp x7, x5
+    asr x4, x2, x5
+    cmp x7, x4
     csel x0, x3, x0, eq
     movz x3, #64
     add x3, x3, x0
-    neg x5, x2
-    uxth w5, w5
-    uxth w5, w5
-    cmp w8, w5
+    neg x4, x2
+    uxth w4, w4
+    uxth w4, w4
+    cmp w8, w4
     csel x0, x3, x0, eq
     movz x3, #128
     add x3, x3, x0
@@ -174,19 +174,19 @@ check i16:
     eor x1, x1, x2
     uxth w1, w1
     uxth w1, w1
-    cmp w4, w1
+    cmp w6, w1
     csel x0, x3, x0, eq
     ret
 =========== OPT LEVEL: none ===========
 Error{inst_idx = 96, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 124, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 152, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 168, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 140, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 156, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 268, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 96, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 124, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 152, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 168, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 140, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 156, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 268, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 main:
     sub sp, sp, #32
@@ -208,26 +208,26 @@ main:
     ret
 check i8:
     movz x6, #1
-    uxtb w5, w1
     movz x4, #5
     movz x3, #2
+    uxtb w5, w1
     uxtb w0, w0
     add w0, w0, w5
     uxtb w11, w0
     movz x10, #0
-    uxtb w9, w11
-    sxtb w8, w11
-    movz x7, #5
+    uxtb w7, w11
+    sxtb w9, w11
+    movz x8, #5
     uxtb w0, w2
     uxtb w0, w0
-    cmp w0, w9
+    cmp w0, w7
     csel x10, x6, x10, eq
-    eor w0, w9, w5
+    eor w0, w7, w5
     uxtb w0, w0
     uxtb w0, w0
     add x6, x10, x3
     movz x5, #0
-    cmp w8, w5
+    cmp w9, w5
     csel x10, x6, x10, lt
     movz x5, #4
     add x6, x5, x10
@@ -236,42 +236,42 @@ check i8:
     csel x13, x6, x10, le
     movz x5, #8
     add x12, x5, x13
-    asr w5, w8, w3
+    asr w5, w9, w3
     uxtb w5, w5
     invalid
-    neg w5, w9
-    uxtb w5, w5
-    uxtb w5, w5
-    movz x9, #3
-    sdiv w9, w8, w9
-    uxtb w9, w9
+    movz x6, #3
+    sdiv w6, w9, w6
+    uxtb w6, w6
     invalid
-    sdiv w9, w8, w7
-    msub w7, w9, w7, w8
-    uxtb w7, w7
+    sdiv w6, w9, w8
+    msub w6, w6, w8, w9
+    uxtb w6, w6
     invalid
-    movz x7, #3
-    sdiv x7, x2, x7
-    cmp x11, x7
-    csel x9, x12, x13, eq
-    movz x7, #16
-    add x8, x7, x9
-    sdiv x7, x2, x4
-    msub x4, x7, x4, x2
+    neg w6, w7
+    uxtb w6, w6
+    uxtb w9, w6
+    movz x6, #3
+    sdiv x6, x2, x6
+    cmp x11, x6
+    csel x8, x12, x13, eq
+    movz x6, #16
+    add x7, x6, x8
+    sdiv x6, x2, x4
+    msub x4, x6, x4, x2
     cmp x10, x4
-    csel x7, x8, x9, eq
+    csel x6, x7, x8, eq
     movz x4, #32
-    add x4, x4, x7
+    add x4, x4, x6
     asr x3, x2, x3
-    cmp x6, x3
-    csel x6, x4, x7, eq
+    cmp x5, x3
+    csel x5, x4, x6, eq
     movz x3, #64
-    add x4, x3, x6
+    add x4, x3, x5
     neg x3, x2
     uxtb w3, w3
     uxtb w3, w3
-    cmp w5, w3
-    csel x4, x4, x6, eq
+    cmp w9, w3
+    csel x4, x4, x5, eq
     movz x3, #128
     add x3, x3, x4
     invalid
@@ -283,26 +283,26 @@ check i8:
     ret
 check i16:
     movz x6, #1
-    uxth w5, w1
     movz x4, #5
     movz x3, #2
+    uxth w5, w1
     uxth w0, w0
     add w0, w0, w5
     uxth w11, w0
     movz x10, #0
-    uxth w9, w11
-    sxth w8, w11
-    movz x7, #5
+    uxth w7, w11
+    sxth w9, w11
+    movz x8, #5
     uxth w0, w2
     uxth w0, w0
-    cmp w0, w9
+    cmp w0, w7
     csel x10, x6, x10, eq
-    eor w0, w9, w5
+    eor w0, w7, w5
     uxth w0, w0
     uxth w0, w0
     add x6, x10, x3
     movz x5, #0
-    cmp w8, w5
+    cmp w9, w5
     csel x10, x6, x10, lt
     movz x5, #4
     add x6, x5, x10
@@ -311,42 +311,42 @@ check i16:
     csel x13, x6, x10, le
     movz x5, #8
     add x12, x5, x13
-    asr w5, w8, w3
+    asr w5, w9, w3
     uxth w5, w5
     invalid
-    neg w5, w9
-    uxth w5, w5
-    uxth w5, w5
-    movz x9, #3
-    sdiv w9, w8, w9
-    uxth w9, w9
+    movz x6, #3
+    sdiv w6, w9, w6
+    uxth w6, w6
     invalid
-    sdiv w9, w8, w7
-    msub w7, w9, w7, w8
-    uxth w7, w7
+    sdiv w6, w9, w8
+    msub w6, w6, w8, w9
+    uxth w6, w6
     invalid
-    movz x7, #3
-    sdiv x7, x2, x7
-    cmp x11, x7
-    csel x9, x12, x13, eq
-    movz x7, #16
-    add x8, x7, x9
-    sdiv x7, x2, x4
-    msub x4, x7, x4, x2
+    neg w6, w7
+    uxth w6, w6
+    uxth w9, w6
+    movz x6, #3
+    sdiv x6, x2, x6
+    cmp x11, x6
+    csel x8, x12, x13, eq
+    movz x6, #16
+    add x7, x6, x8
+    sdiv x6, x2, x4
+    msub x4, x6, x4, x2
     cmp x10, x4
-    csel x7, x8, x9, eq
+    csel x6, x7, x8, eq
     movz x4, #32
-    add x4, x4, x7
+    add x4, x4, x6
     asr x3, x2, x3
-    cmp x6, x3
-    csel x6, x4, x7, eq
+    cmp x5, x3
+    csel x5, x4, x6, eq
     movz x3, #64
-    add x4, x3, x6
+    add x4, x3, x5
     neg x3, x2
     uxth w3, w3
     uxth w3, w3
-    cmp w5, w3
-    csel x4, x4, x6, eq
+    cmp w9, w3
+    csel x4, x4, x5, eq
     movz x3, #128
     add x3, x3, x4
     invalid
@@ -359,13 +359,13 @@ check i16:
 =========== OPT LEVEL: moderate-quick ===========
 Error{inst_idx = 96, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 124, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 152, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 168, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 140, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 156, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 268, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 96, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 124, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 152, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 168, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 140, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 156, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 268, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 main:
     sub sp, sp, #32
@@ -387,11 +387,11 @@ main:
     ret
 check i8:
     movz x3, #1
-    uxtb w4, w1
-    movz x5, #5
-    movz x6, #2
+    movz x4, #5
+    movz x5, #2
+    uxtb w6, w1
     uxtb w0, w0
-    add w0, w0, w4
+    add w0, w0, w6
     uxtb w0, w0
     movz x7, #0
     uxtb w8, w0
@@ -401,10 +401,10 @@ check i8:
     uxtb w11, w11
     cmp w11, w8
     csel x3, x3, x7, eq
-    eor w4, w8, w4
-    uxtb w4, w4
-    uxtb w4, w4
-    add x7, x3, x6
+    eor w6, w8, w6
+    uxtb w6, w6
+    uxtb w6, w6
+    add x7, x3, x5
     movz x11, #0
     cmp w9, w11
     csel x3, x7, x3, lt
@@ -415,12 +415,9 @@ check i8:
     csel x0, x7, x3, le
     movz x3, #8
     add x3, x3, x0
-    asr w7, w9, w6
+    asr w7, w9, w5
     uxtb w7, w7
     invalid
-    neg w8, w8
-    uxtb w8, w8
-    uxtb w8, w8
     movz x11, #3
     sdiv w11, w9, w11
     uxtb w11, w11
@@ -429,27 +426,30 @@ check i8:
     msub w9, w12, w10, w9
     uxtb w9, w9
     invalid
+    neg w8, w8
+    uxtb w8, w8
+    uxtb w8, w8
     movz x10, #3
     sdiv x10, x2, x10
     cmp x11, x10
     csel x0, x3, x0, eq
     movz x3, #16
     add x3, x3, x0
-    sdiv x10, x2, x5
-    msub x5, x10, x5, x2
-    cmp x9, x5
+    sdiv x10, x2, x4
+    msub x4, x10, x4, x2
+    cmp x9, x4
     csel x0, x3, x0, eq
     movz x3, #32
     add x3, x3, x0
-    asr x5, x2, x6
-    cmp x7, x5
+    asr x4, x2, x5
+    cmp x7, x4
     csel x0, x3, x0, eq
     movz x3, #64
     add x3, x3, x0
-    neg x5, x2
-    uxtb w5, w5
-    uxtb w5, w5
-    cmp w8, w5
+    neg x4, x2
+    uxtb w4, w4
+    uxtb w4, w4
+    cmp w8, w4
     csel x0, x3, x0, eq
     movz x3, #128
     add x3, x3, x0
@@ -457,16 +457,16 @@ check i8:
     eor x1, x1, x2
     uxtb w1, w1
     uxtb w1, w1
-    cmp w4, w1
+    cmp w6, w1
     csel x0, x3, x0, eq
     ret
 check i16:
     movz x3, #1
-    uxth w4, w1
-    movz x5, #5
-    movz x6, #2
+    movz x4, #5
+    movz x5, #2
+    uxth w6, w1
     uxth w0, w0
-    add w0, w0, w4
+    add w0, w0, w6
     uxth w0, w0
     movz x7, #0
     uxth w8, w0
@@ -476,10 +476,10 @@ check i16:
     uxth w11, w11
     cmp w11, w8
     csel x3, x3, x7, eq
-    eor w4, w8, w4
-    uxth w4, w4
-    uxth w4, w4
-    add x7, x3, x6
+    eor w6, w8, w6
+    uxth w6, w6
+    uxth w6, w6
+    add x7, x3, x5
     movz x11, #0
     cmp w9, w11
     csel x3, x7, x3, lt
@@ -490,12 +490,9 @@ check i16:
     csel x0, x7, x3, le
     movz x3, #8
     add x3, x3, x0
-    asr w7, w9, w6
+    asr w7, w9, w5
     uxth w7, w7
     invalid
-    neg w8, w8
-    uxth w8, w8
-    uxth w8, w8
     movz x11, #3
     sdiv w11, w9, w11
     uxth w11, w11
@@ -504,27 +501,30 @@ check i16:
     msub w9, w12, w10, w9
     uxth w9, w9
     invalid
+    neg w8, w8
+    uxth w8, w8
+    uxth w8, w8
     movz x10, #3
     sdiv x10, x2, x10
     cmp x11, x10
     csel x0, x3, x0, eq
     movz x3, #16
     add x3, x3, x0
-    sdiv x10, x2, x5
-    msub x5, x10, x5, x2
-    cmp x9, x5
+    sdiv x10, x2, x4
+    msub x4, x10, x4, x2
+    cmp x9, x4
     csel x0, x3, x0, eq
     movz x3, #32
     add x3, x3, x0
-    asr x5, x2, x6
-    cmp x7, x5
+    asr x4, x2, x5
+    cmp x7, x4
     csel x0, x3, x0, eq
     movz x3, #64
     add x3, x3, x0
-    neg x5, x2
-    uxth w5, w5
-    uxth w5, w5
-    cmp w8, w5
+    neg x4, x2
+    uxth w4, w4
+    uxth w4, w4
+    cmp w8, w4
     csel x0, x3, x0, eq
     movz x3, #128
     add x3, x3, x0
@@ -532,19 +532,19 @@ check i16:
     eor x1, x1, x2
     uxth w1, w1
     uxth w1, w1
-    cmp w4, w1
+    cmp w6, w1
     csel x0, x3, x0, eq
     ret
 =========== OPT LEVEL: moderate ===========
 Error{inst_idx = 96, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 124, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 152, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 168, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 140, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 156, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 268, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 96, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 124, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 152, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 168, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 140, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 156, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 268, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 main:
     sub sp, sp, #32
@@ -566,26 +566,26 @@ main:
     ret
 check i8:
     movz x6, #1
-    uxtb w5, w1
     movz x4, #5
     movz x3, #2
+    uxtb w5, w1
     uxtb w0, w0
     add w0, w0, w5
     uxtb w11, w0
     movz x10, #0
-    uxtb w9, w11
-    sxtb w8, w11
-    movz x7, #5
+    uxtb w7, w11
+    sxtb w9, w11
+    movz x8, #5
     uxtb w0, w2
     uxtb w0, w0
-    cmp w0, w9
+    cmp w0, w7
     csel x10, x6, x10, eq
-    eor w0, w9, w5
+    eor w0, w7, w5
     uxtb w0, w0
     uxtb w0, w0
     add x6, x10, x3
     movz x5, #0
-    cmp w8, w5
+    cmp w9, w5
     csel x10, x6, x10, lt
     movz x5, #4
     add x6, x5, x10
@@ -594,42 +594,42 @@ check i8:
     csel x13, x6, x10, le
     movz x5, #8
     add x12, x5, x13
-    asr w5, w8, w3
+    asr w5, w9, w3
     uxtb w5, w5
     invalid
-    neg w5, w9
-    uxtb w5, w5
-    uxtb w5, w5
-    movz x9, #3
-    sdiv w9, w8, w9
-    uxtb w9, w9
+    movz x6, #3
+    sdiv w6, w9, w6
+    uxtb w6, w6
     invalid
-    sdiv w9, w8, w7
-    msub w7, w9, w7, w8
-    uxtb w7, w7
+    sdiv w6, w9, w8
+    msub w6, w6, w8, w9
+    uxtb w6, w6
     invalid
-    movz x7, #3
-    sdiv x7, x2, x7
-    cmp x11, x7
-    csel x9, x12, x13, eq
-    movz x7, #16
-    add x8, x7, x9
-    sdiv x7, x2, x4
-    msub x4, x7, x4, x2
+    neg w6, w7
+    uxtb w6, w6
+    uxtb w9, w6
+    movz x6, #3
+    sdiv x6, x2, x6
+    cmp x11, x6
+    csel x8, x12, x13, eq
+    movz x6, #16
+    add x7, x6, x8
+    sdiv x6, x2, x4
+    msub x4, x6, x4, x2
     cmp x10, x4
-    csel x7, x8, x9, eq
+    csel x6, x7, x8, eq
     movz x4, #32
-    add x4, x4, x7
+    add x4, x4, x6
     asr x3, x2, x3
-    cmp x6, x3
-    csel x6, x4, x7, eq
+    cmp x5, x3
+    csel x5, x4, x6, eq
     movz x3, #64
-    add x4, x3, x6
+    add x4, x3, x5
     neg x3, x2
     uxtb w3, w3
     uxtb w3, w3
-    cmp w5, w3
-    csel x4, x4, x6, eq
+    cmp w9, w3
+    csel x4, x4, x5, eq
     movz x3, #128
     add x3, x3, x4
     invalid
@@ -641,26 +641,26 @@ check i8:
     ret
 check i16:
     movz x6, #1
-    uxth w5, w1
     movz x4, #5
     movz x3, #2
+    uxth w5, w1
     uxth w0, w0
     add w0, w0, w5
     uxth w11, w0
     movz x10, #0
-    uxth w9, w11
-    sxth w8, w11
-    movz x7, #5
+    uxth w7, w11
+    sxth w9, w11
+    movz x8, #5
     uxth w0, w2
     uxth w0, w0
-    cmp w0, w9
+    cmp w0, w7
     csel x10, x6, x10, eq
-    eor w0, w9, w5
+    eor w0, w7, w5
     uxth w0, w0
     uxth w0, w0
     add x6, x10, x3
     movz x5, #0
-    cmp w8, w5
+    cmp w9, w5
     csel x10, x6, x10, lt
     movz x5, #4
     add x6, x5, x10
@@ -669,42 +669,42 @@ check i16:
     csel x13, x6, x10, le
     movz x5, #8
     add x12, x5, x13
-    asr w5, w8, w3
+    asr w5, w9, w3
     uxth w5, w5
     invalid
-    neg w5, w9
-    uxth w5, w5
-    uxth w5, w5
-    movz x9, #3
-    sdiv w9, w8, w9
-    uxth w9, w9
+    movz x6, #3
+    sdiv w6, w9, w6
+    uxth w6, w6
     invalid
-    sdiv w9, w8, w7
-    msub w7, w9, w7, w8
-    uxth w7, w7
+    sdiv w6, w9, w8
+    msub w6, w6, w8, w9
+    uxth w6, w6
     invalid
-    movz x7, #3
-    sdiv x7, x2, x7
-    cmp x11, x7
-    csel x9, x12, x13, eq
-    movz x7, #16
-    add x8, x7, x9
-    sdiv x7, x2, x4
-    msub x4, x7, x4, x2
+    neg w6, w7
+    uxth w6, w6
+    uxth w9, w6
+    movz x6, #3
+    sdiv x6, x2, x6
+    cmp x11, x6
+    csel x8, x12, x13, eq
+    movz x6, #16
+    add x7, x6, x8
+    sdiv x6, x2, x4
+    msub x4, x6, x4, x2
     cmp x10, x4
-    csel x7, x8, x9, eq
+    csel x6, x7, x8, eq
     movz x4, #32
-    add x4, x4, x7
+    add x4, x4, x6
     asr x3, x2, x3
-    cmp x6, x3
-    csel x6, x4, x7, eq
+    cmp x5, x3
+    csel x5, x4, x6, eq
     movz x3, #64
-    add x4, x3, x6
+    add x4, x3, x5
     neg x3, x2
     uxth w3, w3
     uxth w3, w3
-    cmp w5, w3
-    csel x4, x4, x6, eq
+    cmp w9, w3
+    csel x4, x4, x5, eq
     movz x3, #128
     add x3, x3, x4
     invalid
@@ -717,13 +717,13 @@ check i16:
 =========== OPT LEVEL: all ===========
 Error{inst_idx = 96, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 124, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 152, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 168, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 140, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 156, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 268, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 96, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 124, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 152, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-Error{inst_idx = 168, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 140, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+Error{inst_idx = 156, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 Error{inst_idx = 268, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 main:
     sub sp, sp, #32
@@ -745,26 +745,26 @@ main:
     ret
 check i8:
     movz x6, #1
-    uxtb w5, w1
     movz x4, #5
     movz x3, #2
+    uxtb w5, w1
     uxtb w0, w0
     add w0, w0, w5
     uxtb w11, w0
     movz x10, #0
-    uxtb w9, w11
-    sxtb w8, w11
-    movz x7, #5
+    uxtb w7, w11
+    sxtb w9, w11
+    movz x8, #5
     uxtb w0, w2
     uxtb w0, w0
-    cmp w0, w9
+    cmp w0, w7
     csel x10, x6, x10, eq
-    eor w0, w9, w5
+    eor w0, w7, w5
     uxtb w0, w0
     uxtb w0, w0
     add x6, x10, x3
     movz x5, #0
-    cmp w8, w5
+    cmp w9, w5
     csel x10, x6, x10, lt
     movz x5, #4
     add x6, x5, x10
@@ -773,42 +773,42 @@ check i8:
     csel x13, x6, x10, le
     movz x5, #8
     add x12, x5, x13
-    asr w5, w8, w3
+    asr w5, w9, w3
     uxtb w5, w5
     invalid
-    neg w5, w9
-    uxtb w5, w5
-    uxtb w5, w5
-    movz x9, #3
-    sdiv w9, w8, w9
-    uxtb w9, w9
+    movz x6, #3
+    sdiv w6, w9, w6
+    uxtb w6, w6
     invalid
-    sdiv w9, w8, w7
-    msub w7, w9, w7, w8
-    uxtb w7, w7
+    sdiv w6, w9, w8
+    msub w6, w6, w8, w9
+    uxtb w6, w6
     invalid
-    movz x7, #3
-    sdiv x7, x2, x7
-    cmp x11, x7
-    csel x9, x12, x13, eq
-    movz x7, #16
-    add x8, x7, x9
-    sdiv x7, x2, x4
-    msub x4, x7, x4, x2
+    neg w6, w7
+    uxtb w6, w6
+    uxtb w9, w6
+    movz x6, #3
+    sdiv x6, x2, x6
+    cmp x11, x6
+    csel x8, x12, x13, eq
+    movz x6, #16
+    add x7, x6, x8
+    sdiv x6, x2, x4
+    msub x4, x6, x4, x2
     cmp x10, x4
-    csel x7, x8, x9, eq
+    csel x6, x7, x8, eq
     movz x4, #32
-    add x4, x4, x7
+    add x4, x4, x6
     asr x3, x2, x3
-    cmp x6, x3
-    csel x6, x4, x7, eq
+    cmp x5, x3
+    csel x5, x4, x6, eq
     movz x3, #64
-    add x4, x3, x6
+    add x4, x3, x5
     neg x3, x2
     uxtb w3, w3
     uxtb w3, w3
-    cmp w5, w3
-    csel x4, x4, x6, eq
+    cmp w9, w3
+    csel x4, x4, x5, eq
     movz x3, #128
     add x3, x3, x4
     invalid
@@ -820,26 +820,26 @@ check i8:
     ret
 check i16:
     movz x6, #1
-    uxth w5, w1
     movz x4, #5
     movz x3, #2
+    uxth w5, w1
     uxth w0, w0
     add w0, w0, w5
     uxth w11, w0
     movz x10, #0
-    uxth w9, w11
-    sxth w8, w11
-    movz x7, #5
+    uxth w7, w11
+    sxth w9, w11
+    movz x8, #5
     uxth w0, w2
     uxth w0, w0
-    cmp w0, w9
+    cmp w0, w7
     csel x10, x6, x10, eq
-    eor w0, w9, w5
+    eor w0, w7, w5
     uxth w0, w0
     uxth w0, w0
     add x6, x10, x3
     movz x5, #0
-    cmp w8, w5
+    cmp w9, w5
     csel x10, x6, x10, lt
     movz x5, #4
     add x6, x5, x10
@@ -848,42 +848,42 @@ check i16:
     csel x13, x6, x10, le
     movz x5, #8
     add x12, x5, x13
-    asr w5, w8, w3
+    asr w5, w9, w3
     uxth w5, w5
     invalid
-    neg w5, w9
-    uxth w5, w5
-    uxth w5, w5
-    movz x9, #3
-    sdiv w9, w8, w9
-    uxth w9, w9
+    movz x6, #3
+    sdiv w6, w9, w6
+    uxth w6, w6
     invalid
-    sdiv w9, w8, w7
-    msub w7, w9, w7, w8
-    uxth w7, w7
+    sdiv w6, w9, w8
+    msub w6, w6, w8, w9
+    uxth w6, w6
     invalid
-    movz x7, #3
-    sdiv x7, x2, x7
-    cmp x11, x7
-    csel x9, x12, x13, eq
-    movz x7, #16
-    add x8, x7, x9
-    sdiv x7, x2, x4
-    msub x4, x7, x4, x2
+    neg w6, w7
+    uxth w6, w6
+    uxth w9, w6
+    movz x6, #3
+    sdiv x6, x2, x6
+    cmp x11, x6
+    csel x8, x12, x13, eq
+    movz x6, #16
+    add x7, x6, x8
+    sdiv x6, x2, x4
+    msub x4, x6, x4, x2
     cmp x10, x4
-    csel x7, x8, x9, eq
+    csel x6, x7, x8, eq
     movz x4, #32
-    add x4, x4, x7
+    add x4, x4, x6
     asr x3, x2, x3
-    cmp x6, x3
-    csel x6, x4, x7, eq
+    cmp x5, x3
+    csel x5, x4, x6, eq
     movz x3, #64
-    add x4, x3, x6
+    add x4, x3, x5
     neg x3, x2
     uxth w3, w3
     uxth w3, w3
-    cmp w5, w3
-    csel x4, x4, x6, eq
+    cmp w9, w3
+    csel x4, x4, x5, eq
     movz x3, #128
     add x3, x3, x4
     invalid

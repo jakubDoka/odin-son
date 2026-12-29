@@ -512,7 +512,7 @@ alloca :: proc(
 	is_arg := false,
 ) -> Node_ID {
 	root := is_arg ? ctx.entry : bac.find_node(ctx, .Mem)
-	alloca := bac.add_local(ctx, name, root)
+	alloca := bac.add_local(ctx, name, root, ctx.local_scope)
 
 	size := i32(min(type_size(ty), int(max(i32))))
 
@@ -814,7 +814,12 @@ push_scope_value :: proc(ctx: ^Gen_Ctx, value: Node_ID) -> int {
 
 // NOTE: bac only describes variables that live in memory, so debug builds keep
 // every named variable in a stack slot
-spill_var :: proc(ctx: ^Gen_Ctx, name: string, value: Node_ID, ty: Type) -> Node_ID {
+spill_var :: proc(
+	ctx: ^Gen_Ctx,
+	name: string,
+	value: Node_ID,
+	ty: Type,
+) -> Node_ID {
 	ptr := alloca(ctx, name, ty, zeroed = false)
 	store_value(ctx, name, ptr, Value{id = value}, ty)
 	return ptr
@@ -852,6 +857,7 @@ emit_proc :: proc(
 	rmem := ssa.start_proc(ctx, &ctx.mems.prc, &arna.scratch)
 
 	ctx.node_scope = ssa.add_scope(ctx, "scope", ctx.entry)
+	ctx.local_scope = bac.add_local_scope(ctx, "lscope", ctx.entry)
 	ctx.mem_slot = push_scope_value(ctx, rmem)
 
 	rabi := typecheck.ret_abi(prc.rets[:])
@@ -2541,6 +2547,7 @@ emit_nodes :: proc(ctx: ^Gen_Ctx, prop: Prop, node: ^ast.Node) -> Value {
 
 				args[0] = ctx_ctrl(ctx)
 				args[1] = ctx_mem(ctx)
+				args[2] = ctx.local_scope
 
 				// NOTE: we pass garbage cid, to verify backend is sane
 				call_end, mem := ssa.make_call(

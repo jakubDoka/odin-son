@@ -3,42 +3,40 @@ choose:
     push rbx
     push rbp
     mov rax, 0x11
-    cmp rdi, 0
+    cmp rdx, 0
     setne cl
     movzx ecx, cl
-    cmp rsi, 0
+    cmp rdi, 0
     setne bl
     movzx ebx, bl
-    cmp rdx, 0
+    cmp rsi, 0
     setne bpl
     movzx ebp, bpl
     mov rdi, 0x23
-    test cl, cl
-    mov r8, rcx
-    mov r9, rbx
+    test bl, bl
+    mov r8, rbx
+    mov r9, rbp
     cmovne r9d, r8d
     mov r8, r9
     cmp rsi, rdx
     cmove rdi, rax
     mov rdx, 0x35
+    mov rax, rcx
+    test bpl, bpl
+    cmovne eax, ebp
     test bl, bl
-    mov rax, rbx
-    mov rbx, rbp
     cmovne ebx, eax
-    mov rax, rbx
-    test cl, cl
-    cmovne ecx, eax
-    test cl, cl
+    test bl, bl
     cmovne rdx, rdi
     imul rax, rdx, 5
     add rax, 2
-    imul rcx, rdx, 3
-    add rcx, 1
-    mov rdx, r8
+    imul rdx, rdx, 3
+    add rdx, 1
+    mov rbx, r8
     test r8b, r8b
-    cmovne edx, ebp
-    test dl, dl
-    cmovne rax, rcx
+    cmovne ebx, ecx
+    test bl, bl
+    cmovne rax, rdx
     pop rbp
     pop rbx
     ret
@@ -46,7 +44,7 @@ main:
     push rbx
     push rbp
     push r12
-    mov.q rax, [rip + 0xe88]
+    mov.q rax, [rip + 0xe8e]
     sub rax, 1
     mov rcx, rax
     xor ebx, ebx
@@ -81,15 +79,15 @@ main:
 =========== OPT LEVEL: none ===========
 choose:
     mov rax, 0x11
+    cmp rdx, 0
+    setne r10b
+    movzx r10d, r10b
     cmp rdi, 0
     setne r11b
     movzx r11d, r11b
     cmp rsi, 0
     setne r8b
     movzx r8d, r8b
-    cmp rdx, 0
-    setne r10b
-    movzx r10d, r10b
     mov rdi, 0x23
     test r11b, r11b
     mov rcx, r11
@@ -98,8 +96,8 @@ choose:
     cmp rsi, rdx
     cmove rdi, rax
     mov rcx, 0x35
-    test r8b, r8b
     mov rdx, r10
+    test r8b, r8b
     cmovne edx, r8d
     test r11b, r11b
     mov rax, r11
@@ -110,9 +108,10 @@ choose:
     add rax, 2
     imul rsi, rcx, 3
     add rsi, 1
+    mov rdx, r10
     mov rcx, r9
     test r9b, r9b
-    cmovne ecx, r10d
+    cmovne ecx, edx
     test cl, cl
     cmovne rax, rsi
     ret
@@ -120,7 +119,7 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    mov.q rax, [rip + 0xeba]
+    mov.q rax, [rip + 0xeb7]
     sub rax, 1
     xor ecx, ecx
 2:
@@ -153,42 +152,40 @@ choose:
     push rbx
     push rbp
     mov rax, 0x11
-    cmp rdi, 0
+    cmp rdx, 0
     setne cl
     movzx ecx, cl
-    cmp rsi, 0
+    cmp rdi, 0
     setne bl
     movzx ebx, bl
-    cmp rdx, 0
+    cmp rsi, 0
     setne bpl
     movzx ebp, bpl
     mov rdi, 0x23
-    test cl, cl
-    mov r8, rcx
-    mov r9, rbx
+    test bl, bl
+    mov r8, rbx
+    mov r9, rbp
     cmovne r9d, r8d
     mov r8, r9
     cmp rsi, rdx
     cmove rdi, rax
     mov rdx, 0x35
+    mov rax, rcx
+    test bpl, bpl
+    cmovne eax, ebp
     test bl, bl
-    mov rax, rbx
-    mov rbx, rbp
     cmovne ebx, eax
-    mov rax, rbx
-    test cl, cl
-    cmovne ecx, eax
-    test cl, cl
+    test bl, bl
     cmovne rdx, rdi
     imul rax, rdx, 5
     add rax, 2
-    imul rcx, rdx, 3
-    add rcx, 1
-    mov rdx, r8
+    imul rdx, rdx, 3
+    add rdx, 1
+    mov rbx, r8
     test r8b, r8b
-    cmovne edx, ebp
-    test dl, dl
-    cmovne rax, rcx
+    cmovne ebx, ecx
+    test bl, bl
+    cmovne rax, rdx
     pop rbp
     pop rbx
     ret
@@ -196,7 +193,7 @@ main:
     push rbx
     push rbp
     push r12
-    mov.q rax, [rip + 0xe88]
+    mov.q rax, [rip + 0xe8e]
     sub rax, 1
     mov rcx, rax
     xor ebx, ebx
@@ -231,15 +228,15 @@ main:
 =========== OPT LEVEL: moderate ===========
 choose:
     mov rax, 0x11
+    cmp rdx, 0
+    setne r10b
+    movzx r10d, r10b
     cmp rdi, 0
     setne r11b
     movzx r11d, r11b
     cmp rsi, 0
     setne r8b
     movzx r8d, r8b
-    cmp rdx, 0
-    setne r10b
-    movzx r10d, r10b
     mov rdi, 0x23
     test r11b, r11b
     mov rcx, r11
@@ -248,8 +245,8 @@ choose:
     cmp rsi, rdx
     cmove rdi, rax
     mov rcx, 0x35
-    test r8b, r8b
     mov rdx, r10
+    test r8b, r8b
     cmovne edx, r8d
     test r11b, r11b
     mov rax, r11
@@ -260,9 +257,10 @@ choose:
     add rax, 2
     imul rsi, rcx, 3
     add rsi, 1
+    mov rdx, r10
     mov rcx, r9
     test r9b, r9b
-    cmovne ecx, r10d
+    cmovne ecx, edx
     test cl, cl
     cmovne rax, rsi
     ret
@@ -270,7 +268,7 @@ main:
     push rbx
     push rbp
     sub rsp, 8
-    mov.q rax, [rip + 0xeba]
+    mov.q rax, [rip + 0xeb7]
     sub rax, 1
     xor ecx, ecx
 2:
@@ -301,15 +299,15 @@ main:
 =========== OPT LEVEL: all ===========
 choose:
     mov rax, 0x11
+    cmp rdx, 0
+    setne r10b
+    movzx r10d, r10b
     cmp rdi, 0
     setne r11b
     movzx r11d, r11b
     cmp rsi, 0
     setne r8b
     movzx r8d, r8b
-    cmp rdx, 0
-    setne r10b
-    movzx r10d, r10b
     mov rdi, 0x23
     test r11b, r11b
     mov rcx, r11
@@ -318,8 +316,8 @@ choose:
     cmp rsi, rdx
     cmove rdi, rax
     mov rcx, 0x35
-    test r8b, r8b
     mov rdx, r10
+    test r8b, r8b
     cmovne edx, r8d
     test r11b, r11b
     mov rax, r11
@@ -330,9 +328,10 @@ choose:
     add rax, 2
     imul rsi, rcx, 3
     add rsi, 1
+    mov rdx, r10
     mov rcx, r9
     test r9b, r9b
-    cmovne ecx, r10d
+    cmovne ecx, edx
     test cl, cl
     cmovne rax, rsi
     ret
@@ -340,7 +339,7 @@ main:
     push rbx
     push rbp
     push r12
-    mov.q rdx, [rip + 0xebc]
+    mov.q rdx, [rip + 0xeb9]
     sub rdx, 1
     mov rax, rdx
     add rax, 1

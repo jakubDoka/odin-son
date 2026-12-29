@@ -34,11 +34,11 @@ poke:
     orr w1, w1, w2
     uxth w1, w1
     uxth w1, w1
-    movz x2, #1023
-    and w2, w2, w1
-    uxth w2, w2
-    uxth w2, w2
-    movz x5, #9
+    movz x2, #9
+    movz x5, #1023
+    and w5, w5, w1
+    uxth w5, w5
+    uxth w5, w5
     lsr w1, w1, w3
     uxth w1, w1
     uxth w1, w1
@@ -56,30 +56,30 @@ poke:
     and w1, w1, w3
     uxth w1, w1
     uxth w1, w1
-    orr w1, w2, w1
+    orr w1, w5, w1
     uxth w1, w1
     uxth w1, w1
-    lsr w2, w1, w5
+    lsr w3, w1, w2
+    uxth w3, w3
+    uxth w3, w3
+    movz x4, #1
+    and w3, w3, w4
+    uxth w3, w3
+    uxth w3, w3
+    uxtb w3, w3
+    uxtb w3, w3
+    movz x4, #0
+    cmp w3, w4
+    cset w3, eq
+    uxtb w3, w3
+    uxth w3, w3
+    lsl w2, w3, w2
     uxth w2, w2
     uxth w2, w2
-    movz x3, #1
-    and w2, w2, w3
-    uxth w2, w2
-    uxth w2, w2
-    uxtb w2, w2
-    uxtb w2, w2
     movz x3, #65023
     and w1, w3, w1
     uxth w1, w1
     uxth w1, w1
-    movz x3, #0
-    cmp w2, w3
-    cset w2, eq
-    uxtb w2, w2
-    uxth w2, w2
-    lsl w2, w2, w5
-    uxth w2, w2
-    uxth w2, w2
     movz x3, #512
     and w2, w2, w3
     uxth w2, w2
@@ -94,31 +94,31 @@ poke_device:
     mov x2, x1
     movz x3, #2
     add x4, x0, x3
-    ldrh w1, [x4]
-    movz x5, #4
-    add x0, x5, x0
-    uxth w5, w1
-    movz x1, #65031
-    and w1, w1, w5
-    uxth w1, w1
-    uxth w6, w1
-    movz x7, #7
+    ldrh w5, [x4]
     movz x1, #6
-    movz x8, #1
-    add x8, x8, x2
-    madd x9, x2, x3, xzr
-    add x9, x9, x0
-    movz x10, #3
+    uxth w5, w5
+    movz x6, #1
+    add x6, x6, x2
+    movz x7, #65031
+    and w7, w7, w5
+    uxth w7, w7
+    uxth w7, w7
+    movz x8, #7
+    movz x9, #4
+    add x0, x9, x0
+    movz x9, #3
+    madd x10, x2, x3, xzr
+    add x10, x10, x0
     uxtb w11, w2
     uxtb w11, w11
     uxth w2, w2
     uxth w2, w2
     movz x12, #10
-    sdiv x13, x8, x10
-    msub x8, x13, x10, x8
-    madd x3, x8, x3, xzr
+    sdiv x13, x6, x9
+    msub x6, x13, x9, x6
+    madd x3, x6, x3, xzr
     add x0, x3, x0
-    lsl w3, w5, w7
+    lsl w3, w5, w8
     uxth w3, w3
     sxth w3, w3
     asr w3, w3, w12
@@ -145,10 +145,10 @@ poke_device:
     and w3, w3, w5
     uxth w3, w3
     uxth w3, w3
-    orr w3, w6, w3
+    orr w3, w7, w3
     uxth w3, w3
     strh w3, [x4]
-    ldrh w3, [x9]
+    ldrh w3, [x10]
     uxth w3, w3
     movz x4, #65528
     and w3, w3, w4
@@ -159,7 +159,7 @@ poke_device:
     uxtb w4, w4
     uxtb w4, w4
     uxth w4, w4
-    and w4, w4, w7
+    and w4, w4, w8
     uxth w4, w4
     uxth w4, w4
     orr w3, w3, w4
@@ -175,7 +175,7 @@ poke_device:
     uxth w2, w2
     orr w2, w3, w2
     uxth w2, w2
-    strh w2, [x9]
+    strh w2, [x10]
     movn x2, #3
     bl 0xfffffea4
     ldp x29, x30, [xzr]
@@ -607,13 +607,13 @@ poke:
     uxth w1, w1
     orr w1, w5, w1
     uxth w1, w1
-    uxth w3, w1
-    movz x1, #1023
-    and w1, w1, w3
-    uxth w1, w1
-    uxth w5, w1
+    uxth w4, w1
     movz x1, #9
-    lsr w3, w3, w6
+    movz x3, #1023
+    and w3, w3, w4
+    uxth w3, w3
+    uxth w5, w3
+    lsr w3, w4, w6
     uxth w3, w3
     uxth w4, w3
     movz x3, #63
@@ -632,8 +632,8 @@ poke:
     uxth w2, w2
     orr w2, w5, w2
     uxth w2, w2
-    uxth w5, w2
-    lsr w2, w5, w1
+    uxth w4, w2
+    lsr w2, w4, w1
     uxth w2, w2
     uxth w3, w2
     movz x2, #1
@@ -641,24 +641,24 @@ poke:
     uxth w2, w2
     uxth w2, w2
     uxtb w2, w2
-    uxtb w4, w2
-    movz x2, #65023
-    and w2, w2, w5
-    uxth w2, w2
-    uxth w3, w2
+    uxtb w3, w2
     movz x2, #0
-    cmp w4, w2
+    cmp w3, w2
     cset w2, eq
     uxtb w2, w2
     uxth w2, w2
     lsl w1, w2, w1
     uxth w1, w1
+    uxth w3, w1
+    movz x1, #65023
+    and w1, w1, w4
+    uxth w1, w1
     uxth w2, w1
     movz x1, #512
-    and w1, w2, w1
+    and w1, w3, w1
     uxth w1, w1
     uxth w1, w1
-    orr w1, w3, w1
+    orr w1, w2, w1
     uxth w1, w1
     strh w1, [x0]
     ret
@@ -666,33 +666,33 @@ poke_device:
     sub sp, sp, #16
     stp x29, x30, [xzr]
     mov x3, x1
-    movz x9, #2
-    add x6, x0, x9
+    movz x10, #2
+    add x6, x0, x10
     ldrh w2, [x6]
-    movz x1, #4
-    add x13, x1, x0
-    uxth w10, w2
-    movz x0, #65031
-    and w0, w0, w10
-    uxth w0, w0
-    uxth w7, w0
-    movz x4, #7
     movz x1, #6
-    movz x2, #1
-    add x12, x2, x3
-    madd x0, x3, x9, xzr
+    uxth w9, w2
+    movz x4, #1
+    add x11, x4, x3
+    movz x2, #65031
+    and w2, w2, w9
+    uxth w2, w2
+    uxth w7, w2
+    movz x4, #7
+    movz x2, #4
+    add x13, x2, x0
+    movz x12, #3
+    madd x0, x3, x10, xzr
     add x2, x0, x13
-    movz x11, #3
     uxtb w0, w3
     uxtb w5, w0
     uxth w0, w3
     uxth w8, w0
     movz x3, #10
-    sdiv x0, x12, x11
-    msub x0, x0, x11, x12
-    madd x0, x0, x9, xzr
+    sdiv x0, x11, x12
+    msub x0, x0, x12, x11
+    madd x0, x0, x10, xzr
     add x0, x0, x13
-    lsl w9, w10, w4
+    lsl w9, w9, w4
     uxth w9, w9
     sxth w9, w9
     asr w9, w9, w3
@@ -1152,9 +1152,9 @@ poke:
     uxth w3, w3
     movz x4, #65528
     and w3, w3, w4
+    movz x4, #7
     sxtb w2, w2
     uxth w2, w2
-    movz x4, #7
     uxtb w1, w1
     uxth w1, w1
     and w1, w1, w4
@@ -1170,11 +1170,11 @@ poke:
     orr w1, w1, w2
     uxth w1, w1
     uxth w1, w1
-    movz x2, #1023
-    and w2, w2, w1
-    movz x3, #10
-    movz x5, #9
-    lsr w1, w1, w3
+    movz x2, #9
+    movz x3, #1023
+    and w3, w3, w1
+    movz x5, #10
+    lsr w1, w1, w5
     uxth w1, w1
     uxth w1, w1
     movz x6, #63
@@ -1182,30 +1182,30 @@ poke:
     add w1, w1, w4
     uxth w1, w1
     uxth w1, w1
-    lsl w1, w1, w3
+    lsl w1, w1, w5
     uxth w1, w1
     uxth w1, w1
-    movz x3, #64512
-    and w1, w1, w3
-    orr w1, w2, w1
+    movz x4, #64512
+    and w1, w1, w4
+    orr w1, w3, w1
     uxth w1, w1
     uxth w1, w1
-    lsr w2, w1, w5
-    uxth w2, w2
-    uxth w2, w2
-    movz x3, #1
-    and w2, w2, w3
-    uxth w2, w2
-    uxtb w2, w2
-    uxtb w2, w2
-    movz x3, #65023
-    and w1, w3, w1
-    movz x3, #0
-    cmp w2, w3
-    cset w2, eq
-    uxtb w2, w2
-    uxth w2, w2
-    lsl w2, w2, w5
+    lsr w3, w1, w2
+    uxth w3, w3
+    uxth w3, w3
+    movz x4, #1
+    and w3, w3, w4
+    uxth w3, w3
+    uxtb w3, w3
+    uxtb w3, w3
+    movz x4, #65023
+    and w1, w4, w1
+    movz x4, #0
+    cmp w3, w4
+    cset w3, eq
+    uxtb w3, w3
+    uxth w3, w3
+    lsl w2, w3, w2
     uxth w2, w2
     uxth w2, w2
     movz x3, #512
@@ -1220,29 +1220,29 @@ poke_device:
     mov x2, x1
     movz x3, #2
     add x4, x0, x3
-    ldrh w1, [x4]
-    movz x5, #4
-    add x0, x5, x0
-    uxth w5, w1
-    movz x6, #7
-    movz x1, #65031
-    and w7, w1, w5
+    ldrh w5, [x4]
     movz x1, #6
-    movz x8, #1
-    add x8, x8, x2
-    madd x9, x2, x3, xzr
-    add x9, x9, x0
-    movz x10, #3
+    uxth w5, w5
+    movz x6, #1
+    add x6, x6, x2
+    movz x7, #7
+    movz x8, #65031
+    and w8, w8, w5
+    movz x9, #4
+    add x0, x9, x0
+    movz x9, #3
+    madd x10, x2, x3, xzr
+    add x10, x10, x0
     uxtb w11, w2
     uxtb w11, w11
     uxth w2, w2
     uxth w2, w2
     movz x12, #10
-    sdiv x13, x8, x10
-    msub x8, x13, x10, x8
-    madd x3, x8, x3, xzr
+    sdiv x13, x6, x9
+    msub x6, x13, x9, x6
+    madd x3, x6, x3, xzr
     add x0, x3, x0
-    lsl w3, w5, w6
+    lsl w3, w5, w7
     uxth w3, w3
     sxth w3, w3
     asr w3, w3, w12
@@ -1267,10 +1267,10 @@ poke_device:
     uxth w3, w3
     movz x5, #504
     and w3, w3, w5
-    orr w3, w7, w3
+    orr w3, w8, w3
     uxth w3, w3
     strh w3, [x4]
-    ldrh w3, [x9]
+    ldrh w3, [x10]
     uxth w3, w3
     movz x4, #65528
     and w3, w3, w4
@@ -1279,7 +1279,7 @@ poke_device:
     uxtb w4, w4
     uxtb w4, w4
     uxth w4, w4
-    and w4, w4, w6
+    and w4, w4, w7
     orr w3, w3, w4
     movz x4, #1023
     and w3, w3, w4
@@ -1287,7 +1287,7 @@ poke_device:
     and w2, w2, w4
     orr w2, w3, w2
     uxth w2, w2
-    strh w2, [x9]
+    strh w2, [x10]
     movn x2, #3
     bl 0xfffffef8
     ldp x29, x30, [xzr]
@@ -1646,35 +1646,35 @@ poke:
     ldrh w3, [x0]
     uxth w4, w3
     movz x3, #65528
-    and w3, w4, w3
+    and w4, w4, w3
+    movz x3, #7
     sxtb w2, w2
-    uxth w4, w2
-    movz x2, #7
+    uxth w2, w2
     uxtb w1, w1
     uxth w1, w1
-    and w1, w1, w2
-    orr w3, w3, w1
+    and w1, w1, w3
+    orr w4, w4, w1
     movz x1, #65031
-    and w5, w3, w1
+    and w4, w4, w1
     movz x1, #3
-    lsl w1, w4, w1
+    lsl w1, w2, w1
     uxth w1, w1
-    uxth w3, w1
+    uxth w2, w1
     movz x1, #504
-    and w1, w3, w1
-    orr w1, w5, w1
+    and w1, w2, w1
+    orr w1, w4, w1
     uxth w1, w1
-    uxth w3, w1
-    movz x1, #1023
-    and w6, w1, w3
-    movz x5, #10
+    uxth w4, w1
     movz x1, #9
-    lsr w3, w3, w5
-    uxth w3, w3
-    uxth w4, w3
-    movz x3, #63
-    and w3, w4, w3
-    add w2, w3, w2
+    movz x2, #1023
+    and w6, w2, w4
+    movz x5, #10
+    lsr w2, w4, w5
+    uxth w2, w2
+    uxth w4, w2
+    movz x2, #63
+    and w2, w4, w2
+    add w2, w2, w3
     uxth w2, w2
     uxth w2, w2
     lsl w2, w2, w5
@@ -1713,31 +1713,31 @@ poke_device:
     sub sp, sp, #16
     stp x29, x30, [xzr]
     mov x3, x1
-    movz x10, #2
-    add x6, x0, x10
+    movz x11, #2
+    add x6, x0, x11
     ldrh w2, [x6]
-    movz x1, #4
-    add x13, x1, x0
-    uxth w9, w2
-    movz x4, #7
-    movz x0, #65031
-    and w7, w0, w9
     movz x1, #6
-    movz x2, #1
-    add x12, x2, x3
-    madd x0, x3, x10, xzr
+    uxth w10, w2
+    movz x4, #1
+    add x9, x4, x3
+    movz x4, #7
+    movz x2, #65031
+    and w7, w2, w10
+    movz x2, #4
+    add x13, x2, x0
+    movz x12, #3
+    madd x0, x3, x11, xzr
     add x2, x0, x13
-    movz x11, #3
     uxtb w0, w3
     uxtb w5, w0
     uxth w0, w3
     uxth w8, w0
     movz x3, #10
-    sdiv x0, x12, x11
-    msub x0, x0, x11, x12
-    madd x0, x0, x10, xzr
+    sdiv x0, x9, x12
+    msub x0, x0, x12, x9
+    madd x0, x0, x11, xzr
     add x0, x0, x13
-    lsl w9, w9, w4
+    lsl w9, w10, w4
     uxth w9, w9
     sxth w9, w9
     asr w9, w9, w3
@@ -2140,35 +2140,35 @@ poke:
     ldrh w3, [x0]
     uxth w4, w3
     movz x3, #65528
-    and w3, w4, w3
+    and w4, w4, w3
+    movz x3, #7
     sxtb w2, w2
-    uxth w4, w2
-    movz x2, #7
+    uxth w2, w2
     uxtb w1, w1
     uxth w1, w1
-    and w1, w1, w2
-    orr w3, w3, w1
+    and w1, w1, w3
+    orr w4, w4, w1
     movz x1, #65031
-    and w5, w3, w1
+    and w4, w4, w1
     movz x1, #3
-    lsl w1, w4, w1
+    lsl w1, w2, w1
     uxth w1, w1
-    uxth w3, w1
+    uxth w2, w1
     movz x1, #504
-    and w1, w3, w1
-    orr w1, w5, w1
+    and w1, w2, w1
+    orr w1, w4, w1
     uxth w1, w1
-    uxth w3, w1
-    movz x1, #1023
-    and w6, w1, w3
-    movz x5, #10
+    uxth w4, w1
     movz x1, #9
-    lsr w3, w3, w5
-    uxth w3, w3
-    uxth w4, w3
-    movz x3, #63
-    and w3, w4, w3
-    add w2, w3, w2
+    movz x2, #1023
+    and w6, w2, w4
+    movz x5, #10
+    lsr w2, w4, w5
+    uxth w2, w2
+    uxth w4, w2
+    movz x2, #63
+    and w2, w4, w2
+    add w2, w2, w3
     uxth w2, w2
     uxth w2, w2
     lsl w2, w2, w5
@@ -2207,31 +2207,31 @@ poke_device:
     sub sp, sp, #16
     stp x29, x30, [xzr]
     mov x3, x1
-    movz x10, #2
-    add x6, x0, x10
+    movz x11, #2
+    add x6, x0, x11
     ldrh w2, [x6]
-    movz x1, #4
-    add x13, x1, x0
-    uxth w9, w2
-    movz x4, #7
-    movz x0, #65031
-    and w7, w0, w9
     movz x1, #6
-    movz x2, #1
-    add x12, x2, x3
-    madd x0, x3, x10, xzr
+    uxth w10, w2
+    movz x4, #1
+    add x9, x4, x3
+    movz x4, #7
+    movz x2, #65031
+    and w7, w2, w10
+    movz x2, #4
+    add x13, x2, x0
+    movz x12, #3
+    madd x0, x3, x11, xzr
     add x2, x0, x13
-    movz x11, #3
     uxtb w0, w3
     uxtb w5, w0
     uxth w0, w3
     uxth w8, w0
     movz x3, #10
-    sdiv x0, x12, x11
-    msub x0, x0, x11, x12
-    madd x0, x0, x10, xzr
+    sdiv x0, x9, x12
+    msub x0, x0, x12, x9
+    madd x0, x0, x11, xzr
     add x0, x0, x13
-    lsl w9, w9, w4
+    lsl w9, w10, w4
     uxth w9, w9
     sxth w9, w9
     asr w9, w9, w3
@@ -2631,35 +2631,35 @@ poke:
     ldrh w3, [x0]
     uxth w4, w3
     movz x3, #65528
-    and w3, w4, w3
+    and w4, w4, w3
+    movz x3, #7
     sxtb w2, w2
-    uxth w4, w2
-    movz x2, #7
+    uxth w2, w2
     uxtb w1, w1
     uxth w1, w1
-    and w1, w1, w2
-    orr w3, w3, w1
+    and w1, w1, w3
+    orr w4, w4, w1
     movz x1, #65031
-    and w5, w3, w1
+    and w4, w4, w1
     movz x1, #3
-    lsl w1, w4, w1
+    lsl w1, w2, w1
     uxth w1, w1
-    uxth w3, w1
+    uxth w2, w1
     movz x1, #504
-    and w1, w3, w1
-    orr w1, w5, w1
+    and w1, w2, w1
+    orr w1, w4, w1
     uxth w1, w1
-    uxth w3, w1
-    movz x1, #1023
-    and w6, w1, w3
-    movz x5, #10
+    uxth w4, w1
     movz x1, #9
-    lsr w3, w3, w5
-    uxth w3, w3
-    uxth w4, w3
-    movz x3, #63
-    and w3, w4, w3
-    add w2, w3, w2
+    movz x2, #1023
+    and w6, w2, w4
+    movz x5, #10
+    lsr w2, w4, w5
+    uxth w2, w2
+    uxth w4, w2
+    movz x2, #63
+    and w2, w4, w2
+    add w2, w2, w3
     uxth w2, w2
     uxth w2, w2
     lsl w2, w2, w5

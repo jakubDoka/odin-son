@@ -4,26 +4,25 @@ shl:
     push rbp
     mov rax, rdx
     sub rax, 0x40
-    mov rcx, 0x40
-    sub rcx, rdx
-    shlx rbx, rdi, rax
-    shlx rbp, rsi, rdx
-    xor esi, esi
+    shlx rcx, rsi, rdx
+    xor ebx, ebx
     cmp rdx, 0x40
-    cmovb rsi, rbp
-    mov rbp, rsi
+    cmovb rbx, rcx
+    mov rcx, rbx
+    shlx rbx, rdi, rax
+    mov rbp, 0x40
+    sub rbp, rdx
     shlx rsi, rdi, rdx
     xor r8d, r8d
     cmp rdx, 0x40
     cmovb r8, rsi
     mov rdx, r8
-    shrx rsi, rdi, rcx
+    shrx rsi, rdi, rbp
     xor edi, edi
-    cmp rcx, 0x40
+    cmp rbp, 0x40
     cmovb rdi, rsi
-    mov rcx, rdi
-    or rbp, rcx
-    mov rcx, rbp
+    mov rbp, rdi
+    or rcx, rbp
     xor ebp, ebp
     cmp rax, 0x40
     cmovb rbp, rbx
@@ -38,33 +37,35 @@ shr:
     push rbx
     push rbp
     mov rax, rsi
-    sarx rcx, rax, rdx
-    mov rbx, rax
-    sar rbx, 0x3f
+    shrx rcx, rdi, rdx
+    sarx rbx, rax, rdx
     mov rbp, rdx
     sub rbp, 0x40
     mov rsi, 0x40
     sub rsi, rdx
+    mov rdi, rax
+    sar rdi, 0x3f
     sarx r8, rax, rbp
-    shrx rdi, rdi, rdx
     xor r9d, r9d
     cmp rdx, 0x40
-    cmovb r9, rdi
-    shlx rdi, rax, rsi
+    cmovb r9, rcx
+    shlx rcx, rax, rsi
     xor r10d, r10d
     cmp rsi, 0x40
-    cmovb r10, rdi
-    mov rsi, r9
-    or rsi, r10
+    cmovb r10, rcx
+    mov rcx, r9
+    or rcx, r10
     cmp rbp, 0x40
-    cmovb rbx, r8
+    mov rbp, rdi
+    cmovb rbp, r8
     cmp rdx, 0x40
-    cmovb rbx, rsi
+    cmovb rbp, rcx
+    mov rcx, rbp
     sar rax, 0x3f
     cmp rdx, 0x40
-    cmovb rax, rcx
+    cmovb rax, rbx
     mov rdx, rax
-    mov rax, rbx
+    mov rax, rcx
     pop rbp
     pop rbx
     ret
@@ -73,25 +74,24 @@ shru:
     push rbp
     mov rax, rdx
     sub rax, 0x40
-    mov rcx, 0x40
-    sub rcx, rdx
-    shrx rbx, rsi, rax
-    shrx rbp, rdi, rdx
-    xor edi, edi
+    shrx rcx, rdi, rdx
+    xor ebx, ebx
     cmp rdx, 0x40
-    cmovb rdi, rbp
-    mov rbp, rdi
-    shlx rdi, rsi, rcx
+    cmovb rbx, rcx
+    mov rcx, rbx
+    mov rbx, 0x40
+    sub rbx, rdx
+    shrx rbp, rsi, rax
+    shlx rdi, rsi, rbx
     xor r8d, r8d
-    cmp rcx, 0x40
+    cmp rbx, 0x40
     cmovb r8, rdi
-    mov rcx, r8
-    or rbp, rcx
-    mov rcx, rbp
-    xor ebp, ebp
+    mov rbx, r8
+    or rcx, rbx
+    xor ebx, ebx
     cmp rax, 0x40
-    cmovb rbp, rbx
-    mov rax, rbp
+    cmovb rbx, rbp
+    mov rax, rbx
     or rcx, rax
     mov rax, rcx
     shrx rcx, rsi, rdx
@@ -498,57 +498,56 @@ main:
     ret
 =========== OPT LEVEL: none ===========
 shl:
-    mov rcx, rdx
-    sub rcx, 0x40
-    mov r8, 0x40
-    sub r8, rdx
-    shlx rax, rdi, rcx
-    shlx r9, rsi, rdx
+    mov rax, rdx
+    sub rax, 0x40
+    shlx rcx, rsi, rdx
     xor esi, esi
     cmp rdx, 0x40
-    cmovb rsi, r9
-    shlx r10, rdi, rdx
-    xor r9d, r9d
+    cmovb rsi, rcx
+    shlx rcx, rdi, rax
+    mov r10, 0x40
+    sub r10, rdx
+    shlx r9, rdi, rdx
+    xor r8d, r8d
     cmp rdx, 0x40
-    cmovb r9, r10
-    shrx rdi, rdi, r8
+    cmovb r8, r9
+    shrx rdi, rdi, r10
     xor edx, edx
-    cmp r8, 0x40
+    cmp r10, 0x40
     cmovb rdx, rdi
     or rsi, rdx
     xor edx, edx
-    cmp rcx, 0x40
-    cmovb rdx, rax
+    cmp rax, 0x40
+    cmovb rdx, rcx
     or rsi, rdx
-    mov rax, r9
+    mov rax, r8
     mov rdx, rsi
     ret
 shr:
     push rbx
     mov rbx, rsi
+    shrx rsi, rdi, rdx
     sarx rax, rbx, rdx
-    mov rcx, rbx
-    sar rcx, 0x3f
-    mov r11, rcx
-    mov r8, rdx
-    sub r8, 0x40
-    mov rsi, 0x40
-    sub rsi, rdx
-    sarx rcx, rbx, r8
-    shrx r9, rdi, rdx
-    xor edi, edi
+    mov r11, rdx
+    sub r11, 0x40
+    mov r10, 0x40
+    sub r10, rdx
+    mov r9, rbx
+    sar r9, 0x3f
+    sarx r8, rbx, r11
+    xor ecx, ecx
     cmp rdx, 0x40
-    cmovb rdi, r9
-    shlx r10, rbx, rsi
-    xor r9d, r9d
-    cmp rsi, 0x40
-    cmovb r9, r10
-    or rdi, r9
-    cmp r8, 0x40
-    mov rsi, r11
-    cmovb rsi, rcx
-    cmp rdx, 0x40
+    cmovb rcx, rsi
+    shlx rdi, rbx, r10
+    xor esi, esi
+    cmp r10, 0x40
     cmovb rsi, rdi
+    or rcx, rsi
+    cmp r11, 0x40
+    mov rsi, r9
+    cmovb rsi, r8
+    cmp rdx, 0x40
+    cmovb rsi, rcx
     mov rcx, rbx
     sar rcx, 0x3f
     cmp rdx, 0x40
@@ -558,24 +557,24 @@ shr:
     pop rbx
     ret
 shru:
-    mov rcx, rdx
-    sub rcx, 0x40
-    mov rax, 0x40
-    sub rax, rdx
-    shrx r8, rsi, rcx
-    shrx r9, rdi, rdx
+    mov rax, rdx
+    sub rax, 0x40
+    shrx rcx, rdi, rdx
     xor edi, edi
     cmp rdx, 0x40
-    cmovb rdi, r9
-    shlx r10, rsi, rax
-    xor r9d, r9d
+    cmovb rdi, rcx
+    mov r10, 0x40
+    sub r10, rdx
+    shrx r9, rsi, rax
+    shlx r8, rsi, r10
+    xor ecx, ecx
+    cmp r10, 0x40
+    cmovb rcx, r8
+    or rdi, rcx
+    xor ecx, ecx
     cmp rax, 0x40
-    cmovb r9, r10
-    or rdi, r9
-    xor eax, eax
-    cmp rcx, 0x40
-    cmovb rax, r8
-    or rdi, rax
+    cmovb rcx, r9
+    or rdi, rcx
     shrx rcx, rsi, rdx
     xor eax, eax
     cmp rdx, 0x40
@@ -660,7 +659,7 @@ consts:
     lea rdi, [rsp + 0x10]
     lea rsi, [rsp]
     mov rdx, 0x10
-    call -0x32e
+    call -0x32b
     mov.q rdi, [rsp]
     mov.q rsi, [rsp + 0x8]
     call fold
@@ -970,26 +969,25 @@ shl:
     push rbp
     mov rax, rdx
     sub rax, 0x40
-    mov rcx, 0x40
-    sub rcx, rdx
-    shlx rbx, rdi, rax
-    shlx rbp, rsi, rdx
-    xor esi, esi
+    shlx rcx, rsi, rdx
+    xor ebx, ebx
     cmp rdx, 0x40
-    cmovb rsi, rbp
-    mov rbp, rsi
+    cmovb rbx, rcx
+    mov rcx, rbx
+    shlx rbx, rdi, rax
+    mov rbp, 0x40
+    sub rbp, rdx
     shlx rsi, rdi, rdx
     xor r8d, r8d
     cmp rdx, 0x40
     cmovb r8, rsi
     mov rdx, r8
-    shrx rsi, rdi, rcx
+    shrx rsi, rdi, rbp
     xor edi, edi
-    cmp rcx, 0x40
+    cmp rbp, 0x40
     cmovb rdi, rsi
-    mov rcx, rdi
-    or rbp, rcx
-    mov rcx, rbp
+    mov rbp, rdi
+    or rcx, rbp
     xor ebp, ebp
     cmp rax, 0x40
     cmovb rbp, rbx
@@ -1004,33 +1002,35 @@ shr:
     push rbx
     push rbp
     mov rax, rsi
-    sarx rcx, rax, rdx
-    mov rbx, rax
-    sar rbx, 0x3f
+    shrx rcx, rdi, rdx
+    sarx rbx, rax, rdx
     mov rbp, rdx
     sub rbp, 0x40
     mov rsi, 0x40
     sub rsi, rdx
+    mov rdi, rax
+    sar rdi, 0x3f
     sarx r8, rax, rbp
-    shrx rdi, rdi, rdx
     xor r9d, r9d
     cmp rdx, 0x40
-    cmovb r9, rdi
-    shlx rdi, rax, rsi
+    cmovb r9, rcx
+    shlx rcx, rax, rsi
     xor r10d, r10d
     cmp rsi, 0x40
-    cmovb r10, rdi
-    mov rsi, r9
-    or rsi, r10
+    cmovb r10, rcx
+    mov rcx, r9
+    or rcx, r10
     cmp rbp, 0x40
-    cmovb rbx, r8
+    mov rbp, rdi
+    cmovb rbp, r8
     cmp rdx, 0x40
-    cmovb rbx, rsi
+    cmovb rbp, rcx
+    mov rcx, rbp
     sar rax, 0x3f
     cmp rdx, 0x40
-    cmovb rax, rcx
+    cmovb rax, rbx
     mov rdx, rax
-    mov rax, rbx
+    mov rax, rcx
     pop rbp
     pop rbx
     ret
@@ -1039,25 +1039,24 @@ shru:
     push rbp
     mov rax, rdx
     sub rax, 0x40
-    mov rcx, 0x40
-    sub rcx, rdx
-    shrx rbx, rsi, rax
-    shrx rbp, rdi, rdx
-    xor edi, edi
+    shrx rcx, rdi, rdx
+    xor ebx, ebx
     cmp rdx, 0x40
-    cmovb rdi, rbp
-    mov rbp, rdi
-    shlx rdi, rsi, rcx
+    cmovb rbx, rcx
+    mov rcx, rbx
+    mov rbx, 0x40
+    sub rbx, rdx
+    shrx rbp, rsi, rax
+    shlx rdi, rsi, rbx
     xor r8d, r8d
-    cmp rcx, 0x40
+    cmp rbx, 0x40
     cmovb r8, rdi
-    mov rcx, r8
-    or rbp, rcx
-    mov rcx, rbp
-    xor ebp, ebp
+    mov rbx, r8
+    or rcx, rbx
+    xor ebx, ebx
     cmp rax, 0x40
-    cmovb rbp, rbx
-    mov rax, rbp
+    cmovb rbx, rbp
+    mov rax, rbx
     or rcx, rax
     mov rax, rcx
     shrx rcx, rsi, rdx
@@ -1464,57 +1463,56 @@ main:
     ret
 =========== OPT LEVEL: moderate ===========
 shl:
-    mov rcx, rdx
-    sub rcx, 0x40
-    mov r8, 0x40
-    sub r8, rdx
-    shlx rax, rdi, rcx
-    shlx r9, rsi, rdx
+    mov rax, rdx
+    sub rax, 0x40
+    shlx rcx, rsi, rdx
     xor esi, esi
     cmp rdx, 0x40
-    cmovb rsi, r9
-    shlx r10, rdi, rdx
-    xor r9d, r9d
+    cmovb rsi, rcx
+    shlx rcx, rdi, rax
+    mov r10, 0x40
+    sub r10, rdx
+    shlx r9, rdi, rdx
+    xor r8d, r8d
     cmp rdx, 0x40
-    cmovb r9, r10
-    shrx rdi, rdi, r8
+    cmovb r8, r9
+    shrx rdi, rdi, r10
     xor edx, edx
-    cmp r8, 0x40
+    cmp r10, 0x40
     cmovb rdx, rdi
     or rsi, rdx
     xor edx, edx
-    cmp rcx, 0x40
-    cmovb rdx, rax
+    cmp rax, 0x40
+    cmovb rdx, rcx
     or rsi, rdx
-    mov rax, r9
+    mov rax, r8
     mov rdx, rsi
     ret
 shr:
     push rbx
     mov rbx, rsi
+    shrx rsi, rdi, rdx
     sarx rax, rbx, rdx
-    mov rcx, rbx
-    sar rcx, 0x3f
-    mov r11, rcx
-    mov r8, rdx
-    sub r8, 0x40
-    mov rsi, 0x40
-    sub rsi, rdx
-    sarx rcx, rbx, r8
-    shrx r9, rdi, rdx
-    xor edi, edi
+    mov r11, rdx
+    sub r11, 0x40
+    mov r10, 0x40
+    sub r10, rdx
+    mov r9, rbx
+    sar r9, 0x3f
+    sarx r8, rbx, r11
+    xor ecx, ecx
     cmp rdx, 0x40
-    cmovb rdi, r9
-    shlx r10, rbx, rsi
-    xor r9d, r9d
-    cmp rsi, 0x40
-    cmovb r9, r10
-    or rdi, r9
-    cmp r8, 0x40
-    mov rsi, r11
-    cmovb rsi, rcx
-    cmp rdx, 0x40
+    cmovb rcx, rsi
+    shlx rdi, rbx, r10
+    xor esi, esi
+    cmp r10, 0x40
     cmovb rsi, rdi
+    or rcx, rsi
+    cmp r11, 0x40
+    mov rsi, r9
+    cmovb rsi, r8
+    cmp rdx, 0x40
+    cmovb rsi, rcx
     mov rcx, rbx
     sar rcx, 0x3f
     cmp rdx, 0x40
@@ -1524,24 +1522,24 @@ shr:
     pop rbx
     ret
 shru:
-    mov rcx, rdx
-    sub rcx, 0x40
-    mov rax, 0x40
-    sub rax, rdx
-    shrx r8, rsi, rcx
-    shrx r9, rdi, rdx
+    mov rax, rdx
+    sub rax, 0x40
+    shrx rcx, rdi, rdx
     xor edi, edi
     cmp rdx, 0x40
-    cmovb rdi, r9
-    shlx r10, rsi, rax
-    xor r9d, r9d
+    cmovb rdi, rcx
+    mov r10, 0x40
+    sub r10, rdx
+    shrx r9, rsi, rax
+    shlx r8, rsi, r10
+    xor ecx, ecx
+    cmp r10, 0x40
+    cmovb rcx, r8
+    or rdi, rcx
+    xor ecx, ecx
     cmp rax, 0x40
-    cmovb r9, r10
-    or rdi, r9
-    xor eax, eax
-    cmp rcx, 0x40
-    cmovb rax, r8
-    or rdi, rax
+    cmovb rcx, r9
+    or rdi, rcx
     shrx rcx, rsi, rdx
     xor eax, eax
     cmp rdx, 0x40
@@ -1626,7 +1624,7 @@ consts:
     lea rdi, [rsp + 0x10]
     lea rsi, [rsp]
     mov rdx, 0x10
-    call -0x32e
+    call -0x32b
     mov.q rdi, [rsp]
     mov.q rsi, [rsp + 0x8]
     call fold
@@ -1932,57 +1930,56 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 shl:
-    mov rcx, rdx
-    sub rcx, 0x40
-    mov r8, 0x40
-    sub r8, rdx
-    shlx rax, rdi, rcx
-    shlx r9, rsi, rdx
+    mov rax, rdx
+    sub rax, 0x40
+    shlx rcx, rsi, rdx
     xor esi, esi
     cmp rdx, 0x40
-    cmovb rsi, r9
-    shlx r10, rdi, rdx
-    xor r9d, r9d
+    cmovb rsi, rcx
+    shlx rcx, rdi, rax
+    mov r10, 0x40
+    sub r10, rdx
+    shlx r9, rdi, rdx
+    xor r8d, r8d
     cmp rdx, 0x40
-    cmovb r9, r10
-    shrx rdi, rdi, r8
+    cmovb r8, r9
+    shrx rdi, rdi, r10
     xor edx, edx
-    cmp r8, 0x40
+    cmp r10, 0x40
     cmovb rdx, rdi
     or rsi, rdx
     xor edx, edx
-    cmp rcx, 0x40
-    cmovb rdx, rax
+    cmp rax, 0x40
+    cmovb rdx, rcx
     or rsi, rdx
-    mov rax, r9
+    mov rax, r8
     mov rdx, rsi
     ret
 shr:
     push rbx
     mov rbx, rsi
+    shrx rsi, rdi, rdx
     sarx rax, rbx, rdx
-    mov rcx, rbx
-    sar rcx, 0x3f
-    mov r11, rcx
-    mov r8, rdx
-    sub r8, 0x40
-    mov rsi, 0x40
-    sub rsi, rdx
-    sarx rcx, rbx, r8
-    shrx r9, rdi, rdx
-    xor edi, edi
+    mov r11, rdx
+    sub r11, 0x40
+    mov r10, 0x40
+    sub r10, rdx
+    mov r9, rbx
+    sar r9, 0x3f
+    sarx r8, rbx, r11
+    xor ecx, ecx
     cmp rdx, 0x40
-    cmovb rdi, r9
-    shlx r10, rbx, rsi
-    xor r9d, r9d
-    cmp rsi, 0x40
-    cmovb r9, r10
-    or rdi, r9
-    cmp r8, 0x40
-    mov rsi, r11
-    cmovb rsi, rcx
-    cmp rdx, 0x40
+    cmovb rcx, rsi
+    shlx rdi, rbx, r10
+    xor esi, esi
+    cmp r10, 0x40
     cmovb rsi, rdi
+    or rcx, rsi
+    cmp r11, 0x40
+    mov rsi, r9
+    cmovb rsi, r8
+    cmp rdx, 0x40
+    cmovb rsi, rcx
     mov rcx, rbx
     sar rcx, 0x3f
     cmp rdx, 0x40
@@ -1992,24 +1989,24 @@ shr:
     pop rbx
     ret
 shru:
-    mov rcx, rdx
-    sub rcx, 0x40
-    mov rax, 0x40
-    sub rax, rdx
-    shrx r8, rsi, rcx
-    shrx r9, rdi, rdx
+    mov rax, rdx
+    sub rax, 0x40
+    shrx rcx, rdi, rdx
     xor edi, edi
     cmp rdx, 0x40
-    cmovb rdi, r9
-    shlx r10, rsi, rax
-    xor r9d, r9d
+    cmovb rdi, rcx
+    mov r10, 0x40
+    sub r10, rdx
+    shrx r9, rsi, rax
+    shlx r8, rsi, r10
+    xor ecx, ecx
+    cmp r10, 0x40
+    cmovb rcx, r8
+    or rdi, rcx
+    xor ecx, ecx
     cmp rax, 0x40
-    cmovb r9, r10
-    or rdi, r9
-    xor eax, eax
-    cmp rcx, 0x40
-    cmovb rax, r8
-    or rdi, rax
+    cmovb rcx, r9
+    or rdi, rcx
     shrx rcx, rsi, rdx
     xor eax, eax
     cmp rdx, 0x40
@@ -2094,7 +2091,7 @@ consts:
     lea rdi, [rsp + 0x10]
     lea rsi, [rsp]
     mov rdx, 0x10
-    call -0x32e
+    call -0x32b
     mov.q rdi, [rsp]
     mov.q rsi, [rsp + 0x8]
     call fold

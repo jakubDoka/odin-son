@@ -57,10 +57,7 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 	mismatches := 0
 	sroa: for mout in bac.get_outputs(prc, emem) {
 		mnode, slot, addr_id, addr := expand_local(prc, mout.id) or_continue
-		// NOTE: a declared variable has to stay in its slot for the debugger
-		if prc.has_dbg &&
-		   !prc.unconstrained_dbg_memopt &&
-		   len(mnode.inps) > 1 {continue}
+		if !bac.local_can_optimize(ctx, len(mnode.inps)) {continue}
 
 		total += 1
 
@@ -136,7 +133,7 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 			locals := make([]Node_ID, len(slots))
 			if len(slots) > 1 {
 				for slot, i in slots {
-					local := bac.add_local(prc, "sroal", emem)
+					local := bac.add_local(prc, "sroal", emem, 0)
 					bac.get_extra(prc, local, Local).size = i32(slot.end - slot.start)
 					locals[i] = bac.add_local_addr(prc, "sroadr", local)
 				}

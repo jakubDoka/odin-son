@@ -4,183 +4,147 @@ main:
     add x0, sp, #0
     movz x1, #255
     str w1, [x0]
-    add x1, sp, #4
-    movz x2, #0
-    str w2, [x1]
-    ldr w2, [x1]
-    movz x3, #257
-    ldaddal w3, w3, [x0]
-    add w2, w2, w3
-    str w2, [x1]
-    movz x3, #16
-    neg w3, w3
-    ldadda w3, w3, [x0]
-    add w2, w2, w3
-    str w2, [x1]
+    movz x1, #257
+    ldaddal w1, w1, [x0]
+    movz x2, #16
+    neg w2, w2
+    ldadda w2, w2, [x0]
     movz x3, #61680
     mvn w3, w3
     ldclral w3, w3, [x0]
-    eor w2, w2, w3
-    str w2, [x1]
-    movz x3, #3
-    movk x3, #3840, lsl #16
-    ldsetl w3, w3, [x0]
-    add w2, w2, w3
-    str w2, [x1]
-    movz x3, #0
-    movk x3, #65535, lsl #16
-    ldeoral w3, w3, [x0]
-    eor w2, w2, w3
-    str w2, [x1]
-    ldr w3, [x0]
+    movz x4, #3
+    movk x4, #3840, lsl #16
+    ldsetl w4, w4, [x0]
+    movz x5, #0
+    movk x5, #65535, lsl #16
+    ldeoral w5, w5, [x0]
+    ldr w6, [x0]
 1:
-    movz x4, #65280
-    movk x4, #255, lsl #16
-    and w4, w4, w3
-    mvn w4, w4
-    mov x5, x3
-    casal w5, w4, [x0]
-    cmp w5, w3
+    movz x7, #65280
+    movk x7, #255, lsl #16
+    and w7, w7, w6
+    mvn w7, w7
+    mov x8, x6
+    casal w8, w7, [x0]
+    cmp w8, w6
     b.eq 2
-    mov x3, x5
+    mov x6, x8
     b 1
 2:
-    add w2, w2, w5
-    str w2, [x1]
-    movz x3, #39903
-    movk x3, #4951, lsl #16
-    swp w3, w3, [x0]
-    eor w2, w2, w3
-    str w2, [x1]
+    movz x6, #39903
+    movk x6, #4951, lsl #16
+    swp w6, w6, [x0]
     ldar w0, [x0]
-    add w0, w2, w0
-    adr x2, 0xf64
-    str w0, [x1]
-    ldaddal w0, w3, [x2]
-    add w0, w0, w3
-    str w0, [x1]
-    ldr w3, [x2]
+    adr x7, 0xf64
+    add w1, w1, w2
+    eor w1, w1, w3
+    add w1, w1, w4
+    eor w1, w1, w5
+    add w1, w1, w8
+    eor w1, w1, w6
+    add w0, w1, w0
+    ldaddal w0, w1, [x7]
+    add w0, w0, w1
+    ldr w1, [x7]
 3:
-    and w4, w3, w0
-    mvn w4, w4
-    mov x5, x3
-    casal w5, w4, [x2]
-    cmp w5, w3
+    and w2, w1, w0
+    mvn w2, w2
+    mov x3, x1
+    casal w3, w2, [x7]
+    cmp w3, w1
     b.eq 4
-    mov x3, x5
+    mov x1, x3
     b 3
 4:
-    eor w0, w0, w5
-    str w0, [x1]
-    movz x3, #7
-    swpal w3, w3, [x2]
-    add w0, w0, w3
-    str w0, [x1]
-    movz x3, #9
-    neg w3, w3
-    ldaddal w3, w3, [x2]
-    movz x4, #65521
-    movk x4, #65535, lsl #16
-    add w0, w0, w3
-    str w0, [x1]
-    ldr w2, [x2]
-    eor w0, w2, w0
-    str w0, [x1]
-    udiv w1, w0, w4
-    msub w0, w1, w4, w0
+    movz x1, #7
+    swpal w1, w1, [x7]
+    movz x2, #9
+    neg w2, w2
+    ldaddal w2, w2, [x7]
+    eor w0, w0, w3
+    add w0, w0, w1
+    add w0, w0, w2
+    movz x1, #65521
+    movk x1, #65535, lsl #16
+    ldr w2, [x7]
+    eor w0, w0, w2
+    udiv w2, w0, w1
+    msub w0, w2, w1, w0
     mov w0, w0
     add sp, sp, #16
     ret
 =========== OPT LEVEL: none ===========
 main:
     sub sp, sp, #16
-    add x1, sp, #0
+    add x2, sp, #0
     movz x0, #255
-    str w0, [x1]
-    add x0, sp, #4
-    movz x2, #0
-    str w2, [x0]
-    ldr w3, [x0]
-    movz x2, #257
-    ldaddal w2, w2, [x1]
-    add w3, w3, w2
-    str w3, [x0]
-    movz x2, #16
-    neg w2, w2
-    ldadda w2, w2, [x1]
-    add w3, w3, w2
-    str w3, [x0]
-    movz x2, #61680
-    mvn w2, w2
-    ldclral w2, w2, [x1]
-    eor w3, w3, w2
-    str w3, [x0]
-    movz x2, #3
-    movk x2, #3840, lsl #16
-    ldsetl w2, w2, [x1]
-    add w3, w3, w2
-    str w3, [x0]
-    movz x2, #0
-    movk x2, #65535, lsl #16
-    ldeoral w2, w2, [x1]
-    eor w5, w3, w2
-    str w5, [x0]
-    ldr w2, [x1]
+    str w0, [x2]
+    movz x0, #257
+    ldaddal w0, w9, [x2]
+    movz x0, #16
+    neg w0, w0
+    ldadda w0, w8, [x2]
+    movz x0, #61680
+    mvn w0, w0
+    ldclral w0, w7, [x2]
+    movz x0, #3
+    movk x0, #3840, lsl #16
+    ldsetl w0, w6, [x2]
+    movz x0, #0
+    movk x0, #65535, lsl #16
+    ldeoral w0, w5, [x2]
+    ldr w0, [x2]
 1:
-    movz x3, #65280
-    movk x3, #255, lsl #16
-    and w3, w3, w2
-    mvn w4, w3
-    mov x3, x2
-    casal w3, w4, [x1]
-    cmp w3, w2
+    movz x1, #65280
+    movk x1, #255, lsl #16
+    and w1, w1, w0
+    mvn w1, w1
+    mov x4, x0
+    casal w4, w1, [x2]
+    cmp w4, w0
     b.eq 2
-    mov x2, x3
+    mov x0, x4
     b 1
 2:
-    add w3, w5, w3
-    str w3, [x0]
-    movz x2, #39903
-    movk x2, #4951, lsl #16
-    swp w2, w2, [x1]
-    eor w2, w3, w2
-    str w2, [x0]
-    ldar w1, [x1]
-    add w2, w2, w1
-    adr x5, 0xf80
-    str w2, [x0]
-    ldaddal w2, w1, [x5]
-    add w4, w2, w1
-    str w4, [x0]
-    ldr w1, [x5]
+    movz x0, #39903
+    movk x0, #4951, lsl #16
+    swp w0, w3, [x2]
+    ldar w2, [x2]
+    adr x0, 0xf80
+    add w1, w9, w8
+    eor w1, w1, w7
+    add w1, w1, w6
+    eor w1, w1, w5
+    add w1, w1, w4
+    eor w1, w1, w3
+    add w2, w1, w2
+    ldaddal w2, w1, [x0]
+    add w5, w2, w1
+    ldr w1, [x0]
 3:
-    and w2, w1, w4
-    mvn w3, w2
-    mov x2, x1
-    casal w2, w3, [x5]
-    cmp w2, w1
+    and w2, w1, w5
+    mvn w2, w2
+    mov x4, x1
+    casal w4, w2, [x0]
+    cmp w4, w1
     b.eq 4
-    mov x1, x2
+    mov x1, x4
     b 3
 4:
-    eor w2, w4, w2
-    str w2, [x0]
     movz x1, #7
-    swpal w1, w1, [x5]
-    add w2, w2, w1
-    str w2, [x0]
+    swpal w1, w3, [x0]
     movz x1, #9
     neg w1, w1
-    ldaddal w1, w1, [x5]
-    movz x3, #65521
-    movk x3, #65535, lsl #16
-    add w2, w2, w1
-    str w2, [x0]
-    ldr w1, [x5]
-    eor w1, w1, w2
-    str w1, [x0]
-    udiv w0, w1, w3
-    msub w0, w0, w3, w1
+    ldaddal w1, w2, [x0]
+    eor w1, w5, w4
+    add w1, w1, w3
+    add w1, w1, w2
+    movz x2, #65521
+    movk x2, #65535, lsl #16
+    ldr w0, [x0]
+    eor w1, w1, w0
+    udiv w0, w1, w2
+    msub w0, w0, w2, w1
     mov w0, w0
     add sp, sp, #16
     ret
@@ -190,183 +154,147 @@ main:
     add x0, sp, #0
     movz x1, #255
     str w1, [x0]
-    add x1, sp, #4
-    movz x2, #0
-    str w2, [x1]
-    ldr w2, [x1]
-    movz x3, #257
-    ldaddal w3, w3, [x0]
-    add w2, w2, w3
-    str w2, [x1]
-    movz x3, #16
-    neg w3, w3
-    ldadda w3, w3, [x0]
-    add w2, w2, w3
-    str w2, [x1]
+    movz x1, #257
+    ldaddal w1, w1, [x0]
+    movz x2, #16
+    neg w2, w2
+    ldadda w2, w2, [x0]
     movz x3, #61680
     mvn w3, w3
     ldclral w3, w3, [x0]
-    eor w2, w2, w3
-    str w2, [x1]
-    movz x3, #3
-    movk x3, #3840, lsl #16
-    ldsetl w3, w3, [x0]
-    add w2, w2, w3
-    str w2, [x1]
-    movz x3, #0
-    movk x3, #65535, lsl #16
-    ldeoral w3, w3, [x0]
-    eor w2, w2, w3
-    str w2, [x1]
-    ldr w3, [x0]
+    movz x4, #3
+    movk x4, #3840, lsl #16
+    ldsetl w4, w4, [x0]
+    movz x5, #0
+    movk x5, #65535, lsl #16
+    ldeoral w5, w5, [x0]
+    ldr w6, [x0]
 1:
-    movz x4, #65280
-    movk x4, #255, lsl #16
-    and w4, w4, w3
-    mvn w4, w4
-    mov x5, x3
-    casal w5, w4, [x0]
-    cmp w5, w3
+    movz x7, #65280
+    movk x7, #255, lsl #16
+    and w7, w7, w6
+    mvn w7, w7
+    mov x8, x6
+    casal w8, w7, [x0]
+    cmp w8, w6
     b.eq 2
-    mov x3, x5
+    mov x6, x8
     b 1
 2:
-    add w2, w2, w5
-    str w2, [x1]
-    movz x3, #39903
-    movk x3, #4951, lsl #16
-    swp w3, w3, [x0]
-    eor w2, w2, w3
-    str w2, [x1]
+    movz x6, #39903
+    movk x6, #4951, lsl #16
+    swp w6, w6, [x0]
     ldar w0, [x0]
-    add w0, w2, w0
-    adr x2, 0xf64
-    str w0, [x1]
-    ldaddal w0, w3, [x2]
-    add w0, w0, w3
-    str w0, [x1]
-    ldr w3, [x2]
+    adr x7, 0xf64
+    add w1, w1, w2
+    eor w1, w1, w3
+    add w1, w1, w4
+    eor w1, w1, w5
+    add w1, w1, w8
+    eor w1, w1, w6
+    add w0, w1, w0
+    ldaddal w0, w1, [x7]
+    add w0, w0, w1
+    ldr w1, [x7]
 3:
-    and w4, w3, w0
-    mvn w4, w4
-    mov x5, x3
-    casal w5, w4, [x2]
-    cmp w5, w3
+    and w2, w1, w0
+    mvn w2, w2
+    mov x3, x1
+    casal w3, w2, [x7]
+    cmp w3, w1
     b.eq 4
-    mov x3, x5
+    mov x1, x3
     b 3
 4:
-    eor w0, w0, w5
-    str w0, [x1]
-    movz x3, #7
-    swpal w3, w3, [x2]
-    add w0, w0, w3
-    str w0, [x1]
-    movz x3, #9
-    neg w3, w3
-    ldaddal w3, w3, [x2]
-    movz x4, #65521
-    movk x4, #65535, lsl #16
-    add w0, w0, w3
-    str w0, [x1]
-    ldr w2, [x2]
-    eor w0, w2, w0
-    str w0, [x1]
-    udiv w1, w0, w4
-    msub w0, w1, w4, w0
+    movz x1, #7
+    swpal w1, w1, [x7]
+    movz x2, #9
+    neg w2, w2
+    ldaddal w2, w2, [x7]
+    eor w0, w0, w3
+    add w0, w0, w1
+    add w0, w0, w2
+    movz x1, #65521
+    movk x1, #65535, lsl #16
+    ldr w2, [x7]
+    eor w0, w0, w2
+    udiv w2, w0, w1
+    msub w0, w2, w1, w0
     mov w0, w0
     add sp, sp, #16
     ret
 =========== OPT LEVEL: moderate ===========
 main:
     sub sp, sp, #16
-    add x1, sp, #0
+    add x2, sp, #0
     movz x0, #255
-    str w0, [x1]
-    add x0, sp, #4
-    movz x2, #0
-    str w2, [x0]
-    ldr w3, [x0]
-    movz x2, #257
-    ldaddal w2, w2, [x1]
-    add w3, w3, w2
-    str w3, [x0]
-    movz x2, #16
-    neg w2, w2
-    ldadda w2, w2, [x1]
-    add w3, w3, w2
-    str w3, [x0]
-    movz x2, #61680
-    mvn w2, w2
-    ldclral w2, w2, [x1]
-    eor w3, w3, w2
-    str w3, [x0]
-    movz x2, #3
-    movk x2, #3840, lsl #16
-    ldsetl w2, w2, [x1]
-    add w3, w3, w2
-    str w3, [x0]
-    movz x2, #0
-    movk x2, #65535, lsl #16
-    ldeoral w2, w2, [x1]
-    eor w5, w3, w2
-    str w5, [x0]
-    ldr w2, [x1]
+    str w0, [x2]
+    movz x0, #257
+    ldaddal w0, w9, [x2]
+    movz x0, #16
+    neg w0, w0
+    ldadda w0, w8, [x2]
+    movz x0, #61680
+    mvn w0, w0
+    ldclral w0, w7, [x2]
+    movz x0, #3
+    movk x0, #3840, lsl #16
+    ldsetl w0, w6, [x2]
+    movz x0, #0
+    movk x0, #65535, lsl #16
+    ldeoral w0, w5, [x2]
+    ldr w0, [x2]
 1:
-    movz x3, #65280
-    movk x3, #255, lsl #16
-    and w3, w3, w2
-    mvn w4, w3
-    mov x3, x2
-    casal w3, w4, [x1]
-    cmp w3, w2
+    movz x1, #65280
+    movk x1, #255, lsl #16
+    and w1, w1, w0
+    mvn w1, w1
+    mov x4, x0
+    casal w4, w1, [x2]
+    cmp w4, w0
     b.eq 2
-    mov x2, x3
+    mov x0, x4
     b 1
 2:
-    add w3, w5, w3
-    str w3, [x0]
-    movz x2, #39903
-    movk x2, #4951, lsl #16
-    swp w2, w2, [x1]
-    eor w2, w3, w2
-    str w2, [x0]
-    ldar w1, [x1]
-    add w2, w2, w1
-    adr x5, 0xf80
-    str w2, [x0]
-    ldaddal w2, w1, [x5]
-    add w4, w2, w1
-    str w4, [x0]
-    ldr w1, [x5]
+    movz x0, #39903
+    movk x0, #4951, lsl #16
+    swp w0, w3, [x2]
+    ldar w2, [x2]
+    adr x0, 0xf80
+    add w1, w9, w8
+    eor w1, w1, w7
+    add w1, w1, w6
+    eor w1, w1, w5
+    add w1, w1, w4
+    eor w1, w1, w3
+    add w2, w1, w2
+    ldaddal w2, w1, [x0]
+    add w5, w2, w1
+    ldr w1, [x0]
 3:
-    and w2, w1, w4
-    mvn w3, w2
-    mov x2, x1
-    casal w2, w3, [x5]
-    cmp w2, w1
+    and w2, w1, w5
+    mvn w2, w2
+    mov x4, x1
+    casal w4, w2, [x0]
+    cmp w4, w1
     b.eq 4
-    mov x1, x2
+    mov x1, x4
     b 3
 4:
-    eor w2, w4, w2
-    str w2, [x0]
     movz x1, #7
-    swpal w1, w1, [x5]
-    add w2, w2, w1
-    str w2, [x0]
+    swpal w1, w3, [x0]
     movz x1, #9
     neg w1, w1
-    ldaddal w1, w1, [x5]
-    movz x3, #65521
-    movk x3, #65535, lsl #16
-    add w2, w2, w1
-    str w2, [x0]
-    ldr w1, [x5]
-    eor w1, w1, w2
-    str w1, [x0]
-    udiv w0, w1, w3
-    msub w0, w0, w3, w1
+    ldaddal w1, w2, [x0]
+    eor w1, w5, w4
+    add w1, w1, w3
+    add w1, w1, w2
+    movz x2, #65521
+    movk x2, #65535, lsl #16
+    ldr w0, [x0]
+    eor w1, w1, w0
+    udiv w0, w1, w2
+    msub w0, w0, w2, w1
     mov w0, w0
     add sp, sp, #16
     ret

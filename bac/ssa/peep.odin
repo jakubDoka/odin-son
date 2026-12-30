@@ -229,6 +229,9 @@ peep :: proc(
 ) -> (
 	res: Maybe(Node_ID),
 ) {
+
+	base_state: bac.Base_State
+
 	node := node
 
 	id := bac.get_node_id(ctx, node)
@@ -488,7 +491,6 @@ peep :: proc(
 
 			forward_candidate: Node_ID
 			rev_forward_candidate: Node_ID
-			load_base: Node_ID
 			op_count := 0
 			forward_offset, rev_offset: int
 
@@ -497,6 +499,7 @@ peep :: proc(
 				start, end: int,
 			}
 			writes: [dynamic; 16]Write
+			loads: [dynamic; 16]Node_ID
 			too_many_writes := false
 
 			iter: bac.Offset_Iter
@@ -529,8 +532,7 @@ peep :: proc(
 					continue
 				}
 
-				if unode.itype == .Load && load_base == 0 {
-					load_base = unode.inps[1]
+				if unode.itype == .Load && append(&loads, user.id) == 1 {
 					continue
 				}
 
@@ -538,13 +540,16 @@ peep :: proc(
 				break forward
 			}
 
-			if load_base != 0 &&
-			   (((load_base != rev_forward_candidate) && forward_candidate == 0) ||
-					   forward_candidate != 0) {
-				// NOTE: the memory between the copy and the load can fold away later,
-				// which makes the load read the copy directly
-				bac.peep_ctx_add_trigger(ctx, load_base, id)
-				break forward
+			for load_base in loads {
+				if (((load_base != rev_forward_candidate) && forward_candidate == 0) ||
+					   (forward_candidate != 0 &&
+							   bac.get_inputs(ctx, load_base)[1] !=
+								   bac.get_inputs(ctx, forward_candidate)[1])) {
+					// NOTE: the memory between the copy and the load can fold away later,
+					// which makes the load read the copy directly
+					bac.peep_ctx_add_trigger(ctx, load_base, id)
+					break forward
+				}
 			}
 
 			if forward_candidate != 0 {
@@ -622,6 +627,7 @@ peep :: proc(
 				return fnode.inps[3]
 			}
 		}
+
 	case .Loop:
 		bedge := expand_node(ctx, node.inps[1])
 
@@ -1224,18 +1230,98 @@ peep :: proc(
 		}
 	case .Load:
 		florward_loads: {
+
+			sz := bac.DT_SIZE[node.dt]
+
 			cursor := node.inps[1]
-			for {
+			search: for _ in 0 ..< 8 {
+				bac.peep_ctx_add_trigger(ctx, cursor, id)
 				cnode := expand_node(ctx, cursor)
-				if cnode.itype != .Store do break
-				if cnode.inps[0] != node.inps[0] do break
-				if !bac.is_noalias(
-					ctx,
-					cnode.inps[2],
-					node.inps[2],
-					bac.DT_SIZE[get_node(ctx, cnode.inps[3]).dt],
-					bac.DT_SIZE[node.dt],
-				) {
+				csz := bac.mem_op_size(ctx, cursor) or_break
+				bac.peep_ctx_add_trigger(ctx, cnode.inps[2], id)
+				if !bac.is_noalias(ctx, cnode.inps[2], node.inps[2], csz, sz) {
+					if cnode.itype == .Copy &&
+					   get_node(ctx, cnode.inps[2]).itype == .Local_Addr &&
+					   bac.get_extra(ctx, bac.get_inputs(ctx, cnode.inps[2])[0], bac.Local).size ==
+						   i32(csz) {
+
+						ptr, _ := bac.base_ptr(ctx, node.inps[2], &base_state)
+						if ptr == cnode.inps[2] {
+							reinstate :: proc(
+								ctx: bac.Peep_Ctx,
+								root, optr, redirect, id: Node_ID,
+								state: ^bac.Base_State,
+							) -> (
+								n: Node_ID,
+								ok: bool,
+							) {
+								rnode := expand_node(ctx, root)
+
+								if rnode.itype == .Phi {
+									bac.peep_ctx_add_trigger(ctx, root, id)
+									return
+								}
+								if root == optr do return redirect, true
+
+								nodes: [dynamic; 2]Node_ID
+								assert(len(rnode.inps) <= 2)
+								for inp in rnode.inps {
+									ptr, _ := bac.base_ptr(ctx, inp, state)
+									vl: Node_ID
+									if ptr == optr {
+										vl = reinstate(
+											ctx,
+											inp,
+											optr,
+											redirect,
+											id,
+											state,
+										) or_return
+									} else {
+										vl = inp
+									}
+									append(&nodes, vl)
+								}
+
+								assert(rnode.lane == .I8)
+								assert(ctx.node_extra_sizes[rnode.rtype] == 0)
+
+								res := bac.add_raw(
+									ctx,
+									rnode.name,
+									rnode.rtype,
+									rnode.dt,
+									nodes[:],
+								)
+								bac.worklist_add(ctx, ctx.worklist, res)
+								for inp in nodes do bac.worklist_add(ctx, ctx.worklist, inp)
+								return res, true
+							}
+
+							ptr := reinstate(
+								ctx,
+								node.inps[2],
+								ptr,
+								cnode.inps[3],
+								id,
+								&base_state,
+							) or_break search
+
+							ld := bac.add_load(
+								ctx,
+								"frwld",
+								node.dt,
+								node.inps[0],
+								cnode.inps[1],
+								ptr,
+							)
+							bac.worklist_add(ctx, ctx.worklist, ld)
+							bac.worklist_add(ctx, ctx.worklist, cnode.inps[1])
+							bac.worklist_add(ctx, ctx.worklist, ptr)
+							return ld
+						}
+					}
+
 					break
 				}
 				cursor = cnode.inps[1]
@@ -1243,7 +1329,7 @@ peep :: proc(
 
 			fnode := expand_node(ctx, cursor)
 			if fnode.itype == .Store &&
-			   fnode.inps[0] == node.inps[0] &&
+			   (fnode.inps[0] == node.inps[0] || node.inps[0] == 0) &&
 			   fnode.inps[2] == node.inps[2] &&
 			   get_node(ctx, fnode.inps[3]).dt == node.dt {
 
@@ -1337,6 +1423,7 @@ peep :: proc(
 			for {
 				cnode := expand_node(ctx, cursor)
 				cursor = 0
+				elimintated := false
 				for out in cnode.outs {
 					onode := expand_node(ctx, out.id)
 					if !onode.is_store ||
@@ -1352,17 +1439,37 @@ peep :: proc(
 					}
 
 					onode := expand_node(ctx, out.id)
-					if bac.is_noalias(ctx, id, out.id) {
-						if cursor != 0 do break eliminate
+					if onode.itype == .Load do continue
+
+					osize := bac.mem_op_size(ctx, out.id) or_break eliminate
+					addr := node.inps[2]
+					if onode.itype == .Copy {
+						src := onode.inps[3]
+						if !bac.is_noalias(ctx, addr, src, size, osize) &&
+						   !bac.is_noalias_ptrs_hard(ctx, addr, src, &base_state) {
+							bac.peep_ctx_add_trigger(ctx, src, id)
+							break eliminate
+						}
+					}
+
+					dst := onode.inps[2]
+					if bac.is_noalias(ctx, addr, dst, size, osize) ||
+					   bac.is_noalias_ptrs_hard(ctx, addr, dst, &base_state) {
 						clobbered = false
-						cursor = out.id
+						#partial switch onode.itype {
+						case .Store, .Set, .Copy:
+							if cursor != 0 || elimintated do break eliminate
+							cursor = out.id
+						case:
+							panic("")
+						}
 						continue
 					}
-					osize := bac.mem_op_size(ctx, out.id) or_break eliminate
 					obase, ooff := bac.base_and_offset(ctx, onode.inps[2])
 
 					if base == obase && ooff <= off && off + size <= ooff + osize {
 						clobbered = false
+						elimintated = true
 						continue
 					}
 
@@ -1375,6 +1482,7 @@ peep :: proc(
 
 				// NOTE: the value is dead only once every memory successor overwrote it
 				if cursor == 0 do return node.inps[1]
+				if elimintated do break eliminate
 			}
 		}
 	case .Set:
@@ -1438,7 +1546,14 @@ peep :: proc(
 				if out.id == id do continue
 				if out.idx != 2 do continue
 
-				size := bac.mem_op_size(ctx, out.id) or_continue
+				size, known := bac.mem_op_size(ctx, out.id)
+				if !known {
+					if onode.itype == .Copy || onode.itype == .Set {
+						bac.peep_ctx_add_trigger(ctx, out.id, id)
+						break eliminate_set
+					}
+					continue
+				}
 				assert(size != 0)
 
 				end := iter.offset + size
@@ -1517,14 +1632,23 @@ peep :: proc(
 					blocker = out.id
 
 					if onode.itype not_in ALLOWED do break traverse
+					if onode.itype == .Copy &&
+					   !bac.is_noalias_ptrs_hard(ctx, node.inps[2], onode.inps[3], &base_state) {
+						break traverse
+					}
 
 					base, off := bac.base_and_offset(ctx, onode.inps[2])
-					if base != node.inps[2] do break traverse
-
-					// NOTE: a copy out of the local reads it, so it covers nothing
-					if onode.itype == .Copy {
-						src, _ := bac.base_and_offset(ctx, onode.inps[3])
-						if src == node.inps[2] do break traverse
+					if base != node.inps[2] {
+						if bac.is_noalias_ptrs_hard(ctx, base, node.inps[2]) {
+							#partial switch onode.itype {
+							case .Store, .Set, .Copy:
+								if cursor != 0 do break traverse
+								cursor = out.id
+								offset = min(int)
+							}
+							continue
+						}
+						break traverse
 					}
 
 					#partial switch onode.itype {
@@ -1549,7 +1673,11 @@ peep :: proc(
 				}
 
 				if cursor == 0 do break
-				size := bac.mem_op_size(ctx, cursor) or_else fmt.panicf("")
+				size, known := bac.mem_op_size(ctx, cursor)
+				if !known {
+					bac.peep_ctx_add_trigger(ctx, cursor, id)
+					break eliminate_set
+				}
 				end := offset + size
 				for &slot in slots {
 					send := slot.offset + slot.size

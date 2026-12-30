@@ -52,16 +52,19 @@ alloc_off:
     mov rdx, r12
     add rdx, rax
     mov rax, rdx
+    mov.q rdx, [rax]
+    mov r14, rdx
+    movzx.b edx, [rax + 0x10]
+    mov r15, rdx
     mov rdx, 0x18
     mov rsi, rax
-    call -0x198
-    movzx.b eax, [rsp + 0x10]
-    test al, al
+    call -0x1a6
+    test r15b, r15b
     jne 4
     jmp 5
 4:
-    mov.q rdi, [rsp]
     mov rsi, rbp
+    mov rdi, r14
     call align_up
     mov r14, rax
     mov.q r15, [rsp + 0x8]
@@ -84,7 +87,7 @@ alloc_off:
     xor esi, esi
     mov rdx, 0x48
     lea rdi, [rsp + 0x18]
-    call -0x17b
+    call -0x182
     mov.q rax, [rsp + 0x68]
     cmp rax, 0
     jg 7
@@ -182,7 +185,7 @@ splice:
     imul rsi, r15, 0x18
     add rsi, r14
     mov rdx, 0x18
-    call -0x387
+    call -0x38e
     sub r15, 1
     jmp 16
 17:
@@ -199,7 +202,7 @@ splice:
     add rcx, rax
     mov rsi, rcx
     mov rdx, 0x18
-    call -0x3cc
+    call -0x3d3
     add r15, 1
     jmp 18
 19:
@@ -279,7 +282,7 @@ coalesce:
     imul rdi, r13, 0x18
     add rdi, rbp
     mov rdx, 0x18
-    call -0x4fa
+    call -0x501
     mov rdx, r13
     jmp 28
 27:
@@ -376,7 +379,7 @@ test_coalesce:
     mov rdx, 0x618
     lea rdi, [rsp + 0x10]
     xor esi, esi
-    call -0x59d
+    call -0x5a4
     mov.q rsi, [rsp]
     mov.q rdx, [rsp + 0x8]
     lea rdi, [rsp + 0x10]
@@ -459,10 +462,10 @@ main:
     xor esi, esi
     mov rdx, 0x618
     lea rdi, [rsp]
-    call -0x703
+    call -0x70a
     mov rdx, 0x400
     lea rdi, [rsp]
-    lea rsi, [rip + 0x856]
+    lea rsi, [rip + 0x84f]
     call alloc_init
     mov rsi, 0x64
     lea rdi, [rsp]
@@ -484,28 +487,28 @@ main:
     lea rdi, [rsp]
     call alloc_off
     mov r13, rax
-    lea rax, [rip + 0x7e2]
+    lea rax, [rip + 0x7db]
     add rax, rbx
     mov.q [rsp + 0x628], rax
     mov rax, rbx
     add rax, 0x64
     sub rax, rbx
     mov.q [rsp + 0x630], rax
-    lea rax, [rip + 0x7bb]
+    lea rax, [rip + 0x7b4]
     add rax, rbp
     mov.q [rsp + 0x638], rax
     mov rax, rbp
     add rax, 0x28
     sub rax, rbp
     mov.q [rsp + 0x640], rax
-    lea rax, [rip + 0x794]
+    lea rax, [rip + 0x78d]
     add rax, r12
     mov.q [rsp + 0x648], rax
     mov rax, r12
     add rax, 7
     sub rax, r12
     mov.q [rsp + 0x650], rax
-    lea rax, [rip + 0x76d]
+    lea rax, [rip + 0x766]
     add rax, r13
     mov.q [rsp + 0x658], rax
     mov rax, r13
@@ -554,7 +557,7 @@ main:
     lea rdi, [rsp]
     mov rsi, r12
     call alloc_free
-    lea rdi, [rip + 0xa58]
+    lea rdi, [rip + 0xa51]
     mov rsi, 0x200
     call test_coalesce
     mov.q [rsp + 0x678], rax
@@ -563,7 +566,7 @@ main:
     mov rdx, 8
     call alloc_off
     mov.q [rsp + 0x680], rax
-    lea rax, [rip + 0x61e]
+    lea rax, [rip + 0x617]
     mov.q rcx, [rsp + 0x680]
     add rax, rcx
     mov.q rcx, [rsp + 0x680]
@@ -720,16 +723,20 @@ alloc_off:
     imul rcx, r14, 0x18
     mov rax, r15
     add rax, rcx
+    mov rcx, rax
+    mov.q rax, [rcx]
+    mov rbp, rax
+    movzx.b eax, [rcx + 0x10]
+    mov rbx, rax
     mov rdx, 0x18
-    mov rsi, rax
-    call -0x178
-    movzx.b eax, [rsp + 0x10]
-    test al, al
+    mov rsi, rcx
+    call -0x189
+    test bl, bl
     jne 4
     jmp 5
 4:
-    mov.q rdi, [rsp]
     mov.q rsi, [rsp + 0x60]
+    mov rdi, rbp
     call align_up
     mov r13, rax
     mov.q rbx, [rsp + 0x8]
@@ -750,7 +757,7 @@ alloc_off:
     xor esi, esi
     mov rdx, 0x48
     lea rdi, [rsp + 0x18]
-    call -0x171
+    call -0x17b
     cmp r12, 0
     jg 7
     xor edi, edi
@@ -845,7 +852,7 @@ splice:
     imul rsi, rbx, 0x18
     add rsi, rbp
     mov rdx, 0x18
-    call -0x352
+    call -0x35c
     sub rbx, 1
     jmp 16
 17:
@@ -862,7 +869,7 @@ splice:
     add rax, rcx
     mov rsi, rax
     mov rdx, 0x18
-    call -0x397
+    call -0x3a1
     add rbx, 1
     jmp 18
 19:
@@ -938,7 +945,7 @@ coalesce:
     imul rdi, rbx, 0x18
     add rdi, r12
     mov rdx, 0x18
-    call -0x4bd
+    call -0x4c7
     mov rax, rbx
     jmp 28
 27:
@@ -1025,7 +1032,7 @@ test_coalesce:
     mov rdx, 0x618
     lea rdi, [rsp + 0x10]
     xor esi, esi
-    call -0x56a
+    call -0x574
     mov.q rsi, [rsp]
     mov.q rdx, [rsp + 0x8]
     lea rdi, [rsp + 0x10]
@@ -1108,10 +1115,10 @@ main:
     xor esi, esi
     mov rdx, 0x618
     lea rdi, [rsp]
-    call -0x6d0
+    call -0x6da
     mov rdx, 0x400
     lea rdi, [rsp]
-    lea rsi, [rip + 0x8a9]
+    lea rsi, [rip + 0x89f]
     call alloc_init
     mov rsi, 0x64
     lea rdi, [rsp]
@@ -1133,7 +1140,7 @@ main:
     lea rdi, [rsp]
     call alloc_off
     mov rbx, rax
-    lea rax, [rip + 0x82b]
+    lea rax, [rip + 0x821]
     mov.q rcx, [rsp + 0x690]
     add rax, rcx
     mov.q [rsp + 0x628], rax
@@ -1142,14 +1149,14 @@ main:
     mov.q rcx, [rsp + 0x690]
     sub rax, rcx
     mov.q [rsp + 0x630], rax
-    lea rax, [rip + 0x7ef]
+    lea rax, [rip + 0x7e5]
     add rax, rbp
     mov.q [rsp + 0x638], rax
     mov rax, rbp
     add rax, 0x28
     sub rax, rbp
     mov.q [rsp + 0x640], rax
-    lea rax, [rip + 0x7c8]
+    lea rax, [rip + 0x7be]
     mov.q rcx, [rsp + 0x688]
     add rax, rcx
     mov.q [rsp + 0x648], rax
@@ -1158,7 +1165,7 @@ main:
     mov.q rcx, [rsp + 0x688]
     sub rax, rcx
     mov.q [rsp + 0x650], rax
-    lea rax, [rip + 0x78c]
+    lea rax, [rip + 0x782]
     add rax, rbx
     mov.q [rsp + 0x658], rax
     mov rax, rbx
@@ -1207,7 +1214,7 @@ main:
     lea rdi, [rsp]
     mov.q rsi, [rsp + 0x688]
     call alloc_free
-    lea rdi, [rip + 0xa68]
+    lea rdi, [rip + 0xa5e]
     mov rsi, 0x200
     call test_coalesce
     mov r15, rax
@@ -1216,7 +1223,7 @@ main:
     mov rdx, 8
     call alloc_off
     mov r14, rax
-    lea rcx, [rip + 0x638]
+    lea rcx, [rip + 0x62e]
     add rcx, r14
     mov rdx, rcx
     mov rax, r14
@@ -1374,16 +1381,19 @@ alloc_off:
     mov rdx, r12
     add rdx, rax
     mov rax, rdx
+    mov.q rdx, [rax]
+    mov r14, rdx
+    movzx.b edx, [rax + 0x10]
+    mov r15, rdx
     mov rdx, 0x18
     mov rsi, rax
-    call -0x198
-    movzx.b eax, [rsp + 0x10]
-    test al, al
+    call -0x1a6
+    test r15b, r15b
     jne 4
     jmp 5
 4:
-    mov.q rdi, [rsp]
     mov rsi, rbp
+    mov rdi, r14
     call align_up
     mov r14, rax
     mov.q r15, [rsp + 0x8]
@@ -1407,7 +1417,7 @@ alloc_off:
     mov.q rbp, [rsp + 0x68]
     mov rdx, 0x48
     lea rdi, [rsp + 0x18]
-    call -0x180
+    call -0x187
     cmp rbp, 0
     jg 7
     jmp 8
@@ -1506,7 +1516,7 @@ splice:
     imul rsi, r15, 0x18
     add rsi, r14
     mov rdx, 0x18
-    call -0x392
+    call -0x399
     sub r15, 1
     jmp 16
 17:
@@ -1523,7 +1533,7 @@ splice:
     add rcx, rax
     mov rsi, rcx
     mov rdx, 0x18
-    call -0x3d7
+    call -0x3de
     add r15, 1
     jmp 18
 19:
@@ -1603,7 +1613,7 @@ coalesce:
     imul rdi, r13, 0x18
     add rdi, rbp
     mov rdx, 0x18
-    call -0x505
+    call -0x50c
     mov rdx, r13
     jmp 28
 27:
@@ -1700,7 +1710,7 @@ test_coalesce:
     mov rdx, 0x618
     lea rdi, [rsp + 0x10]
     xor esi, esi
-    call -0x5a8
+    call -0x5af
     mov.q rsi, [rsp]
     mov.q rdx, [rsp + 0x8]
     lea rdi, [rsp + 0x10]
@@ -1783,10 +1793,10 @@ main:
     xor esi, esi
     mov rdx, 0x618
     lea rdi, [rsp]
-    call -0x70e
+    call -0x715
     mov rdx, 0x400
     lea rdi, [rsp]
-    lea rsi, [rip + 0x84b]
+    lea rsi, [rip + 0x844]
     call alloc_init
     mov rsi, 0x64
     lea rdi, [rsp]
@@ -1808,28 +1818,28 @@ main:
     lea rdi, [rsp]
     call alloc_off
     mov r13, rax
-    lea rax, [rip + 0x7d7]
+    lea rax, [rip + 0x7d0]
     add rax, rbx
     mov.q [rsp + 0x628], rax
     mov rax, rbx
     add rax, 0x64
     sub rax, rbx
     mov.q [rsp + 0x630], rax
-    lea rax, [rip + 0x7b0]
+    lea rax, [rip + 0x7a9]
     add rax, rbp
     mov.q [rsp + 0x638], rax
     mov rax, rbp
     add rax, 0x28
     sub rax, rbp
     mov.q [rsp + 0x640], rax
-    lea rax, [rip + 0x789]
+    lea rax, [rip + 0x782]
     add rax, r12
     mov.q [rsp + 0x648], rax
     mov rax, r12
     add rax, 7
     sub rax, r12
     mov.q [rsp + 0x650], rax
-    lea rax, [rip + 0x762]
+    lea rax, [rip + 0x75b]
     add rax, r13
     mov.q [rsp + 0x658], rax
     mov rax, r13
@@ -1878,7 +1888,7 @@ main:
     lea rdi, [rsp]
     mov rsi, r12
     call alloc_free
-    lea rdi, [rip + 0xa4d]
+    lea rdi, [rip + 0xa46]
     mov rsi, 0x200
     call test_coalesce
     mov.q [rsp + 0x678], rax
@@ -1887,7 +1897,7 @@ main:
     mov rdx, 8
     call alloc_off
     mov.q [rsp + 0x680], rax
-    lea rax, [rip + 0x613]
+    lea rax, [rip + 0x60c]
     mov.q rcx, [rsp + 0x680]
     add rax, rcx
     mov.q rcx, [rsp + 0x680]
@@ -2024,43 +2034,47 @@ alloc_off:
     push r13
     push r14
     push r15
-    sub rsp, 0x78
-    mov.q [rsp + 0x70], rdi
-    mov.q [rsp + 0x68], rsi
-    mov.q [rsp + 0x60], rdx
-    mov.q rax, [rsp + 0x68]
+    sub rsp, 0x88
+    mov.q [rsp + 0x78], rdi
+    mov.q [rsp + 0x70], rsi
+    mov.q [rsp + 0x68], rdx
+    mov.q rax, [rsp + 0x70]
     cmp rax, 0
     jle 12
-    mov.q rax, [rsp + 0x70]
+    mov.q rax, [rsp + 0x78]
     add rax, 0x10
-    mov rbp, rax
+    mov.q [rsp + 0x60], rax
     xor eax, eax
 3:
     mov r15, rax
-    mov.q rcx, [rsp + 0x70]
+    mov.q rcx, [rsp + 0x78]
     cmp.q r15, [rcx + 0x610]
     jge 11
     lea rdi, [rsp]
     imul rcx, r15, 0x18
-    mov rax, rbp
+    mov.q rax, [rsp + 0x60]
     add rax, rcx
+    mov rcx, rax
+    mov.q rax, [rcx]
+    mov rbp, rax
+    movzx.b eax, [rcx + 0x10]
+    mov rbx, rax
     mov rdx, 0x18
-    mov rsi, rax
-    call -0x178
-    movzx.b eax, [rsp + 0x10]
-    test al, al
+    mov rsi, rcx
+    call -0x190
+    test bl, bl
     jne 4
     jmp 5
 4:
-    mov.q rdi, [rsp]
-    mov.q rsi, [rsp + 0x60]
+    mov.q rsi, [rsp + 0x68]
+    mov rdi, rbp
     call align_up
     mov r14, rax
     mov.q rbx, [rsp + 0x8]
     mov rax, r14
     sub.q rax, [rsp]
     mov r13, rax
-    mov.q rcx, [rsp + 0x68]
+    mov.q rcx, [rsp + 0x70]
     mov rax, r13
     add rax, rcx
     mov r12, rax
@@ -2075,7 +2089,7 @@ alloc_off:
     mov rbp, r13
     mov rdx, 0x48
     lea rdi, [rsp + 0x18]
-    call -0x174
+    call -0x185
     cmp rbp, 0
     jg 7
     jmp 8
@@ -2096,7 +2110,7 @@ alloc_off:
     mov rdx, rax
     add rdx, 1
     mov.q [rsi], r14
-    mov.q rcx, [rsp + 0x68]
+    mov.q rcx, [rsp + 0x70]
     mov.q [rsi + 0x8], rcx
     mov.b [rsi + 0x10], 0
     cmp rbx, 0
@@ -2108,14 +2122,14 @@ alloc_off:
     add rsi, rcx
     mov rdx, rax
     add rdx, 2
-    mov.q rcx, [rsp + 0x68]
+    mov.q rcx, [rsp + 0x70]
     mov rax, r14
     add rax, rcx
     mov.q [rsi], rax
     mov.q [rsi + 0x8], rbx
     mov.b [rsi + 0x10], 1
 10:
-    mov.q rdi, [rsp + 0x70]
+    mov.q rdi, [rsp + 0x78]
     mov rsi, r15
     lea rcx, [rsp + 0x18]
     call splice
@@ -2127,7 +2141,7 @@ alloc_off:
 12:
     mov rax, -1
 13:
-    add rsp, 0x78
+    add rsp, 0x88
     pop r15
     pop r14
     pop r13
@@ -2171,7 +2185,7 @@ splice:
     imul rsi, rbx, 0x18
     add rsi, rbp
     mov rdx, 0x18
-    call -0x35d
+    call -0x371
     sub rbx, 1
     jmp 16
 17:
@@ -2188,7 +2202,7 @@ splice:
     add rax, rcx
     mov rsi, rax
     mov rdx, 0x18
-    call -0x3a2
+    call -0x3b6
     add rbx, 1
     jmp 18
 19:
@@ -2264,7 +2278,7 @@ coalesce:
     imul rdi, rbx, 0x18
     add rdi, r12
     mov rdx, 0x18
-    call -0x4c8
+    call -0x4dc
     mov rax, rbx
     jmp 28
 27:
@@ -2351,7 +2365,7 @@ test_coalesce:
     mov rdx, 0x618
     lea rdi, [rsp + 0x10]
     xor esi, esi
-    call -0x575
+    call -0x589
     mov.q rsi, [rsp]
     mov.q rdx, [rsp + 0x8]
     lea rdi, [rsp + 0x10]
@@ -2434,10 +2448,10 @@ main:
     xor esi, esi
     mov rdx, 0x618
     lea rdi, [rsp]
-    call -0x6db
+    call -0x6ef
     mov rdx, 0x400
     lea rdi, [rsp]
-    lea rsi, [rip + 0x89e]
+    lea rsi, [rip + 0x88a]
     call alloc_init
     mov rsi, 0x64
     lea rdi, [rsp]
@@ -2459,7 +2473,7 @@ main:
     lea rdi, [rsp]
     call alloc_off
     mov rbx, rax
-    lea rax, [rip + 0x820]
+    lea rax, [rip + 0x80c]
     mov.q rcx, [rsp + 0x690]
     add rax, rcx
     mov.q [rsp + 0x628], rax
@@ -2468,14 +2482,14 @@ main:
     mov.q rcx, [rsp + 0x690]
     sub rax, rcx
     mov.q [rsp + 0x630], rax
-    lea rax, [rip + 0x7e4]
+    lea rax, [rip + 0x7d0]
     add rax, rbp
     mov.q [rsp + 0x638], rax
     mov rax, rbp
     add rax, 0x28
     sub rax, rbp
     mov.q [rsp + 0x640], rax
-    lea rax, [rip + 0x7bd]
+    lea rax, [rip + 0x7a9]
     mov.q rcx, [rsp + 0x688]
     add rax, rcx
     mov.q [rsp + 0x648], rax
@@ -2484,7 +2498,7 @@ main:
     mov.q rcx, [rsp + 0x688]
     sub rax, rcx
     mov.q [rsp + 0x650], rax
-    lea rax, [rip + 0x781]
+    lea rax, [rip + 0x76d]
     add rax, rbx
     mov.q [rsp + 0x658], rax
     mov rax, rbx
@@ -2533,7 +2547,7 @@ main:
     lea rdi, [rsp]
     mov.q rsi, [rsp + 0x688]
     call alloc_free
-    lea rdi, [rip + 0xa5d]
+    lea rdi, [rip + 0xa49]
     mov rsi, 0x200
     call test_coalesce
     mov r15, rax
@@ -2542,7 +2556,7 @@ main:
     mov rdx, 8
     call alloc_off
     mov r14, rax
-    lea rcx, [rip + 0x62d]
+    lea rcx, [rip + 0x619]
     add rcx, r14
     mov rdx, rcx
     mov rax, r14
@@ -2680,43 +2694,47 @@ alloc_off:
     push r13
     push r14
     push r15
-    sub rsp, 0x78
-    mov.q [rsp + 0x70], rdi
-    mov.q [rsp + 0x68], rsi
-    mov.q [rsp + 0x60], rdx
-    mov.q rax, [rsp + 0x68]
+    sub rsp, 0x88
+    mov.q [rsp + 0x78], rdi
+    mov.q [rsp + 0x70], rsi
+    mov.q [rsp + 0x68], rdx
+    mov.q rax, [rsp + 0x70]
     cmp rax, 0
     jle 12
-    mov.q rax, [rsp + 0x70]
+    mov.q rax, [rsp + 0x78]
     cmp.q [rax + 0x610], 0
     jle 11
-    mov.q rax, [rsp + 0x70]
+    mov.q rax, [rsp + 0x78]
     add rax, 0x10
-    mov rbp, rax
+    mov.q [rsp + 0x60], rax
     xor eax, eax
 3:
     mov r15, rax
     lea rdi, [rsp]
     imul rcx, r15, 0x18
-    mov rax, rbp
+    mov.q rax, [rsp + 0x60]
     add rax, rcx
+    mov rcx, rax
+    mov.q rax, [rcx]
+    mov rbp, rax
+    movzx.b eax, [rcx + 0x10]
+    mov rbx, rax
     mov rdx, 0x18
-    mov rsi, rax
-    call -0x17c
-    movzx.b eax, [rsp + 0x10]
-    test al, al
+    mov rsi, rcx
+    call -0x194
+    test bl, bl
     jne 4
     jmp 5
 4:
-    mov.q rdi, [rsp]
-    mov.q rsi, [rsp + 0x60]
+    mov.q rsi, [rsp + 0x68]
+    mov rdi, rbp
     call align_up
     mov r14, rax
     mov.q rbx, [rsp + 0x8]
     mov rax, r14
     sub.q rax, [rsp]
     mov r13, rax
-    mov.q rcx, [rsp + 0x68]
+    mov.q rcx, [rsp + 0x70]
     mov rax, r13
     add rax, rcx
     mov r12, rax
@@ -2725,7 +2743,7 @@ alloc_off:
 5:
     mov rax, r15
     add rax, 1
-    mov.q rdx, [rsp + 0x70]
+    mov.q rdx, [rsp + 0x78]
     cmp.q rax, [rdx + 0x610]
     jl 3
     mov rax, -1
@@ -2735,7 +2753,7 @@ alloc_off:
     mov rbp, r13
     mov rdx, 0x48
     lea rdi, [rsp + 0x18]
-    call -0x191
+    call -0x1a2
     cmp rbp, 0
     jg 7
     jmp 8
@@ -2756,7 +2774,7 @@ alloc_off:
     mov rdx, rax
     add rdx, 1
     mov.q [rsi], r14
-    mov.q rcx, [rsp + 0x68]
+    mov.q rcx, [rsp + 0x70]
     mov.q [rsi + 0x8], rcx
     mov.b [rsi + 0x10], 0
     cmp rbx, 0
@@ -2768,14 +2786,14 @@ alloc_off:
     add rsi, rcx
     mov rdx, rax
     add rdx, 2
-    mov.q rcx, [rsp + 0x68]
+    mov.q rcx, [rsp + 0x70]
     mov rax, r14
     add rax, rcx
     mov.q [rsi], rax
     mov.q [rsi + 0x8], rbx
     mov.b [rsi + 0x10], 1
 10:
-    mov.q rdi, [rsp + 0x70]
+    mov.q rdi, [rsp + 0x78]
     mov rsi, r15
     lea rcx, [rsp + 0x18]
     call splice
@@ -2787,7 +2805,7 @@ alloc_off:
 12:
     mov rax, -1
 13:
-    add rsp, 0x78
+    add rsp, 0x88
     pop r15
     pop r14
     pop r13
@@ -2831,7 +2849,7 @@ splice:
     imul rsi, rbx, 0x18
     add rsi, rbp
     mov rdx, 0x18
-    call -0x37a
+    call -0x38e
     mov rcx, rbx
     sub rcx, 1
     cmp rcx, r14
@@ -2851,7 +2869,7 @@ splice:
     add rax, rcx
     mov rsi, rax
     mov rdx, 0x18
-    call -0x3cd
+    call -0x3e1
     add rbx, 1
     cmp rbx, r13
     jl 18
@@ -2904,7 +2922,7 @@ coalesce:
     sub rsp, 8
     mov r13, rdi
     cmp.q [r13 + 0x610], 0
-    je 30
+    je +0xa6
     cmp.q [r13 + 0x610], 1
     jle 28
     mov rax, r13
@@ -2913,23 +2931,23 @@ coalesce:
     xor ebx, ebx
     mov rbp, 1
 25:
-    imul rax, rbx, 0x18
-    add rax, r12
+    imul rcx, rbx, 0x18
+    add rcx, r12
     imul rsi, rbp, 0x18
     add rsi, r12
-    movzx.b ecx, [rax + 0x10]
-    and.b cl, [rsi + 0x10]
-    test cl, cl
+    movzx.b eax, [rcx + 0x10]
+    and.b al, [rsi + 0x10]
+    test al, al
     jne 26
     add rbx, 1
     imul rdi, rbx, 0x18
     add rdi, r12
     mov rdx, 0x18
-    call -0x4f3
+    call -0x507
     jmp 27
 26:
-    mov.q rcx, [rsi + 0x8]
-    add.q [rax + 0x8], rcx
+    mov.q rax, [rsi + 0x8]
+    add.q [rcx + 0x8], rax
 27:
     add rbp, 1
     cmp.q rbp, [r13 + 0x610]
@@ -2940,7 +2958,6 @@ coalesce:
     mov rbx, 1
 29:
     mov.q [r13 + 0x610], rbx
-30:
     add rsp, 8
     pop r13
     pop r12
@@ -2949,10 +2966,10 @@ coalesce:
     ret
 write_pattern:
     cmp rsi, 0
-    jle 33
+    jle 32
     movzx r8d, dl
     xor edx, edx
-32:
+31:
     mov rcx, rdi
     add rcx, rdx
     mov rax, r8
@@ -2960,15 +2977,15 @@ write_pattern:
     mov.b [rcx], al
     add rdx, 1
     cmp rdx, rsi
-    jl 32
-33:
+    jl 31
+32:
     ret
 check_pattern:
     movzx r8d, dl
     xor edx, edx
-35:
+34:
     cmp rdx, rsi
-    jge 36
+    jge 35
     mov rax, rdi
     add rax, rdx
     movzx.b ecx, [rax]
@@ -2976,21 +2993,21 @@ check_pattern:
     add rax, rdx
     add rdx, 1
     cmp cl, al
-    je 35
+    je 34
     xor eax, eax
-    jmp 37
-36:
+    jmp 36
+35:
     mov al, 1
-37:
+36:
     ret
 free_block_count:
     cmp.q [rdi + 0x610], 0
-    jle 40
+    jle 39
     mov r8, rdi
     add r8, 0x10
     xor esi, esi
     xor ecx, ecx
-39:
+38:
     mov rdx, rcx
     add rdx, 1
     imul r9, rsi, 0x18
@@ -3006,11 +3023,11 @@ free_block_count:
     cmovne rax, rdx
     mov rcx, rax
     test r9b, r9b
-    je 39
-    jmp 41
-40:
+    je 38
+    jmp 40
+39:
     xor eax, eax
-41:
+40:
     ret
 test_coalesce:
     push rbx
@@ -3023,7 +3040,7 @@ test_coalesce:
     mov rdx, 0x618
     lea rdi, [rsp]
     xor esi, esi
-    call -0x5d0
+    call -0x5e4
     mov rsi, rbx
     mov rdx, r13
     lea rdi, [rsp]
@@ -3055,7 +3072,7 @@ test_coalesce:
     movzx ecx, cl
     or al, cl
     test al, al
-    jne 45
+    jne 43
     lea rdi, [rsp]
     mov rsi, r12
     call alloc_free
@@ -3065,14 +3082,14 @@ test_coalesce:
     lea rdi, [rsp]
     call free_block_count
     cmp rax, 2
-    jne 44
+    jne +0x51
     lea rdi, [rsp]
     mov rsi, rbp
     call alloc_free
     lea rdi, [rsp]
     call free_block_count
     cmp rax, 1
-    jne 43
+    jne 42
     mov rsi, r13
     lea rdi, [rsp]
     mov rdx, 1
@@ -3080,16 +3097,15 @@ test_coalesce:
     cmp rax, 0
     sete al
     movzx eax, al
-    jmp 46
+    jmp 44
+42:
+    xor eax, eax
+    jmp 44
+    xor eax, eax
+    jmp 44
 43:
     xor eax, eax
-    jmp 46
 44:
-    xor eax, eax
-    jmp 46
-45:
-    xor eax, eax
-46:
     add rsp, 0x618
     pop r13
     pop r12
@@ -3107,10 +3123,10 @@ main:
     xor esi, esi
     mov rdx, 0x618
     lea rdi, [rsp]
-    call -0x729
+    call -0x73d
     mov rdx, 0x400
     lea rdi, [rsp]
-    lea rsi, [rip + 0x850]
+    lea rsi, [rip + 0x83c]
     call alloc_init
     mov rsi, 0x64
     lea rdi, [rsp]
@@ -3132,7 +3148,7 @@ main:
     lea rdi, [rsp]
     call alloc_off
     mov rbx, rax
-    lea rcx, [rip + 0x7d2]
+    lea rcx, [rip + 0x7be]
     mov.q rax, [rsp + 0x650]
     add rcx, rax
     mov.q [rsp + 0x640], rcx
@@ -3145,7 +3161,7 @@ main:
     mov.q rsi, [rsp + 0x638]
     mov dl, 1
     call write_pattern
-    lea rcx, [rip + 0x77e]
+    lea rcx, [rip + 0x76a]
     add rcx, rbp
     mov.q [rsp + 0x620], rcx
     mov rax, rbp
@@ -3156,7 +3172,7 @@ main:
     mov.q rsi, [rsp + 0x618]
     mov dl, 0x32
     call write_pattern
-    lea rcx, [rip + 0x73f]
+    lea rcx, [rip + 0x72b]
     mov.q rax, [rsp + 0x648]
     add rcx, rax
     mov r15, rcx
@@ -3169,7 +3185,7 @@ main:
     mov rsi, r14
     mov dl, 0x64
     call write_pattern
-    lea rcx, [rip + 0x6ff]
+    lea rcx, [rip + 0x6eb]
     add rcx, rbx
     mov r13, rcx
     mov rax, rbx
@@ -3206,7 +3222,7 @@ main:
     lea rdi, [rsp]
     mov.q rsi, [rsp + 0x648]
     call alloc_free
-    lea rdi, [rip + 0xa4b]
+    lea rdi, [rip + 0xa37]
     mov rsi, 0x200
     call test_coalesce
     mov r15, rax
@@ -3215,7 +3231,7 @@ main:
     mov rdx, 8
     call alloc_off
     mov r14, rax
-    lea rcx, [rip + 0x61b]
+    lea rcx, [rip + 0x607]
     add rcx, r14
     mov r13, rcx
     mov rax, r14
@@ -3246,15 +3262,16 @@ main:
     xor eax, eax
     cmp rdx, 0
     cmovge rax, rcx
-    mov rdx, rax
-    add rdx, 2
-    cmp rbp, 0
     mov rcx, rax
-    cmovge rcx, rdx
-    mov rax, rcx
+    add rcx, 2
+    cmp rbp, 0
+    mov rdx, rax
+    cmovge rdx, rcx
+    mov rax, rdx
     add rax, 4
-    mov.q rdx, [rsp + 0x648]
-    cmp rdx, 0
+    mov.q rcx, [rsp + 0x648]
+    cmp rcx, 0
+    mov rcx, rdx
     cmovge rcx, rax
     mov rdx, rcx
     add rdx, 8
@@ -3328,9 +3345,9 @@ alloc_off:
     push r15
     sub rsp, 0x88
     mov r14, rdi
-    mov.q [rsp + 0x78], rsi
-    mov.q [rsp + 0x70], rdx
-    mov.q rax, [rsp + 0x78]
+    mov.q [rsp + 0x80], rsi
+    mov.q [rsp + 0x78], rdx
+    mov.q rax, [rsp + 0x80]
     cmp rax, 0
     jle 14
     cmp.q [r14 + 0x610], 0
@@ -3338,34 +3355,37 @@ alloc_off:
     mov rax, r14
     add rax, 0x10
     mov r15, rax
-    mov.q rax, [rsp + 0x70]
+    mov.q rax, [rsp + 0x78]
     sub rax, 1
     not rax
-    mov r12, rax
+    mov.q [rsp + 0x70], rax
     xor ebx, ebx
 1:
-    lea rdi, [rsp]
     imul rsi, rbx, 0x18
     add rsi, r15
+    mov.q rbp, [rsi + 0x8]
+    mov.q rax, [rsi]
+    mov r13, rax
+    movzx.b eax, [rsi + 0x10]
+    mov r12, rax
+    lea rdi, [rsp]
     mov rdx, 0x18
-    call -0x117
-    movzx.b eax, [rsp + 0x10]
-    test al, al
+    call -0x131
+    test r12b, r12b
     jne 2
     jmp 3
 2:
-    mov.q rdx, [rsp]
-    mov.q rbp, [rsp + 0x8]
-    mov.q rcx, [rsp + 0x70]
-    mov rax, rdx
+    mov.q rcx, [rsp + 0x78]
+    mov rax, r13
     add rax, rcx
     sub rax, 1
-    and rax, r12
+    mov.q rcx, [rsp + 0x70]
+    and rax, rcx
     mov.q [rsp + 0x68], rax
     mov.q rcx, [rsp + 0x68]
-    sub rcx, rdx
+    sub rcx, r13
     mov.q [rsp + 0x60], rcx
-    mov.q rcx, [rsp + 0x78]
+    mov.q rcx, [rsp + 0x80]
     mov.q rax, [rsp + 0x60]
     add rax, rcx
     mov r13, rax
@@ -3384,7 +3404,7 @@ alloc_off:
     mov.q r12, [rsp + 0x60]
     mov rdx, 0x48
     lea rdi, [rsp + 0x18]
-    call -0x13e
+    call -0x151
     cmp r12, 0
     jg 5
     jmp 6
@@ -3405,7 +3425,7 @@ alloc_off:
     sub rbp, r13
     mov.q rcx, [rsp + 0x68]
     mov.q [rdx], rcx
-    mov.q rcx, [rsp + 0x78]
+    mov.q rcx, [rsp + 0x80]
     mov.q [rdx + 0x8], rcx
     mov.b [rdx + 0x10], 0
     mov rcx, rax
@@ -3418,7 +3438,7 @@ alloc_off:
     imul rsi, rcx, 0x18
     lea rcx, [rsp + 0x18]
     add rsi, rcx
-    mov.q rdx, [rsp + 0x78]
+    mov.q rdx, [rsp + 0x80]
     mov.q rcx, [rsp + 0x68]
     add rcx, rdx
     mov.q [rsi], rcx
@@ -3446,7 +3466,7 @@ alloc_off:
     imul rsi, r13, 0x18
     add rsi, r15
     mov rdx, 0x18
-    call -0x2c8
+    call -0x2e1
     mov rax, r13
     sub rax, 1
     cmp rax, rbx
@@ -3463,7 +3483,7 @@ alloc_off:
     lea rax, [rsp + 0x18]
     add rsi, rax
     mov rdx, 0x18
-    call -0x30c
+    call -0x325
     add r13, 1
     cmp r13, r12
     jl 12
@@ -3494,24 +3514,24 @@ alloc_free:
     mov rax, r13
     add rax, 0x10
     mov r12, rax
-    xor ecx, ecx
+    xor edi, edi
 17:
-    cmp.q rcx, [r13 + 0x610]
+    cmp.q rdi, [r13 + 0x610]
     jge 24
-    imul rax, rcx, 0x18
-    add rax, r12
-    mov.q rdx, [rax]
-    cmp rdx, rsi
-    sete dl
-    movzx edx, dl
-    cmp.b [rax + 0x10], 0
-    sete dil
-    movzx edi, dil
-    add rcx, 1
-    and dl, dil
-    test dl, dl
+    imul rdx, rdi, 0x18
+    add rdx, r12
+    mov.q rax, [rdx]
+    cmp rax, rsi
+    sete al
+    movzx eax, al
+    cmp.b [rdx + 0x10], 0
+    sete cl
+    movzx ecx, cl
+    add rdi, 1
+    and al, cl
+    test al, al
     je 17
-    mov.b [rax + 0x10], 1
+    mov.b [rdx + 0x10], 1
     cmp.q [r13 + 0x610], 0
     je 23
     cmp.q [r13 + 0x610], 1
@@ -3531,7 +3551,7 @@ alloc_free:
     imul rdi, rbx, 0x18
     add rdi, r12
     mov rdx, 0x18
-    call -0x42c
+    call -0x445
     jmp 20
 19:
     mov.q rax, [rsi + 0x8]
@@ -3636,14 +3656,14 @@ main:
     lea rdi, [rsp + 0x20]
     xor esi, esi
     mov rdx, 0x618
-    call -0x51b
-    lea rax, [rip + 0xa69]
+    call -0x534
+    lea rax, [rip + 0xa50]
     mov.q [rsp + 0x10], rax
     mov.q [rsp + 0x18], 0x400
     lea rsi, [rsp + 0x10]
     lea rdi, [rsp + 0x20]
     mov rdx, 0x10
-    call -0x5bb
+    call -0x5d4
     mov.q [rsp + 0x630], 1
     mov.q [rsp + 0x30], 0
     mov.q rax, [rsp + 0x18]
@@ -3658,100 +3678,102 @@ main:
     lea rdi, [rsp + 0x20]
     mov rdx, 0x10
     call alloc_off
-    mov rbp, rax
+    mov r15, rax
     mov rsi, 7
     lea rdi, [rsp + 0x20]
     mov rdx, 1
     call alloc_off
-    mov r12, rax
+    mov.q [rsp + 0xc50], rax
     mov rsi, 0xc8
     mov rdx, 0x20
     lea rdi, [rsp + 0x20]
     call alloc_off
-    mov rbx, rax
-    lea rcx, [rip + 0x9a8]
+    mov r14, rax
+    lea rcx, [rip + 0x98a]
     mov.q rax, [rsp + 0xc58]
     add rcx, rax
-    mov.q [rsp + 0xc60], rcx
+    mov.q [rsp + 0xc68], rcx
     mov.q rax, [rsp + 0xc58]
     add rax, 0x64
     mov.q rcx, [rsp + 0xc58]
     sub rax, rcx
-    mov.q [rsp + 0xc68], rax
-    mov.q rdi, [rsp + 0xc60]
-    mov.q rsi, [rsp + 0xc68]
+    mov.q [rsp + 0xc60], rax
+    mov.q rdi, [rsp + 0xc68]
+    mov.q rsi, [rsp + 0xc60]
     mov dl, 1
     call write_pattern
-    lea rcx, [rip + 0x954]
-    add rcx, rbp
+    lea rcx, [rip + 0x936]
+    add rcx, r15
     mov.q [rsp + 0xc80], rcx
-    mov rax, rbp
+    mov rax, r15
     add rax, 0x28
-    sub rax, rbp
-    mov r15, rax
+    sub rax, r15
+    mov r12, rax
     mov.q rdi, [rsp + 0xc80]
-    mov rsi, r15
+    mov rsi, r12
     mov dl, 0x32
     call write_pattern
-    lea rcx, [rip + 0x91f]
-    add rcx, r12
+    lea rcx, [rip + 0x901]
+    mov.q rax, [rsp + 0xc50]
+    add rcx, rax
     mov.q [rsp + 0xc78], rcx
-    mov rax, r12
+    mov.q rax, [rsp + 0xc50]
     add rax, 7
-    sub rax, r12
-    mov r14, rax
+    mov.q rcx, [rsp + 0xc50]
+    sub rax, rcx
+    mov rbp, rax
     mov.q rdi, [rsp + 0xc78]
-    mov rsi, r14
+    mov rsi, rbp
     mov dl, 0x64
     call write_pattern
-    lea rcx, [rip + 0x8ea]
-    add rcx, rbx
+    lea rcx, [rip + 0x8b7]
+    add rcx, r14
     mov.q [rsp + 0xc70], rcx
-    mov rax, rbx
+    mov rax, r14
     add rax, 0xc8
-    sub rax, rbx
-    mov r13, rax
+    sub rax, r14
+    mov rbx, rax
     mov.q rdi, [rsp + 0xc70]
-    mov rsi, r13
+    mov rsi, rbx
     mov dl, 7
     call write_pattern
-    mov.q rdi, [rsp + 0xc60]
-    mov.q rsi, [rsp + 0xc68]
+    mov.q rdi, [rsp + 0xc68]
+    mov.q rsi, [rsp + 0xc60]
     mov dl, 1
     call check_pattern
-    mov.q [rsp + 0xc50], rax
+    mov r13, rax
     mov.q rdi, [rsp + 0xc80]
-    mov rsi, r15
+    mov rsi, r12
     mov dl, 0x32
     call check_pattern
-    mov r15, rax
+    mov r12, rax
     mov.q rdi, [rsp + 0xc78]
-    mov rsi, r14
+    mov rsi, rbp
     mov dl, 0x64
     call check_pattern
-    mov r14, rax
+    mov rbp, rax
     mov.q rdi, [rsp + 0xc70]
-    mov rsi, r13
+    mov rsi, rbx
     mov dl, 7
     call check_pattern
-    mov r13, rax
+    mov rbx, rax
     lea rdi, [rsp + 0x20]
-    mov rsi, rbp
+    mov rsi, r15
     call alloc_free
     lea rdi, [rsp + 0x20]
-    mov rsi, r12
+    mov.q rsi, [rsp + 0xc50]
     call alloc_free
     xor esi, esi
     mov rdx, 0x618
     lea rdi, [rsp + 0x638]
-    call -0x762
-    lea rax, [rip + 0xc22]
+    call -0x795
+    lea rax, [rip + 0xbef]
     mov.q [rsp], rax
     mov.q [rsp + 0x8], 0x200
     lea rsi, [rsp]
     mov rdx, 0x10
     lea rdi, [rsp + 0x638]
-    call -0x803
+    call -0x836
     mov.q [rsp + 0xc48], 1
     mov.q [rsp + 0x648], 0
     mov.q rax, [rsp + 0x8]
@@ -3831,7 +3853,7 @@ main:
     mov rdx, 8
     call alloc_off
     mov.q [rsp + 0xc80], rax
-    lea rcx, [rip + 0x625]
+    lea rcx, [rip + 0x5f2]
     mov.q rax, [rsp + 0xc80]
     add rcx, rax
     mov.q [rsp + 0xc78], rcx
@@ -3849,8 +3871,8 @@ main:
     mov dl, -0x38
     call check_pattern
     mov.q [rsp + 0xc70], rax
-    mov.q rdi, [rsp + 0xc60]
-    mov.q rsi, [rsp + 0xc68]
+    mov.q rdi, [rsp + 0xc68]
+    mov.q rsi, [rsp + 0xc60]
     mov dl, 1
     call check_pattern
     mov.q [rsp + 0xc60], rax
@@ -3866,44 +3888,45 @@ main:
     cmovge rax, rcx
     mov rdx, rax
     add rdx, 2
-    cmp rbp, 0
+    cmp r15, 0
     mov rcx, rax
     cmovge rcx, rdx
     mov rax, rcx
     add rax, 4
-    cmp r12, 0
+    mov.q rdx, [rsp + 0xc50]
+    cmp rdx, 0
     cmovge rcx, rax
     mov rdx, rcx
     add rdx, 8
-    cmp rbx, 0
+    cmp r14, 0
     cmovge rcx, rdx
     mov rdx, rcx
     add rdx, 0x10
-    mov rax, rbp
+    mov rax, r15
     and rax, 0xf
     cmp rax, 0
     cmove rcx, rdx
     mov rdx, rcx
     add rdx, 0x20
-    mov rax, rbx
+    mov rax, r14
     and rax, 0x1f
     cmp rax, 0
     cmove rcx, rdx
     mov rax, rcx
     add rax, 0x40
-    cmp.b [rsp + 0xc50], 0
+    test r13b, r13b
     cmovne rcx, rax
     mov rax, rcx
     add rax, 0x80
-    test r15b, r15b
+    test r12b, r12b
     cmovne rcx, rax
     mov rax, rcx
     add rax, 0x100
-    test r14b, r14b
+    test bpl, bpl
     cmovne rcx, rax
     mov rax, rcx
     add rax, 0x200
-    test r13b, r13b
+    test bl, bl
     mov rdx, rcx
     cmovne rdx, rax
     mov rax, rdx

@@ -230,17 +230,17 @@ main:
     str x19, [xzr]
     str x20, [xzr, #8]
     stp x29, x30, [xzr, #16]
-    add x19, sp, #32
+    add x20, sp, #32
     eor v0.16b, v0.16b, v0.16b
-    str q0, [x19]
+    str q0, [x20]
     movz x0, #1
     bl 0xfffffffc
-    str x0, [x19]
+    str x0, [x20]
     movz x0, #0
     bl 0xfffffffc
     movz x1, #8
-    add x20, x1, x19
-    str x0, [x20]
+    add x19, x1, x20
+    str x0, [x19]
     movz x0, #9
     bl 0xfffffffc
     movz x5, #100
@@ -249,10 +249,10 @@ main:
     b.le 0xc0
     movz x2, #0
 2:
-    ldr x3, [x19]
+    ldr x3, [x20]
     movz x1, #1
     add x4, x3, x1
-    str x4, [x19]
+    str x4, [x20]
     movz x3, #63
     asr x1, x4, x3
     lsr x1, x1, x3
@@ -263,23 +263,23 @@ main:
     movz x1, #0
     cmp x3, x1
     b.eq 0x9c
-    ldr x1, [x20]
+    ldr x1, [x19]
     add x1, x1, x4
-    str x1, [x20]
+    str x1, [x19]
 3:
-    ldr x3, [x19]
+    ldr x3, [x20]
     movz x1, #1
     add x2, x2, x1
-    ldr x1, [x20]
+    ldr x1, [x19]
     cmp x2, x0
     b.lt 0x58
     madd x0, x3, x5, xzr
     add x0, x0, x1
     b 0xd0
 4:
-    ldr x0, [x19]
-    madd x1, x0, x5, xzr
     ldr x0, [x20]
+    madd x1, x0, x5, xzr
+    ldr x0, [x19]
     add x0, x1, x0
 5:
     ldr x19, [xzr]

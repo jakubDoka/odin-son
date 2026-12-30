@@ -11,25 +11,23 @@ main:
     mov.d [rsp - 0x1c], -1
     movzx.b ecx, [rsp - 0x1a]
     movsxd.d rdx, [rsp - 0x20]
+    movzx.b eax, [rsp - 0x24]
     movzx.b ebx, [rsp - 0x21]
-    movzx.b eax, [rsp - 0x28]
-    movzx.b ebp, [rsp - 0x24]
     mov.q [rsp - 0x18], 0
     mov.d [rsp - 0x10], 0
-    xor esi, esi
+    xor ebp, ebp
 1:
-    cmp rsi, 3
+    cmp rbp, 3
     jge 2
-    mov rdi, rsi
-    imul edi, edi, 0x100
-    mov r8, rsi
-    add r8, 1
-    mov.d [rsp + rsi*4 - 0x18], edi
-    mov rsi, r8
+    mov rsi, rbp
+    imul esi, esi, 0x100
+    mov rdi, rbp
+    add rdi, 1
+    mov.d [rsp + rbp*4 - 0x18], esi
+    mov rbp, rdi
     jmp 1
 2:
-    add rax, rbp
-    add rax, rbx
+    lea rax, [rax + rbx + 0x3]
     add rax, rdx
     add rax, rcx
     xor ecx, ecx
@@ -53,29 +51,27 @@ main:
     mov.d [rsp - 0x24], 0x4030201
     mov.b [rsp - 0x20], -1
     mov.d [rsp - 0x1c], -1
-    movzx.b r10d, [rsp - 0x1a]
-    movsxd.d r9, [rsp - 0x20]
+    movzx.b ecx, [rsp - 0x1a]
+    movsxd.d rdx, [rsp - 0x20]
+    movzx.b r9d, [rsp - 0x24]
     movzx.b r8d, [rsp - 0x21]
-    movzx.b eax, [rsp - 0x28]
-    movzx.b edi, [rsp - 0x24]
     mov.q [rsp - 0x18], 0
     mov.d [rsp - 0x10], 0
-    xor ecx, ecx
+    xor eax, eax
 1:
-    cmp rcx, 3
+    cmp rax, 3
     jge 2
-    mov rdx, rcx
-    imul esi, edx, 0x100
-    mov rdx, rcx
-    add rdx, 1
-    mov.d [rsp + rcx*4 - 0x18], esi
-    mov rcx, rdx
+    mov rsi, rax
+    imul edi, esi, 0x100
+    mov rsi, rax
+    add rsi, 1
+    mov.d [rsp + rax*4 - 0x18], edi
+    mov rax, rsi
     jmp 1
 2:
-    add rax, rdi
-    add rax, r8
-    add rax, r9
-    add rax, r10
+    lea rax, [r9 + r8 + 0x3]
+    add rax, rdx
+    add rax, rcx
     xor edx, edx
 3:
     cmp rdx, 3

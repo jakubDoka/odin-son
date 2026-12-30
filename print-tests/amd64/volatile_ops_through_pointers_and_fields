@@ -156,21 +156,21 @@ poke:
     ret
 peek:
     movzx.b eax, [rdi]
-    movzx.w esi, [rdi + 0x2]
-    mov.d ecx, [rdi + 0x4]
+    movzx.w edx, [rdi + 0x2]
+    mov.d esi, [rdi + 0x4]
     movzx eax, al
-    mov.q rdx, [rdi + 0x8]
+    mov.q rcx, [rdi + 0x8]
     movss.d xmm2, [rdi + 0x10]
     movsd.q xmm1, [rdi + 0x18]
-    movsx rsi, si
-    add rax, rsi
-    mov ecx, ecx
-    xor rax, rcx
+    movsx rdx, dx
+    add rax, rdx
+    mov edx, esi
+    xor rax, rdx
     mulsd.q xmm1, [rip + 0xeeb]
     cvttsd2si r8, xmm1
     shr r8, 0x3f
-    shr rdx, 0x10
-    add rax, rdx
+    shr rcx, 0x10
+    add rax, rcx
     mulss.d xmm2, [rip + 0xeda]
     cvttss2si rdi, xmm2
     shr rdi, 0x3f
@@ -424,21 +424,21 @@ poke:
     ret
 peek:
     movzx.b eax, [rdi]
-    movzx.w esi, [rdi + 0x2]
-    mov.d ecx, [rdi + 0x4]
+    movzx.w edx, [rdi + 0x2]
+    mov.d esi, [rdi + 0x4]
     movzx eax, al
-    mov.q rdx, [rdi + 0x8]
+    mov.q rcx, [rdi + 0x8]
     movss.d xmm2, [rdi + 0x10]
     movsd.q xmm1, [rdi + 0x18]
-    movsx rsi, si
-    add rax, rsi
-    mov ecx, ecx
-    xor rax, rcx
+    movsx rdx, dx
+    add rax, rdx
+    mov edx, esi
+    xor rax, rdx
     mulsd.q xmm1, [rip + 0xeeb]
     cvttsd2si r8, xmm1
     shr r8, 0x3f
-    shr rdx, 0x10
-    add rax, rdx
+    shr rcx, 0x10
+    add rax, rcx
     mulss.d xmm2, [rip + 0xeda]
     cvttss2si rdi, xmm2
     shr rdi, 0x3f
@@ -556,21 +556,21 @@ poke:
     ret
 peek:
     movzx.b eax, [rdi]
-    movzx.w esi, [rdi + 0x2]
-    mov.d ecx, [rdi + 0x4]
+    movzx.w edx, [rdi + 0x2]
+    mov.d esi, [rdi + 0x4]
     movzx eax, al
-    mov.q rdx, [rdi + 0x8]
+    mov.q rcx, [rdi + 0x8]
     movss.d xmm2, [rdi + 0x10]
     movsd.q xmm1, [rdi + 0x18]
-    movsx rsi, si
-    add rax, rsi
-    mov ecx, ecx
-    xor rax, rcx
+    movsx rdx, dx
+    add rax, rdx
+    mov edx, esi
+    xor rax, rdx
     mulsd.q xmm1, [rip + 0xeeb]
     cvttsd2si r8, xmm1
     shr r8, 0x3f
-    shr rdx, 0x10
-    add rax, rdx
+    shr rcx, 0x10
+    add rax, rcx
     mulss.d xmm2, [rip + 0xeda]
     cvttss2si rdi, xmm2
     shr rdi, 0x3f
@@ -660,33 +660,33 @@ main:
     call -0x3a
     movss.d xmm2, [rip + 0xf48]
     movsd.q xmm1, [rip + 0xf47]
-    xor esi, esi
+    xor edi, edi
 1:
-    imul rdx, rsi, 0x20
+    imul rsi, rdi, 0x20
     lea rax, [rsp]
-    add rdx, rax
-    mov rax, rsi
-    imul ecx, eax, 0x31
-    add ecx, 7
+    add rsi, rax
+    mov rax, rdi
+    imul edx, eax, 0x31
+    add edx, 7
+    mov rax, rdx
+    mov.b [rsi], al
+    mov ecx, edx
+    mov rax, rdx
+    sub ax, 0x100
+    mov.w [rsi + 0x2], ax
+    imul eax, edx, 0x10001
+    mov.d [rsi + 0x4], eax
     mov rax, rcx
-    mov.b [rdx], al
-    mov eax, ecx
-    mov rdi, rcx
-    sub di, 0x100
-    mov.w [rdx + 0x2], di
-    imul ecx, ecx, 0x10001
-    mov.d [rdx + 0x4], ecx
-    mov rcx, rax
-    shl rcx, 0x20
-    mov.q [rdx + 0x8], rcx
-    cvtsi2ss xmm0, rax
+    shl rax, 0x20
+    mov.q [rsi + 0x8], rax
+    cvtsi2ss xmm0, rcx
     mulss xmm0, xmm2
-    movss.d [rdx + 0x10], xmm0
-    cvtsi2sd xmm0, rax
+    movss.d [rsi + 0x10], xmm0
+    cvtsi2sd xmm0, rcx
     addsd xmm0, xmm1
-    movsd.q [rdx + 0x18], xmm0
-    add rsi, 1
-    cmp rsi, 3
+    movsd.q [rsi + 0x18], xmm0
+    add rdi, 1
+    cmp rdi, 3
     jl 1
     mov.b [rsp + 0x60], -3
     lea rax, [rsp]

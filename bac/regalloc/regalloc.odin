@@ -1222,10 +1222,13 @@ regalloc_round :: proc(
 
 		ctx.color_ord = make(type_of(ctx.color_ord), len(ifg))
 
+		pop_counts := make([]u16, used_lrgs)
+
 		alive_lrgs := 0
-		for &lrg in lrgs[:used_lrgs] {
+		for &lrg, i in lrgs[:used_lrgs] {
 			if !ok do break
 			if lrg.parent != nil do continue
+			pop_counts[i] = u16(bac.reg_mask_pop_count(lrg.mask))
 			ctx.color_ord[alive_lrgs] = lrg.index
 			lrg.color_ord_idx = u32(alive_lrgs)
 			alive_lrgs += 1
@@ -1254,12 +1257,13 @@ regalloc_round :: proc(
 		for {
 			for ; done < ready; done += 1 {
 				best := done
-				for pick in done + 1 ..< ready {
+				up_to := min(ready, 16)
+				for pick in done + 1 ..< up_to {
 					blrg := &lrgs[ctx.color_ord[best]]
 					lrg := &lrgs[ctx.color_ord[pick]]
 
-					b_cnt := bac.reg_mask_pop_count(blrg.mask)
-					l_cnt := bac.reg_mask_pop_count(lrg.mask)
+					b_cnt := pop_counts[blrg.index]
+					l_cnt := pop_counts[lrg.index]
 
 					b_single := b_cnt == 1
 					l_single := l_cnt == 1

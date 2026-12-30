@@ -1,7 +1,6 @@
 =========== OPT LEVEL: none-quick ===========
 swap:
     mov.q [rsp - 0x18], rdi
-    mov.q [rsp - 0x10], 0
     mov.d eax, [rsp - 0x14]
     mov.d [rsp - 0x10], eax
     mov.d eax, [rsp - 0x18]
@@ -28,54 +27,47 @@ grow:
 main:
     push rbx
     push rbp
-    sub rsp, 0x68
-    mov.q [rsp + 0x58], 0
+    sub rsp, 0x48
+    mov.q [rsp + 0x40], 0
     movabs rdi, 0x500000003
     call swap
+    mov.q [rsp + 0x40], rax
     mov rdi, 2
     pxor xmm0, xmm0
-    mov.q [rsp + 0x58], rax
     movups.x [rsp + 0x18], xmm0
-    movsd.q xmm0, [rip + 0xe9c]
+    movsd.q xmm0, [rip + 0xea5]
     mov rsi, 4
     call scale
+    lea rdi, [rsp + 0x28]
     mov.q [rsp + 0x18], rax
     movsd.q [rsp + 0x20], xmm0
-    pxor xmm0, xmm0
-    movups.x [rsp + 0x40], xmm0
-    mov.q [rsp + 0x50], 0
     mov.q [rsp], 0x10
     mov.q [rsp + 0x8], 0x20
     mov.q [rsp + 0x10], 0x30
     lea rsi, [rsp]
-    lea rdi, [rsp + 0x28]
     call grow
-    lea rdi, [rsp + 0x40]
-    mov rdx, 0x18
-    lea rsi, [rsp + 0x28]
-    call -0x1ce
-    movsxd.d rax, [rsp + 0x58]
+    movsxd.d rax, [rsp + 0x40]
+    movsxd.d rcx, [rsp + 0x44]
     movsd.q xmm0, [rsp + 0x20]
-    mov.q rcx, [rsp + 0x40]
-    mov.q rdx, [rsp + 0x48]
-    mov.q rbx, [rsp + 0x50]
-    movsxd.d rbp, [rsp + 0x5c]
+    mov.q rdx, [rsp + 0x18]
+    mov.q rbx, [rsp + 0x28]
+    mov.q rbp, [rsp + 0x30]
+    mov.q rsi, [rsp + 0x38]
     imul rax, rax, 0x10
-    add rax, rbp
-    add.q rax, [rsp + 0x18]
-    cvttsd2si rbp, xmm0
-    add rax, rbp
     add rax, rcx
     add rax, rdx
+    cvttsd2si rcx, xmm0
+    add rax, rcx
     add rax, rbx
-    add rsp, 0x68
+    add rax, rbp
+    add rax, rsi
+    add rsp, 0x48
     pop rbp
     pop rbx
     ret
 =========== OPT LEVEL: none ===========
 swap:
     mov.q [rsp - 0x18], rdi
-    mov.q [rsp - 0x10], 0
     mov.d eax, [rsp - 0x14]
     mov.d [rsp - 0x10], eax
     mov.d eax, [rsp - 0x18]
@@ -100,52 +92,45 @@ grow:
     mov.q [rdi + 0x10], rax
     ret
 main:
-    sub rsp, 0x68
-    mov.q [rsp + 0x58], 0
+    sub rsp, 0x48
+    mov.q [rsp + 0x40], 0
     movabs rdi, 0x500000003
     call swap
+    mov.q [rsp + 0x40], rax
     mov rdi, 2
     pxor xmm0, xmm0
-    mov.q [rsp + 0x58], rax
     movups.x [rsp + 0x18], xmm0
-    movsd.q xmm0, [rip + 0xec6]
+    movsd.q xmm0, [rip + 0xecf]
     mov rsi, 4
     call scale
+    lea rdi, [rsp + 0x28]
     mov.q [rsp + 0x18], rax
     movsd.q [rsp + 0x20], xmm0
-    pxor xmm0, xmm0
-    movups.x [rsp + 0x40], xmm0
-    mov.q [rsp + 0x50], 0
     mov.q [rsp], 0x10
     mov.q [rsp + 0x8], 0x20
     mov.q [rsp + 0x10], 0x30
     lea rsi, [rsp]
-    lea rdi, [rsp + 0x28]
     call grow
-    lea rdi, [rsp + 0x40]
-    mov rdx, 0x18
-    lea rsi, [rsp + 0x28]
-    call -0x1a4
-    movsxd.d rax, [rsp + 0x58]
+    movsxd.d rax, [rsp + 0x40]
+    movsxd.d r8, [rsp + 0x44]
     movsd.q xmm0, [rsp + 0x20]
-    mov.q rdi, [rsp + 0x40]
-    mov.q rsi, [rsp + 0x48]
-    mov.q rdx, [rsp + 0x50]
-    movsxd.d rcx, [rsp + 0x5c]
+    mov.q rcx, [rsp + 0x18]
+    mov.q rdi, [rsp + 0x28]
+    mov.q rsi, [rsp + 0x30]
+    mov.q rdx, [rsp + 0x38]
     imul rax, rax, 0x10
+    add rax, r8
     add rax, rcx
-    add.q rax, [rsp + 0x18]
     cvttsd2si rcx, xmm0
     add rax, rcx
     add rax, rdi
     add rax, rsi
     add rax, rdx
-    add rsp, 0x68
+    add rsp, 0x48
     ret
 =========== OPT LEVEL: moderate-quick ===========
 swap:
     mov.q [rsp - 0x18], rdi
-    mov.q [rsp - 0x10], 0
     mov.d eax, [rsp - 0x14]
     mov.d [rsp - 0x10], eax
     mov.d eax, [rsp - 0x18]
@@ -172,54 +157,47 @@ grow:
 main:
     push rbx
     push rbp
-    sub rsp, 0x68
-    mov.q [rsp + 0x58], 0
+    sub rsp, 0x48
+    mov.q [rsp + 0x40], 0
     movabs rdi, 0x500000003
     call swap
+    mov.q [rsp + 0x40], rax
     mov rdi, 2
     pxor xmm0, xmm0
-    mov.q [rsp + 0x58], rax
     movups.x [rsp + 0x18], xmm0
-    movsd.q xmm0, [rip + 0xe9c]
+    movsd.q xmm0, [rip + 0xea5]
     mov rsi, 4
     call scale
+    lea rdi, [rsp + 0x28]
     mov.q [rsp + 0x18], rax
     movsd.q [rsp + 0x20], xmm0
-    pxor xmm0, xmm0
-    movups.x [rsp + 0x40], xmm0
-    mov.q [rsp + 0x50], 0
     mov.q [rsp], 0x10
     mov.q [rsp + 0x8], 0x20
     mov.q [rsp + 0x10], 0x30
     lea rsi, [rsp]
-    lea rdi, [rsp + 0x28]
     call grow
-    lea rdi, [rsp + 0x40]
-    mov rdx, 0x18
-    lea rsi, [rsp + 0x28]
-    call -0x1ce
-    movsxd.d rax, [rsp + 0x58]
+    movsxd.d rax, [rsp + 0x40]
+    movsxd.d rcx, [rsp + 0x44]
     movsd.q xmm0, [rsp + 0x20]
-    mov.q rcx, [rsp + 0x40]
-    mov.q rdx, [rsp + 0x48]
-    mov.q rbx, [rsp + 0x50]
-    movsxd.d rbp, [rsp + 0x5c]
+    mov.q rdx, [rsp + 0x18]
+    mov.q rbx, [rsp + 0x28]
+    mov.q rbp, [rsp + 0x30]
+    mov.q rsi, [rsp + 0x38]
     imul rax, rax, 0x10
-    add rax, rbp
-    add.q rax, [rsp + 0x18]
-    cvttsd2si rbp, xmm0
-    add rax, rbp
     add rax, rcx
     add rax, rdx
+    cvttsd2si rcx, xmm0
+    add rax, rcx
     add rax, rbx
-    add rsp, 0x68
+    add rax, rbp
+    add rax, rsi
+    add rsp, 0x48
     pop rbp
     pop rbx
     ret
 =========== OPT LEVEL: moderate ===========
 swap:
     mov.q [rsp - 0x18], rdi
-    mov.q [rsp - 0x10], 0
     mov.d eax, [rsp - 0x14]
     mov.d [rsp - 0x10], eax
     mov.d eax, [rsp - 0x18]
@@ -244,52 +222,45 @@ grow:
     mov.q [rdi + 0x10], rax
     ret
 main:
-    sub rsp, 0x68
-    mov.q [rsp + 0x58], 0
+    sub rsp, 0x48
+    mov.q [rsp + 0x40], 0
     movabs rdi, 0x500000003
     call swap
+    mov.q [rsp + 0x40], rax
     mov rdi, 2
     pxor xmm0, xmm0
-    mov.q [rsp + 0x58], rax
     movups.x [rsp + 0x18], xmm0
-    movsd.q xmm0, [rip + 0xec6]
+    movsd.q xmm0, [rip + 0xecf]
     mov rsi, 4
     call scale
+    lea rdi, [rsp + 0x28]
     mov.q [rsp + 0x18], rax
     movsd.q [rsp + 0x20], xmm0
-    pxor xmm0, xmm0
-    movups.x [rsp + 0x40], xmm0
-    mov.q [rsp + 0x50], 0
     mov.q [rsp], 0x10
     mov.q [rsp + 0x8], 0x20
     mov.q [rsp + 0x10], 0x30
     lea rsi, [rsp]
-    lea rdi, [rsp + 0x28]
     call grow
-    lea rdi, [rsp + 0x40]
-    mov rdx, 0x18
-    lea rsi, [rsp + 0x28]
-    call -0x1a4
-    movsxd.d rax, [rsp + 0x58]
+    movsxd.d rax, [rsp + 0x40]
+    movsxd.d r8, [rsp + 0x44]
     movsd.q xmm0, [rsp + 0x20]
-    mov.q rdi, [rsp + 0x40]
-    mov.q rsi, [rsp + 0x48]
-    mov.q rdx, [rsp + 0x50]
-    movsxd.d rcx, [rsp + 0x5c]
+    mov.q rcx, [rsp + 0x18]
+    mov.q rdi, [rsp + 0x28]
+    mov.q rsi, [rsp + 0x30]
+    mov.q rdx, [rsp + 0x38]
     imul rax, rax, 0x10
+    add rax, r8
     add rax, rcx
-    add.q rax, [rsp + 0x18]
     cvttsd2si rcx, xmm0
     add rax, rcx
     add rax, rdi
     add rax, rsi
     add rax, rdx
-    add rsp, 0x68
+    add rsp, 0x48
     ret
 =========== OPT LEVEL: all ===========
 swap:
     mov.q [rsp - 0x18], rdi
-    mov.q [rsp - 0x10], 0
     mov.d eax, [rsp - 0x14]
     mov.d [rsp - 0x10], eax
     mov.d eax, [rsp - 0x18]
@@ -314,81 +285,56 @@ grow:
     mov.q [rdi + 0x10], rax
     ret
 main:
-    sub rsp, 0x68
-    mov.q [rsp + 0x58], 0
+    sub rsp, 0x48
+    mov.q [rsp + 0x40], 0
     movabs rdi, 0x500000003
     call swap
+    mov.q [rsp + 0x40], rax
     mov rdi, 2
     pxor xmm0, xmm0
-    mov.q [rsp + 0x58], rax
     movups.x [rsp + 0x18], xmm0
-    movsd.q xmm0, [rip + 0xec6]
+    movsd.q xmm0, [rip + 0xecf]
     mov rsi, 4
     call scale
+    lea rdi, [rsp + 0x28]
     mov.q [rsp + 0x18], rax
     movsd.q [rsp + 0x20], xmm0
-    pxor xmm0, xmm0
-    movups.x [rsp + 0x40], xmm0
-    mov.q [rsp + 0x50], 0
     mov.q [rsp], 0x10
     mov.q [rsp + 0x8], 0x20
     mov.q [rsp + 0x10], 0x30
     lea rsi, [rsp]
-    lea rdi, [rsp + 0x28]
     call grow
-    lea rdi, [rsp + 0x40]
-    mov rdx, 0x18
-    lea rsi, [rsp + 0x28]
-    call -0x1a4
-    movsxd.d rax, [rsp + 0x58]
+    movsxd.d rax, [rsp + 0x40]
+    movsxd.d r8, [rsp + 0x44]
     movsd.q xmm0, [rsp + 0x20]
-    mov.q rdi, [rsp + 0x40]
-    mov.q rsi, [rsp + 0x48]
-    mov.q rdx, [rsp + 0x50]
-    movsxd.d rcx, [rsp + 0x5c]
+    mov.q rcx, [rsp + 0x18]
+    mov.q rdi, [rsp + 0x28]
+    mov.q rsi, [rsp + 0x30]
+    mov.q rdx, [rsp + 0x38]
     imul rax, rax, 0x10
+    add rax, r8
     add rax, rcx
-    add.q rax, [rsp + 0x18]
     cvttsd2si rcx, xmm0
     add rax, rcx
     add rax, rdi
     add rax, rsi
     add rax, rdx
-    add rsp, 0x68
+    add rsp, 0x48
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    mov.q [rsp - 0x18], 0
-    movabs rax, 0x500000003
-    mov.q [rsp - 0x48], rax
     mov.q [rsp - 0x10], 0
-    mov.d eax, [rsp - 0x44]
-    mov.d [rsp - 0x10], eax
-    mov.d eax, [rsp - 0x48]
-    mov.d [rsp - 0xc], eax
-    mov.q rax, [rsp - 0x10]
-    pxor xmm1, xmm1
+    movabs rax, 0x500000003
     mov.q [rsp - 0x18], rax
-    movups.x [rsp - 0x40], xmm1
-    mov.q [rsp - 0x40], 8
-    movsd.q xmm0, [rip + 0xf0c]
-    movsd.q [rsp - 0x38], xmm0
-    movups.x [rsp - 0x30], xmm1
-    mov.q [rsp - 0x30], 0x11
-    mov.q [rsp - 0x28], 0x22
-    mov.q [rsp - 0x20], 0x33
-    mov.q rsi, [rsp - 0x28]
-    movsxd.d rax, [rsp - 0x18]
-    mov.q rdi, [rsp - 0x30]
-    movsxd.d rcx, [rsp - 0x14]
+    mov.d eax, [rsp - 0x14]
+    mov.d [rsp - 0x8], eax
+    mov.d eax, [rsp - 0x18]
+    mov.d [rsp - 0x4], eax
+    mov.q rax, [rsp - 0x8]
+    mov.q [rsp - 0x10], rax
+    movsxd.d rax, [rsp - 0x10]
     imul rax, rax, 0x10
+    movsxd.d rcx, [rsp - 0xc]
     add rax, rcx
-    add.q rax, [rsp - 0x40]
-    movsd.q xmm0, [rsp - 0x38]
-    mov.q rdx, [rsp - 0x20]
-    cvttsd2si rcx, xmm0
-    add rax, rcx
-    add rax, rdi
-    add rax, rsi
-    add rax, rdx
+    add rax, 0x74
     ret

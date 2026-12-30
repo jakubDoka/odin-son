@@ -136,6 +136,7 @@ main:
     jmp 4
 =========== OPT LEVEL: none ===========
 chain:
+    push rbx
     movzx.b eax, [rdx]
     test al, al
     jne 1
@@ -145,69 +146,70 @@ chain:
     setg al
     movzx eax, al
 2:
-    mov r11, rax
+    mov rbx, rax
     cmp rdi, rsi
-    setl r10b
-    movzx r10d, r10b
+    setl r11b
+    movzx r11d, r11b
     cmp rdi, 0
-    setg r9b
-    movzx r9d, r9b
-    mov rcx, 1
+    setg r10b
+    movzx r10d, r10b
+    mov rdx, 1
     cmp rsi, 3
-    setne dl
-    movzx edx, dl
-    mov rax, r10
-    test r10b, r10b
-    cmovne eax, edx
-    mov r8, rax
+    setne al
+    movzx eax, al
+    mov rcx, r11
+    test r11b, r11b
+    cmovne ecx, eax
+    mov r9, rcx
     cmp rsi, 7
-    setne dl
-    movzx edx, dl
-    test r10b, r10b
-    mov rax, r10
-    cmovne eax, edx
-    xor edx, edx
+    setne cl
+    movzx ecx, cl
+    test r11b, r11b
+    mov rax, r11
+    cmovne eax, ecx
+    xor ecx, ecx
     test al, al
-    cmovne rdx, rcx
-    mov rax, rdx
+    cmovne rcx, rdx
+    mov rax, rcx
     add rax, 2
     cmp rdi, rsi
-    mov rcx, rdx
-    cmovne rcx, rax
-    mov rax, rcx
+    mov r8, rcx
+    cmovne r8, rax
+    mov rax, r8
     add rax, 4
-    test r11b, r11b
-    cmovne rcx, rax
-    mov rax, rcx
+    test bl, bl
+    cmovne r8, rax
+    mov rax, r8
     add rax, 8
-    test r10b, r10b
-    cmovne rcx, rax
-    mov rax, rcx
-    add rax, 0x10
+    test r11b, r11b
+    cmovne r8, rax
+    mov rdx, r8
+    add rdx, 0x10
     cmp rsi, 0
-    setg dl
-    movzx edx, dl
-    cmp r9b, dl
-    mov rdx, rcx
-    cmove rdx, rax
-    mov rsi, rdx
-    add rsi, 0x20
+    setg al
+    movzx eax, al
+    cmp r10b, al
+    mov rsi, r8
+    cmove rsi, rdx
+    mov rdx, rsi
+    add rdx, 0x20
     cmp rdi, 0
     setne al
     movzx eax, al
-    cmp al, r10b
-    cmovne rdx, rsi
-    mov rcx, rdx
-    add rcx, 0x40
+    cmp al, r11b
+    cmovne rsi, rdx
+    mov rdx, rsi
+    add rdx, 0x40
     cmp rdi, 5
     sete al
     movzx eax, al
-    mov rsi, r8
-    test r8b, r8b
-    cmovne eax, esi
+    mov rcx, r9
+    test r9b, r9b
+    cmovne eax, ecx
     test al, al
-    mov rax, rdx
-    cmovne rax, rcx
+    mov rax, rsi
+    cmovne rax, rdx
+    pop rbx
     ret
 main:
     push rbx
@@ -400,6 +402,7 @@ main:
     jmp 4
 =========== OPT LEVEL: moderate ===========
 chain:
+    push rbx
     movzx.b eax, [rdx]
     test al, al
     jne 1
@@ -409,69 +412,70 @@ chain:
     setg al
     movzx eax, al
 2:
-    mov r11, rax
+    mov rbx, rax
     cmp rdi, rsi
-    setl r10b
-    movzx r10d, r10b
+    setl r11b
+    movzx r11d, r11b
     cmp rdi, 0
-    setg r9b
-    movzx r9d, r9b
-    mov rcx, 1
+    setg r10b
+    movzx r10d, r10b
+    mov rdx, 1
     cmp rsi, 3
-    setne dl
-    movzx edx, dl
-    mov rax, r10
-    test r10b, r10b
-    cmovne eax, edx
-    mov r8, rax
+    setne al
+    movzx eax, al
+    mov rcx, r11
+    test r11b, r11b
+    cmovne ecx, eax
+    mov r9, rcx
     cmp rsi, 7
-    setne dl
-    movzx edx, dl
-    test r10b, r10b
-    mov rax, r10
-    cmovne eax, edx
-    xor edx, edx
+    setne cl
+    movzx ecx, cl
+    test r11b, r11b
+    mov rax, r11
+    cmovne eax, ecx
+    xor ecx, ecx
     test al, al
-    cmovne rdx, rcx
-    mov rax, rdx
+    cmovne rcx, rdx
+    mov rax, rcx
     add rax, 2
     cmp rdi, rsi
-    mov rcx, rdx
-    cmovne rcx, rax
-    mov rax, rcx
+    mov r8, rcx
+    cmovne r8, rax
+    mov rax, r8
     add rax, 4
-    test r11b, r11b
-    cmovne rcx, rax
-    mov rax, rcx
+    test bl, bl
+    cmovne r8, rax
+    mov rax, r8
     add rax, 8
-    test r10b, r10b
-    cmovne rcx, rax
-    mov rax, rcx
-    add rax, 0x10
+    test r11b, r11b
+    cmovne r8, rax
+    mov rdx, r8
+    add rdx, 0x10
     cmp rsi, 0
-    setg dl
-    movzx edx, dl
-    cmp r9b, dl
-    mov rdx, rcx
-    cmove rdx, rax
-    mov rsi, rdx
-    add rsi, 0x20
+    setg al
+    movzx eax, al
+    cmp r10b, al
+    mov rsi, r8
+    cmove rsi, rdx
+    mov rdx, rsi
+    add rdx, 0x20
     cmp rdi, 0
     setne al
     movzx eax, al
-    cmp al, r10b
-    cmovne rdx, rsi
-    mov rcx, rdx
-    add rcx, 0x40
+    cmp al, r11b
+    cmovne rsi, rdx
+    mov rdx, rsi
+    add rdx, 0x40
     cmp rdi, 5
     sete al
     movzx eax, al
-    mov rsi, r8
-    test r8b, r8b
-    cmovne eax, esi
+    mov rcx, r9
+    test r9b, r9b
+    cmovne eax, ecx
     test al, al
-    mov rax, rdx
-    cmovne rax, rcx
+    mov rax, rsi
+    cmovne rax, rdx
+    pop rbx
     ret
 main:
     push rbx
@@ -528,6 +532,7 @@ main:
     jmp 4
 =========== OPT LEVEL: all ===========
 chain:
+    push rbx
     movzx.b eax, [rdx]
     test al, al
     jne 1
@@ -537,69 +542,70 @@ chain:
     setg al
     movzx eax, al
 2:
-    mov r11, rax
+    mov rbx, rax
     cmp rdi, rsi
-    setl r10b
-    movzx r10d, r10b
+    setl r11b
+    movzx r11d, r11b
     cmp rdi, 0
-    setg r9b
-    movzx r9d, r9b
-    mov rcx, 1
+    setg r10b
+    movzx r10d, r10b
+    mov rdx, 1
     cmp rsi, 3
-    setne dl
-    movzx edx, dl
-    mov rax, r10
-    test r10b, r10b
-    cmovne eax, edx
-    mov r8, rax
+    setne al
+    movzx eax, al
+    mov rcx, r11
+    test r11b, r11b
+    cmovne ecx, eax
+    mov r9, rcx
     cmp rsi, 7
-    setne dl
-    movzx edx, dl
-    test r10b, r10b
-    mov rax, r10
-    cmovne eax, edx
-    xor edx, edx
+    setne cl
+    movzx ecx, cl
+    test r11b, r11b
+    mov rax, r11
+    cmovne eax, ecx
+    xor ecx, ecx
     test al, al
-    cmovne rdx, rcx
-    mov rax, rdx
+    cmovne rcx, rdx
+    mov rax, rcx
     add rax, 2
     cmp rdi, rsi
-    mov rcx, rdx
-    cmovne rcx, rax
-    mov rax, rcx
+    mov r8, rcx
+    cmovne r8, rax
+    mov rax, r8
     add rax, 4
-    test r11b, r11b
-    cmovne rcx, rax
-    mov rax, rcx
+    test bl, bl
+    cmovne r8, rax
+    mov rax, r8
     add rax, 8
-    test r10b, r10b
-    cmovne rcx, rax
-    mov rax, rcx
-    add rax, 0x10
+    test r11b, r11b
+    cmovne r8, rax
+    mov rdx, r8
+    add rdx, 0x10
     cmp rsi, 0
-    setg dl
-    movzx edx, dl
-    cmp r9b, dl
-    mov rdx, rcx
-    cmove rdx, rax
-    mov rsi, rdx
-    add rsi, 0x20
+    setg al
+    movzx eax, al
+    cmp r10b, al
+    mov rsi, r8
+    cmove rsi, rdx
+    mov rdx, rsi
+    add rdx, 0x20
     cmp rdi, 0
     setne al
     movzx eax, al
-    cmp al, r10b
-    cmovne rdx, rsi
-    mov rcx, rdx
-    add rcx, 0x40
+    cmp al, r11b
+    cmovne rsi, rdx
+    mov rdx, rsi
+    add rdx, 0x40
     cmp rdi, 5
     sete al
     movzx eax, al
-    mov rsi, r8
-    test r8b, r8b
-    cmovne eax, esi
+    mov rcx, r9
+    test r9b, r9b
+    cmovne eax, ecx
     test al, al
-    mov rax, rdx
-    cmovne rax, rcx
+    mov rax, rsi
+    cmovne rax, rdx
+    pop rbx
     ret
 main:
     push rbx

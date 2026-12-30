@@ -97,24 +97,24 @@ compile :: proc(ctx: bac.Codegen_Emit_Ctx) -> (res: bac.Codegen_Output) {
 
 	fmt.assertf(ctx.buf.code != nil, "code buffer not configured, set .buf.code")
 
+	gs: bac.Schedule
 	if ctx.schedule == nil {
 		bac.apply_peeps({ctx, {}})
 
-		gs: bac.Schedule
 		bac.schedule_graph(ctx, &gs, .for_regalloc)
 		ctx.schedule = &gs
 
 		bac.schedule_peeps(ctx, &gs)
 	}
 
+	data: bac.Dbg_Data
 	if ctx.dbg_data == nil {
-		data: bac.Dbg_Data
 		bac.take_dbg_data(ctx, ctx.schedule, &data)
 		ctx.dbg_data = &data
 	}
 
+	ra: bac.Regalloc
 	if !ctx.ra_out.computed {
-		ra: bac.Regalloc
 		ra.spec = ctx.node_spec
 		ra.cc = ctx.abi
 		ra.param_specs = ctx.param_specs

@@ -570,14 +570,14 @@ main:
     push rbx
     push rbp
     mov.q rcx, [rip + 0xf5d]
-    mov rdx, rcx
-    sub rdx, 2
     mov rax, rcx
-    add rax, 0x14
-    mov rsi, rdx
+    sub rax, 2
+    mov rbp, rcx
+    add rbp, 0x14
+    mov rsi, rax
     xor edx, edx
 1:
-    mov rbp, rdx
+    mov rax, rdx
     imul rbx, rsi, 3
     mov r11, rbx
     sub r11, 0x30
@@ -598,10 +598,10 @@ main:
     cmovg rdi, r9
     cmp rbx, 0x30
     cmovg rdi, r11
-    cmp rsi, rax
+    cmp rsi, rbp
     setge r8b
     movzx r8d, r8b
-    mov rdx, rbp
+    mov rdx, rax
     add rdx, rdi
     add rsi, 1
     test r8b, r8b
@@ -612,30 +612,29 @@ main:
     jne 2
     jmp 3
 2:
-    add rbp, rdx
+    add rax, rdx
 3:
+    mov r8, rcx
+    add r8, 0x20
     mov rdi, rcx
-    add rdi, 0x20
-    mov rsi, rcx
-    add rsi, 1
-    mov r8, rbp
-    add r8, 0x1100
-    mov rax, rbp
+    add rdi, 1
+    mov rsi, rax
+    add rsi, 0x1100
     add rax, 0x100
     mov rdx, rcx
     add rdx, 0x10
     cmp rdx, 0x10
-    cmove rax, r8
+    cmove rax, rsi
     mov rdx, rax
     add rdx, 0x2000
-    cmp rdi, 0x20
+    cmp r8, 0x20
     cmove rax, rdx
-    add rax, rdi
-    cmp rsi, 0
+    add rax, r8
+    cmp rdi, 0
     jg 4
     jmp 8
 4:
-    imul rdx, rsi, 2
+    imul rdx, rdi, 2
     cmp rdx, 2
     je 5
     jmp 8
@@ -647,7 +646,7 @@ main:
 6:
     add rax, rdx
 7:
-    lea rcx, [rcx + rsi*2 + 0x1]
+    lea rcx, [rcx + rdi*2 + 0x1]
     add rax, rcx
 8:
     pop rbp

@@ -351,13 +351,14 @@ main:
 bubble_sort:
     mov.q [rsp - 0x18], rdi
     mov.q [rsp - 0x10], rsi
-    sub rsi, 1
+    mov rax, rsi
+    sub rax, 1
     xor ecx, ecx
 16:
+    mov rsi, -1
     mov rdx, -1
-    mov rax, -1
 17:
-    cmp rcx, rsi
+    cmp rcx, rax
     jge 19
     mov.q r9, [rsp - 0x18]
     mov.q rdi, [r9 + rcx*8]
@@ -367,25 +368,25 @@ bubble_sort:
     jg 18
     jmp +0x23
 18:
-    mov.q rdx, [r9 + rcx*8]
+    mov.q rsi, [r9 + rcx*8]
     mov.q rdi, [r9 + r8*8]
-    mov.q [r9 + r8*8], rdx
-    mov.q rdx, [rsp - 0x18]
-    mov.q [rdx + rcx*8], rdi
-    cmp rax, -1
-    cmove rax, rcx
-    mov rdx, rcx
+    mov.q [r9 + r8*8], rsi
+    mov.q rsi, [rsp - 0x18]
+    mov.q [rsi + rcx*8], rdi
+    cmp rdx, -1
+    cmove rdx, rcx
+    mov rsi, rcx
     mov rcx, r8
     jmp 17
 19:
-    cmp rdx, -1
+    cmp rsi, -1
     je 20
-    mov rcx, rax
+    mov rcx, rdx
     sub rcx, 1
     xor eax, eax
     cmp rcx, 0
     cmovl rcx, rax
-    mov rsi, rdx
+    mov rax, rsi
     jmp 16
 20:
     xor eax, eax
@@ -399,29 +400,29 @@ quick_sort:
     mov.q [rsp + 0x8], rbx
     cmp rbx, 2
     jl 27
-    mov rdx, rbx
-    sub rdx, 1
+    mov rcx, rbx
+    sub rcx, 1
     mov rax, rbx
     sar rax, 0x3f
     shr rax, 0x3f
     add rax, rbx
     sar rax, 1
     mov.q rax, [rdi + rax*8]
-    xor ecx, ecx
+    xor edx, edx
 22:
     mov.q rdi, [rsp]
 23:
-    mov rbp, rcx
-    mov.q rcx, [rdi + rbp*8]
-    mov rsi, rbp
-    add rsi, 1
-    mov r10, rsi
-    cmp rcx, rax
+    mov rbp, rdx
+    mov.q rsi, [rdi + rbp*8]
+    mov rdx, rbp
+    add rdx, 1
+    mov r10, rdx
+    cmp rsi, rax
     jge 24
-    mov rcx, r10
+    mov rdx, r10
     jmp 23
 24:
-    mov r9, rdx
+    mov r9, rcx
     cmp.q rax, [rdi + r9*8]
     setge dl
     movzx edx, dl
@@ -430,18 +431,18 @@ quick_sort:
     mov r8, rcx
     test dl, dl
     jne 25
-    mov rdx, r8
+    mov rcx, r8
     jmp 24
 25:
     cmp rbp, r9
     jge 26
-    mov.q rsi, [rdi + rbp*8]
-    mov.q rdx, [rdi + r9*8]
-    mov.q [rdi + r9*8], rsi
-    mov.q rsi, [rsp]
-    mov.q [rsi + rbp*8], rdx
-    mov rdx, r8
-    mov rcx, r10
+    mov.q rdx, [rdi + rbp*8]
+    mov.q rsi, [rdi + r9*8]
+    mov.q [rdi + r9*8], rdx
+    mov.q rdx, [rsp]
+    mov.q [rdx + rbp*8], rsi
+    mov rcx, r8
+    mov rdx, r10
     jmp 22
 26:
     mov rsi, rbp
@@ -811,13 +812,14 @@ main:
 bubble_sort:
     mov.q [rsp - 0x18], rdi
     mov.q [rsp - 0x10], rsi
-    sub rsi, 1
+    mov rax, rsi
+    sub rax, 1
     xor ecx, ecx
 16:
+    mov rsi, -1
     mov rdx, -1
-    mov rax, -1
 17:
-    cmp rcx, rsi
+    cmp rcx, rax
     jge 19
     mov.q r9, [rsp - 0x18]
     mov.q rdi, [r9 + rcx*8]
@@ -827,25 +829,25 @@ bubble_sort:
     jg 18
     jmp +0x23
 18:
-    mov.q rdx, [r9 + rcx*8]
+    mov.q rsi, [r9 + rcx*8]
     mov.q rdi, [r9 + r8*8]
-    mov.q [r9 + r8*8], rdx
-    mov.q rdx, [rsp - 0x18]
-    mov.q [rdx + rcx*8], rdi
-    cmp rax, -1
-    cmove rax, rcx
-    mov rdx, rcx
+    mov.q [r9 + r8*8], rsi
+    mov.q rsi, [rsp - 0x18]
+    mov.q [rsi + rcx*8], rdi
+    cmp rdx, -1
+    cmove rdx, rcx
+    mov rsi, rcx
     mov rcx, r8
     jmp 17
 19:
-    cmp rdx, -1
+    cmp rsi, -1
     je 20
-    mov rcx, rax
+    mov rcx, rdx
     sub rcx, 1
     xor eax, eax
     cmp rcx, 0
     cmovl rcx, rax
-    mov rsi, rdx
+    mov rax, rsi
     jmp 16
 20:
     xor eax, eax
@@ -859,29 +861,29 @@ quick_sort:
     mov.q [rsp + 0x8], rbx
     cmp rbx, 2
     jl 27
-    mov rdx, rbx
-    sub rdx, 1
+    mov rcx, rbx
+    sub rcx, 1
     mov rax, rbx
     sar rax, 0x3f
     shr rax, 0x3f
     add rax, rbx
     sar rax, 1
     mov.q rax, [rdi + rax*8]
-    xor ecx, ecx
+    xor edx, edx
 22:
     mov.q rdi, [rsp]
 23:
-    mov rbp, rcx
-    mov.q rcx, [rdi + rbp*8]
-    mov rsi, rbp
-    add rsi, 1
-    mov r10, rsi
-    cmp rcx, rax
+    mov rbp, rdx
+    mov.q rsi, [rdi + rbp*8]
+    mov rdx, rbp
+    add rdx, 1
+    mov r10, rdx
+    cmp rsi, rax
     jge 24
-    mov rcx, r10
+    mov rdx, r10
     jmp 23
 24:
-    mov r9, rdx
+    mov r9, rcx
     cmp.q rax, [rdi + r9*8]
     setge dl
     movzx edx, dl
@@ -890,18 +892,18 @@ quick_sort:
     mov r8, rcx
     test dl, dl
     jne 25
-    mov rdx, r8
+    mov rcx, r8
     jmp 24
 25:
     cmp rbp, r9
     jge 26
-    mov.q rsi, [rdi + rbp*8]
-    mov.q rdx, [rdi + r9*8]
-    mov.q [rdi + r9*8], rsi
-    mov.q rsi, [rsp]
-    mov.q [rsi + rbp*8], rdx
-    mov rdx, r8
-    mov rcx, r10
+    mov.q rdx, [rdi + rbp*8]
+    mov.q rsi, [rdi + r9*8]
+    mov.q [rdi + r9*8], rdx
+    mov.q rdx, [rsp]
+    mov.q [rdx + rbp*8], rsi
+    mov rcx, r8
+    mov rdx, r10
     jmp 22
 26:
     mov rsi, rbp
@@ -931,16 +933,16 @@ main:
     mov.q [rsp + 0x28], 0x11
     mov.q [rsp + 0x30], 0x37
     mov.q [rsp + 0x38], 2
-    xor esi, esi
     xor ecx, ecx
+    xor eax, eax
 1:
-    mov rdx, rsi
-    mov rax, rcx
-    add rax, 1
-    add.q rdx, [rsp + rcx*8]
-    mov rsi, rdx
-    cmp rax, 8
-    mov rcx, rax
+    mov rdx, rcx
+    mov rsi, rax
+    add rsi, 1
+    add.q rdx, [rsp + rax*8]
+    mov rcx, rdx
+    cmp rsi, 8
+    mov rax, rsi
     jl 1
     xor eax, eax
 2:
@@ -989,20 +991,20 @@ main:
     lea rdi, [rsp]
     mov rsi, 8
     call quick_sort
-    xor edx, edx
+    xor esi, esi
 6:
-    mov rsi, rbp
-    mov.q rax, [rsp + rdx*8]
-    neg.q [rsp + rdx*8]
-    shlx rcx, rax, rdx
+    mov rdx, rbp
+    mov.q rax, [rsp + rsi*8]
+    neg.q [rsp + rsi*8]
+    shlx rcx, rax, rsi
     xor eax, eax
-    cmp rdx, 0x40
+    cmp rsi, 0x40
     cmovb rax, rcx
-    add rdx, 1
-    mov rbx, rsi
+    add rsi, 1
+    mov rbx, rdx
     add rbx, rax
     mov rbp, rbx
-    cmp rdx, 8
+    cmp rsi, 8
     jl 6
     lea rdi, [rsp]
     mov rsi, 8
@@ -1082,23 +1084,23 @@ quick_sort:
     push rbx
     push rbp
     push r12
-    mov rbp, rdi
-    mov rbx, rsi
-    cmp rbx, 2
+    mov r12, rdi
+    mov rbp, rsi
+    cmp rbp, 2
     jl 19
-    mov rcx, rbx
+    mov rcx, rbp
     sub rcx, 1
-    mov rdx, rbx
-    sar rdx, 0x3f
-    shr rdx, 0x3f
-    add rdx, rbx
-    sar rdx, 1
-    mov.q rax, [rbp + rdx*8]
+    mov rax, rbp
+    sar rax, 0x3f
+    shr rax, 0x3f
+    add rax, rbp
+    sar rax, 1
+    mov.q rax, [r12 + rax*8]
     xor edx, edx
 16:
-    mov r12, rdx
-    mov.q rsi, [rbp]
-    mov rdx, r12
+    mov rbx, rdx
+    mov.q rsi, [r12 + rbx*8]
+    mov rdx, rbx
     add rdx, 1
     mov r10, rdx
     mov rdx, r10
@@ -1106,7 +1108,7 @@ quick_sort:
     jl 16
 17:
     mov r9, rcx
-    cmp.q rax, [rbp + r9*8]
+    cmp.q rax, [r12 + r9*8]
     setge dl
     movzx edx, dl
     mov rcx, r9
@@ -1115,22 +1117,22 @@ quick_sort:
     mov rcx, r8
     test dl, dl
     je 17
-    cmp r12, r9
+    cmp rbx, r9
     jge 18
-    mov.q rdi, [rbp]
-    mov.q rsi, [rbp + r9*8]
-    mov.q [rbp + r9*8], rdi
-    mov.q [rbp], rsi
+    mov.q rdi, [r12 + rbx*8]
+    mov.q rsi, [r12 + r9*8]
+    mov.q [r12 + r9*8], rdi
+    mov.q [r12 + rbx*8], rsi
     mov rcx, r8
     mov rdx, r10
     jmp 16
 18:
-    mov rdi, rbp
-    mov rsi, r12
+    mov rdi, r12
+    mov rsi, rbx
     call quick_sort
-    lea rdi, [rbp]
-    mov rcx, rbx
-    sub rcx, r12
+    lea rdi, [r12 + rbx*8]
+    mov rcx, rbp
+    sub rcx, rbx
     mov rsi, rcx
     call quick_sort
 19:
@@ -1151,16 +1153,16 @@ main:
     mov.q [rsp + 0x28], 0x11
     mov.q [rsp + 0x30], 0x37
     mov.q [rsp + 0x38], 2
-    xor esi, esi
     xor ecx, ecx
+    xor eax, eax
 1:
-    mov rdx, rsi
-    mov rax, rcx
-    add rax, 1
-    add.q rdx, [rsp + rcx*8]
-    mov rsi, rdx
-    cmp rax, 8
-    mov rcx, rax
+    mov rdx, rcx
+    mov rsi, rax
+    add rsi, 1
+    add.q rdx, [rsp + rax*8]
+    mov rcx, rdx
+    cmp rsi, 8
+    mov rax, rsi
     jl 1
     xor eax, eax
 2:
@@ -1220,73 +1222,73 @@ main:
     cmovb rcx, rdx
     add rsi, 1
     add rax, rcx
-    mov r10, rax
-    mov rbx, r10
+    mov rbx, rax
     cmp rsi, 8
     jl 6
-    mov rax, 7
-    xor edi, edi
+    mov rcx, 7
+    xor r8d, r8d
 7:
-    cmp rdi, rax
+    cmp r8, rcx
     jge 11
-    mov rsi, -1
-    mov r8, -1
+    mov rdi, -1
+    mov r9, -1
 8:
-    mov.q rcx, [rsp + rdi*8]
-    mov r9, rdi
-    add r9, 1
-    cmp.q rcx, [rsp + r9*8]
+    mov.q rdx, [rsp + r8*8]
+    mov r10, r8
+    add r10, 1
+    cmp.q rdx, [rsp + r10*8]
     jg 9
-    mov rcx, r8
-    mov rdx, rsi
+    mov rdx, r9
+    mov rsi, rdi
     jmp 10
 9:
-    mov.q rdx, [rsp + r9*8]
-    mov.q rcx, [rsp + rdi*8]
-    mov.q [rsp + r9*8], rcx
-    mov.q [rsp + rdi*8], rdx
-    cmp rsi, -1
-    mov rdx, rsi
-    cmove rdx, rdi
-    mov rcx, rdi
+    mov.q rsi, [rsp + r10*8]
+    mov.q rdx, [rsp + r8*8]
+    mov.q [rsp + r10*8], rdx
+    mov.q [rsp + r8*8], rsi
+    cmp rdi, -1
+    mov rsi, rdi
+    cmove rsi, r8
+    mov rdx, r8
 10:
-    cmp r9, rax
-    mov r8, rcx
-    mov rdi, r9
-    mov rsi, rdx
+    cmp r10, rcx
+    mov r9, rdx
+    mov r8, r10
+    mov rdi, rsi
     jl 8
-    sub rdx, 1
-    xor eax, eax
-    cmp rdx, 0
-    cmovl rdx, rax
-    cmp rcx, -1
-    sete al
-    movzx eax, al
+    sub rsi, 1
+    xor ecx, ecx
+    cmp rsi, 0
+    cmovl rsi, rcx
+    cmp rdx, -1
+    sete cl
+    movzx ecx, cl
     jmp 12
 11:
-    mov al, 1
-    xor edx, edx
-    mov rcx, -1
+    mov cl, 1
+    xor esi, esi
+    mov rdx, -1
 12:
-    test al, al
-    mov rax, rcx
-    mov rdi, rdx
+    test cl, cl
+    mov rcx, rdx
+    mov r8, rsi
     je 7
     xor esi, esi
 13:
-    mov rax, r10
-    mov.q rcx, [rsp + rsi*8]
-    neg rcx
-    shlx rdx, rcx, rsi
-    mov.q [rsp + rsi*8], rcx
-    xor ecx, ecx
+    mov rcx, rax
+    mov.q rax, [rsp + rsi*8]
+    neg rax
+    shlx rdx, rax, rsi
+    mov.q [rsp + rsi*8], rax
+    xor eax, eax
     cmp rsi, 0x40
-    cmovb rcx, rdx
+    cmovb rax, rdx
     add rsi, 1
-    add rax, rcx
-    mov r10, rax
+    add rcx, rax
+    mov rax, rcx
     cmp rsi, 8
     jl 13
+    mov rax, rcx
     add rsp, 0x60
     pop rbx
     ret
@@ -1294,23 +1296,23 @@ quick_sort:
     push rbx
     push rbp
     push r12
-    mov rbp, rdi
-    mov rbx, rsi
-    cmp rbx, 2
+    mov r12, rdi
+    mov rbp, rsi
+    cmp rbp, 2
     jl 18
-    mov rcx, rbx
+    mov rcx, rbp
     sub rcx, 1
-    mov rdx, rbx
-    sar rdx, 0x3f
-    shr rdx, 0x3f
-    add rdx, rbx
-    sar rdx, 1
-    mov.q rax, [rbp + rdx*8]
+    mov rax, rbp
+    sar rax, 0x3f
+    shr rax, 0x3f
+    add rax, rbp
+    sar rax, 1
+    mov.q rax, [r12 + rax*8]
     xor edx, edx
 15:
-    mov r12, rdx
-    mov.q rsi, [rbp]
-    mov rdx, r12
+    mov rbx, rdx
+    mov.q rsi, [r12 + rbx*8]
+    mov rdx, rbx
     add rdx, 1
     mov r10, rdx
     mov rdx, r10
@@ -1318,7 +1320,7 @@ quick_sort:
     jl 15
 16:
     mov r9, rcx
-    cmp.q rax, [rbp + r9*8]
+    cmp.q rax, [r12 + r9*8]
     setge dl
     movzx edx, dl
     mov rcx, r9
@@ -1327,22 +1329,22 @@ quick_sort:
     mov rcx, r8
     test dl, dl
     je 16
-    cmp r12, r9
+    cmp rbx, r9
     jge 17
-    mov.q rdi, [rbp]
-    mov.q rsi, [rbp + r9*8]
-    mov.q [rbp + r9*8], rdi
-    mov.q [rbp], rsi
+    mov.q rdi, [r12 + rbx*8]
+    mov.q rsi, [r12 + r9*8]
+    mov.q [r12 + r9*8], rdi
+    mov.q [r12 + rbx*8], rsi
     mov rcx, r8
     mov rdx, r10
     jmp 15
 17:
-    mov rdi, rbp
-    mov rsi, r12
+    mov rdi, r12
+    mov rsi, rbx
     call quick_sort
-    lea rdi, [rbp]
-    mov rcx, rbx
-    sub rcx, r12
+    lea rdi, [r12 + rbx*8]
+    mov rcx, rbp
+    sub rcx, rbx
     mov rsi, rcx
     call quick_sort
 18:

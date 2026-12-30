@@ -37,7 +37,6 @@ main:
     call grow
     mov rcx, rax
     lea rax, [rbx + rbp + 0x48]
-    mov.q [rsp + 0x20], 0
     mov.q [rsp + 0x28], 1
     lea rbx, [rsp + 0x20]
     mov.q [rsp], rbx
@@ -82,12 +81,12 @@ main:
     push r12
     push r13
     sub rsp, 0x38
-    mov.q r12, [rip + 0xf32]
+    mov.q r13, [rip + 0xf32]
     mov rdi, 3
     add.q [rip + 0xf20], 0x10
     mov rsi, 9
     call pick main.My_Int
-    mov r13, rax
+    mov r12, rax
     pxor xmm0, xmm0
     movups.x [rsp + 0x10], xmm0
     mov.q rdi, [rip + 0xf07]
@@ -101,8 +100,7 @@ main:
     mov.q rdi, [rip + 0xee9]
     mov rdx, 4
     call grow
-    lea rcx, [r12 + r13 + 0x48]
-    mov.q [rsp + 0x20], 0
+    lea rcx, [r13 + 0x48]
     mov.q [rsp + 0x28], 1
     lea rsi, [rsp + 0x20]
     mov.q [rsp], rsi
@@ -163,7 +161,6 @@ main:
     call grow
     mov rcx, rax
     lea rax, [rbx + rbp + 0x48]
-    mov.q [rsp], 0
     mov.q [rsp + 0x8], 1
     lea rbx, [rsp]
     mov.q [rsp + 0x10], rbx
@@ -206,12 +203,12 @@ main:
     push r12
     push r13
     sub rsp, 0x28
-    mov.q rbx, [rip + 0xf40]
+    mov.q rbp, [rip + 0xf40]
     mov rdi, 3
     add.q [rip + 0xf2e], 0x10
     mov rsi, 9
     call pick main.My_Int
-    mov rbp, rax
+    mov rbx, rax
     mov.q rdi, [rip + 0xf20]
     mov.q rsi, [rip + 0xf21]
     call swap
@@ -221,8 +218,7 @@ main:
     mov.q rdi, [rip + 0xf10]
     mov rdx, 4
     call grow
-    lea rcx, [rbx + rbp + 0x48]
-    mov.q [rsp], 0
+    lea rcx, [rbp + rbx + 0x48]
     mov.q [rsp + 0x8], 1
     lea rsi, [rsp]
     mov.q [rsp + 0x10], rsi
@@ -266,12 +262,12 @@ main:
     push r12
     push r13
     sub rsp, 0x28
-    mov.q rbx, [rip + 0xf40]
+    mov.q rbp, [rip + 0xf40]
     mov rdi, 3
     add.q [rip + 0xf2e], 0x10
     mov rsi, 9
     call pick main.My_Int
-    mov rbp, rax
+    mov rbx, rax
     mov.q rdi, [rip + 0xf20]
     mov.q rsi, [rip + 0xf21]
     call swap
@@ -281,8 +277,7 @@ main:
     mov.q rdi, [rip + 0xf10]
     mov rdx, 4
     call grow
-    lea rcx, [rbx + rbp + 0x48]
-    mov.q [rsp], 0
+    lea rcx, [rbp + rbx + 0x48]
     mov.q [rsp + 0x8], 1
     lea rsi, [rsp]
     mov.q [rsp + 0x10], rsi
@@ -314,19 +309,18 @@ pick main.My_Int:
 main:
     mov.q r8, [rip + 0xf61]
     add.q [rip + 0xf56], 0x10
-    mov.q rdi, [rip + 0xf5f]
-    mov.q rsi, [rip + 0xf60]
-    mov.q rcx, [rip + 0xf49]
+    mov.q rdi, [rip + 0xf57]
+    mov.q rcx, [rip + 0xf58]
+    mov.q rsi, [rip + 0xf59]
     mov.q rdx, [rip + 0xf5a]
-    mov.q [rsp - 0x28], 0
     mov.q [rsp - 0x20], 1
     lea rax, [rsp - 0x28]
     mov.q [rsp - 0x18], rax
     mov.q [rsp - 0x10], 2
     lea rax, [rsp - 0x18]
     mov.q [rsp - 0x28], rax
-    imul rax, rdi, 2
-    add rax, rcx
+    imul rax, rcx, 2
+    add rax, rdi
     lea rcx, [r8 + rax + 0x51]
     lea rax, [rsi + rdx*2 + 0x4]
     add rcx, rax

@@ -26,15 +26,12 @@
     local.get 0
     i64.store align=1
     global.get 0
+    i32.load offset=4 align=1
+    local.set 1
+    global.get 0
     i64.const 8
     i64.add
     local.tee 0
-    i64.const 0
-    i64.store align=1
-    global.get 0
-    i32.load offset=4 align=1
-    local.set 1
-    local.get 0
     local.get 1
     i32.store align=1
     global.get 0
@@ -75,21 +72,11 @@
     global.get 0
     i32.load16_u align=1
     local.set 4
-    local.get 2
+    local.get 0
     local.get 3
     local.get 4
     i32.add
-    i32.store offset=8 align=1
-    global.get 0
-    i64.load align=1
-    local.set 0
-    local.get 2
-    i64.const 8
-    i64.add
-    i64.load32_u align=1
-    local.set 1
-    local.get 0
-    local.get 1
+    i64.extend_i32_u
     global.get 0
     i64.const 16
     i64.add
@@ -98,36 +85,21 @@
   )
   (func $wide (type 3) (param i64 i64)
     (local i64 i64)
-    global.get 0
-    i64.const 32
-    i64.sub
-    global.set 0
-    global.get 0
-    i64.const 0
-    i64.add
-    local.tee 2
+    local.get 1
+    i64.load offset=8 align=1
+    local.set 2
+    local.get 1
+    i64.load8_u align=1
+    local.set 3
+    local.get 0
     local.get 1
     i64.const 24
     call 8
-    global.get 0
-    i64.load8_u align=1
-    local.set 1
-    global.get 0
-    i64.load offset=8 align=1
-    local.set 3
-    local.get 2
-    local.get 1
+    local.get 0
     local.get 3
+    local.get 2
     i64.add
     i64.store offset=16 align=1
-    local.get 0
-    local.get 2
-    i64.const 24
-    call 8
-    global.get 0
-    i64.const 32
-    i64.add
-    global.set 0
     return
   )
   (func $aligned (type 4) (param i64 i64 i64)
@@ -179,29 +151,28 @@
     i64.add
     local.tee 0
     i32.const 0
-    i32x4.splat
-    v128.store align=1
-    global.get 0
-    i32.load align=1
-    local.set 5
+    i32.store offset=4 align=1
+    local.get 0
+    i64.const 0
+    i64.store offset=8 align=1
     global.get 0
     i32.load offset=16 align=1
+    local.set 5
+    global.get 0
+    i32.load align=1
     local.set 6
     local.get 0
-    local.get 5
+    local.get 6
     i32.const 16
     i32.mul
-    local.get 6
+    local.get 5
     i32.add
     i32.store align=1
     global.get 0
     i64.load offset=32 align=1
     local.set 0
-    global.get 0
-    i64.load offset=40 align=1
-    local.set 1
     local.get 0
-    local.get 1
+    i64.const 0
     global.get 0
     i64.const 48
     i64.add
@@ -218,9 +189,9 @@
     return
   )
   (func $main (type 7) (result i64)
-    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32 f64 f32 v128)
+    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32 f64 f32 v128)
     global.get 0
-    i64.const 272
+    i64.const 224
     i64.sub
     global.set 0
     block
@@ -233,9 +204,9 @@
         i64.const 8
         local.set 2
         i32.const 0
-        local.set 12
+        local.set 9
         global.get 0
-        i64.const 248
+        i64.const 192
         i64.add
         local.tee 3
         i64.const 0
@@ -244,7 +215,7 @@
         i32.const 0
         i32.store offset=8 align=1
         global.get 0
-        i64.const 260
+        i64.const 204
         i64.add
         local.tee 4
         i32.const 65541
@@ -253,7 +224,7 @@
         i64.const 12884901890
         i64.store offset=4 align=1
         global.get 0
-        i64.load offset=260 align=1
+        i64.load offset=204 align=1
         local.set 5
         local.get 4
         i64.const 8
@@ -273,237 +244,195 @@
         i32.wrap_i64
         i32.store offset=8 align=1
         global.get 0
-        i32.load offset=256 align=1
-        local.set 13
-        local.get 13
+        i32.load offset=200 align=1
+        local.set 10
+        local.get 10
         i32.const 8
         i32.eq
-        local.tee 13
+        local.tee 10
         br_if 0
         br 1
       end
       global.get 0
-      i32.load16_u offset=248 align=1
-      local.set 14
-      local.get 14
+      i32.load16_u offset=192 align=1
+      local.set 11
+      local.get 11
       i32.const 5
       i32.eq
-      local.set 13
+      local.set 10
     end
     block
       block
         global.get 0
-        i64.const 160
+        i64.const 152
         i64.add
         local.tee 3
-        i64.const 0
-        i64.store offset=16 align=1
-        local.get 3
-        i32.const 0
-        i32x4.splat
-        local.tee 18
-        v128.store align=1
-        global.get 0
-        i64.const 208
-        i64.add
-        local.tee 4
         i64.const 5
         i64.store align=1
-        local.get 4
+        local.get 3
         i64.const 6
         i64.store offset=8 align=1
-        local.get 4
+        local.get 3
         i64.const 7
         i64.store offset=16 align=1
         global.get 0
-        i64.const 184
+        i64.const 128
         i64.add
-        local.tee 5
-        local.get 4
+        local.get 3
         call $wide
+        global.get 0
+        i64.load offset=144 align=1
+        local.set 3
         i64.const 4
         local.set 4
-        local.get 3
-        local.get 5
-        i64.const 24
-        call 8
         global.get 0
-        i64.load offset=176 align=1
-        local.set 3
-        global.get 0
-        i64.const 0
+        i64.const 32
         i64.add
         local.tee 5
-        i64.const 0
-        i64.store align=1
-        local.get 5
-        i32.const 0
-        i32.store offset=8 align=1
-        local.get 5
-        i32.const 0
-        i32.store offset=28 align=1
-        local.get 5
-        local.get 18
-        v128.store offset=12 align=1
-        global.get 0
-        i64.const 64
-        i64.add
-        local.tee 6
         i32.const 0
         i32.store offset=12 align=1
-        local.get 6
-        local.get 18
+        local.get 5
+        i32.const 0
+        i32x4.splat
+        local.tee 15
         v128.store offset=16 align=1
-        local.get 6
+        local.get 5
         i64.const 3
         i64.store align=1
-        local.get 6
+        local.get 5
         f32.const 0.5
         f32.store offset=8 align=1
         global.get 0
-        i64.const 32
+        i64.const 0
         i64.add
-        local.tee 7
-        local.get 6
+        local.get 5
         i64.const 4
         call $aligned
-        i64.const 32
-        local.set 6
-        local.get 5
-        local.get 7
-        i64.const 32
-        call 8
         global.get 0
         i64.load align=1
         local.set 5
         local.get 5
         i64.const 12
         i64.eq
-        local.tee 14
+        local.tee 11
         br_if 0
         br 1
       end
       global.get 0
       f32.load offset=8 align=1
-      local.set 17
-      local.get 17
+      local.set 14
+      local.get 14
       f32.const 1.5
       f32.eq
-      local.set 14
+      local.set 11
     end
     block
       block
         global.get 0
-        i64.const 232
+        i64.const 176
         i64.add
         local.tee 5
-        local.get 18
+        local.get 15
         v128.store align=1
         i64.const 16
-        local.set 7
+        local.set 6
         i64.const 16
         i64.const 9
         call $wrap
+        local.set 7
         local.set 8
-        local.set 9
-        local.get 5
-        local.get 9
-        i64.store align=1
         local.get 5
         local.get 8
+        i64.store align=1
+        local.get 5
+        local.get 7
         i64.store offset=8 align=1
         global.get 0
-        i32.load offset=232 align=1
-        local.set 15
-        local.get 15
+        i32.load offset=176 align=1
+        local.set 12
+        local.get 12
         i32.const 256
         i32.eq
-        local.tee 15
+        local.tee 12
         br_if 0
         br 1
       end
-      local.get 8
+      local.get 7
       i64.const 10
       i64.eq
-      local.set 15
+      local.set 12
     end
     global.get 0
-    i64.const 112
+    i64.const 80
     i64.add
     local.tee 5
-    local.get 18
+    local.get 15
     v128.store align=1
     global.get 0
-    i64.const 128
+    i64.const 64
     i64.add
-    local.tee 8
+    local.tee 7
     i32.const 0
     i32.store offset=4 align=1
-    local.get 8
+    local.get 7
     i64.const 0
     i64.store offset=8 align=1
-    local.get 8
+    local.get 7
     i32.const 3
     i32.store align=1
     global.get 0
-    i64.load offset=136 align=1
-    local.set 8
-    global.get 0
-    i64.load offset=128 align=1
-    local.set 9
+    i64.load offset=64 align=1
+    local.set 7
     global.get 0
     i64.const 96
     i64.add
-    local.tee 10
-    local.get 12
+    local.tee 8
+    local.get 9
     i32.store offset=4 align=1
-    local.get 10
+    local.get 8
     i64.const 0
     i64.store offset=8 align=1
-    local.get 10
+    local.get 8
     i32.const 4
     i32.store align=1
     global.get 0
     i64.load offset=96 align=1
-    local.set 10
-    global.get 0
-    i64.load offset=104 align=1
-    local.set 11
-    local.get 9
-    local.get 8
-    local.get 10
-    local.get 11
-    call $padded
     local.set 8
-    local.set 9
+    local.get 7
+    i64.const 0
+    local.get 8
+    i64.const 0
+    call $padded
+    local.set 7
+    local.set 8
     local.get 5
-    local.get 9
+    local.get 8
     i64.store align=1
     local.get 5
-    local.get 8
+    local.get 7
     i64.store offset=8 align=1
     global.get 0
-    i32.load offset=112 align=1
-    local.set 12
+    i32.load offset=80 align=1
+    local.set 9
     global.get 0
-    i64.const 144
+    i64.const 112
     i64.add
     f64.const 2
     f64.store align=1
     global.get 0
-    i64.load offset=144 align=1
+    i64.load offset=112 align=1
     local.set 5
     local.get 5
     call $swap_d
     local.set 5
     global.get 0
-    i64.const 152
+    i64.const 120
     i64.add
     local.get 5
     i64.store align=1
     global.get 0
-    f64.load offset=152 align=1
-    local.set 16
+    f64.load offset=120 align=1
+    local.set 13
     i64.const 1
     local.get 1
     local.get 0
@@ -514,7 +443,7 @@
     i64.const 2
     i64.add
     local.get 0
-    local.get 13
+    local.get 10
     select
     local.tee 0
     local.get 4
@@ -528,19 +457,19 @@
     local.get 2
     i64.add
     local.get 0
-    local.get 14
-    select
-    local.tee 0
-    local.get 7
-    i64.add
-    local.get 0
-    local.get 15
+    local.get 11
     select
     local.tee 0
     local.get 6
     i64.add
     local.get 0
     local.get 12
+    select
+    local.tee 0
+    i64.const 32
+    i64.add
+    local.get 0
+    local.get 9
     i32.const 52
     i32.eq
     select
@@ -548,12 +477,12 @@
     i64.const 64
     i64.add
     local.get 0
-    local.get 16
+    local.get 13
     f64.const -2
     f64.eq
     select
     global.get 0
-    i64.const 272
+    i64.const 224
     i64.add
     global.set 0
     return
@@ -595,15 +524,12 @@
     local.get 0
     i64.store align=1
     global.get 0
+    i32.load offset=4 align=1
+    local.set 1
+    global.get 0
     i64.const 8
     i64.add
     local.tee 0
-    i64.const 0
-    i64.store align=1
-    global.get 0
-    i32.load offset=4 align=1
-    local.set 1
-    local.get 0
     local.get 1
     i32.store align=1
     global.get 0
@@ -644,21 +570,11 @@
     global.get 0
     i32.load16_u align=1
     local.set 3
-    local.get 2
+    local.get 0
     local.get 4
     local.get 3
     i32.add
-    i32.store offset=8 align=1
-    global.get 0
-    i64.load align=1
-    local.set 1
-    local.get 2
-    i64.const 8
-    i64.add
-    i64.load32_u align=1
-    local.set 0
-    local.get 1
-    local.get 0
+    i64.extend_i32_u
     global.get 0
     i64.const 16
     i64.add
@@ -667,36 +583,21 @@
   )
   (func $wide (type 3) (param i64 i64)
     (local i64 i64)
-    global.get 0
-    i64.const 32
-    i64.sub
-    global.set 0
-    global.get 0
-    i64.const 0
-    i64.add
-    local.tee 2
+    local.get 1
+    i64.load offset=8 align=1
+    local.set 3
+    local.get 1
+    i64.load8_u align=1
+    local.set 2
+    local.get 0
     local.get 1
     i64.const 24
     call 8
-    global.get 0
-    i64.load8_u align=1
-    local.set 3
-    global.get 0
-    i64.load offset=8 align=1
-    local.set 1
-    local.get 2
-    local.get 3
-    local.get 1
-    i64.add
-    i64.store offset=16 align=1
     local.get 0
     local.get 2
-    i64.const 24
-    call 8
-    global.get 0
-    i64.const 32
+    local.get 3
     i64.add
-    global.set 0
+    i64.store offset=16 align=1
     return
   )
   (func $aligned (type 4) (param i64 i64 i64)
@@ -748,29 +649,28 @@
     i64.add
     local.tee 0
     i32.const 0
-    i32x4.splat
-    v128.store align=1
-    global.get 0
-    i32.load align=1
-    local.set 6
+    i32.store offset=4 align=1
+    local.get 0
+    i64.const 0
+    i64.store offset=8 align=1
     global.get 0
     i32.load offset=16 align=1
+    local.set 6
+    global.get 0
+    i32.load align=1
     local.set 5
     local.get 0
-    local.get 6
+    local.get 5
     i32.const 16
     i32.mul
-    local.get 5
+    local.get 6
     i32.add
     i32.store align=1
     global.get 0
     i64.load offset=32 align=1
-    local.set 1
-    global.get 0
-    i64.load offset=40 align=1
     local.set 0
-    local.get 1
     local.get 0
+    i64.const 0
     global.get 0
     i64.const 48
     i64.add
@@ -787,24 +687,24 @@
     return
   )
   (func $main (type 7) (result i64)
-    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32 i32 f64 f32 v128)
+    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32 i32 f64 f32 v128)
     global.get 0
-    i64.const 272
+    i64.const 224
     i64.sub
     global.set 0
     block
       block
         i64.const 8589934593
         call $flip
-        local.set 11
+        local.set 8
         i64.const 0
-        local.set 10
+        local.set 7
         i64.const 8
-        local.set 9
+        local.set 6
         i32.const 0
-        local.set 16
+        local.set 13
         global.get 0
-        i64.const 248
+        i64.const 192
         i64.add
         local.tee 2
         i64.const 0
@@ -813,7 +713,7 @@
         i32.const 0
         i32.store offset=8 align=1
         global.get 0
-        i64.const 260
+        i64.const 204
         i64.add
         local.tee 0
         i32.const 65541
@@ -822,7 +722,7 @@
         i64.const 12884901890
         i64.store offset=4 align=1
         global.get 0
-        i64.load offset=260 align=1
+        i64.load offset=204 align=1
         local.set 1
         local.get 0
         i64.const 8
@@ -842,134 +742,98 @@
         i32.wrap_i64
         i32.store offset=8 align=1
         global.get 0
-        i32.load offset=256 align=1
-        local.set 12
-        local.get 12
+        i32.load offset=200 align=1
+        local.set 9
+        local.get 9
         i32.const 8
         i32.eq
-        local.tee 15
+        local.tee 12
         br_if 0
         br 1
       end
       global.get 0
-      i32.load16_u offset=248 align=1
-      local.set 12
-      local.get 12
+      i32.load16_u offset=192 align=1
+      local.set 9
+      local.get 9
       i32.const 5
       i32.eq
-      local.set 15
+      local.set 12
     end
     block
       block
         global.get 0
-        i64.const 160
+        i64.const 152
         i64.add
-        local.tee 2
-        i64.const 0
-        i64.store offset=16 align=1
-        local.get 2
-        i32.const 0
-        i32x4.splat
-        local.tee 19
-        v128.store align=1
-        global.get 0
-        i64.const 208
-        i64.add
-        local.tee 1
+        local.tee 0
         i64.const 5
         i64.store align=1
-        local.get 1
+        local.get 0
         i64.const 6
         i64.store offset=8 align=1
-        local.get 1
+        local.get 0
         i64.const 7
         i64.store offset=16 align=1
         global.get 0
-        i64.const 184
+        i64.const 128
+        i64.add
+        local.get 0
+        call $wide
+        global.get 0
+        i64.load offset=144 align=1
+        local.set 5
+        i64.const 4
+        local.set 4
+        global.get 0
+        i64.const 32
         i64.add
         local.tee 0
-        local.get 1
-        call $wide
-        i64.const 4
-        local.set 8
-        local.get 2
-        local.get 0
-        i64.const 24
-        call 8
-        global.get 0
-        i64.load offset=176 align=1
-        local.set 7
-        global.get 0
-        i64.const 0
-        i64.add
-        local.tee 2
-        i64.const 0
-        i64.store align=1
-        local.get 2
-        i32.const 0
-        i32.store offset=8 align=1
-        local.get 2
-        i32.const 0
-        i32.store offset=28 align=1
-        local.get 2
-        local.get 19
-        v128.store offset=12 align=1
-        global.get 0
-        i64.const 64
-        i64.add
-        local.tee 1
         i32.const 0
         i32.store offset=12 align=1
-        local.get 1
-        local.get 19
+        local.get 0
+        i32.const 0
+        i32x4.splat
+        local.tee 16
         v128.store offset=16 align=1
-        local.get 1
+        local.get 0
         i64.const 3
         i64.store align=1
-        local.get 1
+        local.get 0
         f32.const 0.5
         f32.store offset=8 align=1
         global.get 0
-        i64.const 32
+        i64.const 0
         i64.add
-        local.tee 0
-        local.get 1
+        local.get 0
         i64.const 4
         call $aligned
-        i64.const 32
-        local.set 6
-        local.get 2
-        local.get 0
-        i64.const 32
-        call 8
         global.get 0
         i64.load align=1
         local.set 0
         local.get 0
         i64.const 12
         i64.eq
-        local.tee 14
+        local.tee 11
         br_if 0
         br 1
       end
       global.get 0
       f32.load offset=8 align=1
-      local.set 18
-      local.get 18
+      local.set 15
+      local.get 15
       f32.const 1.5
       f32.eq
-      local.set 14
+      local.set 11
     end
     block
       block
         global.get 0
-        i64.const 232
+        i64.const 176
         i64.add
         local.tee 2
-        local.get 19
+        local.get 16
         v128.store align=1
         i64.const 16
-        local.set 5
+        local.set 3
         i64.const 16
         i64.const 9
         call $wrap
@@ -982,28 +846,28 @@
         local.get 1
         i64.store offset=8 align=1
         global.get 0
-        i32.load offset=232 align=1
-        local.set 12
-        local.get 12
+        i32.load offset=176 align=1
+        local.set 9
+        local.get 9
         i32.const 256
         i32.eq
-        local.tee 13
+        local.tee 10
         br_if 0
         br 1
       end
       local.get 1
       i64.const 10
       i64.eq
-      local.set 13
+      local.set 10
     end
     global.get 0
-    i64.const 112
+    i64.const 80
     i64.add
-    local.tee 4
-    local.get 19
+    local.tee 2
+    local.get 16
     v128.store align=1
     global.get 0
-    i64.const 128
+    i64.const 64
     i64.add
     local.tee 0
     i32.const 0
@@ -1015,16 +879,13 @@
     i32.const 3
     i32.store align=1
     global.get 0
-    i64.load offset=136 align=1
-    local.set 3
-    global.get 0
-    i64.load offset=128 align=1
-    local.set 2
+    i64.load offset=64 align=1
+    local.set 1
     global.get 0
     i64.const 96
     i64.add
     local.tee 0
-    local.get 16
+    local.get 13
     i32.store offset=4 align=1
     local.get 0
     i64.const 0
@@ -1034,48 +895,45 @@
     i32.store align=1
     global.get 0
     i64.load offset=96 align=1
-    local.set 1
-    global.get 0
-    i64.load offset=104 align=1
     local.set 0
-    local.get 2
-    local.get 3
     local.get 1
+    i64.const 0
     local.get 0
+    i64.const 0
     call $padded
     local.set 1
     local.set 0
-    local.get 4
+    local.get 2
     local.get 0
     i64.store align=1
-    local.get 4
+    local.get 2
     local.get 1
     i64.store offset=8 align=1
     global.get 0
-    i32.load offset=112 align=1
-    local.set 12
+    i32.load offset=80 align=1
+    local.set 9
     global.get 0
-    i64.const 144
+    i64.const 112
     i64.add
     f64.const 2
     f64.store align=1
     global.get 0
-    i64.load offset=144 align=1
+    i64.load offset=112 align=1
     local.set 0
     local.get 0
     call $swap_d
     local.set 0
     global.get 0
-    i64.const 152
+    i64.const 120
     i64.add
     local.get 0
     i64.store align=1
     global.get 0
-    f64.load offset=152 align=1
-    local.set 17
+    f64.load offset=120 align=1
+    local.set 14
     i64.const 1
-    local.get 10
-    local.get 11
+    local.get 7
+    local.get 8
     i64.const 4294967298
     i64.eq
     select
@@ -1083,33 +941,33 @@
     i64.const 2
     i64.add
     local.get 0
-    local.get 15
+    local.get 12
     select
     local.tee 0
-    local.get 8
+    local.get 4
     i64.add
     local.get 0
-    local.get 7
+    local.get 5
     i64.const 11
     i64.eq
-    select
-    local.tee 0
-    local.get 9
-    i64.add
-    local.get 0
-    local.get 14
-    select
-    local.tee 0
-    local.get 5
-    i64.add
-    local.get 0
-    local.get 13
     select
     local.tee 0
     local.get 6
     i64.add
     local.get 0
-    local.get 12
+    local.get 11
+    select
+    local.tee 0
+    local.get 3
+    i64.add
+    local.get 0
+    local.get 10
+    select
+    local.tee 0
+    i64.const 32
+    i64.add
+    local.get 0
+    local.get 9
     i32.const 52
     i32.eq
     select
@@ -1117,12 +975,12 @@
     i64.const 64
     i64.add
     local.get 0
-    local.get 17
+    local.get 14
     f64.const -2
     f64.eq
     select
     global.get 0
-    i64.const 272
+    i64.const 224
     i64.add
     global.set 0
     return
@@ -1164,15 +1022,12 @@
     local.get 0
     i64.store align=1
     global.get 0
+    i32.load offset=4 align=1
+    local.set 1
+    global.get 0
     i64.const 8
     i64.add
     local.tee 0
-    i64.const 0
-    i64.store align=1
-    global.get 0
-    i32.load offset=4 align=1
-    local.set 1
-    local.get 0
     local.get 1
     i32.store align=1
     global.get 0
@@ -1211,14 +1066,10 @@
     global.get 0
     i32.load16_u align=1
     local.set 4
-    local.get 2
+    local.get 0
     local.get 3
     local.get 4
     i32.add
-    local.tee 3
-    i32.store offset=8 align=1
-    local.get 0
-    local.get 3
     i64.extend_i32_u
     global.get 0
     i64.const 16
@@ -1228,36 +1079,21 @@
   )
   (func $wide (type 3) (param i64 i64)
     (local i64 i64)
-    global.get 0
-    i64.const 32
-    i64.sub
-    global.set 0
-    global.get 0
-    i64.const 0
-    i64.add
-    local.tee 2
+    local.get 1
+    i64.load offset=8 align=1
+    local.set 2
+    local.get 1
+    i64.load8_u align=1
+    local.set 3
+    local.get 0
     local.get 1
     i64.const 24
     call 8
-    global.get 0
-    i64.load8_u align=1
-    local.set 1
-    global.get 0
-    i64.load offset=8 align=1
-    local.set 3
-    local.get 2
-    local.get 1
+    local.get 0
     local.get 3
+    local.get 2
     i64.add
     i64.store offset=16 align=1
-    local.get 0
-    local.get 2
-    i64.const 24
-    call 8
-    global.get 0
-    i64.const 32
-    i64.add
-    global.set 0
     return
   )
   (func $aligned (type 4) (param i64 i64 i64)
@@ -1309,29 +1145,28 @@
     i64.add
     local.tee 0
     i32.const 0
-    i32x4.splat
-    v128.store align=1
-    global.get 0
-    i32.load align=1
-    local.set 5
+    i32.store offset=4 align=1
+    local.get 0
+    i64.const 0
+    i64.store offset=8 align=1
     global.get 0
     i32.load offset=16 align=1
+    local.set 5
+    global.get 0
+    i32.load align=1
     local.set 6
     local.get 0
-    local.get 5
+    local.get 6
     i32.const 16
     i32.mul
-    local.get 6
+    local.get 5
     i32.add
     i32.store align=1
     global.get 0
     i64.load offset=32 align=1
     local.set 0
-    global.get 0
-    i64.load offset=40 align=1
-    local.set 1
     local.get 0
-    local.get 1
+    i64.const 0
     global.get 0
     i64.const 48
     i64.add
@@ -1348,9 +1183,9 @@
     return
   )
   (func $main (type 7) (result i64)
-    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32 f64 f32 v128)
+    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32 f64 f32 v128)
     global.get 0
-    i64.const 272
+    i64.const 224
     i64.sub
     global.set 0
     block
@@ -1363,9 +1198,9 @@
         i64.const 8
         local.set 2
         i32.const 0
-        local.set 12
+        local.set 9
         global.get 0
-        i64.const 248
+        i64.const 192
         i64.add
         local.tee 3
         i64.const 0
@@ -1374,7 +1209,7 @@
         i32.const 0
         i32.store offset=8 align=1
         global.get 0
-        i64.const 260
+        i64.const 204
         i64.add
         local.tee 4
         i32.const 65541
@@ -1383,7 +1218,7 @@
         i64.const 12884901890
         i64.store offset=4 align=1
         global.get 0
-        i64.load offset=260 align=1
+        i64.load offset=204 align=1
         local.set 5
         local.get 4
         i64.const 8
@@ -1401,237 +1236,195 @@
         local.get 3
         local.get 4
         i32.wrap_i64
-        local.tee 13
+        local.tee 10
         i32.store offset=8 align=1
-        local.get 13
+        local.get 10
         i32.const 8
         i32.eq
-        local.tee 13
+        local.tee 10
         br_if 0
         br 1
       end
       global.get 0
-      i32.load16_u offset=248 align=1
-      local.set 14
-      local.get 14
+      i32.load16_u offset=192 align=1
+      local.set 11
+      local.get 11
       i32.const 5
       i32.eq
-      local.set 13
+      local.set 10
     end
     block
       block
         global.get 0
-        i64.const 160
+        i64.const 152
         i64.add
         local.tee 3
-        i32.const 0
-        i32x4.splat
-        local.tee 18
-        v128.store align=1
-        local.get 3
-        i64.const 0
-        i64.store offset=16 align=1
-        global.get 0
-        i64.const 208
-        i64.add
-        local.tee 4
         i64.const 5
         i64.store align=1
-        local.get 4
+        local.get 3
         i64.const 6
         i64.store offset=8 align=1
-        local.get 4
+        local.get 3
         i64.const 7
         i64.store offset=16 align=1
         global.get 0
-        i64.const 184
+        i64.const 128
         i64.add
-        local.tee 5
-        local.get 4
+        local.get 3
         call $wide
+        global.get 0
+        i64.load offset=144 align=1
+        local.set 3
         i64.const 4
         local.set 4
-        local.get 3
-        local.get 5
-        i64.const 24
-        call 8
         global.get 0
-        i64.load offset=176 align=1
-        local.set 3
-        global.get 0
-        i64.const 0
+        i64.const 32
         i64.add
         local.tee 5
-        i64.const 0
-        i64.store align=1
-        local.get 5
-        i32.const 0
-        i32.store offset=8 align=1
-        local.get 5
-        i32.const 0
-        i32.store offset=28 align=1
-        local.get 5
-        local.get 18
-        v128.store offset=12 align=1
-        global.get 0
-        i64.const 64
-        i64.add
-        local.tee 6
         i32.const 0
         i32.store offset=12 align=1
-        local.get 6
-        local.get 18
+        local.get 5
+        i32.const 0
+        i32x4.splat
+        local.tee 15
         v128.store offset=16 align=1
-        local.get 6
+        local.get 5
         i64.const 3
         i64.store align=1
-        local.get 6
+        local.get 5
         f32.const 0.5
         f32.store offset=8 align=1
         global.get 0
-        i64.const 32
+        i64.const 0
         i64.add
-        local.tee 7
-        local.get 6
+        local.get 5
         i64.const 4
         call $aligned
-        i64.const 32
-        local.set 6
-        local.get 5
-        local.get 7
-        i64.const 32
-        call 8
         global.get 0
         i64.load align=1
         local.set 5
         local.get 5
         i64.const 12
         i64.eq
-        local.tee 14
+        local.tee 11
         br_if 0
         br 1
       end
       global.get 0
       f32.load offset=8 align=1
-      local.set 17
-      local.get 17
+      local.set 14
+      local.get 14
       f32.const 1.5
       f32.eq
-      local.set 14
+      local.set 11
     end
     block
       block
         global.get 0
-        i64.const 232
+        i64.const 176
         i64.add
         local.tee 5
-        local.get 18
+        local.get 15
         v128.store align=1
         i64.const 16
-        local.set 7
+        local.set 6
         i64.const 16
         i64.const 9
         call $wrap
+        local.set 7
         local.set 8
-        local.set 9
-        local.get 5
-        local.get 9
-        i64.store align=1
         local.get 5
         local.get 8
+        i64.store align=1
+        local.get 5
+        local.get 7
         i64.store offset=8 align=1
         global.get 0
-        i32.load offset=232 align=1
-        local.set 15
-        local.get 15
+        i32.load offset=176 align=1
+        local.set 12
+        local.get 12
         i32.const 256
         i32.eq
-        local.tee 15
+        local.tee 12
         br_if 0
         br 1
       end
-      local.get 8
+      local.get 7
       i64.const 10
       i64.eq
-      local.set 15
+      local.set 12
     end
     global.get 0
-    i64.const 112
+    i64.const 80
     i64.add
     local.tee 5
-    local.get 18
+    local.get 15
     v128.store align=1
     global.get 0
-    i64.const 128
+    i64.const 64
     i64.add
-    local.tee 8
+    local.tee 7
     i32.const 0
     i32.store offset=4 align=1
-    local.get 8
+    local.get 7
     i64.const 0
     i64.store offset=8 align=1
-    local.get 8
+    local.get 7
     i32.const 3
     i32.store align=1
     global.get 0
-    i64.load offset=136 align=1
-    local.set 8
-    global.get 0
-    i64.load offset=128 align=1
-    local.set 9
+    i64.load offset=64 align=1
+    local.set 7
     global.get 0
     i64.const 96
     i64.add
-    local.tee 10
-    local.get 12
+    local.tee 8
+    local.get 9
     i32.store offset=4 align=1
-    local.get 10
+    local.get 8
     i64.const 0
     i64.store offset=8 align=1
-    local.get 10
+    local.get 8
     i32.const 4
     i32.store align=1
     global.get 0
     i64.load offset=96 align=1
-    local.set 10
-    global.get 0
-    i64.load offset=104 align=1
-    local.set 11
-    local.get 9
-    local.get 8
-    local.get 10
-    local.get 11
-    call $padded
     local.set 8
-    local.set 9
+    local.get 7
+    i64.const 0
+    local.get 8
+    i64.const 0
+    call $padded
+    local.set 7
+    local.set 8
     local.get 5
-    local.get 9
+    local.get 8
     i64.store align=1
     local.get 5
-    local.get 8
+    local.get 7
     i64.store offset=8 align=1
     global.get 0
-    i32.load offset=112 align=1
-    local.set 12
+    i32.load offset=80 align=1
+    local.set 9
     global.get 0
-    i64.const 144
+    i64.const 112
     i64.add
     f64.const 2
     f64.store align=1
     global.get 0
-    i64.load offset=144 align=1
+    i64.load offset=112 align=1
     local.set 5
     local.get 5
     call $swap_d
     local.set 5
     global.get 0
-    i64.const 152
+    i64.const 120
     i64.add
     local.get 5
     i64.store align=1
     global.get 0
-    f64.load offset=152 align=1
-    local.set 16
+    f64.load offset=120 align=1
+    local.set 13
     i64.const 1
     local.get 1
     local.get 0
@@ -1642,7 +1435,7 @@
     i64.const 2
     i64.add
     local.get 0
-    local.get 13
+    local.get 10
     select
     local.tee 0
     local.get 4
@@ -1656,19 +1449,19 @@
     local.get 2
     i64.add
     local.get 0
-    local.get 14
-    select
-    local.tee 0
-    local.get 7
-    i64.add
-    local.get 0
-    local.get 15
+    local.get 11
     select
     local.tee 0
     local.get 6
     i64.add
     local.get 0
     local.get 12
+    select
+    local.tee 0
+    i64.const 32
+    i64.add
+    local.get 0
+    local.get 9
     i32.const 52
     i32.eq
     select
@@ -1676,12 +1469,12 @@
     i64.const 64
     i64.add
     local.get 0
-    local.get 16
+    local.get 13
     f64.const -2
     f64.eq
     select
     global.get 0
-    i64.const 272
+    i64.const 224
     i64.add
     global.set 0
     return
@@ -1723,15 +1516,12 @@
     local.get 0
     i64.store align=1
     global.get 0
+    i32.load offset=4 align=1
+    local.set 1
+    global.get 0
     i64.const 8
     i64.add
     local.tee 0
-    i64.const 0
-    i64.store align=1
-    global.get 0
-    i32.load offset=4 align=1
-    local.set 1
-    local.get 0
     local.get 1
     i32.store align=1
     global.get 0
@@ -1770,14 +1560,10 @@
     global.get 0
     i32.load16_u align=1
     local.set 3
-    local.get 2
+    local.get 0
     local.get 4
     local.get 3
     i32.add
-    local.tee 3
-    i32.store offset=8 align=1
-    local.get 0
-    local.get 3
     i64.extend_i32_u
     global.get 0
     i64.const 16
@@ -1787,36 +1573,21 @@
   )
   (func $wide (type 3) (param i64 i64)
     (local i64 i64)
-    global.get 0
-    i64.const 32
-    i64.sub
-    global.set 0
-    global.get 0
-    i64.const 0
-    i64.add
-    local.tee 2
+    local.get 1
+    i64.load offset=8 align=1
+    local.set 3
+    local.get 1
+    i64.load8_u align=1
+    local.set 2
+    local.get 0
     local.get 1
     i64.const 24
     call 8
-    global.get 0
-    i64.load8_u align=1
-    local.set 3
-    global.get 0
-    i64.load offset=8 align=1
-    local.set 1
-    local.get 2
-    local.get 3
-    local.get 1
-    i64.add
-    i64.store offset=16 align=1
     local.get 0
     local.get 2
-    i64.const 24
-    call 8
-    global.get 0
-    i64.const 32
+    local.get 3
     i64.add
-    global.set 0
+    i64.store offset=16 align=1
     return
   )
   (func $aligned (type 4) (param i64 i64 i64)
@@ -1868,29 +1639,28 @@
     i64.add
     local.tee 0
     i32.const 0
-    i32x4.splat
-    v128.store align=1
-    global.get 0
-    i32.load align=1
-    local.set 6
+    i32.store offset=4 align=1
+    local.get 0
+    i64.const 0
+    i64.store offset=8 align=1
     global.get 0
     i32.load offset=16 align=1
+    local.set 6
+    global.get 0
+    i32.load align=1
     local.set 5
     local.get 0
-    local.get 6
+    local.get 5
     i32.const 16
     i32.mul
-    local.get 5
+    local.get 6
     i32.add
     i32.store align=1
     global.get 0
     i64.load offset=32 align=1
-    local.set 1
-    global.get 0
-    i64.load offset=40 align=1
     local.set 0
-    local.get 1
     local.get 0
+    i64.const 0
     global.get 0
     i64.const 48
     i64.add
@@ -1907,24 +1677,24 @@
     return
   )
   (func $main (type 7) (result i64)
-    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32 i32 f64 f32 v128)
+    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32 i32 f64 f32 v128)
     global.get 0
-    i64.const 272
+    i64.const 224
     i64.sub
     global.set 0
     block
       block
         i64.const 8589934593
         call $flip
-        local.set 11
+        local.set 8
         i64.const 0
-        local.set 10
+        local.set 7
         i64.const 8
-        local.set 9
+        local.set 6
         i32.const 0
-        local.set 16
+        local.set 13
         global.get 0
-        i64.const 248
+        i64.const 192
         i64.add
         local.tee 2
         i64.const 0
@@ -1933,7 +1703,7 @@
         i32.const 0
         i32.store offset=8 align=1
         global.get 0
-        i64.const 260
+        i64.const 204
         i64.add
         local.tee 0
         i32.const 65541
@@ -1942,7 +1712,7 @@
         i64.const 12884901890
         i64.store offset=4 align=1
         global.get 0
-        i64.load offset=260 align=1
+        i64.load offset=204 align=1
         local.set 1
         local.get 0
         i64.const 8
@@ -1960,134 +1730,98 @@
         local.get 2
         local.get 1
         i32.wrap_i64
-        local.tee 12
+        local.tee 9
         i32.store offset=8 align=1
-        local.get 12
+        local.get 9
         i32.const 8
         i32.eq
-        local.tee 15
+        local.tee 12
         br_if 0
         br 1
       end
       global.get 0
-      i32.load16_u offset=248 align=1
-      local.set 12
-      local.get 12
+      i32.load16_u offset=192 align=1
+      local.set 9
+      local.get 9
       i32.const 5
       i32.eq
-      local.set 15
+      local.set 12
     end
     block
       block
         global.get 0
-        i64.const 160
+        i64.const 152
         i64.add
-        local.tee 2
-        i32.const 0
-        i32x4.splat
-        local.tee 19
-        v128.store align=1
-        local.get 2
-        i64.const 0
-        i64.store offset=16 align=1
-        global.get 0
-        i64.const 208
-        i64.add
-        local.tee 1
+        local.tee 0
         i64.const 5
         i64.store align=1
-        local.get 1
+        local.get 0
         i64.const 6
         i64.store offset=8 align=1
-        local.get 1
+        local.get 0
         i64.const 7
         i64.store offset=16 align=1
         global.get 0
-        i64.const 184
+        i64.const 128
+        i64.add
+        local.get 0
+        call $wide
+        global.get 0
+        i64.load offset=144 align=1
+        local.set 5
+        i64.const 4
+        local.set 4
+        global.get 0
+        i64.const 32
         i64.add
         local.tee 0
-        local.get 1
-        call $wide
-        i64.const 4
-        local.set 8
-        local.get 2
-        local.get 0
-        i64.const 24
-        call 8
-        global.get 0
-        i64.load offset=176 align=1
-        local.set 7
-        global.get 0
-        i64.const 0
-        i64.add
-        local.tee 2
-        i64.const 0
-        i64.store align=1
-        local.get 2
-        i32.const 0
-        i32.store offset=8 align=1
-        local.get 2
-        i32.const 0
-        i32.store offset=28 align=1
-        local.get 2
-        local.get 19
-        v128.store offset=12 align=1
-        global.get 0
-        i64.const 64
-        i64.add
-        local.tee 1
         i32.const 0
         i32.store offset=12 align=1
-        local.get 1
-        local.get 19
+        local.get 0
+        i32.const 0
+        i32x4.splat
+        local.tee 16
         v128.store offset=16 align=1
-        local.get 1
+        local.get 0
         i64.const 3
         i64.store align=1
-        local.get 1
+        local.get 0
         f32.const 0.5
         f32.store offset=8 align=1
         global.get 0
-        i64.const 32
+        i64.const 0
         i64.add
-        local.tee 0
-        local.get 1
+        local.get 0
         i64.const 4
         call $aligned
-        i64.const 32
-        local.set 6
-        local.get 2
-        local.get 0
-        i64.const 32
-        call 8
         global.get 0
         i64.load align=1
         local.set 0
         local.get 0
         i64.const 12
         i64.eq
-        local.tee 14
+        local.tee 11
         br_if 0
         br 1
       end
       global.get 0
       f32.load offset=8 align=1
-      local.set 18
-      local.get 18
+      local.set 15
+      local.get 15
       f32.const 1.5
       f32.eq
-      local.set 14
+      local.set 11
     end
     block
       block
         global.get 0
-        i64.const 232
+        i64.const 176
         i64.add
         local.tee 2
-        local.get 19
+        local.get 16
         v128.store align=1
         i64.const 16
-        local.set 5
+        local.set 3
         i64.const 16
         i64.const 9
         call $wrap
@@ -2100,28 +1834,28 @@
         local.get 1
         i64.store offset=8 align=1
         global.get 0
-        i32.load offset=232 align=1
-        local.set 12
-        local.get 12
+        i32.load offset=176 align=1
+        local.set 9
+        local.get 9
         i32.const 256
         i32.eq
-        local.tee 13
+        local.tee 10
         br_if 0
         br 1
       end
       local.get 1
       i64.const 10
       i64.eq
-      local.set 13
+      local.set 10
     end
     global.get 0
-    i64.const 112
+    i64.const 80
     i64.add
-    local.tee 4
-    local.get 19
+    local.tee 2
+    local.get 16
     v128.store align=1
     global.get 0
-    i64.const 128
+    i64.const 64
     i64.add
     local.tee 0
     i32.const 0
@@ -2133,16 +1867,13 @@
     i32.const 3
     i32.store align=1
     global.get 0
-    i64.load offset=136 align=1
-    local.set 3
-    global.get 0
-    i64.load offset=128 align=1
-    local.set 2
+    i64.load offset=64 align=1
+    local.set 1
     global.get 0
     i64.const 96
     i64.add
     local.tee 0
-    local.get 16
+    local.get 13
     i32.store offset=4 align=1
     local.get 0
     i64.const 0
@@ -2152,48 +1883,45 @@
     i32.store align=1
     global.get 0
     i64.load offset=96 align=1
-    local.set 1
-    global.get 0
-    i64.load offset=104 align=1
     local.set 0
-    local.get 2
-    local.get 3
     local.get 1
+    i64.const 0
     local.get 0
+    i64.const 0
     call $padded
     local.set 1
     local.set 0
-    local.get 4
+    local.get 2
     local.get 0
     i64.store align=1
-    local.get 4
+    local.get 2
     local.get 1
     i64.store offset=8 align=1
     global.get 0
-    i32.load offset=112 align=1
-    local.set 12
+    i32.load offset=80 align=1
+    local.set 9
     global.get 0
-    i64.const 144
+    i64.const 112
     i64.add
     f64.const 2
     f64.store align=1
     global.get 0
-    i64.load offset=144 align=1
+    i64.load offset=112 align=1
     local.set 0
     local.get 0
     call $swap_d
     local.set 0
     global.get 0
-    i64.const 152
+    i64.const 120
     i64.add
     local.get 0
     i64.store align=1
     global.get 0
-    f64.load offset=152 align=1
-    local.set 17
+    f64.load offset=120 align=1
+    local.set 14
     i64.const 1
-    local.get 10
-    local.get 11
+    local.get 7
+    local.get 8
     i64.const 4294967298
     i64.eq
     select
@@ -2201,33 +1929,33 @@
     i64.const 2
     i64.add
     local.get 0
-    local.get 15
+    local.get 12
     select
     local.tee 0
-    local.get 8
+    local.get 4
     i64.add
     local.get 0
-    local.get 7
+    local.get 5
     i64.const 11
     i64.eq
-    select
-    local.tee 0
-    local.get 9
-    i64.add
-    local.get 0
-    local.get 14
-    select
-    local.tee 0
-    local.get 5
-    i64.add
-    local.get 0
-    local.get 13
     select
     local.tee 0
     local.get 6
     i64.add
     local.get 0
-    local.get 12
+    local.get 11
+    select
+    local.tee 0
+    local.get 3
+    i64.add
+    local.get 0
+    local.get 10
+    select
+    local.tee 0
+    i64.const 32
+    i64.add
+    local.get 0
+    local.get 9
     i32.const 52
     i32.eq
     select
@@ -2235,12 +1963,12 @@
     i64.const 64
     i64.add
     local.get 0
-    local.get 17
+    local.get 14
     f64.const -2
     f64.eq
     select
     global.get 0
-    i64.const 272
+    i64.const 224
     i64.add
     global.set 0
     return
@@ -2282,15 +2010,12 @@
     local.get 0
     i64.store align=1
     global.get 0
+    i32.load offset=4 align=1
+    local.set 1
+    global.get 0
     i64.const 8
     i64.add
     local.tee 0
-    i64.const 0
-    i64.store align=1
-    global.get 0
-    i32.load offset=4 align=1
-    local.set 1
-    local.get 0
     local.get 1
     i32.store align=1
     global.get 0
@@ -2329,14 +2054,10 @@
     global.get 0
     i32.load16_u align=1
     local.set 3
-    local.get 2
+    local.get 0
     local.get 4
     local.get 3
     i32.add
-    local.tee 3
-    i32.store offset=8 align=1
-    local.get 0
-    local.get 3
     i64.extend_i32_u
     global.get 0
     i64.const 16
@@ -2346,36 +2067,21 @@
   )
   (func $wide (type 3) (param i64 i64)
     (local i64 i64)
-    global.get 0
-    i64.const 32
-    i64.sub
-    global.set 0
-    global.get 0
-    i64.const 0
-    i64.add
-    local.tee 2
+    local.get 1
+    i64.load offset=8 align=1
+    local.set 3
+    local.get 1
+    i64.load8_u align=1
+    local.set 2
+    local.get 0
     local.get 1
     i64.const 24
     call 8
-    global.get 0
-    i64.load8_u align=1
-    local.set 3
-    global.get 0
-    i64.load offset=8 align=1
-    local.set 1
-    local.get 2
-    local.get 3
-    local.get 1
-    i64.add
-    i64.store offset=16 align=1
     local.get 0
     local.get 2
-    i64.const 24
-    call 8
-    global.get 0
-    i64.const 32
+    local.get 3
     i64.add
-    global.set 0
+    i64.store offset=16 align=1
     return
   )
   (func $aligned (type 4) (param i64 i64 i64)
@@ -2427,29 +2133,28 @@
     i64.add
     local.tee 0
     i32.const 0
-    i32x4.splat
-    v128.store align=1
-    global.get 0
-    i32.load align=1
-    local.set 6
+    i32.store offset=4 align=1
+    local.get 0
+    i64.const 0
+    i64.store offset=8 align=1
     global.get 0
     i32.load offset=16 align=1
+    local.set 6
+    global.get 0
+    i32.load align=1
     local.set 5
     local.get 0
-    local.get 6
+    local.get 5
     i32.const 16
     i32.mul
-    local.get 5
+    local.get 6
     i32.add
     i32.store align=1
     global.get 0
     i64.load offset=32 align=1
-    local.set 1
-    global.get 0
-    i64.load offset=40 align=1
     local.set 0
-    local.get 1
     local.get 0
+    i64.const 0
     global.get 0
     i64.const 48
     i64.add
@@ -2466,24 +2171,24 @@
     return
   )
   (func $main (type 7) (result i64)
-    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32 i32 f64 f32 v128)
+    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32 i32 f64 f32 v128)
     global.get 0
-    i64.const 272
+    i64.const 224
     i64.sub
     global.set 0
     block
       block
         i64.const 8589934593
         call $flip
-        local.set 11
+        local.set 8
         i64.const 0
-        local.set 10
+        local.set 7
         i64.const 8
-        local.set 9
+        local.set 6
         i32.const 0
-        local.set 16
+        local.set 13
         global.get 0
-        i64.const 248
+        i64.const 192
         i64.add
         local.tee 2
         i64.const 0
@@ -2492,7 +2197,7 @@
         i32.const 0
         i32.store offset=8 align=1
         global.get 0
-        i64.const 260
+        i64.const 204
         i64.add
         local.tee 0
         i32.const 65541
@@ -2501,7 +2206,7 @@
         i64.const 12884901890
         i64.store offset=4 align=1
         global.get 0
-        i64.load offset=260 align=1
+        i64.load offset=204 align=1
         local.set 1
         local.get 0
         i64.const 8
@@ -2519,134 +2224,98 @@
         local.get 2
         local.get 1
         i32.wrap_i64
-        local.tee 12
+        local.tee 9
         i32.store offset=8 align=1
-        local.get 12
+        local.get 9
         i32.const 8
         i32.eq
-        local.tee 15
+        local.tee 12
         br_if 0
         br 1
       end
       global.get 0
-      i32.load16_u offset=248 align=1
-      local.set 12
-      local.get 12
+      i32.load16_u offset=192 align=1
+      local.set 9
+      local.get 9
       i32.const 5
       i32.eq
-      local.set 15
+      local.set 12
     end
     block
       block
         global.get 0
-        i64.const 160
+        i64.const 152
         i64.add
-        local.tee 2
-        i32.const 0
-        i32x4.splat
-        local.tee 19
-        v128.store align=1
-        local.get 2
-        i64.const 0
-        i64.store offset=16 align=1
-        global.get 0
-        i64.const 208
-        i64.add
-        local.tee 1
+        local.tee 0
         i64.const 5
         i64.store align=1
-        local.get 1
+        local.get 0
         i64.const 6
         i64.store offset=8 align=1
-        local.get 1
+        local.get 0
         i64.const 7
         i64.store offset=16 align=1
         global.get 0
-        i64.const 184
+        i64.const 128
+        i64.add
+        local.get 0
+        call $wide
+        global.get 0
+        i64.load offset=144 align=1
+        local.set 5
+        i64.const 4
+        local.set 4
+        global.get 0
+        i64.const 32
         i64.add
         local.tee 0
-        local.get 1
-        call $wide
-        i64.const 4
-        local.set 8
-        local.get 2
-        local.get 0
-        i64.const 24
-        call 8
-        global.get 0
-        i64.load offset=176 align=1
-        local.set 7
-        global.get 0
-        i64.const 0
-        i64.add
-        local.tee 2
-        i64.const 0
-        i64.store align=1
-        local.get 2
-        i32.const 0
-        i32.store offset=8 align=1
-        local.get 2
-        i32.const 0
-        i32.store offset=28 align=1
-        local.get 2
-        local.get 19
-        v128.store offset=12 align=1
-        global.get 0
-        i64.const 64
-        i64.add
-        local.tee 1
         i32.const 0
         i32.store offset=12 align=1
-        local.get 1
-        local.get 19
+        local.get 0
+        i32.const 0
+        i32x4.splat
+        local.tee 16
         v128.store offset=16 align=1
-        local.get 1
+        local.get 0
         i64.const 3
         i64.store align=1
-        local.get 1
+        local.get 0
         f32.const 0.5
         f32.store offset=8 align=1
         global.get 0
-        i64.const 32
+        i64.const 0
         i64.add
-        local.tee 0
-        local.get 1
+        local.get 0
         i64.const 4
         call $aligned
-        i64.const 32
-        local.set 6
-        local.get 2
-        local.get 0
-        i64.const 32
-        call 8
         global.get 0
         i64.load align=1
         local.set 0
         local.get 0
         i64.const 12
         i64.eq
-        local.tee 14
+        local.tee 11
         br_if 0
         br 1
       end
       global.get 0
       f32.load offset=8 align=1
-      local.set 18
-      local.get 18
+      local.set 15
+      local.get 15
       f32.const 1.5
       f32.eq
-      local.set 14
+      local.set 11
     end
     block
       block
         global.get 0
-        i64.const 232
+        i64.const 176
         i64.add
         local.tee 2
-        local.get 19
+        local.get 16
         v128.store align=1
         i64.const 16
-        local.set 5
+        local.set 3
         i64.const 16
         i64.const 9
         call $wrap
@@ -2659,28 +2328,28 @@
         local.get 1
         i64.store offset=8 align=1
         global.get 0
-        i32.load offset=232 align=1
-        local.set 12
-        local.get 12
+        i32.load offset=176 align=1
+        local.set 9
+        local.get 9
         i32.const 256
         i32.eq
-        local.tee 13
+        local.tee 10
         br_if 0
         br 1
       end
       local.get 1
       i64.const 10
       i64.eq
-      local.set 13
+      local.set 10
     end
     global.get 0
-    i64.const 112
+    i64.const 80
     i64.add
-    local.tee 4
-    local.get 19
+    local.tee 2
+    local.get 16
     v128.store align=1
     global.get 0
-    i64.const 128
+    i64.const 64
     i64.add
     local.tee 0
     i32.const 0
@@ -2692,16 +2361,13 @@
     i32.const 3
     i32.store align=1
     global.get 0
-    i64.load offset=136 align=1
-    local.set 3
-    global.get 0
-    i64.load offset=128 align=1
-    local.set 2
+    i64.load offset=64 align=1
+    local.set 1
     global.get 0
     i64.const 96
     i64.add
     local.tee 0
-    local.get 16
+    local.get 13
     i32.store offset=4 align=1
     local.get 0
     i64.const 0
@@ -2711,48 +2377,45 @@
     i32.store align=1
     global.get 0
     i64.load offset=96 align=1
-    local.set 1
-    global.get 0
-    i64.load offset=104 align=1
     local.set 0
-    local.get 2
-    local.get 3
     local.get 1
+    i64.const 0
     local.get 0
+    i64.const 0
     call $padded
     local.set 1
     local.set 0
-    local.get 4
+    local.get 2
     local.get 0
     i64.store align=1
-    local.get 4
+    local.get 2
     local.get 1
     i64.store offset=8 align=1
     global.get 0
-    i32.load offset=112 align=1
-    local.set 12
+    i32.load offset=80 align=1
+    local.set 9
     global.get 0
-    i64.const 144
+    i64.const 112
     i64.add
     f64.const 2
     f64.store align=1
     global.get 0
-    i64.load offset=144 align=1
+    i64.load offset=112 align=1
     local.set 0
     local.get 0
     call $swap_d
     local.set 0
     global.get 0
-    i64.const 152
+    i64.const 120
     i64.add
     local.get 0
     i64.store align=1
     global.get 0
-    f64.load offset=152 align=1
-    local.set 17
+    f64.load offset=120 align=1
+    local.set 14
     i64.const 1
-    local.get 10
-    local.get 11
+    local.get 7
+    local.get 8
     i64.const 4294967298
     i64.eq
     select
@@ -2760,33 +2423,33 @@
     i64.const 2
     i64.add
     local.get 0
-    local.get 15
+    local.get 12
     select
     local.tee 0
-    local.get 8
+    local.get 4
     i64.add
     local.get 0
-    local.get 7
+    local.get 5
     i64.const 11
     i64.eq
-    select
-    local.tee 0
-    local.get 9
-    i64.add
-    local.get 0
-    local.get 14
-    select
-    local.tee 0
-    local.get 5
-    i64.add
-    local.get 0
-    local.get 13
     select
     local.tee 0
     local.get 6
     i64.add
     local.get 0
-    local.get 12
+    local.get 11
+    select
+    local.tee 0
+    local.get 3
+    i64.add
+    local.get 0
+    local.get 10
+    select
+    local.tee 0
+    i64.const 32
+    i64.add
+    local.get 0
+    local.get 9
     i32.const 52
     i32.eq
     select
@@ -2794,12 +2457,12 @@
     i64.const 64
     i64.add
     local.get 0
-    local.get 17
+    local.get 14
     f64.const -2
     f64.eq
     select
     global.get 0
-    i64.const 272
+    i64.const 224
     i64.add
     global.set 0
     return
@@ -2817,43 +2480,40 @@
 (module
   (type (;0;) (func (result i64)))
   (func $main (type 0) (result i64)
-    (local i64 i64 i64 i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32 i32 f64 v128)
+    (local i64 i64 i64 i64 i64 i64 i64 i64 i32 i32 i32 i32 i32 f64 v128)
     global.get 0
     i64.const 208
     i64.sub
     global.set 0
     i32.const 0
-    local.set 14
+    local.set 12
     i64.const 0
-    local.set 9
+    local.set 7
     global.get 0
     i64.const 0
     i64.add
     i64.const 8589934593
     i64.store align=1
     global.get 0
-    i64.const 176
+    i32.load offset=4 align=1
+    local.set 8
+    global.get 0
+    i64.const 192
     i64.add
     local.tee 0
-    i64.const 0
-    i64.store align=1
-    global.get 0
-    i32.load offset=4 align=1
-    local.set 10
-    local.get 0
-    local.get 10
+    local.get 8
     i32.store align=1
     global.get 0
     i32.load align=1
-    local.set 10
+    local.set 8
     local.get 0
-    local.get 10
+    local.get 8
     i32.store offset=4 align=1
     global.get 0
-    i64.load offset=176 align=1
-    local.set 8
+    i64.load offset=192 align=1
+    local.set 6
     global.get 0
-    i64.const 152
+    i64.const 168
     i64.add
     local.tee 2
     i64.const 0
@@ -2862,7 +2522,7 @@
     i32.const 0
     i32.store offset=8 align=1
     global.get 0
-    i64.const 164
+    i64.const 180
     i64.add
     local.tee 0
     i32.const 65541
@@ -2871,93 +2531,69 @@
     i64.const 12884901890
     i64.store offset=4 align=1
     global.get 0
-    i64.load offset=164 align=1
+    i64.load offset=180 align=1
     local.set 1
     global.get 0
-    i32.load offset=172 align=1
-    local.set 11
+    i32.load offset=188 align=1
+    local.set 9
     global.get 0
-    i64.const 176
+    i64.const 8
     i64.add
     local.tee 0
     local.get 1
     i64.store align=1
     local.get 0
-    local.get 11
+    local.get 9
     i32.store offset=8 align=1
     global.get 0
-    i32.load16_u offset=176 align=1
-    local.set 10
-    local.get 0
-    local.get 11
-    local.get 10
-    i32.add
-    local.tee 10
-    i32.store offset=8 align=1
+    i32.load16_u offset=8 align=1
+    local.set 8
     local.get 2
     local.get 1
     i64.store align=1
     local.get 2
-    local.get 10
+    local.get 9
+    local.get 8
+    i32.add
+    local.tee 8
     i32.store offset=8 align=1
-    local.get 10
+    local.get 8
     i32.const 8
     i32.eq
-    local.tee 13
+    local.tee 11
     if
       global.get 0
-      i32.load16_u offset=152 align=1
-      local.set 10
-      local.get 10
+      i32.load16_u offset=168 align=1
+      local.set 8
+      local.get 8
       i32.const 5
       i32.eq
-      local.set 13
+      local.set 11
     end
+    i64.const 6
+    local.set 5
     global.get 0
-    i64.const 112
+    i64.const 128
     i64.add
-    local.tee 2
-    i32.const 0
-    i32x4.splat
-    local.tee 16
-    v128.store align=1
-    local.get 2
-    i64.const 0
-    i64.store offset=16 align=1
-    global.get 0
-    i64.const 176
-    i64.add
-    local.tee 1
+    local.tee 0
     i64.const 5
     i64.store align=1
-    local.get 1
+    local.get 0
     i64.const 6
     i64.store offset=8 align=1
-    i64.const 24
-    local.set 7
-    local.get 1
+    local.get 0
     i64.const 7
     i64.store offset=16 align=1
     global.get 0
-    i64.load8_u offset=176 align=1
-    local.set 0
-    local.get 1
-    local.get 0
-    i64.const 6
-    i64.add
-    i64.store offset=16 align=1
-    local.get 2
-    local.get 1
-    i64.const 24
-    call 1
+    i64.load8_u offset=128 align=1
+    local.set 4
     global.get 0
-    i64.load offset=128 align=1
-    local.set 6
-    global.get 0
-    i64.const 136
+    i64.const 152
     i64.add
     local.tee 0
-    local.get 16
+    i32.const 0
+    i32x4.splat
+    local.tee 14
     v128.store align=1
     local.get 0
     i64.const 256
@@ -2966,24 +2602,24 @@
     i64.const 10
     i64.store offset=8 align=1
     global.get 0
-    i32.load offset=136 align=1
-    local.set 10
-    local.get 10
+    i32.load offset=152 align=1
+    local.set 8
+    local.get 8
     i32.const 256
     i32.eq
-    local.tee 12
+    local.tee 10
     if
       i32.const 1
-      local.set 12
+      local.set 10
     end
     global.get 0
     i64.const 80
     i64.add
-    local.tee 5
-    local.get 16
+    local.tee 3
+    local.get 14
     v128.store align=1
     global.get 0
-    i64.const 48
+    i64.const 64
     i64.add
     local.tee 0
     i32.const 0
@@ -2995,16 +2631,13 @@
     i32.const 3
     i32.store align=1
     global.get 0
-    i64.load offset=48 align=1
-    local.set 4
+    i64.load offset=64 align=1
+    local.set 2
     global.get 0
-    i64.load offset=56 align=1
-    local.set 3
-    global.get 0
-    i64.const 64
+    i64.const 96
     i64.add
     local.tee 0
-    local.get 14
+    i32.const 0
     i32.store offset=4 align=1
     local.get 0
     i64.const 0
@@ -3013,84 +2646,81 @@
     i32.const 4
     i32.store align=1
     global.get 0
-    i64.load offset=64 align=1
-    local.set 2
-    global.get 0
-    i64.load offset=72 align=1
+    i64.load offset=96 align=1
     local.set 1
     global.get 0
-    i64.const 8
-    i64.add
-    local.tee 0
-    local.get 4
-    i64.store align=1
-    local.get 0
-    local.get 3
-    i64.store offset=8 align=1
-    global.get 0
-    i64.const 24
+    i64.const 20
     i64.add
     local.tee 0
     local.get 2
     i64.store align=1
     local.get 0
-    local.get 1
+    i64.const 0
     i64.store offset=8 align=1
     global.get 0
-    i64.const 176
+    i64.const 36
     i64.add
     local.tee 0
-    local.get 16
-    v128.store align=1
-    global.get 0
-    i32.load offset=8 align=1
-    local.set 11
-    global.get 0
-    i32.load offset=24 align=1
-    local.set 10
+    local.get 1
+    i64.store align=1
     local.get 0
-    local.get 11
+    i64.const 0
+    i64.store offset=8 align=1
+    global.get 0
+    i64.const 192
+    i64.add
+    local.tee 0
+    local.get 12
+    i32.store offset=4 align=1
+    local.get 0
+    i64.const 0
+    i64.store offset=8 align=1
+    global.get 0
+    i32.load offset=20 align=1
+    local.set 9
+    global.get 0
+    i32.load offset=36 align=1
+    local.set 8
+    local.get 0
+    local.get 9
     i32.const 16
     i32.mul
-    local.get 10
+    local.get 8
     i32.add
     i32.store align=1
     global.get 0
-    i64.load offset=176 align=1
-    local.set 1
-    global.get 0
-    i64.load offset=184 align=1
+    i64.load offset=192 align=1
     local.set 0
-    local.get 5
-    local.get 1
-    i64.store align=1
-    local.get 5
+    local.get 3
     local.get 0
+    i64.store align=1
+    local.get 3
+    local.get 7
     i64.store offset=8 align=1
     global.get 0
     i32.load offset=80 align=1
-    local.set 10
+    local.set 8
     global.get 0
-    i64.const 96
+    i64.const 112
     i64.add
     f64.const 2
     f64.store align=1
     global.get 0
-    i64.load offset=96 align=1
+    i64.load offset=112 align=1
     local.set 0
     global.get 0
-    i64.const 104
+    i64.const 120
     i64.add
     local.get 0
     i64.const -9223372036854775808
     i64.xor
     i64.store align=1
     global.get 0
-    f64.load offset=104 align=1
-    local.set 15
+    f64.load offset=120 align=1
+    local.set 13
     i64.const 1
-    local.get 9
-    local.get 8
+    i64.const 0
+    local.get 6
     i64.const 4294967298
     i64.eq
     select
@@ -3098,29 +2728,31 @@
     i64.const 2
     i64.add
     local.get 0
-    local.get 13
+    local.get 11
     select
     local.tee 0
     i64.const 4
     i64.add
     local.get 0
-    local.get 6
+    local.get 4
+    local.get 5
+    i64.add
     i64.const 11
     i64.eq
     select
     local.tee 0
-    local.get 7
+    i64.const 24
     i64.add
     local.get 0
     i64.const 8
     i64.add
-    local.get 12
+    local.get 10
     select
     local.tee 0
     i64.const 32
     i64.add
     local.get 0
-    local.get 10
+    local.get 8
     i32.const 52
     i32.eq
     select
@@ -3128,7 +2760,7 @@
     i64.const 64
     i64.add
     local.get 0
-    local.get 15
+    local.get 13
     f64.const -2
     f64.eq
     select

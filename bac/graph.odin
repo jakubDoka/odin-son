@@ -1672,10 +1672,19 @@ is_noalias_ptrs :: proc(prc: ^Proc, a, b: Node_ID, as, bs: int) -> bool {
 	return false
 }
 
-is_noalias_ptrs_hard :: proc(prc: ^Proc, a, b: Node_ID) -> bool {
-	state: Base_State
-	aptr, ac := base_ptr(prc, a, &state); if ac == .Poison do return false
-	bptr, bc := base_ptr(prc, b, &state); if bc == .Poison do return false
+is_noalias_ptrs_hard :: proc(
+	prc: ^Proc,
+	a, b: Node_ID,
+	state: ^Base_State = nil,
+) -> bool {
+	state := state
+	d_state: Base_State
+	if state == nil {
+		state = &d_state
+	}
+
+	aptr, ac := base_ptr(prc, a, state); if ac == .Poison do return false
+	bptr, bc := base_ptr(prc, b, state); if bc == .Poison do return false
 
 	if ac == .Strong && bc == .Strong do return aptr != bptr
 
@@ -1742,7 +1751,7 @@ mem_op_size :: proc(prc: ^Proc, n: Node_ID) -> (size: int, ok: bool = true) {
 	case .Set, .Copy:
 		size_cnst := get_extra(prc, node.inps[4], CInt)
 		if size_cnst == nil {
-			size = 1 << 30
+			return 0, false
 		} else {
 			size = int(size_cnst.value)
 		}

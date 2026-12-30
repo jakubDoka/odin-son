@@ -149,25 +149,25 @@ main:
     lock add.d [rip + 0xf00], eax
     jmp 3
 4:
-    xor edx, edx
-5:
-    cmp rdx, 0x32
-    jge 8
     xor r8d, r8d
+5:
+    cmp r8, 0x32
+    jge 8
+    xor edi, edi
 6:
-    cmp r8, 4
+    cmp rdi, 4
     jge 7
-    mov.d edi, [rip + 0xed4]
-    imul esi, edi, 3
-    add esi, 1
-    mov rax, rdi
-    lock cmpxchg.d [rip + 0xeba], esi
-    cmp eax, edi
+    mov.d esi, [rip + 0xed4]
+    imul edx, esi, 3
+    add edx, 1
+    mov rax, rsi
+    lock cmpxchg.d [rip + 0xeba], edx
+    cmp eax, esi
     je 7
-    add r8, 1
+    add rdi, 1
     jmp 6
 7:
-    add rdx, 1
+    add r8, 1
     jmp 5
 8:
     xor eax, eax
@@ -224,19 +224,19 @@ main:
     mov.q [rsp - 0x10], 0
     xor r8d, r8d
 13:
-    mov.q rsi, [rsp - 0x10]
+    mov.q rdi, [rsp - 0x10]
     cmp r8, 0x10
     jge 14
-    movzx.w edi, [rdx + r8*2]
-    imul rax, rsi, 0x1f
-    add rax, rdi
+    movzx.w esi, [rdx + r8*2]
+    imul rax, rdi, 0x1f
+    add rax, rsi
     mov.q [rsp - 0x10], rax
     add r8, 1
     jmp 13
 14:
     mov.d eax, [rip + 0xd7c]
     add rax, rcx
-    add rax, rsi
+    add rax, rdi
     movabs rcx, 0xfffffff1
     xor rdx, rdx
     div rcx
@@ -393,25 +393,25 @@ main:
     lock add.d [rip + 0xf00], eax
     jmp 3
 4:
-    xor edx, edx
-5:
-    cmp rdx, 0x32
-    jge 8
     xor r8d, r8d
+5:
+    cmp r8, 0x32
+    jge 8
+    xor edi, edi
 6:
-    cmp r8, 4
+    cmp rdi, 4
     jge 7
-    mov.d edi, [rip + 0xed4]
-    imul esi, edi, 3
-    add esi, 1
-    mov rax, rdi
-    lock cmpxchg.d [rip + 0xeba], esi
-    cmp eax, edi
+    mov.d esi, [rip + 0xed4]
+    imul edx, esi, 3
+    add edx, 1
+    mov rax, rsi
+    lock cmpxchg.d [rip + 0xeba], edx
+    cmp eax, esi
     je 7
-    add r8, 1
+    add rdi, 1
     jmp 6
 7:
-    add rdx, 1
+    add r8, 1
     jmp 5
 8:
     xor eax, eax
@@ -468,19 +468,19 @@ main:
     mov.q [rsp - 0x10], 0
     xor r8d, r8d
 13:
-    mov.q rsi, [rsp - 0x10]
+    mov.q rdi, [rsp - 0x10]
     cmp r8, 0x10
     jge 14
-    movzx.w edi, [rdx + r8*2]
-    imul rax, rsi, 0x1f
-    add rax, rdi
+    movzx.w esi, [rdx + r8*2]
+    imul rax, rdi, 0x1f
+    add rax, rsi
     mov.q [rsp - 0x10], rax
     add r8, 1
     jmp 13
 14:
     mov.d eax, [rip + 0xd7c]
     add rax, rcx
-    add rax, rsi
+    add rax, rdi
     movabs rcx, 0xfffffff1
     xor rdx, rdx
     div rcx
@@ -489,46 +489,46 @@ main:
 =========== OPT LEVEL: all ===========
 main:
     mov.q [rsp - 0x8], 0
-    xor ecx, ecx
     xor edx, edx
+    xor ecx, ecx
 1:
-    imul rax, rdx, 3
+    imul rax, rcx, 3
     mov.q [rsp - 0x8], rax
     mov.q rax, [rsp - 0x8]
-    add rcx, rax
-    mov.q [rsp - 0x8], rcx
-    add rdx, 1
-    add.q rcx, [rsp - 0x8]
-    cmp rdx, 0xa
+    add rdx, rax
+    mov.q [rsp - 0x8], rdx
+    add rcx, 1
+    add.q rdx, [rsp - 0x8]
+    cmp rcx, 0xa
     jl 1
-    xor edx, edx
+    xor ecx, ecx
 2:
-    mov rax, rdx
+    mov rax, rcx
     lock add.d [rip + 0xf19], eax
-    add rdx, 1
-    cmp rdx, 0x64
+    add rcx, 1
+    cmp rcx, 0x64
     jl 2
-    xor esi, esi
+    xor r8d, r8d
 3:
-    xor edx, edx
+    xor edi, edi
 4:
-    cmp rdx, 4
+    cmp rdi, 4
     jge 5
-    mov.d r8d, [rip + 0xeeb]
-    imul edi, r8d, 3
-    add edi, 1
-    mov rax, r8
-    lock cmpxchg.d [rip + 0xed1], edi
-    add rdx, 1
-    cmp eax, r8d
+    mov.d esi, [rip + 0xeeb]
+    imul ecx, esi, 3
+    add ecx, 1
+    mov rax, rsi
+    lock cmpxchg.d [rip + 0xed1], ecx
+    add rdi, 1
+    cmp eax, esi
     jne 4
 5:
-    add rsi, 1
-    cmp rsi, 0x32
+    add r8, 1
+    cmp r8, 0x32
     jl 3
     xor esi, esi
 6:
-    lea rdx, [rip + 0xea7]
+    lea rcx, [rip + 0xea7]
     imul r10, rsi, 7
     mov rax, rsi
     sar rax, 0x3f
@@ -545,7 +545,7 @@ main:
     sub r10, rax
     add rsi, 1
     mov r9, rsi
-    lock xadd.w [rdx + r10*2], r9w
+    lock xadd.w [rcx + r10*2], r9w
     mov rax, r10
     add rax, 3
     mov r8, rax
@@ -554,35 +554,35 @@ main:
     lea r8, [r10 + r8 + 0x3]
     and r8, -0x10
     sub rax, r8
-    lea rax, [rdx + rax*2]
+    lea rax, [rcx + rax*2]
     and r9w, 0x101
     lock or.w [rax], r9w
-    movzx.w r9d, [rdx + rdi*2]
+    movzx.w r9d, [rcx + rdi*2]
 7:
     mov r8, r9
     and r8w, 7
     not r8w
     mov rax, r9
-    lock cmpxchg.w [rdx + rdi*2], r8w
+    lock cmpxchg.w [rcx + rdi*2], r8w
     mov.d r8d, [rip + 0xe02]
     cmp ax, r9w
     mov r9, rax
     jne 7
     and ax, 0xff
     movzx eax, ax
-    add rcx, rax
+    add rdx, rax
     cmp rsi, 0x28
     jl 6
     xor esi, esi
     xor edi, edi
 8:
     imul rsi, rsi, 0x1f
-    movzx.w eax, [rdx + rdi*2]
+    movzx.w eax, [rcx + rdi*2]
     add rdi, 1
     add rsi, rax
     cmp rdi, 0x10
     jl 8
-    add r8, rcx
+    add r8, rdx
     add r8, rsi
     movabs rcx, 0xfffffff1
     mov rax, r8

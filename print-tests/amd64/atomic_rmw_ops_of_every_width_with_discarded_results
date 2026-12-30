@@ -463,15 +463,15 @@ main:
     lock or.d [rsp], 0x500000
     movabs rax, 0xfff0ffff
     lock and.d [rsp], eax
-    mov.d edx, [rsp]
+    mov.d ecx, [rsp]
 2:
-    mov rcx, rdx
-    and ecx, 0xf0f0f0f
-    not ecx
-    mov rax, rdx
-    lock cmpxchg.d [rsp], ecx
-    cmp eax, edx
-    mov rdx, rax
+    mov rdx, rcx
+    and edx, 0xf0f0f0f
+    not edx
+    mov rax, rcx
+    lock cmpxchg.d [rsp], edx
+    cmp eax, ecx
+    mov rcx, rax
     jne 2
     mov.d eax, [rsp]
     not eax

@@ -103,25 +103,22 @@ main:
     add rbp, 1
     jmp 4
 7:
-    pxor xmm0, xmm0
     mov.q [rsp + 0x80], 0
     mov.q [rsp + 0x88], 1
     mov.q [rsp + 0x90], -1
     mov.q [rsp + 0x98], -1
-    movups.x [rsp + 0x70], xmm0
     mov.q rax, [rsp + 0x80]
     mov.q rcx, [rsp + 0x88]
-    neg rcx
     mov rdx, rax
     neg rdx
     mov.q [rsp + 0x70], rdx
+    neg rcx
     cmp rax, 0
     setne al
     movzx eax, al
     movzx eax, al
     sub rcx, rax
     mov.q [rsp + 0x78], rcx
-    movups.x [rsp + 0x60], xmm0
     mov.q rax, [rsp + 0x88]
     mov.q rcx, [rsp + 0x80]
     not rcx
@@ -237,10 +234,10 @@ main:
     mov rdi, rax
     mov rsi, rdx
     call fold
-    imul rcx, r15, 0x1f
-    mov.q rdx, [rsp + 0xa0]
-    add rcx, rdx
-    imul r15, rcx, 0x1f
+    imul rdx, r15, 0x1f
+    mov.q rcx, [rsp + 0xa0]
+    add rdx, rcx
+    imul r15, rdx, 0x1f
     add r13, 1
     add r15, rax
     jmp 5
@@ -248,25 +245,22 @@ main:
     add r14, 1
     jmp 4
 7:
-    pxor xmm0, xmm0
     mov.q [rsp + 0x80], 0
     mov.q [rsp + 0x88], 1
     mov.q [rsp + 0x90], -1
     mov.q [rsp + 0x98], -1
-    movups.x [rsp + 0x70], xmm0
     mov.q rdx, [rsp + 0x80]
     mov.q rcx, [rsp + 0x88]
-    neg rcx
     mov rax, rdx
     neg rax
     mov.q [rsp + 0x70], rax
+    neg rcx
     cmp rdx, 0
     setne al
     movzx eax, al
     movzx eax, al
     sub rcx, rax
     mov.q [rsp + 0x78], rcx
-    movups.x [rsp + 0x60], xmm0
     mov.q rcx, [rsp + 0x88]
     mov.q rax, [rsp + 0x80]
     not rax
@@ -407,25 +401,22 @@ main:
     add rbp, 1
     jmp 4
 7:
-    pxor xmm0, xmm0
     mov.q [rsp + 0x80], 0
     mov.q [rsp + 0x88], 1
     mov.q [rsp + 0x90], -1
     mov.q [rsp + 0x98], -1
-    movups.x [rsp + 0x70], xmm0
     mov.q rax, [rsp + 0x80]
     mov.q rcx, [rsp + 0x88]
-    neg rcx
     mov rdx, rax
     neg rdx
     mov.q [rsp + 0x70], rdx
+    neg rcx
     cmp rax, 0
     setne al
     movzx eax, al
     movzx eax, al
     sub rcx, rax
     mov.q [rsp + 0x78], rcx
-    movups.x [rsp + 0x60], xmm0
     mov.q rax, [rsp + 0x88]
     mov.q rcx, [rsp + 0x80]
     not rcx
@@ -541,10 +532,10 @@ main:
     mov rdi, rax
     mov rsi, rdx
     call fold
-    imul rcx, r15, 0x1f
-    mov.q rdx, [rsp + 0xa0]
-    add rcx, rdx
-    imul r15, rcx, 0x1f
+    imul rdx, r15, 0x1f
+    mov.q rcx, [rsp + 0xa0]
+    add rdx, rcx
+    imul r15, rdx, 0x1f
     add r13, 1
     add r15, rax
     jmp 5
@@ -552,25 +543,22 @@ main:
     add r14, 1
     jmp 4
 7:
-    pxor xmm0, xmm0
     mov.q [rsp + 0x80], 0
     mov.q [rsp + 0x88], 1
     mov.q [rsp + 0x90], -1
     mov.q [rsp + 0x98], -1
-    movups.x [rsp + 0x70], xmm0
     mov.q rdx, [rsp + 0x80]
     mov.q rcx, [rsp + 0x88]
-    neg rcx
     mov rax, rdx
     neg rax
     mov.q [rsp + 0x70], rax
+    neg rcx
     cmp rdx, 0
     setne al
     movzx eax, al
     movzx eax, al
     sub rcx, rax
     mov.q [rsp + 0x78], rcx
-    movups.x [rsp + 0x60], xmm0
     mov.q rcx, [rsp + 0x88]
     mov.q rax, [rsp + 0x80]
     not rax
@@ -641,7 +629,7 @@ main:
     push r13
     push r14
     push r15
-    sub rsp, 0x88
+    sub rsp, 0x68
     mov.q [rsp], 0
     mov.q [rsp + 0x8], 0
     mov.q [rsp + 0x10], 1
@@ -655,8 +643,8 @@ main:
     mov.q [rsp + 0x48], rax
     mov.q [rsp + 0x50], -1
     mov.q [rsp + 0x58], -1
-    xor r15d, r15d
     xor r14d, r14d
+    xor r15d, r15d
 4:
     lea rbp, [rsp]
     imul r12, r14, 0x10
@@ -673,7 +661,7 @@ main:
     mov rdi, rax
     mov rsi, rdx
     call fold
-    mov.q [rsp + 0x80], rax
+    mov.q [rsp + 0x60], rax
     mov.q rdi, [r12]
     mov.q rsi, [r12 + 0x8]
     mov.q rdx, [rbx]
@@ -684,7 +672,7 @@ main:
     call fold
     add r13, 1
     imul rdx, r15, 0x1f
-    mov.q rcx, [rsp + 0x80]
+    mov.q rcx, [rsp + 0x60]
     add rdx, rcx
     imul r15, rdx, 0x1f
     add r15, rax
@@ -693,13 +681,6 @@ main:
     add r14, 1
     cmp r14, 6
     jl 4
-    pxor xmm0, xmm0
-    movups.x [rsp + 0x70], xmm0
-    mov.q [rsp + 0x70], 0
-    mov.q [rsp + 0x78], -1
-    movups.x [rsp + 0x60], xmm0
-    mov.q [rsp + 0x60], -1
-    mov.q [rsp + 0x68], -2
     mov rsi, 1
     xor edi, edi
     call fold
@@ -708,12 +689,12 @@ main:
     mov rsi, -1
     call fold
     mov r12, rax
-    mov.q rdi, [rsp + 0x70]
-    mov.q rsi, [rsp + 0x78]
+    xor edi, edi
+    mov rsi, -1
     call fold
     mov rbp, rax
-    mov.q rdi, [rsp + 0x60]
-    mov.q rsi, [rsp + 0x68]
+    mov rsi, -2
+    mov rdi, -1
     call fold
     mov rcx, rax
     imul rax, r15, 0x1f
@@ -721,7 +702,7 @@ main:
     add rax, r12
     add rax, rbp
     add rax, rcx
-    add rsp, 0x88
+    add rsp, 0x68
     pop r15
     pop r14
     pop r13

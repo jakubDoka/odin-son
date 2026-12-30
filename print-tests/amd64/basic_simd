@@ -817,19 +817,19 @@ sum:
     mov rdi, rdx
     mov rsi, rax
     call from_slice u8
-    movups.x xmm1, [rsp]
-    paddb xmm1, xmm0
+    movups.x xmm2, [rsp]
+    paddb xmm2, xmm0
     mov rax, rbp
     add rax, 0x20
     cmp rax, r12
     mov rax, rbx
-    movups xmm0, xmm1
+    movups xmm0, xmm2
     jl 1
-    pshufd xmm2, xmm1, -0x12
-    paddb xmm2, xmm1
+    pshufd xmm1, xmm2, -0x12
+    paddb xmm1, xmm2
     pxor xmm0, xmm0
-    psadbw xmm2, xmm0
-    movd eax, xmm2
+    psadbw xmm1, xmm0
+    movd eax, xmm1
     jmp 3
 2:
     pxor xmm0, xmm0
@@ -934,13 +934,13 @@ simd_search u8:
     jmp 12
 10:
     imul rbx, r12, 0x10
-    mov rax, r15
-    sub rax, rbx
-    mov.q rdx, [rsp + 0x8]
-    add rdx, rbx
+    mov rdx, r15
+    sub rdx, rbx
+    mov.q rax, [rsp + 0x8]
+    add rax, rbx
     lea rcx, [rsp]
-    mov rdi, rdx
-    mov rsi, rax
+    mov rdi, rax
+    mov rsi, rdx
     mov rdx, r14
     call linear_search u8
     mov.q rax, [rsp]
@@ -1034,56 +1034,57 @@ main:
     ret
 simd_search u8:
     movd xmm1, edx
-    mov r10, rsi
-    sar r10, 0x3f
-    shr r10, 0x3c
-    add r10, rsi
-    sar r10, 4
+    mov r9, rsi
+    sar r9, 0x3f
+    shr r9, 0x3c
+    add r9, rsi
+    sar r9, 4
     pxor xmm0, xmm0
     pshufb xmm1, xmm0
     xor r11d, r11d
 4:
     mov al, 1
-    cmp r11, r10
+    cmp r11, r9
     jge 5
     imul r8, r11, 0x10
-    mov r9, rdi
-    add r9, r8
-    movups.x xmm0, [r9]
+    mov r10, rdi
+    add r10, r8
+    movups.x xmm0, [r10]
     pcmpeqb xmm0, xmm1
-    pmovmskb r9d, xmm0
+    pmovmskb r10d, xmm0
     add r11, 1
-    cmp r9w, 0
+    cmp r10w, 0
     je 4
-    tzcnt r9w, r9w
-    movzx edx, r9w
+    tzcnt r10w, r10w
+    movzx edx, r10w
     add rdx, r8
     mov.q [rcx], rdx
     jmp 10
 5:
-    imul r8, r10, 0x10
-    sub rsi, r8
+    imul r8, r9, 0x10
+    mov r9, rsi
+    sub r9, r8
     mov r11, rdi
     add r11, r8
-    xor r9d, r9d
+    xor edi, edi
 6:
-    mov rdi, r9
-    cmp rdi, rsi
+    mov rsi, rdi
+    cmp rsi, r9
     jge 7
-    mov r9, r11
-    add r9, rdi
-    movzx.b r10d, [r9]
-    mov r9, rdi
-    add r9, 1
+    mov rdi, r11
+    add rdi, rsi
+    movzx.b r10d, [rdi]
+    mov rdi, rsi
+    add rdi, 1
     cmp r10b, dl
     jne 6
     jmp 8
 7:
-    mov rdi, -1
+    mov rsi, -1
 8:
-    cmp rdi, 0
+    cmp rsi, 0
     jl 9
-    add r8, rdi
+    add r8, rsi
     mov.q [rcx], r8
     jmp 10
 9:

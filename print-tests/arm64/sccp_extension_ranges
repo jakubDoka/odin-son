@@ -75,49 +75,49 @@ main:
 Error{inst_idx = 72, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 check:
     movz x4, #127
-    sxtb w5, w2
-    movz x2, #63
-    uxth w6, w3
-    uxth w6, w6
+    sxtb w6, w2
+    movz x5, #63
+    uxth w2, w3
+    uxth w2, w2
     uxtb w3, w3
     sxtb w3, w3
     sxth w7, w3
     movz x3, #127
-    cmp w5, w3
-    csel x4, x4, x2, hi
-    movz x2, #128
-    add x3, x2, x4
-    movz x2, #4660
-    cmp w6, w2
-    csel x4, x3, x4, eq
+    cmp w6, w3
+    csel x5, x4, x5, hi
+    movz x3, #128
+    add x4, x3, x5
+    movz x3, #4660
+    cmp w2, w3
+    csel x4, x4, x5, eq
     movz x2, #256
     add x3, x2, x4
     movz x2, #0
     cmp w7, w2
     csel x2, x3, x4, lt
     uxth w0, w0
+    add x2, x2, x0
+    uxtb w0, w1
     add x0, x2, x0
-    uxtb w1, w1
-    add x0, x0, x1
     ret
 main:
     sub sp, sp, #32
     str x19, [xzr]
     str x20, [xzr, #8]
     stp x29, x30, [xzr, #16]
-    movz x20, #0
     movz x19, #0
+    movz x20, #0
 2:
     movz x0, #3
-    cmp x19, x0
+    cmp x20, x0
     b.ge 0x84
-    adr x0, 0xf22
-    adr x1, 0xf28
-    add x1, x1, x19
-    ldrb w2, [x1]
-    movz x1, #2
-    madd x1, x1, x19, xzr
-    add x0, x0, x1
+    adr x1, 0xf22
+    adr x0, 0xf28
+    add x0, x0, x20
+    ldrb w2, [x0]
+    movz x0, #2
+    madd x0, x0, x20, xzr
+    add x0, x1, x0
     ldrh w0, [x0]
     uxth w3, w0
     invalid
@@ -131,14 +131,14 @@ main:
     bl 0xffffff98
     movz x2, #1
     movz x1, #7
-    madd x1, x1, x20, xzr
-    add x19, x19, x2
-    add x20, x1, x0
+    madd x1, x1, x19, xzr
+    add x20, x20, x2
+    add x19, x1, x0
     b 0x18
 3:
     movz x1, #65535
-    sdiv x0, x20, x1
-    msub x0, x0, x1, x20
+    sdiv x0, x19, x1
+    msub x0, x0, x1, x19
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldp x29, x30, [xzr, #16]
@@ -221,112 +221,42 @@ main:
 Error{inst_idx = 72, code = "INVALID_OPCODE", _ = [0, 0, 0]}
 check:
     movz x4, #127
-    sxtb w5, w2
-    movz x2, #63
-    uxth w6, w3
-    uxth w6, w6
+    sxtb w6, w2
+    movz x5, #63
+    uxth w2, w3
+    uxth w2, w2
     uxtb w3, w3
     sxtb w3, w3
     sxth w7, w3
     movz x3, #127
-    cmp w5, w3
-    csel x4, x4, x2, hi
-    movz x2, #128
-    add x3, x2, x4
-    movz x2, #4660
-    cmp w6, w2
-    csel x4, x3, x4, eq
+    cmp w6, w3
+    csel x5, x4, x5, hi
+    movz x3, #128
+    add x4, x3, x5
+    movz x3, #4660
+    cmp w2, w3
+    csel x4, x4, x5, eq
     movz x2, #256
     add x3, x2, x4
     movz x2, #0
     cmp w7, w2
     csel x2, x3, x4, lt
     uxth w0, w0
+    add x2, x2, x0
+    uxtb w0, w1
     add x0, x2, x0
-    uxtb w1, w1
-    add x0, x0, x1
     ret
 main:
     sub sp, sp, #32
     str x19, [xzr]
     str x20, [xzr, #8]
     stp x29, x30, [xzr, #16]
-    movz x20, #0
     movz x19, #0
+    movz x20, #0
 2:
     movz x0, #3
-    cmp x19, x0
+    cmp x20, x0
     b.ge 0x84
-    adr x0, 0xf22
-    adr x1, 0xf28
-    add x1, x1, x19
-    ldrb w2, [x1]
-    movz x1, #2
-    madd x1, x1, x19, xzr
-    add x0, x0, x1
-    ldrh w0, [x0]
-    uxth w3, w0
-    invalid
-    movz x1, #4
-    lsr w1, w3, w1
-    uxth w1, w1
-    uxtb w1, w1
-    movz x3, #4660
-    movk x3, #5, lsl #16
-    add x3, x4, x3
-    bl 0xffffff98
-    movz x2, #1
-    movz x1, #7
-    madd x1, x1, x20, xzr
-    add x19, x19, x2
-    add x20, x1, x0
-    b 0x18
-3:
-    movz x1, #65535
-    sdiv x0, x20, x1
-    msub x0, x0, x1, x20
-    ldr x19, [xzr]
-    ldr x20, [xzr, #8]
-    ldp x29, x30, [xzr, #16]
-    add sp, sp, #32
-    ret
-=========== OPT LEVEL: all ===========
-Error{inst_idx = 60, code = "INVALID_OPCODE", _ = [0, 0, 0]}
-check:
-    movz x4, #127
-    sxtb w5, w2
-    movz x2, #63
-    uxth w6, w3
-    uxth w6, w6
-    uxtb w3, w3
-    sxtb w3, w3
-    sxth w7, w3
-    movz x3, #127
-    cmp w5, w3
-    csel x4, x4, x2, hi
-    movz x2, #128
-    add x3, x2, x4
-    movz x2, #4660
-    cmp w6, w2
-    csel x4, x3, x4, eq
-    movz x2, #256
-    add x3, x2, x4
-    movz x2, #0
-    cmp w7, w2
-    csel x2, x3, x4, lt
-    uxth w0, w0
-    add x0, x2, x0
-    uxtb w1, w1
-    add x0, x0, x1
-    ret
-main:
-    sub sp, sp, #32
-    str x19, [xzr]
-    str x20, [xzr, #8]
-    stp x29, x30, [xzr, #16]
-    movz x19, #0
-    movz x20, #0
-2:
     adr x1, 0xf22
     adr x0, 0xf28
     add x0, x0, x20
@@ -344,6 +274,76 @@ main:
     movz x3, #4660
     movk x3, #5, lsl #16
     add x3, x4, x3
+    bl 0xffffff98
+    movz x2, #1
+    movz x1, #7
+    madd x1, x1, x19, xzr
+    add x20, x20, x2
+    add x19, x1, x0
+    b 0x18
+3:
+    movz x1, #65535
+    sdiv x0, x19, x1
+    msub x0, x0, x1, x19
+    ldr x19, [xzr]
+    ldr x20, [xzr, #8]
+    ldp x29, x30, [xzr, #16]
+    add sp, sp, #32
+    ret
+=========== OPT LEVEL: all ===========
+Error{inst_idx = 60, code = "INVALID_OPCODE", _ = [0, 0, 0]}
+check:
+    movz x4, #127
+    sxtb w6, w2
+    movz x5, #63
+    uxth w2, w3
+    uxth w2, w2
+    uxtb w3, w3
+    sxtb w3, w3
+    sxth w7, w3
+    movz x3, #127
+    cmp w6, w3
+    csel x5, x4, x5, hi
+    movz x3, #128
+    add x4, x3, x5
+    movz x3, #4660
+    cmp w2, w3
+    csel x4, x4, x5, eq
+    movz x2, #256
+    add x3, x2, x4
+    movz x2, #0
+    cmp w7, w2
+    csel x2, x3, x4, lt
+    uxth w0, w0
+    add x2, x2, x0
+    uxtb w0, w1
+    add x0, x2, x0
+    ret
+main:
+    sub sp, sp, #32
+    str x19, [xzr]
+    str x20, [xzr, #8]
+    stp x29, x30, [xzr, #16]
+    movz x19, #0
+    movz x20, #0
+2:
+    adr x1, 0xf22
+    adr x0, 0xf28
+    add x0, x0, x20
+    ldrb w2, [x0]
+    movz x0, #2
+    madd x0, x0, x20, xzr
+    add x0, x1, x0
+    ldrh w0, [x0]
+    uxth w4, w0
+    invalid
+    movz x1, #4
+    lsr w1, w4, w1
+    uxth w1, w1
+    uxtb w1, w1
+    movz x4, #4660
+    movk x4, #5, lsl #16
+    add x3, x3, x4
     bl 0xffffff98
     movz x1, #1
     add x20, x1, x20

@@ -622,10 +622,10 @@ main:
     mov.d [rsp], ecx
     mov.d [rsp + 0x4], ebx
     mov.d [rsp + 0x8], 0x2002
-    mov edx, ebx
-    movabs rsi, 0x602971605
-    xor rdx, rsi
-    imul rsi, rdx, 3
+    mov esi, ebx
+    movabs rdx, 0x602971605
+    xor rsi, rdx
+    imul rsi, rsi, 3
     mov rdx, rbx
     shl edx, 0x13
     sar edx, 0x19
@@ -645,20 +645,22 @@ main:
     mov rsi, rdi
     add rsi, 1
     cmp ebx, eax
-    cmove rdi, rsi
-    mov rdx, rdi
-    add rdx, 0x10
-    movabs rax, -0xffffc001
-    and r8d, eax
-    movabs rax, 0xffffc000
-    or r8d, eax
-    cmp r8d, ebx
-    cmove rdi, rdx
-    mov rdx, rdi
-    add rdx, 0x100
+    mov rax, rdi
+    cmove rax, rsi
+    mov rdi, rax
+    add rdi, 0x10
+    movabs rdx, -0xffffc001
+    mov rsi, r8
+    and esi, edx
+    movabs rdx, 0xffffc000
+    or esi, edx
+    cmp esi, ebx
+    cmove rax, rdi
+    mov rsi, rax
+    add rsi, 0x100
     cmp ebx, ecx
-    cmovne rdi, rdx
-    imul rax, rdi, 5
+    cmovne rax, rsi
+    imul rax, rax, 5
     add rax, 0x66
     imul rax, rax, 3
     xor rax, 0x21d950c

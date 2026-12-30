@@ -608,13 +608,13 @@ main:
 main:
     movz x1, #2
     adr x0, 0xf80
-    ldr x3, [x0]
-    sub x4, x3, x1
+    ldr x2, [x0]
+    sub x4, x2, x1
     movz x0, #20
-    add x15, x0, x3
-    movz x2, #0
+    add x15, x0, x2
+    movz x3, #0
 1:
-    mov x14, x2
+    mov x14, x3
     movz x13, #1
     movz x0, #3
     madd x12, x0, x4, xzr
@@ -625,23 +625,23 @@ main:
     add x8, x10, x12
     sub x7, x10, x13
     madd x6, x7, x12, xzr
-    add x2, x12, x10
-    add x5, x2, x7
-    movz x2, #0
-    cmp x7, x2
-    csel x2, x6, x5, lt
+    add x3, x12, x10
+    add x5, x3, x7
+    movz x3, #0
+    cmp x7, x3
+    csel x3, x6, x5, lt
     cmp x10, x0
-    csel x2, x8, x2, gt
+    csel x3, x8, x3, gt
     cmp x12, x11
-    csel x2, x9, x2, gt
+    csel x3, x9, x3, gt
     cmp x4, x15
-    add x2, x2, x14
+    add x3, x3, x14
     add x4, x4, x13
     b.lt 1
-    movz x2, #5
-    add x4, x2, x3
-    movz x2, #0
-    cmp x2, x4
+    movz x3, #5
+    add x4, x3, x2
+    movz x3, #0
+    cmp x3, x4
     b.ne 2
     mov x8, x14
     b 3
@@ -649,40 +649,40 @@ main:
     add x8, x14, x4
 3:
     movz x7, #32
-    add x2, x3, x13
-    add x6, x3, x7
-    movz x4, #4352
-    add x5, x4, x8
-    movz x4, #256
-    add x4, x4, x8
-    add x3, x3, x0
-    cmp x3, x0
-    csel x3, x5, x4, eq
+    add x6, x2, x13
+    add x5, x2, x7
+    movz x3, #4352
+    add x4, x3, x8
+    movz x3, #256
+    add x3, x3, x8
+    add x2, x2, x0
+    cmp x2, x0
+    csel x2, x4, x3, eq
     movz x0, #8192
-    add x0, x0, x3
-    cmp x6, x7
-    csel x0, x0, x3, eq
-    add x0, x0, x6
-    movz x3, #0
-    cmp x2, x3
+    add x0, x0, x2
+    cmp x5, x7
+    csel x0, x0, x2, eq
+    add x0, x0, x5
+    movz x2, #0
+    cmp x6, x2
     b.gt 4
     b 8
 4:
-    madd x4, x2, x1, xzr
-    cmp x4, x1
+    madd x3, x6, x1, xzr
+    cmp x3, x1
     b.eq 5
     b 8
 5:
     movz x1, #64
-    add x3, x1, x4
+    add x2, x1, x3
     movz x1, #66
-    cmp x1, x3
+    cmp x1, x2
     b.eq 6
     b 7
 6:
-    add x0, x0, x3
+    add x0, x0, x2
 7:
-    add x1, x2, x4
+    add x1, x6, x3
     add x0, x0, x1
 8:
     ret

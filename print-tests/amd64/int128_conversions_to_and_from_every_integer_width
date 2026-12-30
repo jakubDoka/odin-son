@@ -1218,16 +1218,16 @@ main:
     mov.q [rsp + 0x40], rax
     movabs rax, 0x7fffffffffffffff
     mov.q [rsp + 0x48], rax
-    xor ebp, ebp
     xor ebx, ebx
+    xor ebp, ebp
 4:
-    mov.q rdi, [rsp + rbp*8 + 0x50]
+    mov.q rdi, [rsp + rbx*8 + 0x50]
     call widen
-    add rbp, 1
-    imul rcx, rbx, 0x1f
+    add rbx, 1
+    imul rcx, rbp, 0x1f
     add rcx, rax
-    cmp rbp, 6
-    mov rbx, rcx
+    cmp rbx, 6
+    mov rbp, rcx
     jl 4
     xor ebx, ebx
 5:
@@ -1379,10 +1379,10 @@ main:
     imul rax, rax, 0x1f
     mov rsi, rax
     mov.q rax, [rsp + 0xb8]
-    imul rax, rax, 3
-    mov.q rcx, [rsp + 0xc0]
-    add rcx, rax
-    imul rax, rcx, 0x1f
+    imul rcx, rax, 3
+    mov.q rax, [rsp + 0xc0]
+    add rax, rcx
+    imul rax, rax, 0x1f
     mov.q rcx, [rsp + 0xb0]
     add rax, rcx
     mov.q rcx, [rsp + 0xa8]
@@ -1422,8 +1422,7 @@ main:
     jl 2
     xor eax, eax
 3:
-    imul rcx, rcx, 0x1f
-    mov r10, rcx
+    imul r10, rcx, 0x1f
     lea rdx, [rsp]
     imul rcx, rax, 0x10
     add rdx, rcx

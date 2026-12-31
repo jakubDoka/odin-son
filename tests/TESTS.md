@@ -9562,6 +9562,85 @@ main :: proc() -> int {
 }
 ```
 
+#### copy from an interior offset preserves destination layout
+```odin
+package main
+
+copy_tail :: #force_no_inline proc(dst: ^[1]u64, value: u64) {
+	tmp: [2]u64 = {0, value}
+	src := cast(^[1]u64)&tmp[1]
+	dst^ = src^
+}
+
+main :: proc() -> int {
+	dst: [2]u64 = {11, 23}
+	copy_tail(cast(^[1]u64)&dst[0], 37)
+	return int(dst[0] * 100 + dst[1])
+}
+```
+
+#### partial copy preserves bytes after its end
+```odin
+package main
+
+copy_prefix :: #force_no_inline proc(dst: ^[1]u32, value: u64) {
+	tmp := value
+	src := cast(^[1]u32)&tmp
+	dst^ = src^
+}
+
+main :: proc() -> int {
+	dst: [2]u32 = {11, 23}
+	copy_prefix(cast(^[1]u32)&dst[0], 0x0000_0047_0000_0025)
+	return int(dst[0] * 100 + dst[1])
+}
+```
+
+#### conditional copy preserves destination on the other branch
+```odin
+package main
+
+@(static) dst: [2]u64 = {11, 23}
+@(static) other: u64
+
+copy_or_read :: #force_no_inline proc(copy_it: bool, value: u64) -> u64 {
+	tmp: [2]u64 = {value, 59}
+	if copy_it {
+		dst = tmp
+		return 0
+	}
+	other = 17
+	return dst[0]
+}
+
+main :: proc() -> int {
+	dst = {11, 23}
+	other = 0
+	before := copy_or_read(false, 37)
+	copy_or_read(true, 41)
+	return int(before * 10_000 + other * 100 + dst[0])
+}
+```
+
+#### parameter offset does not hide an alias to an escaped local
+```odin
+package main
+
+read_after_store :: #force_no_inline proc(offset: uintptr, output, input: ^uintptr) -> u64 {
+	local: u64
+	output^ = uintptr(&local)
+	ptr := (^u64)(offset + input^)
+	ptr^ = 11
+	local = 37
+	return ptr^
+}
+
+main :: proc() -> int {
+	cell: uintptr
+	return int(read_after_store(0, &cell, &cell))
+}
+```
+
 #### global compound literals
 ```odin
 package main

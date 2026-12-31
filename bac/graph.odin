@@ -1697,13 +1697,17 @@ is_noalias_ptrs_hard :: proc(
 
 	if ac == .Strong && bc == .Strong do return aptr != bptr
 
-	if ac == .Strong do return is_private_local(prc, aptr)
-	if bc == .Strong do return is_private_local(prc, bptr)
+	if ac == .Strong do return is_private_local(prc, aptr, b)
+	if bc == .Strong do return is_private_local(prc, bptr, a)
 
 	return false
 
-	is_private_local :: proc(prc: ^Proc, ptr: Node_ID) -> bool {
-		return get_node(prc, ptr).itype == .Local_Addr && !local_escapes(prc, ptr)
+	is_private_local :: proc(prc: ^Proc, ptr, other: Node_ID) -> bool {
+		if get_node(prc, ptr).itype != .Local_Addr do return false
+
+		// A weak base_ptr result can name one operand of an address that also uses a load.
+		other_base, _ := base_and_offset(prc, other)
+		return get_node(prc, other_base).itype == .Param || !local_escapes(prc, ptr)
 	}
 
 	local_escapes :: proc(prc: ^Proc, local: Node_ID) -> bool {

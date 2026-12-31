@@ -448,11 +448,12 @@ peep :: proc(
 		// NOTE: a declared variable has to stay in its slot for the debugger
 		if !bac.local_can_optimize(ctx, len(slot.inps)) do break match
 
+		slot_local := bac.get_extra(ctx, slot, Local)
+
 		root := expand_node(ctx, slot.inps[0])
 		mark_dead: {
 			if root.itype != .Mem do break mark_dead
 
-			slot_local := bac.get_extra(ctx, slot, Local)
 			if slot_local.size == bac.DEAD_LOCAL do break match
 
 			iter: bac.Offset_Iter
@@ -488,145 +489,121 @@ peep :: proc(
 		forward: {
 			if root.itype != .Mem do break forward
 
-			forward_candidate: Node_ID
-			rev_forward_candidate: Node_ID
 			op_count := 0
-			forward_offset, rev_offset: int
+			copy: Node_ID
+			cp_size: int
 
-			Write :: struct {
-				id:         Node_ID,
-				start, end: int,
-			}
-			writes: [dynamic; 16]Write
-			loads: [dynamic; 16]Node_ID
-			too_many_writes := false
-
-			iter: bac.Offset_Iter
-			iter.curr = id
+			iter := bac.offset_iter(id)
 			for user in bac.offset_iter_next(ctx, &iter) {
+				size := bac.mem_op_size(ctx, user.id) or_break forward
+
 				unode := expand_node(ctx, user.id)
+				if unode.itype == .Copy && user.idx == 3 {
+					if iter.offset != 0 do break forward
+					if copy != 0 do break forward
+					if size <= 0 || size > int(slot_local.size) do break forward
+					cp_size = size
+					copy = user.id
+				}
+
 				op_count += 1
+			}
 
-				if unode.itype in STORES && user.idx == 2 {
-					size, _ := bac.mem_op_size(ctx, user.id)
-					write := Write{user.id, iter.offset, iter.offset + size}
-					too_many_writes ||= append(&writes, write) == 0
-				}
+			if copy == 0 do break forward
 
-				if unode.itype == .Copy &&
-				   user.idx == 2 &&
-				   rev_forward_candidate == 0 {
-					rev_forward_candidate = user.id
-					rev_offset = iter.offset
-					continue
-				}
+			cpnode := expand_node(ctx, copy)
 
-				if unode.itype in STORES && user.idx == 2 {
-					continue
-				}
+			bse, _ := bac.base_and_offset(ctx, cpnode.inps[2])
+			subs := get_node(ctx, bse)
 
-				if unode.itype == .Copy && user.idx == 3 && forward_candidate == 0 {
-					forward_candidate = user.id
-					forward_offset = iter.offset
-					continue
-				}
-
-				if unode.itype == .Load && append(&loads, user.id) == 1 {
-					continue
-				}
-
-				bac.peep_ctx_add_trigger(ctx, user.id, id)
+			VALID :: bit_set[bac.Node_Type]{.Local_Addr, .Param, .Global_Addr}
+			if subs.itype not_in VALID {
+				bac.peep_ctx_add_trigger(ctx, bse, id)
 				break forward
 			}
 
-			for load_base in loads {
-				if (((load_base != rev_forward_candidate) && forward_candidate == 0) ||
-					   (forward_candidate != 0 &&
-							   bac.get_inputs(ctx, load_base)[1] !=
-								   bac.get_inputs(ctx, forward_candidate)[1])) {
-					// NOTE: the memory between the copy and the load can fold away later,
-					// which makes the load read the copy directly
-					bac.peep_ctx_add_trigger(ctx, load_base, id)
-					break forward
-				}
+			if !bac.is_noalias_ptrs_hard(ctx, id, bse, &base_state) {
+				break forward
 			}
 
-			if forward_candidate != 0 {
-				fnode := expand_node(ctx, forward_candidate)
+			dead_stores: [dynamic; 16]Node_ID
 
-				// NOTE: the slot is replaced by the copy destination, so a write into
-				// the slot outside of the copied window would clobber whatever lives
-				// past the (possibly smaller) destination
-				copy_size := bac.get_extra(ctx, fnode.inps[4], CInt)
-				if copy_size == nil {
-					// NOTE: the size can still fold into a constant
-					bac.peep_ctx_add_trigger(ctx, fnode.inps[4], id)
-				}
-				if forward_offset != 0 || copy_size == nil || too_many_writes do break forward
-				window := int(copy_size.value)
-				for w in writes {
-					if w.start < 0 || (w.start < window && w.end > window) do break forward
-				}
+			later := copy
+			cursor := cpnode.inps[1]
+			descend_forward: for op_count > 1 {
+				cnode := expand_node(ctx, cursor)
 
-				bse, _ := bac.base_and_offset(ctx, fnode.inps[2])
-				subs := get_node(ctx, bse)
-
-				VALID :: bit_set[bac.Node_Type]{.Local_Addr, .Param, .Global_Addr}
-				if subs.itype not_in VALID {
-					// NOTE: the base can still resolve, e.g. once an offset becomes constant
-					bac.peep_ctx_add_trigger(ctx, bse, id)
-					break forward
-				}
-
-				cursor := fnode.inps[1]
-				later := forward_candidate
-				op_count -= 1
-				for op_count > 0 {
-					cnode := expand_node(ctx, cursor)
-					if cnode.itype not_in STORES {
-						bac.peep_ctx_add_trigger(ctx, cursor, id)
-						break forward
-					}
-					base, _ := bac.base_and_offset(ctx, cnode.inps[2])
-					if base != id && !bac.is_noalias(ctx, cursor, forward_candidate) {
-						bac.peep_ctx_add_trigger(ctx, cursor, id)
-						break forward
-					}
-
-					// NOTE: the writes move to the destination, so anything that reads
-					// the memory in between would observe them before the copy
-					for out in cnode.outs {
+				for outs, i in ([][]bac.Node_Output{cnode.outs, {{id = cursor}}}) {
+					off_chain := i == 0
+					for out in outs {
 						if out.id == later do continue
-						if get_node(ctx, out.id).itype == .Load &&
-						   bac.is_noalias(ctx, out.id, forward_candidate) {
-							continue
+
+						onode := expand_node(ctx, out.id)
+
+						// A side store may feed another operation that observes the old destination.
+						if off_chain && onode.itype != .Load do break descend_forward
+
+						cur_size := bac.mem_op_size(ctx, out.id) or_break descend_forward
+
+						if onode.itype == .Copy {
+							if !bac.is_noalias_ptrs_full(
+								ctx,
+								cpnode.inps[2],
+								onode.inps[3],
+								cp_size,
+								cur_size,
+								&base_state,
+							) {break descend_forward}
 						}
-						bac.peep_ctx_add_trigger(ctx, out.id, id)
-						break forward
+
+						base, offset := bac.base_and_offset(ctx, onode.inps[2])
+						if base == id {
+							if offset < 0 do break descend_forward
+							if offset >= cp_size {
+								if off_chain do break descend_forward
+								if append(&dead_stores, cursor) == 0 do break descend_forward
+							} else if cur_size > cp_size - offset {
+								break descend_forward
+							}
+
+							// Only loads of the same memory state as the copy can follow the redirect.
+							if off_chain && later != copy do break descend_forward
+
+							op_count -= 1
+						} else {
+							if !bac.is_noalias_ptrs_hard(
+								ctx,
+								id,
+								onode.inps[2],
+								&base_state,
+							) {break descend_forward}
+
+							if !bac.is_noalias_ptrs_full(
+								ctx,
+								cpnode.inps[2],
+								onode.inps[2],
+								cp_size,
+								cur_size,
+								&base_state,
+							) {break descend_forward}
+						}
 					}
 
-					later = cursor
-					cursor = cnode.inps[1]
-					op_count -= int(base == id)
+					if op_count == 1 do break
 				}
 
-				// NOTE: the forwarded copy is the only reader of the slot, so writes
-				// past its window are dead
-				for w in writes {
-					if w.start >= window {
-						bac.peep_subsume(ctx, bac.get_inputs(ctx, w.id)[1], w.id)
-					}
-				}
-
-				return fnode.inps[2]
+				later = cursor
+				cursor = cnode.inps[1]
 			}
 
-			fnode := expand_node(ctx, rev_forward_candidate)
-			if op_count == 2 && rev_offset == 0 {
-				return fnode.inps[3]
+			if op_count == 1 {
+				for dead in dead_stores {
+					bac.peep_subsume(ctx, bac.get_inputs(ctx, dead)[1], dead)
+				}
+
+				return cpnode.inps[2]
 			}
 		}
-
 	case .Loop:
 		bedge := expand_node(ctx, node.inps[1])
 

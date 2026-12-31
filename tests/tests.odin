@@ -18591,6 +18591,156 @@ main :: proc() -> int {
 }
 `, main_())
 }
+@(test) copy_from_an_interior_offset_preserves_destination_layout :: proc(t: ^testing.T) {
+
+
+
+copy_tail :: #force_no_inline proc(dst: ^[1]u64, value: u64) {
+	tmp: [2]u64 = {0, value}
+	src := cast(^[1]u64)&tmp[1]
+	dst^ = src^
+}
+
+main_ :: proc() -> int {
+	dst: [2]u64 = {11, 23}
+	copy_tail(cast(^[1]u64)&dst[0], 37)
+	return int(dst[0] * 100 + dst[1])
+}
+
+run_test(t, `copy_from_an_interior_offset_preserves_destination_layout`, `
+package main
+
+copy_tail :: #force_no_inline proc(dst: ^[1]u64, value: u64) {
+	tmp: [2]u64 = {0, value}
+	src := cast(^[1]u64)&tmp[1]
+	dst^ = src^
+}
+
+main :: proc() -> int {
+	dst: [2]u64 = {11, 23}
+	copy_tail(cast(^[1]u64)&dst[0], 37)
+	return int(dst[0] * 100 + dst[1])
+}
+`, main_())
+}
+@(test) partial_copy_preserves_bytes_after_its_end :: proc(t: ^testing.T) {
+
+
+
+copy_prefix :: #force_no_inline proc(dst: ^[1]u32, value: u64) {
+	tmp := value
+	src := cast(^[1]u32)&tmp
+	dst^ = src^
+}
+
+main_ :: proc() -> int {
+	dst: [2]u32 = {11, 23}
+	copy_prefix(cast(^[1]u32)&dst[0], 0x0000_0047_0000_0025)
+	return int(dst[0] * 100 + dst[1])
+}
+
+run_test(t, `partial_copy_preserves_bytes_after_its_end`, `
+package main
+
+copy_prefix :: #force_no_inline proc(dst: ^[1]u32, value: u64) {
+	tmp := value
+	src := cast(^[1]u32)&tmp
+	dst^ = src^
+}
+
+main :: proc() -> int {
+	dst: [2]u32 = {11, 23}
+	copy_prefix(cast(^[1]u32)&dst[0], 0x0000_0047_0000_0025)
+	return int(dst[0] * 100 + dst[1])
+}
+`, main_())
+}
+@(test) conditional_copy_preserves_destination_on_the_other_branch :: proc(t: ^testing.T) {
+
+
+
+@(static) dst: [2]u64 = {11, 23}
+@(static) other: u64
+
+copy_or_read :: #force_no_inline proc(copy_it: bool, value: u64) -> u64 {
+	tmp: [2]u64 = {value, 59}
+	if copy_it {
+		dst = tmp
+		return 0
+	}
+	other = 17
+	return dst[0]
+}
+
+main_ :: proc() -> int {
+	dst = {11, 23}
+	other = 0
+	before := copy_or_read(false, 37)
+	copy_or_read(true, 41)
+	return int(before * 10_000 + other * 100 + dst[0])
+}
+
+run_test(t, `conditional_copy_preserves_destination_on_the_other_branch`, `
+package main
+
+@(static) dst: [2]u64 = {11, 23}
+@(static) other: u64
+
+copy_or_read :: #force_no_inline proc(copy_it: bool, value: u64) -> u64 {
+	tmp: [2]u64 = {value, 59}
+	if copy_it {
+		dst = tmp
+		return 0
+	}
+	other = 17
+	return dst[0]
+}
+
+main :: proc() -> int {
+	dst = {11, 23}
+	other = 0
+	before := copy_or_read(false, 37)
+	copy_or_read(true, 41)
+	return int(before * 10_000 + other * 100 + dst[0])
+}
+`, main_())
+}
+@(test) parameter_offset_does_not_hide_an_alias_to_an_escaped_local :: proc(t: ^testing.T) {
+
+
+
+read_after_store :: #force_no_inline proc(offset: uintptr, output, input: ^uintptr) -> u64 {
+	local: u64
+	output^ = uintptr(&local)
+	ptr := (^u64)(offset + input^)
+	ptr^ = 11
+	local = 37
+	return ptr^
+}
+
+main_ :: proc() -> int {
+	cell: uintptr
+	return int(read_after_store(0, &cell, &cell))
+}
+
+run_test(t, `parameter_offset_does_not_hide_an_alias_to_an_escaped_local`, `
+package main
+
+read_after_store :: #force_no_inline proc(offset: uintptr, output, input: ^uintptr) -> u64 {
+	local: u64
+	output^ = uintptr(&local)
+	ptr := (^u64)(offset + input^)
+	ptr^ = 11
+	local = 37
+	return ptr^
+}
+
+main :: proc() -> int {
+	cell: uintptr
+	return int(read_after_store(0, &cell, &cell))
+}
+`, main_())
+}
 @(test) global_compound_literals :: proc(t: ^testing.T) {
 
 
@@ -28355,6 +28505,10 @@ NAMES := []string{
 `simd_word_mask_extracts_one_bit_per_lane`,
 `simd_byte_reduction_wraps_before_widening`,
 `memset_conversion_preserves_reads_inside_the_loop`,
+`copy_from_an_interior_offset_preserves_destination_layout`,
+`partial_copy_preserves_bytes_after_its_end`,
+`conditional_copy_preserves_destination_on_the_other_branch`,
+`parameter_offset_does_not_hide_an_alias_to_an_escaped_local`,
 `global_compound_literals`,
 `global_absolute_pointers_and_zero_initialization`,
 `global_nested_slice_literals`,
@@ -37620,6 +37774,77 @@ main :: proc() -> int {
 `
 package main
 
+copy_tail :: #force_no_inline proc(dst: ^[1]u64, value: u64) {
+	tmp: [2]u64 = {0, value}
+	src := cast(^[1]u64)&tmp[1]
+	dst^ = src^
+}
+
+main :: proc() -> int {
+	dst: [2]u64 = {11, 23}
+	copy_tail(cast(^[1]u64)&dst[0], 37)
+	return int(dst[0] * 100 + dst[1])
+}
+`,
+`
+package main
+
+copy_prefix :: #force_no_inline proc(dst: ^[1]u32, value: u64) {
+	tmp := value
+	src := cast(^[1]u32)&tmp
+	dst^ = src^
+}
+
+main :: proc() -> int {
+	dst: [2]u32 = {11, 23}
+	copy_prefix(cast(^[1]u32)&dst[0], 0x0000_0047_0000_0025)
+	return int(dst[0] * 100 + dst[1])
+}
+`,
+`
+package main
+
+@(static) dst: [2]u64 = {11, 23}
+@(static) other: u64
+
+copy_or_read :: #force_no_inline proc(copy_it: bool, value: u64) -> u64 {
+	tmp: [2]u64 = {value, 59}
+	if copy_it {
+		dst = tmp
+		return 0
+	}
+	other = 17
+	return dst[0]
+}
+
+main :: proc() -> int {
+	dst = {11, 23}
+	other = 0
+	before := copy_or_read(false, 37)
+	copy_or_read(true, 41)
+	return int(before * 10_000 + other * 100 + dst[0])
+}
+`,
+`
+package main
+
+read_after_store :: #force_no_inline proc(offset: uintptr, output, input: ^uintptr) -> u64 {
+	local: u64
+	output^ = uintptr(&local)
+	ptr := (^u64)(offset + input^)
+	ptr^ = 11
+	local = 37
+	return ptr^
+}
+
+main :: proc() -> int {
+	cell: uintptr
+	return int(read_after_store(0, &cell, &cell))
+}
+`,
+`
+package main
+
 Stru :: struct {
 	x: int,
 	y: int,
@@ -42031,6 +42256,10 @@ main :: proc() -> int {
 `#load("../fuzz/crashes/regalloc_ioob.odin")`,
 }
 IS_FUZZ := []bool{
+false,
+false,
+false,
+false,
 false,
 false,
 false,

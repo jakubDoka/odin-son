@@ -522,6 +522,13 @@ peep :: proc(
 				break forward
 			}
 
+			if subs.itype == .Local_Addr {
+				dst_local := expand_node(ctx, bac.get_inputs(ctx, subs)[0])
+				if bac.get_extra(ctx, dst_local, bac.Local).size == bac.DEAD_LOCAL {
+					break forward
+				}
+			}
+
 			if !bac.is_noalias_ptrs_hard(ctx, id, bse, &base_state) {
 				break forward
 			}

@@ -4,8 +4,8 @@ opaque:
     ret
 main:
     sub rsp, 0x38
-    pxor xmm0, xmm0
-    movups.x [rsp], xmm0
+    mov.q [rsp], 0
+    mov.q [rsp + 0x8], 0
     mov.q [rsp + 0x10], 0
     mov rdi, 2
     call opaque
@@ -40,8 +40,8 @@ opaque:
     ret
 main:
     sub rsp, 0x38
-    pxor xmm0, xmm0
-    movups.x [rsp], xmm0
+    mov.q [rsp], 0
+    mov.q [rsp + 0x8], 0
     mov.q [rsp + 0x10], 0
     mov rdi, 2
     call opaque
@@ -76,8 +76,8 @@ opaque:
     ret
 main:
     sub rsp, 0x38
-    pxor xmm0, xmm0
-    movups.x [rsp], xmm0
+    mov.q [rsp], 0
+    mov.q [rsp + 0x8], 0
     mov.q [rsp + 0x10], 0
     mov rdi, 2
     call opaque
@@ -112,8 +112,8 @@ opaque:
     ret
 main:
     sub rsp, 0x38
-    pxor xmm0, xmm0
-    movups.x [rsp], xmm0
+    mov.q [rsp], 0
+    mov.q [rsp + 0x8], 0
     mov.q [rsp + 0x10], 0
     mov rdi, 2
     call opaque
@@ -147,34 +147,33 @@ opaque:
     mov rax, rdi
     ret
 main:
-    sub rsp, 0x18
-    pxor xmm0, xmm0
-    movups.x [rsp], xmm0
-    mov.q [rsp + 0x10], 0
+    push rbx
+    push rbp
+    sub rsp, 8
     mov rdi, 2
     call opaque
-    mov.q [rsp], rax
+    mov rbp, rax
     mov rdi, 3
     call opaque
-    mov.q [rsp + 0x8], rax
+    mov rbx, rax
     mov rdi, 4
     call opaque
-    mov rcx, rax
-    mov.q [rsp + 0x10], rax
-    mov.q rdi, [rsp]
-    mov.q rsi, [rsp + 0x8]
-    mov rdx, rdi
+    mov rsi, rbp
+    add rsi, rbx
+    mov rcx, rbp
+    mov rdx, rax
+    add rdx, rcx
     add rdx, rsi
-    mov rax, rcx
-    add rax, rdi
-    add rax, rdx
-    mov.q [rsp], rax
-    imul rax, rax, 0x64
+    imul rcx, rdx, 0x64
+    mov rdx, rbx
+    add rdx, rax
+    imul rax, rdx, 0xa
+    add rcx, rax
     add rcx, rsi
-    imul rcx, rcx, 0xa
-    add rax, rcx
-    add rax, rdx
-    add rsp, 0x18
+    mov rax, rcx
+    add rsp, 8
+    pop rbp
+    pop rbx
     ret
 =========== OPT LEVEL: aggresive ===========
 main:

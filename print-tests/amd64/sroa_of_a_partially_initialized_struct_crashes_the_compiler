@@ -6,8 +6,7 @@ sink:
     ret
 main:
     sub rsp, 8
-    mov.b [rsp + 0x1], 0
-    mov.w [rsp + 0x2], 0
+    mov.d [rsp], 0
     mov.b [rsp], 1
     lea rdi, [rsp]
     call sink
@@ -21,8 +20,7 @@ sink:
     ret
 main:
     sub rsp, 8
-    mov.b [rsp + 0x1], 0
-    mov.w [rsp + 0x2], 0
+    mov.d [rsp], 0
     mov.b [rsp], 1
     lea rdi, [rsp]
     call sink
@@ -36,8 +34,7 @@ sink:
     ret
 main:
     sub rsp, 8
-    mov.b [rsp + 0x1], 0
-    mov.w [rsp + 0x2], 0
+    mov.d [rsp], 0
     mov.b [rsp], 1
     lea rdi, [rsp]
     call sink
@@ -51,8 +48,7 @@ sink:
     ret
 main:
     sub rsp, 8
-    mov.b [rsp + 0x1], 0
-    mov.w [rsp + 0x2], 0
+    mov.d [rsp], 0
     mov.b [rsp], 1
     lea rdi, [rsp]
     call sink
@@ -66,8 +62,7 @@ sink:
     ret
 main:
     sub rsp, 8
-    mov.b [rsp + 0x1], 0
-    mov.w [rsp + 0x2], 0
+    mov.d [rsp], 0
     mov.b [rsp], 1
     lea rdi, [rsp]
     call sink
@@ -75,5 +70,9 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    mov rax, 1
+    mov.d [rsp - 0x8], 0
+    mov.b [rsp - 0x8], 1
+    movzx.b ecx, [rsp - 0x8]
+    movzx.w eax, [rsp - 0x6]
+    lea rax, [rcx + rax*4]
     ret

@@ -1661,10 +1661,7 @@ is_noalias_ptrs :: proc(prc: ^Proc, a, b: Node_ID, as, bs: int) -> bool {
 	abase, aoffset := base_and_offset(prc, a)
 	bbase, boffset := base_and_offset(prc, b)
 
-	anode := get_node(prc, abase)
-	bnode := get_node(prc, bbase)
-
-	if anode == bnode {
+	if abase == bbase {
 		aend, bend := aoffset + as, boffset + bs
 		return aoffset >= bend || boffset >= aend
 	}
@@ -1672,16 +1669,28 @@ is_noalias_ptrs :: proc(prc: ^Proc, a, b: Node_ID, as, bs: int) -> bool {
 	return false
 }
 
+is_noalias_ptrs_full :: proc(
+	prc: ^Proc,
+	a, b: Node_ID,
+	as, bs: int,
+	state: ^Base_State,
+) -> bool {
+	abase, aoffset := base_and_offset(prc, a)
+	bbase, boffset := base_and_offset(prc, b)
+
+	if abase == bbase {
+		aend, bend := aoffset + as, boffset + bs
+		return aoffset >= bend || boffset >= aend
+	}
+
+	return is_noalias_ptrs_hard(prc, abase, bbase, state)
+}
+
 is_noalias_ptrs_hard :: proc(
 	prc: ^Proc,
 	a, b: Node_ID,
-	state: ^Base_State = nil,
+	state: ^Base_State,
 ) -> bool {
-	state := state
-	d_state: Base_State
-	if state == nil {
-		state = &d_state
-	}
 
 	aptr, ac := base_ptr(prc, a, state); if ac == .Poison do return false
 	bptr, bc := base_ptr(prc, b, state); if bc == .Poison do return false

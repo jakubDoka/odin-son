@@ -14,14 +14,8 @@ main:
     sub sp, sp, #32
     stp x29, x30, [xzr]
     add x0, sp, #16
-    movz x1, #1
-    add x1, x1, x0
-    movz x2, #0
-    strb w2, [x1]
-    movz x1, #2
-    add x1, x1, x0
-    movz x2, #0
-    strh w2, [x1]
+    movz x1, #0
+    str w1, [x0]
     movz x1, #1
     strb w1, [x0]
     bl 0xffffffd8
@@ -44,14 +38,8 @@ main:
     sub sp, sp, #32
     stp x29, x30, [xzr]
     add x0, sp, #16
-    movz x1, #1
-    add x2, x1, x0
     movz x1, #0
-    strb w1, [x2]
-    movz x1, #2
-    add x2, x1, x0
-    movz x1, #0
-    strh w1, [x2]
+    str w1, [x0]
     movz x1, #1
     strb w1, [x0]
     bl 0xffffffd8
@@ -74,14 +62,8 @@ main:
     sub sp, sp, #32
     stp x29, x30, [xzr]
     add x0, sp, #16
-    movz x1, #1
-    add x1, x1, x0
-    movz x2, #0
-    strb w2, [x1]
-    movz x1, #2
-    add x1, x1, x0
-    movz x2, #0
-    strh w2, [x1]
+    movz x1, #0
+    str w1, [x0]
     movz x1, #1
     strb w1, [x0]
     bl 0xffffffd8
@@ -104,14 +86,8 @@ main:
     sub sp, sp, #32
     stp x29, x30, [xzr]
     add x0, sp, #16
-    movz x1, #1
-    add x2, x1, x0
     movz x1, #0
-    strb w1, [x2]
-    movz x1, #2
-    add x2, x1, x0
-    movz x1, #0
-    strh w1, [x2]
+    str w1, [x0]
     movz x1, #1
     strb w1, [x0]
     bl 0xffffffd8
@@ -134,14 +110,8 @@ main:
     sub sp, sp, #32
     stp x29, x30, [xzr]
     add x0, sp, #16
-    movz x1, #1
-    add x2, x1, x0
     movz x1, #0
-    strb w1, [x2]
-    movz x1, #2
-    add x2, x1, x0
-    movz x1, #0
-    strh w1, [x2]
+    str w1, [x0]
     movz x1, #1
     strb w1, [x0]
     bl 0xffffffd8
@@ -150,5 +120,20 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
+    sub sp, sp, #16
+    add x1, sp, #0
+    movz x0, #0
+    str w0, [x1]
     movz x0, #1
+    strb w0, [x1]
+    movz x0, #2
+    add x0, x0, x1
+    ldrh w0, [x0]
+    uxth w2, w0
+    ldrb w0, [x1]
+    uxtb w1, w0
+    movz x0, #4
+    madd x0, x2, x0, xzr
+    add x0, x1, x0
+    add sp, sp, #16
     ret

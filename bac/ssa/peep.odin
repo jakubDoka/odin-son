@@ -6,7 +6,6 @@ import "../../utils/fmt"
 import "base:intrinsics"
 import "core:math"
 import "core:slice"
-import "core:sort"
 
 CInt :: bac.CInt
 Un_Op :: bac.Un_Op
@@ -1445,16 +1444,28 @@ peep :: proc(
 					addr := node.inps[2]
 					if onode.itype == .Copy {
 						src := onode.inps[3]
-						if !bac.is_noalias(ctx, addr, src, size, osize) &&
-						   !bac.is_noalias_ptrs_hard(ctx, addr, src, &base_state) {
+						if !bac.is_noalias_ptrs_full(
+							ctx,
+							addr,
+							src,
+							size,
+							osize,
+							&base_state,
+						) {
 							bac.peep_ctx_add_trigger(ctx, src, id)
 							break eliminate
 						}
 					}
 
 					dst := onode.inps[2]
-					if bac.is_noalias(ctx, addr, dst, size, osize) ||
-					   bac.is_noalias_ptrs_hard(ctx, addr, dst, &base_state) {
+					if bac.is_noalias_ptrs_full(
+						ctx,
+						addr,
+						dst,
+						size,
+						osize,
+						&base_state,
+					) {
 						clobbered = false
 						#partial switch onode.itype {
 						case .Store, .Set, .Copy:
@@ -1491,6 +1502,7 @@ peep :: proc(
 		ctrl := node.inps[0]
 		mm := node.inps[1]
 		dst := expand_node(ctx, node.inps[2])
+		dst_base, dst_offset := bac.base_and_offset(ctx, node.inps[2])
 		val := expand_node(ctx, node.inps[3])
 		val_const := bac.get_extra(ctx, val, CInt)
 		sze := expand_node(ctx, node.inps[4])
@@ -1512,308 +1524,236 @@ peep :: proc(
 		}
 
 		eliminate_set: {
-			if dst.itype != .Local_Addr do break eliminate_set
 			if val_const == nil do break eliminate_set
 			if val_const.value != 0 do break eliminate_set
 
-			dst_slot := expand_node(ctx, dst.inps[0])
+			set_size := int(sze_const.value)
 
-			Slot :: bit_field u64 {
-				size:   int | 30,
-				state:  enum uint {
-					Uninit,
-					Needs_Init,
-					Inited,
-				}    | 2,
-				offset: int | 32,
+			Range_State :: enum uint {
+				Needs_Init,
+				Inited,
 			}
 
-			Slots :: [dynamic; 16]Slot
-
-			slots: Slots
-			dst_size := int(bac.get_extra(ctx, dst_slot, Local).size)
-			// NOTE: the slot layout below assumes the whole local is being zeroed
-			if sze_const.value != i64(dst_size) do break eliminate_set
-
-			members: [dynamic; 32]Node_ID
-
-			iter: bac.Offset_Iter
-			iter.curr = node.inps[2]
-			corrupt := false
-			scan: for out in bac.offset_iter_next(ctx, &iter) {
-				onode := expand_node(ctx, out.id)
-
-				if out.id == id do continue
-				if out.idx != 2 do continue
-
-				size, known := bac.mem_op_size(ctx, out.id)
-				if !known {
-					if onode.itype == .Copy || onode.itype == .Set {
-						bac.peep_ctx_add_trigger(ctx, out.id, id)
-						break eliminate_set
-					}
-					continue
-				}
-				assert(size != 0)
-
-				end := iter.offset + size
-				offset := iter.offset
-
-				if size > dst_size || end > dst_size {
-					bac.peep_ctx_add_trigger(ctx, out.id, id)
-					break match
-				}
-
-				AUX :: bit_set[bac.Node_Type]{.Load}
-
-				#reverse for &slot in slots {
-					send := slot.offset + slot.size
-					if end <= slot.offset || send <= offset {
-						continue
-					}
-
-					iter_is_inside := slot.offset <= offset && end <= send
-					slot_is_inside := offset <= slot.offset && send <= end
-					start_matches := offset == slot.offset
-					end_matches := send == end
-
-					corrupt |= !iter_is_inside && !slot_is_inside
-					corrupt |= !start_matches && !end_matches
-
-					if onode.itype not_in AUX {
-						corrupt |= append(&members, out.id) == 0
-					}
-
-					if iter_is_inside && slot_is_inside {
-					} else if slot_is_inside {
-						if start_matches do offset = send
-						size -= slot.size
-						continue
-					} else if iter_is_inside {
-						if start_matches do slot.offset = end
-						slot.size -= size
-						continue
-					}
-
-					continue scan
-				}
-
-				if onode.itype not_in AUX {
-					corrupt |= append(&members, out.id) == 0
-				}
-
-				slot := Slot {
-					offset = offset,
-					size   = size,
-				}
-				corrupt |= append(&slots, slot) == 0
+			Range :: bit_field u64 {
+				start: int         | 31,
+				end:   int         | 31,
+				state: Range_State | 2,
 			}
 
-			if corrupt {
-				for m in members {
-					bac.peep_ctx_add_trigger(ctx, m, id)
-				}
-				break match
-			}
+			ranges: [dynamic; 32]Range
 
-			blocker: Node_ID
 			cursor := id
-			traverse: for {
+			descend: for {
 				cnode := expand_node(ctx, cursor)
-
 				cursor = 0
-				offset: int
 
 				for out in cnode.outs {
 					onode := expand_node(ctx, out.id)
 
-					ALLOWED := bit_set[bac.Node_Type]{.Store, .Load, .Set, .Copy}
+					bac.mem_op_size(ctx, out.id) or_break descend
 
-					blocker = out.id
-
-					if onode.itype not_in ALLOWED do break traverse
-					if onode.itype == .Copy &&
-					   !bac.is_noalias_ptrs_hard(ctx, node.inps[2], onode.inps[3], &base_state) {
-						break traverse
-					}
-
-					base, off := bac.base_and_offset(ctx, onode.inps[2])
-					if base != node.inps[2] {
-						if bac.is_noalias_ptrs_hard(ctx, base, node.inps[2]) {
-							#partial switch onode.itype {
-							case .Store, .Set, .Copy:
-								if cursor != 0 do break traverse
-								cursor = out.id
-								offset = min(int)
-							}
-							continue
-						}
-						break traverse
-					}
-
-					#partial switch onode.itype {
-					case .Store, .Set, .Copy:
-						if cursor != 0 do break traverse
+					if onode.dt == .Mem {
+						if cursor != 0 do break descend
 						cursor = out.id
-						offset = off
-					case .Load:
-						for &slot in slots {
-							if slot.offset >= off &&
-							   off + bac.DT_SIZE[onode.dt] >= slot.offset + slot.size {
-								if slot.state == .Uninit {
-									slot.state = .Needs_Init
-								}
-							}
-						}
-					case:
-						fmt.panicf("%v", onode.itype)
 					}
-
-					blocker = 0
 				}
 
 				if cursor == 0 do break
-				size, known := bac.mem_op_size(ctx, cursor)
-				if !known {
-					bac.peep_ctx_add_trigger(ctx, cursor, id)
-					break eliminate_set
+
+				for i in 0 ..< 2 {
+					for out in cnode.outs {
+						onode := expand_node(ctx, out.id)
+
+						op_size, ok := bac.mem_op_size(ctx, out.id); assert(ok)
+						base, offset := bac.base_and_offset(ctx, onode.inps[2])
+
+						reading_copy := false
+
+						if onode.itype == .Copy &&
+						   !bac.is_noalias_ptrs_full(
+								   ctx,
+								   node.inps[2],
+								   onode.inps[3],
+								   set_size,
+								   op_size,
+								   &base_state,
+							   ) {
+							break descend
+						}
+
+						if bac.is_noalias_ptrs_full(
+							ctx,
+							node.inps[2],
+							onode.inps[2],
+							set_size,
+							op_size,
+							&base_state,
+						) {
+							continue
+						}
+
+						if base != dst_base {
+							break descend
+						}
+
+						state: Range_State
+						if onode.itype != .Load {
+							state = .Inited
+						}
+
+						if (i == 0) == (state == .Inited) do continue
+
+						range := Range {
+							start = offset,
+							end   = offset + op_size,
+							state = state,
+						}
+
+						for other in ranges {
+							if other.start <= range.start && range.end <= other.end {
+								continue descend
+							}
+						}
+
+						if append(&ranges, range) == 0 do break descend
+					}
 				}
-				end := offset + size
-				for &slot in slots {
-					send := slot.offset + slot.size
-					if offset <= slot.offset && send <= end {
-						if slot.state == .Uninit {
-							slot.state = .Inited
+			}
+
+			eliminate_overlaps(&ranges, dst_offset, dst_offset + set_size)
+
+			size := 0
+			for range in ranges {
+				size += range.end - range.start
+			}
+
+			if uint(size) > 48 do break eliminate_set
+
+			Bias :: bit_field u64 {
+				start: int | 32,
+				end:   int | 32,
+			}
+
+			biases: [dynamic; 16]Bias
+			failed_to_bias := false
+			iter := bac.offset_iter(dst_base)
+			collect_biases: for out in bac.offset_iter_next(ctx, &iter) {
+				failed_to_bias = true
+
+				process: {
+					if out.id == id do break process
+
+					size := bac.mem_op_size(ctx, out.id) or_break collect_biases
+					bias := Bias {
+						start = iter.offset,
+						end   = iter.offset + size,
+					}
+
+					for obias in biases {
+						if obias == bias do break process
+						if obias.start < bias.end && bias.start < obias.end {
+							break collect_biases
 						}
 					}
-				}
-			}
 
-			sort.quick_sort(slots[:])
-
-			align_of :: proc(offset: int) -> int {
-				if offset == 0 do return MAX_STORE_UNIT
-				return 1 << uint(intrinsics.count_trailing_zeros(offset))
-			}
-
-			MAX_STORE_UNIT :: 16
-
-			align := min(align_of(dst_size), MAX_STORE_UNIT)
-			assert(align != 0)
-
-			offset := dst_size
-			prev_len := len(slots)
-			for i in 0 ..= prev_len {
-				slot := i == prev_len ? Slot{} : slots[prev_len - i - 1]
-
-				fmt.assertf(offset >= slot.offset, "%v, %v, %#v", offset, slot, slots)
-				rev_offset := slot.offset + slot.size
-				inserts := 0
-				for rev_offset < offset {
-					gap := offset - rev_offset
-					current_align := min(align, align_of(rev_offset))
-					assert(current_align != 0)
-					// NOTE: the gap ends at the next slot, which need not be aligned
-					fit := 1 << uint(63 - intrinsics.count_leading_zeros(gap))
-					fill := Slot {
-						size   = min(current_align, fit),
-						offset = rev_offset,
-					}
-					assert(math.is_power_of_two(fill.size))
-					rev_offset += fill.size
-					if len(slots) >= cap(slots) {
-						break match
-					}
-					inject_at(&slots, prev_len - i + inserts, fill)
-					inserts += 1
-				}
-				offset = slot.offset
-			}
-
-			keep := 0
-			for slot in slots {
-				if slot.state != .Inited {
-					slots[keep] = slot
-					keep += 1
-				}
-			}
-			resize(&slots, keep)
-
-			if len(slots) > 0 {
-				keep = 0
-				for &slot in slots[1:] {
-					curr := &slots[keep]
-
-					if slot.offset == curr.offset + curr.size &&
-					   math.is_power_of_two(curr.size + slot.size) {
-						curr.size += slot.size
-					} else {
-						keep += 1
-						slots[keep] = slot
-					}
-				}
-				resize(&slots, keep + 1)
-
-				for i in 0 ..< len(slots) {
-					for {
-						curr := &slots[i]
-						if curr.size <= MAX_STORE_UNIT do break
-						new_slot := Slot {
-							size   = curr.size - MAX_STORE_UNIT,
-							state  = .Needs_Init,
-							offset = curr.offset + MAX_STORE_UNIT,
-						}
-						//fmt.assertf(
-						//	math.is_power_of_two(new_slot.size),
-						//	"%v",
-						//	new_slot,
-						//)
-						curr.size = MAX_STORE_UNIT
-						if !inject_at(&slots, i, new_slot) {
-							break match
-						}
-					}
+					if append(&biases, bias) == 0 do break collect_biases
 				}
 
-				for i := 0; i < len(slots); i += 1 {
-					slot := &slots[i]
-					for !math.is_power_of_two(slot.size) {
-						chip := min(align_of(slot.offset), slot.size)
-						inject_at(
-							&slots,
-							i + 1,
-							Slot{offset = slot.offset + chip, size = slot.size - chip},
-						)
-						slot.size = chip
-					}
-				}
+				failed_to_bias = false
 			}
 
-			if len(slots) >= 5 {
-				bac.peep_ctx_add_trigger(ctx, blocker, id)
-				break match
+			if failed_to_bias {
+				clear(&biases)
 			}
+
+			slice.sort(biases[:])
 
 			mem_thread := mm
-			for slot in slots {
-				fmt.assertf(
-					math.is_power_of_two(slot.size),
-					"%v %#v",
-					slot.size,
-					slots,
-				)
-				idx := intrinsics.count_trailing_zeros(slot.size)
-				table := [?]bac.Node_Datatype{.I8, .I16, .I32, .I64, .V128}
-				dt := table[idx]
-				vl := bac.add_c_int(ctx, "zrsp", dt, 0)
-				off := bac.add_c_int(ctx, "zroffv", .I64, i64(slot.offset))
-				dst := bac.add_bin_op(ctx, "zroff", .Add, .I64, node.inps[2], off)
-				bac.worklist_add(ctx, ctx.worklist, dst)
-				mem_thread = bac.add_store(ctx, "zrst", ctrl, mem_thread, dst, vl)
-				bac.worklist_add(ctx, ctx.worklist, mem_thread)
+			bias_cursor := 0
+			for range in ranges {
+				offset := range.start
+				size := range.end - range.start
+
+				for size != 0 {
+					assert(size > 0)
+
+					@(static, rodata)
+					TABLE := [?]bac.Node_Datatype{.I8, .I16, .I32, .I64, .V128}
+
+					for ; bias_cursor < len(biases) && biases[bias_cursor].end <= offset;
+					    bias_cursor += 1 {}
+
+					bias, ok := slice.get(biases[:], bias_cursor)
+
+					lsize := size
+					if bias.start == offset && ok {
+						lsize = min(bias.end - bias.start, bac.DT_SIZE[.V128], size)
+					}
+
+					idx := min(
+						len(TABLE) - 1,
+						size_of(type_of(lsize)) * 8 -
+						intrinsics.count_leading_zeros(lsize) -
+						1,
+					)
+					dt := TABLE[idx]
+
+					for lsize >= bac.DT_SIZE[dt] {
+						vl := bac.add_c_int(ctx, "zrsp", dt, 0)
+						off := bac.add_c_int(ctx, "zroffv", .I64, i64(offset - dst_offset))
+						dst := bac.add_bin_op(ctx, "zroff", .Add, .I64, node.inps[2], off)
+						bac.worklist_add(ctx, ctx.worklist, dst)
+						mem_thread = bac.add_store(ctx, "zrst", ctrl, mem_thread, dst, vl)
+						bac.worklist_add(ctx, ctx.worklist, mem_thread)
+
+						lsize -= bac.DT_SIZE[dt]
+						size -= bac.DT_SIZE[dt]
+						offset += bac.DT_SIZE[dt]
+					}
+				}
 			}
 
 			return mem_thread
+
+			eliminate_overlaps :: proc(ranges: ^[dynamic; $N]Range, lo, hi: int) {
+				result: [dynamic; N]Range
+
+				for pos := lo; pos < hi; {
+					next := hi
+					state := Range_State.Needs_Init
+
+					#reverse for range in ranges {
+						if range.start > pos do next = min(next, range.start)
+						if range.end > pos do next = min(next, range.end)
+
+						if range.start <= pos && pos < range.end {
+							state = range.state
+						}
+					}
+
+					if state == .Needs_Init {
+						if len(result) > 0 && result[len(result) - 1].end == pos {
+							result[len(result) - 1].end = next
+						} else {
+							append(
+								&result,
+								Range{start = pos, end = next, state = .Needs_Init},
+							)
+						}
+					}
+
+					pos = next
+				}
+
+				if last := slice.last_ptr(result[:]); last != nil {
+					last.end = hi
+				}
+				if first := slice.first_ptr(result[:]); first != nil {
+					first.start = lo
+				}
+
+				ranges^ = result
+			}
 		}
 
 		turn_to_stores: {

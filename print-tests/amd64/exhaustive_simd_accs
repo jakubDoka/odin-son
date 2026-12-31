@@ -4,29 +4,33 @@ main:
     push rbp
     push r12
     sub rsp, 0x90
-    lea rdi, [rsp + 0x6e]
-    xor esi, esi
-    mov rdx, 0x21
-    call -0x4a
+    mov.q [rsp + 0x6e], 0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x76], xmm0
+    mov.q [rsp + 0x86], 0
+    mov.b [rsp + 0x8e], 0
     lea rdi, [rsp + 0x6e]
     mov rsi, 0x21
     call init_inc u8
-    mov rdx, 0x22
-    xor esi, esi
-    lea rdi, [rsp + 0x4c]
-    call -0x6f
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x4c], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x5c], xmm0
+    mov.w [rsp + 0x6c], 0
     lea rdi, [rsp + 0x4c]
     mov rsi, 0x11
     call init_inc u16
-    mov rdx, 0x24
-    xor esi, esi
-    lea rdi, [rsp + 0x28]
-    call -0x94
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x28], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x38], xmm0
+    mov.d [rsp + 0x48], 0
     lea rdi, [rsp + 0x28]
     mov rsi, 9
     call init_inc u32
     pxor xmm0, xmm0
     movups.x [rsp], xmm0
+    pxor xmm0, xmm0
     movups.x [rsp + 0x10], xmm0
     mov.q [rsp + 0x20], 0
     lea rdi, [rsp]
@@ -285,9 +289,10 @@ simd_fold u16:
     mov.q rcx, [rsp]
     lea rcx, [rcx + rbx*2]
     xor edx, edx
+21:
     movzx.w ebx, [rsp + 0x20]
     cmp rdx, rax
-    jge 21
+    jge +0x43
     add.w bx, [rcx + rdx*2]
     mov.w [rsp + 0x20], bx
     and.w bx, [rcx + rdx*2]
@@ -299,8 +304,7 @@ simd_fold u16:
     sub.w bx, [rcx + rdx*2]
     mov.w [rsp + 0x20], bx
     add rdx, 1
-    jmp -0x52
-21:
+    jmp 21
     movups.x xmm0, [rsp + 0x10]
     pshufd xmm1, xmm0, 0x55
     pshufd xmm2, xmm0, -0x12
@@ -594,29 +598,33 @@ main:
     push rbp
     push r12
     sub rsp, 0x90
-    lea rdi, [rsp + 0x6e]
-    xor esi, esi
-    mov rdx, 0x21
-    call -0x44
+    mov.q [rsp + 0x6e], 0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x76], xmm0
+    mov.q [rsp + 0x86], 0
+    mov.b [rsp + 0x8e], 0
     lea rdi, [rsp + 0x6e]
     mov rsi, 0x21
     call init_inc u8
-    mov rdx, 0x22
-    xor esi, esi
-    lea rdi, [rsp + 0x4c]
-    call -0x69
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x4c], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x5c], xmm0
+    mov.w [rsp + 0x6c], 0
     lea rdi, [rsp + 0x4c]
     mov rsi, 0x11
     call init_inc u16
-    mov rdx, 0x24
-    xor esi, esi
-    lea rdi, [rsp + 0x28]
-    call -0x8e
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x28], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x38], xmm0
+    mov.d [rsp + 0x48], 0
     lea rdi, [rsp + 0x28]
     mov rsi, 9
     call init_inc u32
     pxor xmm0, xmm0
     movups.x [rsp], xmm0
+    pxor xmm0, xmm0
     movups.x [rsp + 0x10], xmm0
     mov.q [rsp + 0x20], 0
     lea rdi, [rsp]
@@ -982,7 +990,7 @@ simd_fold u32:
 26:
     mov.d edx, [rsp + 0x20]
     cmp rax, rsi
-    jge +0x39
+    jge 27
     add.d edx, [rcx + rax*4]
     mov.d [rsp + 0x20], edx
     and.d edx, [rcx + rax*4]
@@ -995,6 +1003,7 @@ simd_fold u32:
     mov.d [rsp + 0x20], edx
     add rax, 1
     jmp 26
+27:
     movups.x xmm1, [rsp + 0x10]
     pshufd xmm0, xmm1, -0x12
     paddd xmm0, xmm1
@@ -1017,13 +1026,13 @@ simd_fold u64:
     pxor xmm0, xmm0
     movups.x [rsp + 0x10], xmm0
     xor eax, eax
-28:
+29:
     mov r12, rax
     mov rax, r12
     add rax, 2
     mov rbp, rax
     cmp.q rbp, [rsp + 0x8]
-    jge 29
+    jge 30
     movups.x xmm0, [rsp + 0x10]
     movups.x [rsp + 0x28], xmm0
     mov rcx, r12
@@ -1072,18 +1081,18 @@ simd_fold u64:
     psubq xmm1, xmm0
     movups.x [rsp + 0x10], xmm1
     mov rax, rbp
-    jmp 28
-29:
+    jmp 29
+30:
     mov.q [rsp + 0x20], 0
     mov.q rsi, [rsp + 0x8]
     sub rsi, r12
     mov.q rcx, [rsp]
     lea rcx, [rcx]
     xor eax, eax
-30:
+31:
     mov.q rdx, [rsp + 0x20]
     cmp rax, rsi
-    jge +0x39
+    jge 32
     add.q rdx, [rcx + rax*8]
     mov.q [rsp + 0x20], rdx
     and.q rdx, [rcx + rax*8]
@@ -1095,7 +1104,8 @@ simd_fold u64:
     sub.q rdx, [rcx + rax*8]
     mov.q [rsp + 0x20], rdx
     add rax, 1
-    jmp 30
+    jmp 31
+32:
     movups.x xmm0, [rsp + 0x10]
     pextrq rax, xmm0, 1
     movq rcx, xmm0
@@ -1112,9 +1122,9 @@ from_slice =16 u8:
     pxor xmm0, xmm0
     movups.x [rsp - 0x18], xmm0
     xor eax, eax
-32:
+34:
     cmp rax, 0x10
-    jge 33
+    jge 35
     mov.q rcx, [rsp - 0x28]
     add rcx, rax
     movzx.b edx, [rcx]
@@ -1122,8 +1132,8 @@ from_slice =16 u8:
     add rcx, 1
     mov.b [rsp + rax - 0x18], dl
     mov rax, rcx
-    jmp 32
-33:
+    jmp 34
+35:
     movups.x xmm0, [rsp - 0x18]
     ret
 from_slice =8 u16:
@@ -1132,15 +1142,15 @@ from_slice =8 u16:
     pxor xmm0, xmm0
     movups.x [rsp - 0x18], xmm0
     xor ecx, ecx
-35:
+37:
     cmp rcx, 8
-    jge 36
+    jge 38
     mov.q rax, [rsp - 0x28]
     movzx.w eax, [rax + rcx*2]
     mov.w [rsp + rcx*2 - 0x18], ax
     add rcx, 1
-    jmp 35
-36:
+    jmp 37
+38:
     movups.x xmm0, [rsp - 0x18]
     ret
 from_slice =4 u32:
@@ -1149,15 +1159,15 @@ from_slice =4 u32:
     pxor xmm0, xmm0
     movups.x [rsp - 0x18], xmm0
     xor ecx, ecx
-38:
+40:
     cmp rcx, 4
-    jge 39
+    jge 41
     mov.q rax, [rsp - 0x28]
     mov.d eax, [rax + rcx*4]
     mov.d [rsp + rcx*4 - 0x18], eax
     add rcx, 1
-    jmp 38
-39:
+    jmp 40
+41:
     movups.x xmm0, [rsp - 0x18]
     ret
 from_slice =2 u64:
@@ -1166,15 +1176,15 @@ from_slice =2 u64:
     pxor xmm0, xmm0
     movups.x [rsp - 0x18], xmm0
     xor ecx, ecx
-41:
+43:
     cmp rcx, 2
-    jge 42
+    jge 44
     mov.q rax, [rsp - 0x28]
     mov.q rax, [rax + rcx*8]
     mov.q [rsp + rcx*8 - 0x18], rax
     add rcx, 1
-    jmp 41
-42:
+    jmp 43
+44:
     movups.x xmm0, [rsp - 0x18]
     ret
 =========== OPT LEVEL: moderate-quick ===========
@@ -1183,29 +1193,33 @@ main:
     push rbp
     push r12
     sub rsp, 0x90
-    lea rdi, [rsp + 0x6e]
-    xor esi, esi
-    mov rdx, 0x21
-    call -0x4a
+    mov.q [rsp + 0x6e], 0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x76], xmm0
+    mov.q [rsp + 0x86], 0
+    mov.b [rsp + 0x8e], 0
     lea rdi, [rsp + 0x6e]
     mov rsi, 0x21
     call init_inc u8
-    mov rdx, 0x22
-    xor esi, esi
-    lea rdi, [rsp + 0x4c]
-    call -0x6f
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x4c], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x5c], xmm0
+    mov.w [rsp + 0x6c], 0
     lea rdi, [rsp + 0x4c]
     mov rsi, 0x11
     call init_inc u16
-    mov rdx, 0x24
-    xor esi, esi
-    lea rdi, [rsp + 0x28]
-    call -0x94
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x28], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x38], xmm0
+    mov.d [rsp + 0x48], 0
     lea rdi, [rsp + 0x28]
     mov rsi, 9
     call init_inc u32
     pxor xmm0, xmm0
     movups.x [rsp], xmm0
+    pxor xmm0, xmm0
     movups.x [rsp + 0x10], xmm0
     mov.q [rsp + 0x20], 0
     lea rdi, [rsp]
@@ -1464,9 +1478,10 @@ simd_fold u16:
     mov.q rcx, [rsp]
     lea rcx, [rcx + rbx*2]
     xor edx, edx
+21:
     movzx.w ebx, [rsp + 0x20]
     cmp rdx, rax
-    jge 21
+    jge +0x43
     add.w bx, [rcx + rdx*2]
     mov.w [rsp + 0x20], bx
     and.w bx, [rcx + rdx*2]
@@ -1478,8 +1493,7 @@ simd_fold u16:
     sub.w bx, [rcx + rdx*2]
     mov.w [rsp + 0x20], bx
     add rdx, 1
-    jmp -0x52
-21:
+    jmp 21
     movups.x xmm0, [rsp + 0x10]
     pshufd xmm1, xmm0, 0x55
     pshufd xmm2, xmm0, -0x12
@@ -1773,29 +1787,33 @@ main:
     push rbp
     push r12
     sub rsp, 0x90
-    lea rdi, [rsp + 0x6e]
-    xor esi, esi
-    mov rdx, 0x21
-    call -0x44
+    mov.q [rsp + 0x6e], 0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x76], xmm0
+    mov.q [rsp + 0x86], 0
+    mov.b [rsp + 0x8e], 0
     lea rdi, [rsp + 0x6e]
     mov rsi, 0x21
     call init_inc u8
-    mov rdx, 0x22
-    xor esi, esi
-    lea rdi, [rsp + 0x4c]
-    call -0x69
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x4c], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x5c], xmm0
+    mov.w [rsp + 0x6c], 0
     lea rdi, [rsp + 0x4c]
     mov rsi, 0x11
     call init_inc u16
-    mov rdx, 0x24
-    xor esi, esi
-    lea rdi, [rsp + 0x28]
-    call -0x8e
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x28], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x38], xmm0
+    mov.d [rsp + 0x48], 0
     lea rdi, [rsp + 0x28]
     mov rsi, 9
     call init_inc u32
     pxor xmm0, xmm0
     movups.x [rsp], xmm0
+    pxor xmm0, xmm0
     movups.x [rsp + 0x10], xmm0
     mov.q [rsp + 0x20], 0
     lea rdi, [rsp]
@@ -2161,7 +2179,7 @@ simd_fold u32:
 26:
     mov.d edx, [rsp + 0x20]
     cmp rax, rsi
-    jge +0x39
+    jge 27
     add.d edx, [rcx + rax*4]
     mov.d [rsp + 0x20], edx
     and.d edx, [rcx + rax*4]
@@ -2174,6 +2192,7 @@ simd_fold u32:
     mov.d [rsp + 0x20], edx
     add rax, 1
     jmp 26
+27:
     movups.x xmm1, [rsp + 0x10]
     pshufd xmm0, xmm1, -0x12
     paddd xmm0, xmm1
@@ -2196,13 +2215,13 @@ simd_fold u64:
     pxor xmm0, xmm0
     movups.x [rsp + 0x10], xmm0
     xor eax, eax
-28:
+29:
     mov r12, rax
     mov rax, r12
     add rax, 2
     mov rbp, rax
     cmp.q rbp, [rsp + 0x8]
-    jge 29
+    jge 30
     movups.x xmm0, [rsp + 0x10]
     movups.x [rsp + 0x28], xmm0
     mov rcx, r12
@@ -2251,18 +2270,18 @@ simd_fold u64:
     psubq xmm1, xmm0
     movups.x [rsp + 0x10], xmm1
     mov rax, rbp
-    jmp 28
-29:
+    jmp 29
+30:
     mov.q [rsp + 0x20], 0
     mov.q rsi, [rsp + 0x8]
     sub rsi, r12
     mov.q rcx, [rsp]
     lea rcx, [rcx]
     xor eax, eax
-30:
+31:
     mov.q rdx, [rsp + 0x20]
     cmp rax, rsi
-    jge +0x39
+    jge 32
     add.q rdx, [rcx + rax*8]
     mov.q [rsp + 0x20], rdx
     and.q rdx, [rcx + rax*8]
@@ -2274,7 +2293,8 @@ simd_fold u64:
     sub.q rdx, [rcx + rax*8]
     mov.q [rsp + 0x20], rdx
     add rax, 1
-    jmp 30
+    jmp 31
+32:
     movups.x xmm0, [rsp + 0x10]
     pextrq rax, xmm0, 1
     movq rcx, xmm0
@@ -2291,9 +2311,9 @@ from_slice =16 u8:
     pxor xmm0, xmm0
     movups.x [rsp - 0x18], xmm0
     xor eax, eax
-32:
+34:
     cmp rax, 0x10
-    jge 33
+    jge 35
     mov.q rcx, [rsp - 0x28]
     add rcx, rax
     movzx.b edx, [rcx]
@@ -2301,8 +2321,8 @@ from_slice =16 u8:
     add rcx, 1
     mov.b [rsp + rax - 0x18], dl
     mov rax, rcx
-    jmp 32
-33:
+    jmp 34
+35:
     movups.x xmm0, [rsp - 0x18]
     ret
 from_slice =8 u16:
@@ -2311,15 +2331,15 @@ from_slice =8 u16:
     pxor xmm0, xmm0
     movups.x [rsp - 0x18], xmm0
     xor ecx, ecx
-35:
+37:
     cmp rcx, 8
-    jge 36
+    jge 38
     mov.q rax, [rsp - 0x28]
     movzx.w eax, [rax + rcx*2]
     mov.w [rsp + rcx*2 - 0x18], ax
     add rcx, 1
-    jmp 35
-36:
+    jmp 37
+38:
     movups.x xmm0, [rsp - 0x18]
     ret
 from_slice =4 u32:
@@ -2328,15 +2348,15 @@ from_slice =4 u32:
     pxor xmm0, xmm0
     movups.x [rsp - 0x18], xmm0
     xor ecx, ecx
-38:
+40:
     cmp rcx, 4
-    jge 39
+    jge 41
     mov.q rax, [rsp - 0x28]
     mov.d eax, [rax + rcx*4]
     mov.d [rsp + rcx*4 - 0x18], eax
     add rcx, 1
-    jmp 38
-39:
+    jmp 40
+41:
     movups.x xmm0, [rsp - 0x18]
     ret
 from_slice =2 u64:
@@ -2345,15 +2365,15 @@ from_slice =2 u64:
     pxor xmm0, xmm0
     movups.x [rsp - 0x18], xmm0
     xor ecx, ecx
-41:
+43:
     cmp rcx, 2
-    jge 42
+    jge 44
     mov.q rax, [rsp - 0x28]
     mov.q rax, [rax + rcx*8]
     mov.q [rsp + rcx*8 - 0x18], rax
     add rcx, 1
-    jmp 41
-42:
+    jmp 43
+44:
     movups.x xmm0, [rsp - 0x18]
     ret
 =========== OPT LEVEL: all ===========
@@ -2362,29 +2382,33 @@ main:
     push rbp
     push r12
     sub rsp, 0x90
-    lea rdi, [rsp + 0x6e]
-    xor esi, esi
-    mov rdx, 0x21
-    call -0x44
+    mov.q [rsp + 0x6e], 0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x76], xmm0
+    mov.q [rsp + 0x86], 0
+    mov.b [rsp + 0x8e], 0
     lea rdi, [rsp + 0x6e]
     mov rsi, 0x21
     call init_inc u8
-    mov rdx, 0x22
-    xor esi, esi
-    lea rdi, [rsp + 0x4c]
-    call -0x69
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x4c], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x5c], xmm0
+    mov.w [rsp + 0x6c], 0
     lea rdi, [rsp + 0x4c]
     mov rsi, 0x11
     call init_inc u16
-    mov rdx, 0x24
-    xor esi, esi
-    lea rdi, [rsp + 0x28]
-    call -0x8e
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x28], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x38], xmm0
+    mov.d [rsp + 0x48], 0
     lea rdi, [rsp + 0x28]
     mov rsi, 9
     call init_inc u32
     pxor xmm0, xmm0
     movups.x [rsp], xmm0
+    pxor xmm0, xmm0
     movups.x [rsp + 0x10], xmm0
     mov.q [rsp + 0x20], 0
     lea rdi, [rsp]
@@ -2588,7 +2612,7 @@ simd_fold u16:
     mov r15, rdi
     mov r14, rsi
     cmp r14, 8
-    jle +0x103
+    jle 21
     xor eax, eax
     pxor xmm0, xmm0
 20:
@@ -2648,7 +2672,8 @@ simd_fold u16:
     pextrw eax, xmm1, 1
     movd ecx, xmm1
     add ax, cx
-    jmp 21
+    jmp 22
+21:
     pxor xmm0, xmm0
     pshufd xmm2, xmm0, 0x55
     pxor xmm0, xmm0
@@ -2661,12 +2686,12 @@ simd_fold u16:
     add ax, cx
     mov r9, r15
     mov r8, r14
-21:
+22:
     cmp r8, 0
-    jle 23
+    jle 24
     xor edi, edi
     xor esi, esi
-22:
+23:
     movzx.w edx, [r9 + rsi*2]
     add di, dx
     and di, dx
@@ -2676,9 +2701,9 @@ simd_fold u16:
     mov rcx, r8
     sub di, dx
     cmp rsi, rcx
-    jl 22
+    jl 23
     add ax, di
-23:
+24:
     add rsp, 0x58
     pop r15
     pop r14
@@ -2698,10 +2723,10 @@ simd_fold u32:
     mov r15, rdi
     mov r14, rsi
     cmp r14, 4
-    jle 26
+    jle 27
     xor eax, eax
     pxor xmm0, xmm0
-25:
+26:
     movups.x [rsp + 0x40], xmm0
     mov r13, rax
     lea rax, [r15 + r13*4]
@@ -2747,7 +2772,7 @@ simd_fold u32:
     cmp rax, r14
     mov rax, rbp
     movups xmm0, xmm1
-    jl 25
+    jl 26
     lea r9, [r15 + rbp*4]
     mov r8, r14
     sub r8, rbp
@@ -2756,8 +2781,8 @@ simd_fold u32:
     pextrd eax, xmm0, 1
     movd ecx, xmm0
     add eax, ecx
-    jmp 27
-26:
+    jmp +0x2a
+27:
     pxor xmm0, xmm0
     pshufd xmm1, xmm0, -0x12
     pxor xmm0, xmm0
@@ -2767,7 +2792,6 @@ simd_fold u32:
     add eax, ecx
     mov r9, r15
     mov r8, r14
-27:
     cmp r8, 0
     jle 29
     xor edi, edi
@@ -2871,9 +2895,10 @@ simd_fold u64:
     mov r8, r14
 33:
     cmp r8, 0
-    jle +0x2f
+    jle 35
     xor edi, edi
     xor esi, esi
+34:
     mov.q rdx, [r9 + rsi*8]
     add rdi, rdx
     and rdi, rdx
@@ -2883,8 +2908,9 @@ simd_fold u64:
     mov rcx, r8
     sub rdi, rdx
     cmp rsi, rcx
-    jl -0x26
+    jl 34
     add rax, rdi
+35:
     add rsp, 0x58
     pop r15
     pop r14
@@ -2907,117 +2933,112 @@ from_slice =2 u64:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    sub rsp, 0x98
-    lea rdi, [rsp + 0x6e]
-    xor esi, esi
-    mov rdx, 0x21
-    call -0x3e
+    sub rsp, 0x18
+    mov.q [rsp - 0x12], 0
+    pxor xmm0, xmm0
+    movups.x [rsp - 0xa], xmm0
+    mov.q [rsp + 0x6], 0
+    mov.b [rsp + 0xe], 0
     xor ecx, ecx
 1:
     mov rax, rcx
-    mov.b [rsp + rcx + 0x6e], al
+    mov.b [rsp + rcx - 0x12], al
     add rcx, 1
     cmp rcx, 0x21
     jl 1
-    lea rdi, [rsp + 0x4c]
-    mov rdx, 0x22
-    xor esi, esi
-    call -0x71
-    xor ecx, ecx
+    pxor xmm0, xmm0
+    movups.x [rsp - 0x34], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp - 0x24], xmm0
+    mov.w [rsp - 0x14], 0
+    xor eax, eax
 2:
-    mov rax, rcx
-    mov.w [rsp + rcx*2 + 0x4c], ax
-    add rcx, 1
-    cmp rcx, 0x11
+    mov rcx, rax
+    mov.w [rsp + rax*2 - 0x34], cx
+    add rax, 1
+    cmp rax, 0x11
     jl 2
-    lea rdi, [rsp + 0x28]
-    mov rdx, 0x24
-    xor esi, esi
-    call -0xa5
+    pxor xmm0, xmm0
+    movups.x [rsp - 0x58], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp - 0x48], xmm0
+    mov.d [rsp - 0x38], 0
     xor ecx, ecx
 3:
     mov rax, rcx
-    mov.d [rsp + rcx*4 + 0x28], eax
+    mov.d [rsp + rcx*4 - 0x58], eax
     add rcx, 1
     cmp rcx, 9
     jl 3
     pxor xmm0, xmm0
-    movups.x [rsp], xmm0
+    movups.x [rsp - 0x80], xmm0
     pxor xmm0, xmm0
-    movups.x [rsp + 0x10], xmm0
-    mov.q [rsp + 0x20], 0
+    movups.x [rsp - 0x70], xmm0
+    mov.q [rsp - 0x60], 0
     xor eax, eax
 4:
-    mov.q [rsp + rax*8], rax
+    mov.q [rsp + rax*8 - 0x80], rax
     add rax, 1
     cmp rax, 5
     jl 4
     pxor xmm2, xmm2
     xor eax, eax
 5:
-    movups.x xmm0, [rsp + rax + 0x6e]
+    movups.x xmm0, [rsp + rax - 0x12]
     paddb xmm2, xmm0
     pand xmm2, xmm0
     pxor xmm2, xmm0
     por xmm2, xmm0
     mov rdx, rax
     add rdx, 0x20
+    psubb xmm2, xmm0
     mov rcx, rax
     add rcx, 0x10
-    psubb xmm2, xmm0
     cmp rdx, 0x21
     mov rax, rcx
     jl 5
-    mov rax, 0x21
-    sub rax, rcx
-    mov r9, rax
     pshufd xmm1, xmm2, -0x12
     paddb xmm1, xmm2
     pxor xmm0, xmm0
     psadbw xmm1, xmm0
-    movd r8d, xmm1
-    cmp r9, 0
+    movd eax, xmm1
+    mov r8, 0x21
+    sub r8, rcx
+    cmp r8, 0
     jle 7
-    lea rdi, [rsp + rcx + 0x6e]
+    lea rdi, [rsp + rcx - 0x12]
     xor esi, esi
-    xor eax, eax
+    xor edx, edx
 6:
-    mov rcx, rax
-    mov rax, rdi
-    add rax, rsi
-    movzx.b eax, [rax]
-    add cl, al
-    and cl, al
-    xor cl, al
-    or cl, al
-    add rsi, 1
-    mov rdx, r9
-    sub cl, al
-    mov rax, rcx
-    cmp rsi, rdx
+    mov rcx, rdi
+    add rcx, rdx
+    movzx.b ecx, [rcx]
+    add sil, cl
+    and sil, cl
+    xor sil, cl
+    or sil, cl
+    add rdx, 1
+    sub sil, cl
+    cmp rdx, r8
     jl 6
-    mov rax, rcx
-    add al, r8b
-    jmp 8
+    add al, sil
 7:
-    mov rax, r8
-8:
     pxor xmm2, xmm2
     xor ecx, ecx
-9:
-    movups.x xmm0, [rsp + rcx*2 + 0x4c]
+8:
+    movups.x xmm0, [rsp + rcx*2 - 0x34]
     paddw xmm2, xmm0
     pand xmm2, xmm0
     pxor xmm2, xmm0
     por xmm2, xmm0
     mov rdx, rcx
     add rdx, 0x10
+    psubw xmm2, xmm0
     mov rsi, rcx
     add rsi, 8
-    psubw xmm2, xmm0
     cmp rdx, 0x11
     mov rcx, rsi
-    jl 9
+    jl 8
     pshufd xmm1, xmm2, 0x55
     mov r9, 0x11
     sub r9, rsi
@@ -3028,11 +3049,11 @@ main:
     movd ecx, xmm1
     add dx, cx
     cmp r9, 0
-    jle 11
-    lea r8, [rsp + rsi*2 + 0x4c]
+    jle 10
+    lea r8, [rsp + rsi*2 - 0x34]
     xor edi, edi
     xor esi, esi
-10:
+9:
     movzx.w ecx, [r8 + rsi*2]
     add di, cx
     and di, cx
@@ -3041,25 +3062,25 @@ main:
     add rsi, 1
     sub di, cx
     cmp rsi, r9
-    jl 10
+    jl 9
     add dx, di
-11:
+10:
     pxor xmm1, xmm1
     xor ecx, ecx
-12:
-    movups.x xmm0, [rsp + rcx*4 + 0x28]
+11:
+    movups.x xmm0, [rsp + rcx*4 - 0x58]
     paddd xmm1, xmm0
     pand xmm1, xmm0
     pxor xmm1, xmm0
     por xmm1, xmm0
     mov rsi, rcx
     add rsi, 8
+    psubd xmm1, xmm0
     mov rdi, rcx
     add rdi, 4
-    psubd xmm1, xmm0
     cmp rsi, 9
     mov rcx, rdi
-    jl 12
+    jl 11
     pshufd xmm0, xmm1, -0x12
     paddd xmm0, xmm1
     mov r10, 9
@@ -3068,11 +3089,11 @@ main:
     movd esi, xmm0
     add ecx, esi
     cmp r10, 0
-    jle 14
-    lea r9, [rsp + rdi*4 + 0x28]
+    jle 13
+    lea r9, [rsp + rdi*4 - 0x58]
     xor r8d, r8d
     xor edi, edi
-13:
+12:
     mov.d esi, [r9 + rdi*4]
     add r8d, esi
     and r8d, esi
@@ -3081,36 +3102,36 @@ main:
     add rdi, 1
     sub r8d, esi
     cmp rdi, r10
-    jl 13
+    jl 12
     add ecx, r8d
-14:
+13:
     pxor xmm1, xmm1
     xor esi, esi
-15:
-    movups.x xmm0, [rsp + rsi*8]
+14:
+    movups.x xmm0, [rsp + rsi*8 - 0x80]
     paddq xmm1, xmm0
     pand xmm1, xmm0
     pxor xmm1, xmm0
     por xmm1, xmm0
     mov r8, rsi
     add r8, 4
+    psubq xmm1, xmm0
     mov rdi, rsi
     add rdi, 2
-    psubq xmm1, xmm0
     cmp r8, 5
     mov rsi, rdi
-    jl 15
+    jl 14
     pextrq r11, xmm1, 1
     movq rsi, xmm1
     add r11, rsi
     mov r10, 5
     sub r10, rdi
     cmp r10, 0
-    jle 17
-    lea r9, [rsp + rdi*8]
+    jle 16
+    lea r9, [rsp + rdi*8 - 0x80]
     xor r8d, r8d
     xor edi, edi
-16:
+15:
     mov.q rsi, [r9 + rdi*8]
     add r8, rsi
     and r8, rsi
@@ -3119,14 +3140,14 @@ main:
     add rdi, 1
     sub r8, rsi
     cmp rdi, r10
-    jl 16
+    jl 15
     add r11, r8
-17:
+16:
     movzx eax, al
     movzx edx, dx
     add rax, rdx
     mov ecx, ecx
     add rax, rcx
     add rax, r11
-    add rsp, 0x98
+    add rsp, 0x18
     ret

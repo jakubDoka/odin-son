@@ -95,25 +95,14 @@ dirty:
     add rsp, 0x208
     ret
 main:
-    sub rsp, 0x38
+    sub rsp, 8
     call dirty
-    mov rcx, rax
-    pxor xmm0, xmm0
-    movups.x [rsp], xmm0
-    mov.q [rsp + 0x10], 0
-    movups.x [rsp + 0x20], xmm0
-    mov.q [rsp + 0x18], 5
-    mov.q rax, [rsp]
-    add.q rax, [rsp + 0x8]
-    mov.q rdx, [rsp + 0x20]
-    lea rax, [rax + rdx + 0x5]
-    add.q rax, [rsp + 0x28]
-    add rax, rcx
+    add rax, 5
     mov rcx, 0xfb
     cqo
     idiv rcx
     mov rax, rdx
-    add rsp, 0x38
+    add rsp, 8
     ret
 =========== OPT LEVEL: moderate ===========
 dirty:
@@ -134,25 +123,14 @@ dirty:
     add rsp, 0x208
     ret
 main:
-    sub rsp, 0x38
+    sub rsp, 8
     call dirty
-    mov rcx, rax
-    pxor xmm0, xmm0
-    movups.x [rsp], xmm0
-    mov.q [rsp + 0x10], 0
-    movups.x [rsp + 0x20], xmm0
-    mov.q [rsp + 0x18], 5
-    mov.q rdx, [rsp]
-    add.q rdx, [rsp + 0x8]
-    mov.q rax, [rsp + 0x20]
-    lea rax, [rdx + rax + 0x5]
-    add.q rax, [rsp + 0x28]
-    add rax, rcx
+    add rax, 5
     mov rcx, 0xfb
     cqo
     idiv rcx
     mov rax, rdx
-    add rsp, 0x38
+    add rsp, 8
     ret
 =========== OPT LEVEL: all ===========
 dirty:
@@ -171,54 +149,33 @@ dirty:
     add rsp, 0x208
     ret
 main:
-    sub rsp, 0x38
+    sub rsp, 8
     call dirty
-    mov rcx, rax
-    pxor xmm0, xmm0
-    movups.x [rsp], xmm0
-    mov.q [rsp + 0x10], 0
-    movups.x [rsp + 0x20], xmm0
-    mov.q [rsp + 0x18], 5
-    mov.q rdx, [rsp]
-    add.q rdx, [rsp + 0x8]
-    mov.q rax, [rsp + 0x20]
-    lea rax, [rdx + rax + 0x5]
-    add.q rax, [rsp + 0x28]
-    add rax, rcx
+    add rax, 5
     mov rcx, 0xfb
     cqo
     idiv rcx
     mov rax, rdx
-    add rsp, 0x38
+    add rsp, 8
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    sub rsp, 0x238
+    sub rsp, 0x208
+    lea rdi, [rsp]
     xor esi, esi
-    lea rdi, [rsp + 0x30]
     mov rdx, 0x200
-    call -0x3e
-    xor eax, eax
+    call -0x3d
+    xor ecx, ecx
 1:
-    mov.q [rsp + rax*8 + 0x30], 0x55
-    mov.q rcx, [rsp + 0x48]
-    add rax, 1
-    cmp rax, 0x40
+    mov.q [rsp + rcx*8], 0x55
+    mov.q rax, [rsp + 0x18]
+    add rcx, 1
+    cmp rcx, 0x40
     jl 1
-    pxor xmm0, xmm0
-    movups.x [rsp], xmm0
-    mov.q [rsp + 0x10], 0
-    movups.x [rsp + 0x20], xmm0
-    mov.q [rsp + 0x18], 5
-    mov.q rdx, [rsp]
-    add.q rdx, [rsp + 0x8]
-    mov.q rax, [rsp + 0x20]
-    lea rax, [rdx + rax + 0x5]
-    add.q rax, [rsp + 0x28]
-    add rax, rcx
+    add rax, 5
     mov rcx, 0xfb
     cqo
     idiv rcx
     mov rax, rdx
-    add rsp, 0x238
+    add rsp, 0x208
     ret

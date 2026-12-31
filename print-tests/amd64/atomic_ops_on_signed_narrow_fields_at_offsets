@@ -3,11 +3,9 @@ main:
     push rbx
     push rbp
     push r12
-    mov.b [rsp - 0x17], 0
-    mov.w [rsp - 0x16], 0
-    mov.d [rsp - 0x14], 0
     pxor xmm0, xmm0
-    movups.x [rsp - 0x10], xmm0
+    movups.x [rsp - 0x18], xmm0
+    mov.q [rsp - 0x8], 0
     mov.b [rsp - 0x18], 0x11
     mov al, -5
     xchg.b [rsp - 0x17], al
@@ -114,11 +112,9 @@ main:
     push rbp
     push r12
     push r13
-    mov.b [rsp - 0x1f], 0
-    mov.w [rsp - 0x1e], 0
-    mov.d [rsp - 0x1c], 0
     pxor xmm0, xmm0
-    movups.x [rsp - 0x18], xmm0
+    movups.x [rsp - 0x20], xmm0
+    mov.q [rsp - 0x10], 0
     mov.b [rsp - 0x20], 0x11
     mov al, -5
     xchg.b [rsp - 0x1f], al
@@ -232,60 +228,57 @@ main:
     push rbx
     push rbp
     push r12
-    sub rsp, 0x20
-    xor esi, esi
-    mov rdx, 0x18
-    lea rdi, [rsp + 0x8]
-    call -0x47
-    mov.b [rsp + 0x8], 0x11
+    pxor xmm0, xmm0
+    movups.x [rsp - 0x18], xmm0
+    mov.q [rsp - 0x8], 0
+    mov.b [rsp - 0x18], 0x11
     mov al, -5
-    xchg.b [rsp + 0x9], al
-    mov.w [rsp + 0xa], -0x1234
-    mov.d [rsp + 0xc], -0x12345678
-    movzx.b eax, [rsp + 0x9]
-    movzx.w ecx, [rsp + 0xa]
-    mov.d edx, [rsp + 0xc]
-    movsx rax, al
-    mov rbx, rax
+    xchg.b [rsp - 0x17], al
+    mov.w [rsp - 0x16], -0x1234
+    mov.d [rsp - 0x14], -0x12345678
+    movzx.b ecx, [rsp - 0x17]
+    movzx.w edx, [rsp - 0x16]
+    mov.d ebx, [rsp - 0x14]
     mov bpl, -0x80
     mov al, -5
-    lock cmpxchg.b [rsp + 0x9], bpl
+    lock cmpxchg.b [rsp - 0x17], bpl
     mov rbp, rax
+    movsx rax, cl
+    mov rcx, rax
     mov rsi, 0x7fff
     mov rax, -0x1234
-    lock cmpxchg.w [rsp + 0xa], si
+    lock cmpxchg.w [rsp - 0x16], si
     mov rsi, rax
     xor edi, edi
     mov rax, -0x1234
-    lock cmpxchg.w [rsp + 0xa], di
+    lock cmpxchg.w [rsp - 0x16], di
     mov dil, -1
-    lock xadd.b [rsp + 0x9], dil
+    lock xadd.b [rsp - 0x17], dil
     mov r8, -1
-    xchg.w [rsp + 0xa], r8w
+    xchg.w [rsp - 0x16], r8w
     mov r9, 0x7fffffff
     neg r9d
-    lock xadd.d [rsp + 0xc], r9d
-    lea r10, [rsp + 0x8]
+    lock xadd.d [rsp - 0x14], r9d
+    lea r10, [rsp - 0x18]
     add r10, 0x14
-    mov.q [rsp], r10
+    mov.q [rsp - 0x20], r10
     mov r10, 0xdead
-    xchg.d [rsp + 0x14], r10d
-    mov.q r10, [rsp]
+    xchg.d [rsp - 0xc], r10d
+    mov.q r10, [rsp - 0x20]
     mov r11, 0x10
     lock xadd.d [r10 - 0x4], r11d
-    mov.q r10, [rsp]
+    mov.q r10, [rsp - 0x20]
     mov.d r10d, [r10 - 0x8]
-    movsx rcx, cx
-    imul rcx, rcx, 3
-    add rbx, rcx
-    mov rcx, rbx
-    movsx rbx, bpl
-    imul rbx, rbx, 7
-    movsxd rdx, edx
-    imul rdx, rdx, 5
+    movsx rdx, dx
+    imul rdx, rdx, 3
     add rcx, rdx
-    movsx rdx, si
-    imul rdx, rdx, 0xd
+    movsx rdx, bpl
+    imul rdx, rdx, 7
+    movsxd rbx, ebx
+    imul rbx, rbx, 5
+    add rcx, rbx
+    movsx rbx, si
+    imul rbx, rbx, 0xd
     movsx r12, ax
     imul r12, r12, 0x13
     cmp bpl, -5
@@ -293,15 +286,15 @@ main:
     movzx ebp, bpl
     movzx ebp, bpl
     imul rbp, rbp, 0xb
-    add rbx, rbp
-    add rcx, rbx
-    cmp si, -0x1234
-    sete bl
-    movzx ebx, bl
-    movzx ebx, bl
-    imul rbx, rbx, 0x11
-    add rdx, rbx
+    add rdx, rbp
     add rcx, rdx
+    cmp si, -0x1234
+    sete dl
+    movzx edx, dl
+    movzx edx, dl
+    imul rdx, rdx, 0x11
+    add rbx, rdx
+    add rcx, rbx
     cmp ax, -0x1234
     sete al
     movzx eax, al
@@ -322,19 +315,18 @@ main:
     add rax, rcx
     mov ecx, r10d
     add rax, rcx
-    movsx.b rcx, [rsp + 0x9]
+    movsx.b rcx, [rsp - 0x17]
     add rax, rcx
-    movsx.w rcx, [rsp + 0xa]
+    movsx.w rcx, [rsp - 0x16]
     add rax, rcx
-    movsxd.d rcx, [rsp + 0xc]
+    movsxd.d rcx, [rsp - 0x14]
     add rax, rcx
-    movzx.b ecx, [rsp + 0x8]
+    movzx.b ecx, [rsp - 0x18]
     add rax, rcx
-    mov.d ecx, [rsp + 0x14]
+    mov.d ecx, [rsp - 0xc]
     add rax, rcx
-    mov.d ecx, [rsp + 0x18]
+    mov.d ecx, [rsp - 0x8]
     add rax, rcx
-    add rsp, 0x20
     pop r12
     pop rbp
     pop rbx
@@ -344,55 +336,54 @@ main:
     push rbx
     push rbp
     push r12
-    sub rsp, 0x20
-    xor esi, esi
-    mov rdx, 0x18
-    lea rdi, [rsp + 0x8]
-    call -0x41
-    mov.b [rsp + 0x8], 0x11
+    push r13
+    pxor xmm0, xmm0
+    movups.x [rsp - 0x20], xmm0
+    mov.q [rsp - 0x10], 0
+    mov.b [rsp - 0x20], 0x11
     mov al, -5
-    xchg.b [rsp + 0x9], al
-    mov.w [rsp + 0xa], -0x1234
-    mov.d [rsp + 0xc], -0x12345678
-    movzx.b eax, [rsp + 0x9]
-    movzx.w r9d, [rsp + 0xa]
-    mov.d r8d, [rsp + 0xc]
-    movsx rax, al
-    mov rbx, rax
-    mov cl, -0x80
+    xchg.b [rsp - 0x1f], al
+    mov.w [rsp - 0x1e], -0x1234
+    mov.d [rsp - 0x1c], -0x12345678
+    movzx.b ecx, [rsp - 0x1f]
+    movzx.w r9d, [rsp - 0x1e]
+    mov.d r8d, [rsp - 0x1c]
+    mov dl, -0x80
     mov al, -5
-    lock cmpxchg.b [rsp + 0x9], cl
+    lock cmpxchg.b [rsp - 0x1f], dl
+    mov r12, rax
+    movsx rax, cl
     mov r11, rax
     mov rcx, 0x7fff
     mov rax, -0x1234
-    lock cmpxchg.w [rsp + 0xa], cx
+    lock cmpxchg.w [rsp - 0x1e], cx
     mov rbp, rax
     xor ecx, ecx
     mov rax, -0x1234
-    lock cmpxchg.w [rsp + 0xa], cx
-    mov r12, rax
+    lock cmpxchg.w [rsp - 0x1e], cx
+    mov r13, rax
     mov dil, -1
-    lock xadd.b [rsp + 0x9], dil
+    lock xadd.b [rsp - 0x1f], dil
     mov rsi, -1
-    xchg.w [rsp + 0xa], si
+    xchg.w [rsp - 0x1e], si
     mov rdx, 0x7fffffff
     neg edx
-    lock xadd.d [rsp + 0xc], edx
-    lea rax, [rsp + 0x8]
+    lock xadd.d [rsp - 0x1c], edx
+    lea rax, [rsp - 0x20]
     add rax, 0x14
-    mov.q [rsp], rax
+    mov.q [rsp - 0x28], rax
     mov rax, 0xdead
-    xchg.d [rsp + 0x14], eax
-    mov.q rax, [rsp]
+    xchg.d [rsp - 0x14], eax
+    mov.q rax, [rsp - 0x28]
     mov rcx, 0x10
     lock xadd.d [rax - 0x4], ecx
-    mov.q rax, [rsp]
+    mov.q rax, [rsp - 0x28]
     mov.d eax, [rax - 0x8]
     movsx r9, r9w
     imul r10, r9, 3
-    mov r9, rbx
+    mov r9, r11
     add r9, r10
-    movsx r10, r11b
+    movsx r10, r12b
     imul r10, r10, 7
     movsxd r8, r8d
     imul r8, r8, 5
@@ -400,9 +391,9 @@ main:
     mov rbx, r9
     movsx r8, bp
     imul r9, r8, 0xd
-    movsx r8, r12w
+    movsx r8, r13w
     imul r8, r8, 0x13
-    cmp r11b, -5
+    cmp r12b, -5
     sete r11b
     movzx r11d, r11b
     movzx r11d, r11b
@@ -418,7 +409,7 @@ main:
     add r9, r10
     mov r10, r11
     add r10, r9
-    cmp r12w, -0x1234
+    cmp r13w, -0x1234
     sete r9b
     movzx r9d, r9b
     movzx r9d, r9b
@@ -439,20 +430,20 @@ main:
     add rsi, rcx
     mov eax, eax
     add rsi, rax
-    movsx.b rax, [rsp + 0x9]
+    movsx.b rax, [rsp - 0x1f]
     add rsi, rax
-    movsx.w rax, [rsp + 0xa]
+    movsx.w rax, [rsp - 0x1e]
     add rsi, rax
-    movsxd.d rax, [rsp + 0xc]
+    movsxd.d rax, [rsp - 0x1c]
     add rsi, rax
-    movzx.b eax, [rsp + 0x8]
+    movzx.b eax, [rsp - 0x20]
     add rsi, rax
-    mov.d eax, [rsp + 0x14]
+    mov.d eax, [rsp - 0x14]
     add rsi, rax
-    mov.d eax, [rsp + 0x18]
+    mov.d eax, [rsp - 0x10]
     add rsi, rax
     mov rax, rsi
-    add rsp, 0x20
+    pop r13
     pop r12
     pop rbp
     pop rbx
@@ -462,50 +453,49 @@ main:
     push rbx
     push rbp
     push r12
-    sub rsp, 0x20
-    lea rdi, [rsp]
-    xor esi, esi
-    mov rdx, 0x18
-    call -0x40
-    mov.b [rsp], 0x11
+    push r13
+    pxor xmm0, xmm0
+    movups.x [rsp - 0x18], xmm0
+    mov.q [rsp - 0x8], 0
+    mov.b [rsp - 0x18], 0x11
     mov al, -5
-    xchg.b [rsp + 0x1], al
-    mov.w [rsp + 0x2], -0x1234
-    mov.d [rsp + 0x4], -0x12345678
-    movzx.b eax, [rsp + 0x1]
-    movzx.w r9d, [rsp + 0x2]
-    mov.d r8d, [rsp + 0x4]
-    movsx rax, al
-    mov rbx, rax
-    mov cl, -0x80
+    xchg.b [rsp - 0x17], al
+    mov.w [rsp - 0x16], -0x1234
+    mov.d [rsp - 0x14], -0x12345678
+    movzx.b ecx, [rsp - 0x17]
+    movzx.w r9d, [rsp - 0x16]
+    mov.d r8d, [rsp - 0x14]
+    mov dl, -0x80
     mov al, -5
-    lock cmpxchg.b [rsp + 0x1], cl
+    lock cmpxchg.b [rsp - 0x17], dl
+    mov r12, rax
+    movsx rax, cl
     mov r11, rax
     mov rcx, 0x7fff
     mov rax, -0x1234
-    lock cmpxchg.w [rsp + 0x2], cx
+    lock cmpxchg.w [rsp - 0x16], cx
     mov rbp, rax
     xor ecx, ecx
     mov rax, -0x1234
-    lock cmpxchg.w [rsp + 0x2], cx
-    mov r12, rax
+    lock cmpxchg.w [rsp - 0x16], cx
+    mov r13, rax
     mov dil, -1
-    lock xadd.b [rsp + 0x1], dil
+    lock xadd.b [rsp - 0x17], dil
     mov rsi, -1
-    xchg.w [rsp + 0x2], si
+    xchg.w [rsp - 0x16], si
     mov rdx, 0x7fffffff
     neg edx
-    lock xadd.d [rsp + 0x4], edx
+    lock xadd.d [rsp - 0x14], edx
     mov rax, 0xdead
-    xchg.d [rsp + 0xc], eax
+    xchg.d [rsp - 0xc], eax
     mov rcx, 0x10
-    lock xadd.d [rsp + 0x10], ecx
-    mov.d eax, [rsp + 0xc]
+    lock xadd.d [rsp - 0x8], ecx
+    mov.d eax, [rsp - 0xc]
     movsx r9, r9w
     imul r10, r9, 3
-    mov r9, rbx
+    mov r9, r11
     add r9, r10
-    movsx r10, r11b
+    movsx r10, r12b
     imul r10, r10, 7
     movsxd r8, r8d
     imul r8, r8, 5
@@ -513,9 +503,9 @@ main:
     mov rbx, r9
     movsx r8, bp
     imul r9, r8, 0xd
-    movsx r8, r12w
+    movsx r8, r13w
     imul r8, r8, 0x13
-    cmp r11b, -5
+    cmp r12b, -5
     sete r11b
     movzx r11d, r11b
     movzx r11d, r11b
@@ -531,7 +521,7 @@ main:
     add r9, r10
     mov r10, r11
     add r10, r9
-    cmp r12w, -0x1234
+    cmp r13w, -0x1234
     sete r9b
     movzx r9d, r9b
     movzx r9d, r9b
@@ -552,20 +542,20 @@ main:
     add rsi, rcx
     mov eax, eax
     add rsi, rax
-    movsx.b rax, [rsp + 0x1]
+    movsx.b rax, [rsp - 0x17]
     add rsi, rax
-    movsx.w rax, [rsp + 0x2]
+    movsx.w rax, [rsp - 0x16]
     add rsi, rax
-    movsxd.d rax, [rsp + 0x4]
+    movsxd.d rax, [rsp - 0x14]
     add rsi, rax
-    movzx.b eax, [rsp]
+    movzx.b eax, [rsp - 0x18]
     add rsi, rax
-    mov.d eax, [rsp + 0xc]
+    mov.d eax, [rsp - 0xc]
     add rsi, rax
-    mov.d eax, [rsp + 0x10]
+    mov.d eax, [rsp - 0x8]
     add rsi, rax
     mov rax, rsi
-    add rsp, 0x20
+    pop r13
     pop r12
     pop rbp
     pop rbx

@@ -1,8 +1,8 @@
 =========== OPT LEVEL: none-quick ===========
 main:
     sub rsp, 0x18
-    mov.q [rsp], 0
-    mov.q [rsp + 0x8], 0
+    pxor xmm0, xmm0
+    movups.x [rsp], xmm0
     mov rsi, 1
     lea rdi, [rsp]
     call add int
@@ -53,8 +53,8 @@ add i8:
 =========== OPT LEVEL: none ===========
 main:
     sub rsp, 0x18
-    mov.q [rsp], 0
-    mov.q [rsp + 0x8], 0
+    pxor xmm0, xmm0
+    movups.x [rsp], xmm0
     mov rsi, 1
     lea rdi, [rsp]
     call add int
@@ -105,8 +105,8 @@ add i8:
 =========== OPT LEVEL: moderate-quick ===========
 main:
     sub rsp, 0x18
-    mov.q [rsp], 0
-    mov.q [rsp + 0x8], 0
+    pxor xmm0, xmm0
+    movups.x [rsp], xmm0
     mov rsi, 1
     lea rdi, [rsp]
     call add int
@@ -157,8 +157,8 @@ add i8:
 =========== OPT LEVEL: moderate ===========
 main:
     sub rsp, 0x18
-    mov.q [rsp], 0
-    mov.q [rsp + 0x8], 0
+    pxor xmm0, xmm0
+    movups.x [rsp], xmm0
     mov rsi, 1
     lea rdi, [rsp]
     call add int
@@ -209,8 +209,8 @@ add i8:
 =========== OPT LEVEL: all ===========
 main:
     sub rsp, 0x18
-    mov.q [rsp], 0
-    mov.q [rsp + 0x8], 0
+    pxor xmm0, xmm0
+    movups.x [rsp], xmm0
     mov rsi, 1
     lea rdi, [rsp]
     call add int
@@ -260,20 +260,23 @@ add i8:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    mov.q [rsp - 0x10], 0
-    mov.q [rsp - 0x18], 1
-    mov.d edx, [rsp - 0x10]
-    add edx, 1
-    mov.d [rsp - 0x10], edx
-    movzx.w eax, [rsp - 0xc]
-    add ax, 1
-    mov.w [rsp - 0xc], ax
-    movzx.b ecx, [rsp - 0xa]
-    add cl, 1
-    mov.b [rsp - 0xa], cl
-    movsxd rdx, edx
-    movsx rax, ax
-    lea rax, [rdx + rax + 0x1]
-    movsx rcx, cl
+    pxor xmm0, xmm0
+    movups.x [rsp - 0x18], xmm0
+    mov.q rsi, [rsp - 0x18]
+    add.q [rsp - 0x18], 1
+    mov.d eax, [rsp - 0x10]
+    add eax, 1
+    mov.d [rsp - 0x10], eax
+    movzx.w ecx, [rsp - 0xc]
+    add cx, 1
+    mov.w [rsp - 0xc], cx
+    movzx.b edx, [rsp - 0xa]
+    add dl, 1
+    mov.b [rsp - 0xa], dl
+    movsxd rax, eax
+    lea rax, [rsi + rax + 0x1]
+    movsx rcx, cx
+    add rax, rcx
+    movsx rcx, dl
     add rax, rcx
     ret

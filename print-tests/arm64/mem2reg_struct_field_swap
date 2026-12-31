@@ -4,26 +4,29 @@ opaque:
 main:
     sub sp, sp, #48
     str x19, [xzr]
-    stp x29, x30, [xzr, #8]
-    add x19, sp, #24
-    eor v0.16b, v0.16b, v0.16b
-    str q0, [x19]
+    str x20, [xzr, #8]
+    stp x29, x30, [xzr, #16]
+    movz x0, #8
+    add x19, sp, #32
+    movz x1, #0
+    add x20, x0, x19
+    str x1, [x19]
+    str x1, [x20]
     movz x0, #3
     bl 0xfffffffc
     str x0, [x19]
     movz x0, #8
     bl 0xfffffffc
-    movz x1, #8
-    add x1, x1, x19
-    str x0, [x1]
-    ldr x2, [x19]
+    str x0, [x20]
+    ldr x1, [x19]
     str x0, [x19]
-    str x2, [x1]
-    movz x1, #100
-    madd x0, x1, x0, xzr
-    add x0, x0, x2
+    str x1, [x20]
+    movz x2, #100
+    madd x0, x2, x0, xzr
+    add x0, x0, x1
     ldr x19, [xzr]
-    ldp x29, x30, [xzr, #8]
+    ldr x20, [xzr, #8]
+    ldp x29, x30, [xzr, #16]
     add sp, sp, #48
     ret
 =========== OPT LEVEL: none ===========
@@ -32,26 +35,29 @@ opaque:
 main:
     sub sp, sp, #48
     str x19, [xzr]
-    stp x29, x30, [xzr, #8]
-    add x19, sp, #24
-    eor v0.16b, v0.16b, v0.16b
-    str q0, [x19]
+    str x20, [xzr, #8]
+    stp x29, x30, [xzr, #16]
+    add x19, sp, #32
+    movz x1, #0
+    movz x0, #8
+    add x20, x0, x19
+    str x1, [x19]
+    str x1, [x20]
     movz x0, #3
     bl 0xfffffffc
     str x0, [x19]
     movz x0, #8
     bl 0xfffffffc
-    movz x1, #8
-    add x1, x1, x19
-    str x0, [x1]
+    str x0, [x20]
     ldr x2, [x19]
     str x0, [x19]
-    str x2, [x1]
+    str x2, [x20]
     movz x1, #100
     madd x0, x1, x0, xzr
     add x0, x0, x2
     ldr x19, [xzr]
-    ldp x29, x30, [xzr, #8]
+    ldr x20, [xzr, #8]
+    ldp x29, x30, [xzr, #16]
     add sp, sp, #48
     ret
 =========== OPT LEVEL: moderate-quick ===========
@@ -60,26 +66,29 @@ opaque:
 main:
     sub sp, sp, #48
     str x19, [xzr]
-    stp x29, x30, [xzr, #8]
-    add x19, sp, #24
-    eor v0.16b, v0.16b, v0.16b
-    str q0, [x19]
+    str x20, [xzr, #8]
+    stp x29, x30, [xzr, #16]
+    movz x0, #8
+    add x19, sp, #32
+    movz x1, #0
+    add x20, x0, x19
+    str x1, [x19]
+    str x1, [x20]
     movz x0, #3
     bl 0xfffffffc
     str x0, [x19]
     movz x0, #8
     bl 0xfffffffc
-    movz x1, #8
-    add x1, x1, x19
-    str x0, [x1]
-    ldr x2, [x19]
+    str x0, [x20]
+    ldr x1, [x19]
     str x0, [x19]
-    str x2, [x1]
-    movz x1, #100
-    madd x0, x1, x0, xzr
-    add x0, x0, x2
+    str x1, [x20]
+    movz x2, #100
+    madd x0, x2, x0, xzr
+    add x0, x0, x1
     ldr x19, [xzr]
-    ldp x29, x30, [xzr, #8]
+    ldr x20, [xzr, #8]
+    ldp x29, x30, [xzr, #16]
     add sp, sp, #48
     ret
 =========== OPT LEVEL: moderate ===========
@@ -88,55 +97,49 @@ opaque:
 main:
     sub sp, sp, #48
     str x19, [xzr]
-    stp x29, x30, [xzr, #8]
-    add x19, sp, #24
-    eor v0.16b, v0.16b, v0.16b
-    str q0, [x19]
+    str x20, [xzr, #8]
+    stp x29, x30, [xzr, #16]
+    add x19, sp, #32
+    movz x1, #0
+    movz x0, #8
+    add x20, x0, x19
+    str x1, [x19]
+    str x1, [x20]
     movz x0, #3
     bl 0xfffffffc
     str x0, [x19]
     movz x0, #8
     bl 0xfffffffc
-    movz x1, #8
-    add x1, x1, x19
-    str x0, [x1]
+    str x0, [x20]
     ldr x2, [x19]
     str x0, [x19]
-    str x2, [x1]
+    str x2, [x20]
     movz x1, #100
     madd x0, x1, x0, xzr
     add x0, x0, x2
     ldr x19, [xzr]
-    ldp x29, x30, [xzr, #8]
+    ldr x20, [xzr, #8]
+    ldp x29, x30, [xzr, #16]
     add sp, sp, #48
     ret
 =========== OPT LEVEL: all ===========
 opaque:
     ret
 main:
-    sub sp, sp, #48
+    sub sp, sp, #32
     str x19, [xzr]
     stp x29, x30, [xzr, #8]
-    add x19, sp, #24
-    eor v0.16b, v0.16b, v0.16b
-    str q0, [x19]
     movz x0, #3
     bl 0xfffffffc
-    str x0, [x19]
+    mov x19, x0
     movz x0, #8
     bl 0xfffffffc
-    movz x1, #8
-    add x1, x1, x19
-    str x0, [x1]
-    ldr x2, [x19]
-    str x0, [x19]
-    str x2, [x1]
     movz x1, #100
-    madd x0, x1, x0, xzr
-    add x0, x0, x2
+    madd x0, x0, x1, xzr
+    add x0, x0, x19
     ldr x19, [xzr]
     ldp x29, x30, [xzr, #8]
-    add sp, sp, #48
+    add sp, sp, #32
     ret
 =========== OPT LEVEL: aggresive ===========
 main:

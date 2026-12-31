@@ -1238,7 +1238,14 @@ peep :: proc(
 				cnode := expand_node(ctx, cursor)
 				csz := bac.mem_op_size(ctx, cursor) or_break
 				bac.peep_ctx_add_trigger(ctx, cnode.inps[2], id)
-				if !bac.is_noalias(ctx, cnode.inps[2], node.inps[2], csz, sz) {
+				if !bac.is_noalias_ptrs_full(
+					ctx,
+					cnode.inps[2],
+					node.inps[2],
+					csz,
+					sz,
+					&base_state,
+				) {
 					if cnode.itype == .Copy &&
 					   get_node(ctx, cnode.inps[2]).itype == .Local_Addr &&
 					   bac.get_extra(ctx, bac.get_inputs(ctx, cnode.inps[2])[0], bac.Local).size ==

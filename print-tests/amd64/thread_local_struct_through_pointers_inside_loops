@@ -506,11 +506,13 @@ main:
     and rcx, -0x20
     sub rax, rcx
     add.d [r8 + rax*4], edx
-    add.q [r9], rsi
+    mov.q rax, [r9]
+    add rax, rsi
+    mov.q [r9], rax
     add.d [r9 + 0x8], 1
-    add.q [rip + 0xf92], 1
-    add.d [rip + 0xf8f], 1
-    cmp.q [r9], 0x64
+    add.q [rip + 0xf8c], 1
+    add.d [rip + 0xf89], 1
+    cmp rax, 0x64
     jg 2
     jmp 3
 2:
@@ -520,7 +522,7 @@ main:
     movzx.b edi, [r9 + 0xc]
     mov.q rax, [r9]
     movsxd.d rdx, [r9 + 0x8]
-    mov.q rcx, [rip + 0xf56]
+    mov.q rcx, [rip + 0xf50]
     cmp rsi, 0x20
     jl 1
     add rax, rdx

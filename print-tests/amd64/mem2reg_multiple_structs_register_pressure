@@ -3,7 +3,8 @@ opaque:
     mov rax, rdi
     ret
 main:
-    sub rsp, 0x48
+    push rbx
+    sub rsp, 0x40
     mov.q [rsp], 0
     mov.q [rsp + 0x8], 0
     mov rdi, 1
@@ -35,23 +36,24 @@ main:
     mov.q [rsp + 0x30], rax
     mov rdi, 8
     call opaque
-    mov.q [rsp + 0x38], rax
+    mov rcx, rax
+    mov.q [rsp + 0x38], rcx
     mov.q rax, [rsp]
     add.q rax, [rsp + 0x10]
     add.q rax, [rsp + 0x20]
     add.q rax, [rsp + 0x30]
     mov.q [rsp], rax
-    mov.q rcx, [rsp + 0x18]
-    add.q rcx, [rsp + 0x28]
-    add.q rcx, [rsp + 0x38]
-    add.q rcx, [rsp + 0x8]
-    mov.q [rsp + 0x18], rcx
-    mov.q rax, [rsp]
+    mov.q rdx, [rsp + 0x18]
+    add.q rdx, [rsp + 0x28]
+    add rdx, rcx
+    add.q rdx, [rsp + 0x8]
+    mov.q [rsp + 0x18], rdx
     imul rax, rax, 0x64
-    add rax, rcx
+    add rax, rdx
     add.q rax, [rsp + 0x20]
-    add.q rax, [rsp + 0x38]
-    add rsp, 0x48
+    add rax, rcx
+    add rsp, 0x40
+    pop rbx
     ret
 =========== OPT LEVEL: none ===========
 opaque:
@@ -90,22 +92,22 @@ main:
     mov.q [rsp + 0x30], rax
     mov rdi, 8
     call opaque
+    mov rcx, rax
     mov.q [rsp + 0x38], rax
-    mov.q rax, [rsp]
-    add.q rax, [rsp + 0x10]
+    mov.q rsi, [rsp]
+    add.q rsi, [rsp + 0x10]
+    add.q rsi, [rsp + 0x20]
+    add.q rsi, [rsp + 0x30]
+    mov.q [rsp], rsi
+    mov.q rdx, [rsp + 0x18]
+    add.q rdx, [rsp + 0x28]
+    add rdx, rcx
+    add.q rdx, [rsp + 0x8]
+    mov.q [rsp + 0x18], rdx
+    imul rax, rsi, 0x64
+    add rax, rdx
     add.q rax, [rsp + 0x20]
-    add.q rax, [rsp + 0x30]
-    mov.q [rsp], rax
-    mov.q rcx, [rsp + 0x18]
-    add.q rcx, [rsp + 0x28]
-    add.q rcx, [rsp + 0x38]
-    add.q rcx, [rsp + 0x8]
-    mov.q [rsp + 0x18], rcx
-    mov.q rax, [rsp]
-    imul rax, rax, 0x64
     add rax, rcx
-    add.q rax, [rsp + 0x20]
-    add.q rax, [rsp + 0x38]
     add rsp, 0x48
     ret
 =========== OPT LEVEL: moderate-quick ===========
@@ -113,7 +115,8 @@ opaque:
     mov rax, rdi
     ret
 main:
-    sub rsp, 0x48
+    push rbx
+    sub rsp, 0x40
     mov.q [rsp], 0
     mov.q [rsp + 0x8], 0
     mov rdi, 1
@@ -145,23 +148,24 @@ main:
     mov.q [rsp + 0x30], rax
     mov rdi, 8
     call opaque
-    mov.q [rsp + 0x38], rax
+    mov rcx, rax
+    mov.q [rsp + 0x38], rcx
     mov.q rax, [rsp]
     add.q rax, [rsp + 0x10]
     add.q rax, [rsp + 0x20]
     add.q rax, [rsp + 0x30]
     mov.q [rsp], rax
-    mov.q rcx, [rsp + 0x18]
-    add.q rcx, [rsp + 0x28]
-    add.q rcx, [rsp + 0x38]
-    add.q rcx, [rsp + 0x8]
-    mov.q [rsp + 0x18], rcx
-    mov.q rax, [rsp]
+    mov.q rdx, [rsp + 0x18]
+    add.q rdx, [rsp + 0x28]
+    add rdx, rcx
+    add.q rdx, [rsp + 0x8]
+    mov.q [rsp + 0x18], rdx
     imul rax, rax, 0x64
-    add rax, rcx
+    add rax, rdx
     add.q rax, [rsp + 0x20]
-    add.q rax, [rsp + 0x38]
-    add rsp, 0x48
+    add rax, rcx
+    add rsp, 0x40
+    pop rbx
     ret
 =========== OPT LEVEL: moderate ===========
 opaque:
@@ -200,22 +204,22 @@ main:
     mov.q [rsp + 0x30], rax
     mov rdi, 8
     call opaque
+    mov rcx, rax
     mov.q [rsp + 0x38], rax
-    mov.q rax, [rsp]
-    add.q rax, [rsp + 0x10]
+    mov.q rsi, [rsp]
+    add.q rsi, [rsp + 0x10]
+    add.q rsi, [rsp + 0x20]
+    add.q rsi, [rsp + 0x30]
+    mov.q [rsp], rsi
+    mov.q rdx, [rsp + 0x18]
+    add.q rdx, [rsp + 0x28]
+    add rdx, rcx
+    add.q rdx, [rsp + 0x8]
+    mov.q [rsp + 0x18], rdx
+    imul rax, rsi, 0x64
+    add rax, rdx
     add.q rax, [rsp + 0x20]
-    add.q rax, [rsp + 0x30]
-    mov.q [rsp], rax
-    mov.q rcx, [rsp + 0x18]
-    add.q rcx, [rsp + 0x28]
-    add.q rcx, [rsp + 0x38]
-    add.q rcx, [rsp + 0x8]
-    mov.q [rsp + 0x18], rcx
-    mov.q rax, [rsp]
-    imul rax, rax, 0x64
     add rax, rcx
-    add.q rax, [rsp + 0x20]
-    add.q rax, [rsp + 0x38]
     add rsp, 0x48
     ret
 =========== OPT LEVEL: all ===========

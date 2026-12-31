@@ -770,58 +770,56 @@ main:
     movk x0, #10, lsl #32
     movk x0, #79, lsl #48
     str x0, [x4]
-    add x7, x5, x10
+    add x3, x5, x10
     movz x9, #2
-    ldrb w0, [x7]
+    ldrb w0, [x3]
     uxtb w2, w0
     add x6, x5, x9
     movz x8, #4
     add x1, x4, x8
     add x13, x4, x9
     ldrb w0, [x6]
-    movz x12, #3
+    movz x11, #3
     uxtb w0, w0
     add w0, w2, w0
-    madd x0, x0, x12, xzr
-    uxtb w11, w0
-    strb w11, [x7]
+    madd x0, x0, x11, xzr
+    uxtb w12, w0
     movz x0, #10
-    ldrh w3, [x13]
-    ldrh w2, [x1]
-    uxth w3, w3
-    uxth w2, w2
-    add w2, w3, w2
-    madd x2, x2, x12, xzr
+    strb w12, [x3]
+    ldrh w7, [x1]
+    ldrh w2, [x13]
     uxth w3, w2
-    strh w3, [x13]
+    uxth w2, w7
+    add w2, w3, w2
+    madd x2, x2, x11, xzr
+    uxth w11, w2
+    strh w11, [x13]
+    movz x15, #0
+    uxtb w7, w12
+    movz x14, #1
     ldrb w2, [x5]
-    uxtb w15, w2
-    movz x14, #0
-    movz x13, #1
-    uxth w3, w3
-    movz x2, #12
+    uxtb w13, w2
+    movz x3, #12
+    uxth w2, w11
     movz x12, #6
-    uxtb w11, w11
-    lsr w11, w11, w13
+    lsr w11, w7, w14
     uxtb w11, w11
     uxtb w11, w11
     cmp w11, w12
-    csel x11, x10, x14, eq
+    csel x11, x10, x15, eq
     add x10, x11, x9
-    lsr w9, w3, w13
+    lsr w9, w2, w14
     uxth w9, w9
     uxth w9, w9
     cmp w9, w12
     csel x10, x10, x11, eq
     add x9, x10, x8
     movz x8, #11
-    cmp w15, w8
+    cmp w13, w8
     csel x9, x9, x10, eq
     movz x8, #8
     add x8, x8, x9
-    ldrb w7, [x7]
-    uxtb w7, w7
-    cmp w7, w2
+    cmp w7, w3
     csel x9, x8, x9, eq
     ldrb w6, [x6]
     uxtb w6, w6
@@ -854,7 +852,7 @@ main:
     csel x6, x6, x7, eq
     movz x5, #128
     add x5, x5, x6
-    cmp w3, w2
+    cmp w2, w3
     csel x3, x5, x6, eq
     movz x2, #256
     add x2, x2, x3

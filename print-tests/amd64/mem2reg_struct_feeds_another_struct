@@ -3,7 +3,9 @@ opaque:
     mov rax, rdi
     ret
 main:
-    sub rsp, 0x38
+    push rbx
+    push rbp
+    sub rsp, 0x18
     mov.q [rsp], 0
     mov.q [rsp + 0x8], 0
     mov.q [rsp + 0x10], 0
@@ -15,31 +17,31 @@ main:
     mov.q [rsp + 0x8], rax
     mov rdi, 4
     call opaque
-    mov.q [rsp + 0x10], rax
+    mov rcx, rax
+    mov.q [rsp + 0x10], rcx
     mov.q rax, [rsp]
-    add.q rax, [rsp + 0x8]
-    mov.q [rsp + 0x18], rax
-    mov.q rcx, [rsp + 0x8]
-    add.q rcx, [rsp + 0x10]
-    mov.q [rsp + 0x20], rcx
-    mov.q rcx, [rsp + 0x10]
-    add.q rcx, [rsp]
-    add rax, rcx
-    mov.q [rsp + 0x28], rcx
-    mov.q [rsp], rax
-    imul rax, rax, 0x64
-    mov.q rcx, [rsp + 0x20]
+    mov.q rdx, [rsp + 0x8]
+    mov rbx, rax
+    add rbx, rdx
+    mov rbp, rcx
+    add rbp, rax
+    add rbp, rbx
+    mov.q [rsp], rbp
+    imul rax, rbp, 0x64
+    add rcx, rdx
     imul rcx, rcx, 0xa
     add rax, rcx
-    add.q rax, [rsp + 0x18]
-    add rsp, 0x38
+    add rax, rbx
+    add rsp, 0x18
+    pop rbp
+    pop rbx
     ret
 =========== OPT LEVEL: none ===========
 opaque:
     mov rax, rdi
     ret
 main:
-    sub rsp, 0x38
+    sub rsp, 0x18
     mov.q [rsp], 0
     mov.q [rsp + 0x8], 0
     mov.q [rsp + 0x10], 0
@@ -51,31 +53,31 @@ main:
     mov.q [rsp + 0x8], rax
     mov rdi, 4
     call opaque
+    mov rcx, rax
     mov.q [rsp + 0x10], rax
-    mov.q rcx, [rsp]
-    add.q rcx, [rsp + 0x8]
-    mov.q [rsp + 0x18], rcx
-    mov.q rax, [rsp + 0x8]
-    add.q rax, [rsp + 0x10]
-    mov.q [rsp + 0x20], rax
-    mov.q rax, [rsp + 0x10]
-    add.q rax, [rsp]
-    add rcx, rax
-    mov.q [rsp + 0x28], rax
-    mov.q [rsp], rcx
-    imul rax, rcx, 0x64
-    mov.q rcx, [rsp + 0x20]
+    mov.q rdi, [rsp]
+    mov.q rsi, [rsp + 0x8]
+    mov rdx, rdi
+    add rdx, rsi
+    mov rax, rcx
+    add rax, rdi
+    add rax, rdx
+    mov.q [rsp], rax
+    imul rax, rax, 0x64
+    add rcx, rsi
     imul rcx, rcx, 0xa
     add rax, rcx
-    add.q rax, [rsp + 0x18]
-    add rsp, 0x38
+    add rax, rdx
+    add rsp, 0x18
     ret
 =========== OPT LEVEL: moderate-quick ===========
 opaque:
     mov rax, rdi
     ret
 main:
-    sub rsp, 0x38
+    push rbx
+    push rbp
+    sub rsp, 0x18
     mov.q [rsp], 0
     mov.q [rsp + 0x8], 0
     mov.q [rsp + 0x10], 0
@@ -87,31 +89,31 @@ main:
     mov.q [rsp + 0x8], rax
     mov rdi, 4
     call opaque
-    mov.q [rsp + 0x10], rax
+    mov rcx, rax
+    mov.q [rsp + 0x10], rcx
     mov.q rax, [rsp]
-    add.q rax, [rsp + 0x8]
-    mov.q [rsp + 0x18], rax
-    mov.q rcx, [rsp + 0x8]
-    add.q rcx, [rsp + 0x10]
-    mov.q [rsp + 0x20], rcx
-    mov.q rcx, [rsp + 0x10]
-    add.q rcx, [rsp]
-    add rax, rcx
-    mov.q [rsp + 0x28], rcx
-    mov.q [rsp], rax
-    imul rax, rax, 0x64
-    mov.q rcx, [rsp + 0x20]
+    mov.q rdx, [rsp + 0x8]
+    mov rbx, rax
+    add rbx, rdx
+    mov rbp, rcx
+    add rbp, rax
+    add rbp, rbx
+    mov.q [rsp], rbp
+    imul rax, rbp, 0x64
+    add rcx, rdx
     imul rcx, rcx, 0xa
     add rax, rcx
-    add.q rax, [rsp + 0x18]
-    add rsp, 0x38
+    add rax, rbx
+    add rsp, 0x18
+    pop rbp
+    pop rbx
     ret
 =========== OPT LEVEL: moderate ===========
 opaque:
     mov rax, rdi
     ret
 main:
-    sub rsp, 0x38
+    sub rsp, 0x18
     mov.q [rsp], 0
     mov.q [rsp + 0x8], 0
     mov.q [rsp + 0x10], 0
@@ -123,24 +125,22 @@ main:
     mov.q [rsp + 0x8], rax
     mov rdi, 4
     call opaque
+    mov rcx, rax
     mov.q [rsp + 0x10], rax
-    mov.q rcx, [rsp]
-    add.q rcx, [rsp + 0x8]
-    mov.q [rsp + 0x18], rcx
-    mov.q rax, [rsp + 0x8]
-    add.q rax, [rsp + 0x10]
-    mov.q [rsp + 0x20], rax
-    mov.q rax, [rsp + 0x10]
-    add.q rax, [rsp]
-    add rcx, rax
-    mov.q [rsp + 0x28], rax
-    mov.q [rsp], rcx
-    imul rax, rcx, 0x64
-    mov.q rcx, [rsp + 0x20]
+    mov.q rdi, [rsp]
+    mov.q rsi, [rsp + 0x8]
+    mov rdx, rdi
+    add rdx, rsi
+    mov rax, rcx
+    add rax, rdi
+    add rax, rdx
+    mov.q [rsp], rax
+    imul rax, rax, 0x64
+    add rcx, rsi
     imul rcx, rcx, 0xa
     add rax, rcx
-    add.q rax, [rsp + 0x18]
-    add rsp, 0x38
+    add rax, rdx
+    add rsp, 0x18
     ret
 =========== OPT LEVEL: all ===========
 opaque:

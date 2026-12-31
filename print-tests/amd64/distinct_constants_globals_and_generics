@@ -173,9 +173,7 @@ main:
     add rcx, rdx
     add rax, rcx
     add rax, rdx
-    mov.q rcx, [rsp + 0x10]
-    mov.q rcx, [rcx]
-    add.q rax, [rcx + 0x8]
+    add.q rax, [rsp + 0x18]
     add rsp, 0x28
     pop r13
     pop r12
@@ -231,10 +229,8 @@ main:
     add rax, rdx
     add rcx, rax
     add rcx, rdx
-    mov.q rax, [rsp + 0x10]
-    mov.q rax, [rax]
-    add.q rcx, [rax + 0x8]
     mov rax, rcx
+    add.q rax, [rsp + 0x18]
     add rsp, 0x28
     pop r13
     pop r12
@@ -290,10 +286,8 @@ main:
     add rax, rdx
     add rcx, rax
     add rcx, rdx
-    mov.q rax, [rsp + 0x10]
-    mov.q rax, [rax]
-    add.q rcx, [rax + 0x8]
     mov rax, rcx
+    add.q rax, [rsp + 0x18]
     add rsp, 0x28
     pop r13
     pop r12
@@ -309,23 +303,21 @@ pick main.My_Int:
 main:
     mov.q r8, [rip + 0xf61]
     add.q [rip + 0xf56], 0x10
-    mov.q rdi, [rip + 0xf57]
-    mov.q rcx, [rip + 0xf58]
-    mov.q rsi, [rip + 0xf59]
-    mov.q rdx, [rip + 0xf5a]
+    mov.q rdi, [rip + 0xf67]
+    mov.q rsi, [rip + 0xf58]
+    mov.q rdx, [rip + 0xf61]
+    mov.q rcx, [rip + 0xf42]
     mov.q [rsp - 0x20], 1
     lea rax, [rsp - 0x28]
     mov.q [rsp - 0x18], rax
     mov.q [rsp - 0x10], 2
+    imul rax, rsi, 2
+    add rax, rcx
+    lea rcx, [r8 + rax + 0x51]
     lea rax, [rsp - 0x18]
     mov.q [rsp - 0x28], rax
-    imul rax, rcx, 2
-    add rax, rdi
-    lea rcx, [r8 + rax + 0x51]
-    lea rax, [rsi + rdx*2 + 0x4]
+    lea rax, [rdi + rdx*2 + 0x4]
     add rcx, rax
     lea rax, [rcx + rdx*2]
-    mov.q rcx, [rsp - 0x18]
-    mov.q rcx, [rcx]
-    add.q rax, [rcx + 0x8]
+    add.q rax, [rsp - 0x10]
     ret

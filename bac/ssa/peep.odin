@@ -529,7 +529,7 @@ peep :: proc(
 				}
 			}
 
-			if !bac.is_noalias_ptrs_hard(ctx, id, bse, &base_state) {
+			if !bac.is_noalias_ptrs_hard(ctx, id, bse, id, &base_state) {
 				break forward
 			}
 
@@ -557,6 +557,7 @@ peep :: proc(
 								ctx,
 								cpnode.inps[2],
 								onode.inps[3],
+								id,
 								cp_size,
 								cur_size,
 								&base_state,
@@ -581,6 +582,7 @@ peep :: proc(
 							if !bac.is_noalias_ptrs_hard(
 								ctx,
 								id,
+								id,
 								onode.inps[2],
 								&base_state,
 							) {break descend_forward}
@@ -589,6 +591,7 @@ peep :: proc(
 								ctx,
 								cpnode.inps[2],
 								onode.inps[2],
+								id,
 								cp_size,
 								cur_size,
 								&base_state,
@@ -1217,18 +1220,32 @@ peep :: proc(
 			sz := bac.DT_SIZE[node.dt]
 
 			cursor := node.inps[1]
-			search: for _ in 0 ..< 8 {
-				bac.peep_ctx_add_trigger(ctx, cursor, id)
+			fuel := 8
+			search: for {
+				if fuel == 0 {
+					cursor = node.inps[1]
+					for _ in 0 ..< 8 {
+						bac.peep_ctx_add_trigger(ctx, cursor, id)
+						cnode := expand_node(ctx, cursor)
+						cursor = cnode.inps[1]
+					}
+
+					break
+				}
+
+				fuel -= 1
+
 				cnode := expand_node(ctx, cursor)
-				csz := bac.mem_op_size(ctx, cursor) or_break
-				bac.peep_ctx_add_trigger(ctx, cnode.inps[2], id)
+				csz := bac.mem_op_size(ctx, cursor, id) or_break
 				if !bac.is_noalias_ptrs_full(
 					ctx,
 					cnode.inps[2],
 					node.inps[2],
+					id,
 					csz,
 					sz,
 					&base_state,
+					to_trigger = {cursor, cnode.inps[2]},
 				) {
 					if cnode.itype == .Copy &&
 					   get_node(ctx, cnode.inps[2]).itype == .Local_Addr &&
@@ -1439,11 +1456,11 @@ peep :: proc(
 							ctx,
 							addr,
 							src,
+							id,
 							size,
 							osize,
 							&base_state,
 						) {
-							bac.peep_ctx_add_trigger(ctx, src, id)
 							break eliminate
 						}
 					}
@@ -1453,6 +1470,7 @@ peep :: proc(
 						ctx,
 						addr,
 						dst,
+						id,
 						size,
 						osize,
 						&base_state,
@@ -1473,10 +1491,6 @@ peep :: proc(
 						clobbered = false
 						elimintated = true
 						continue
-					}
-
-					for inp in bac.get_inputs(ctx, onode.inps[2]) {
-						bac.peep_ctx_add_trigger(ctx, inp, id)
 					}
 
 					break eliminate
@@ -1565,6 +1579,7 @@ peep :: proc(
 								   ctx,
 								   node.inps[2],
 								   onode.inps[3],
+								   id,
 								   set_size,
 								   op_size,
 								   &base_state,
@@ -1576,6 +1591,7 @@ peep :: proc(
 							ctx,
 							node.inps[2],
 							onode.inps[2],
+							id,
 							set_size,
 							op_size,
 							&base_state,

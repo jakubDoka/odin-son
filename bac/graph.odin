@@ -669,6 +669,7 @@ peep_ctx_flush_triggers :: proc(ctx: ^Proc, node: ^Node) {
 
 peep_ctx_add_trigger :: proc(ctx: ^Proc, triggerer: Node_ID, tar: Node_ID) {
 	if triggerer == 0 do return
+	if tar == 0 do return
 	if ctx.triggers == nil do return
 
 	gvn := get_node(ctx, triggerer).gvn
@@ -1669,12 +1670,26 @@ is_noalias_ptrs :: proc(prc: ^Proc, a, b: Node_ID, as, bs: int) -> bool {
 	return false
 }
 
+add_triggers :: proc(prc: ^Proc, state: ^Base_State, for_node: Node_ID) {
+	for c in state.clobbbers {
+		peep_ctx_add_trigger(prc, c, for_node)
+	}
+	clear(&state.clobbbers)
+}
+
 is_noalias_ptrs_full :: proc(
 	prc: ^Proc,
-	a, b: Node_ID,
+	a, b, for_node: Node_ID,
 	as, bs: int,
 	state: ^Base_State,
-) -> bool {
+	to_trigger: []Node_ID = nil,
+) -> (
+	ok: bool,
+) {
+	defer if !ok {
+		for t in to_trigger do peep_ctx_add_trigger(prc, t, for_node)
+	}
+
 	abase, aoffset := base_and_offset(prc, a)
 	bbase, boffset := base_and_offset(prc, b)
 
@@ -1683,34 +1698,57 @@ is_noalias_ptrs_full :: proc(
 		return aoffset >= bend || boffset >= aend
 	}
 
-	return is_noalias_ptrs_hard(prc, abase, bbase, state)
+	return is_noalias_ptrs_hard(prc, abase, bbase, for_node, state)
 }
 
 is_noalias_ptrs_hard :: proc(
 	prc: ^Proc,
-	a, b: Node_ID,
+	a, b, for_node: Node_ID,
 	state: ^Base_State,
-) -> bool {
+	to_trigger: []Node_ID = nil,
+) -> (
+	ok: bool,
+) {
+	assert(len(state.clobbbers) == 0)
+
+	defer if !ok {
+		for t in to_trigger do peep_ctx_add_trigger(prc, t, for_node)
+	}
+
+	defer add_triggers(prc, state, for_node)
 
 	aptr, ac := base_ptr(prc, a, state); if ac == .Poison do return false
 	bptr, bc := base_ptr(prc, b, state); if bc == .Poison do return false
 
 	if ac == .Strong && bc == .Strong do return aptr != bptr
 
-	if ac == .Strong do return is_private_local(prc, aptr, b)
-	if bc == .Strong do return is_private_local(prc, bptr, a)
+	if ac == .Strong do return is_private_local(prc, aptr, b, state)
+	if bc == .Strong do return is_private_local(prc, bptr, a, state)
 
 	return false
 
-	is_private_local :: proc(prc: ^Proc, ptr, other: Node_ID) -> bool {
+	is_private_local :: proc(
+		prc: ^Proc,
+		ptr, other: Node_ID,
+		state: ^Base_State,
+	) -> bool {
 		if get_node(prc, ptr).itype != .Local_Addr do return false
 
 		// A weak base_ptr result can name one operand of an address that also uses a load.
 		other_base, _ := base_and_offset(prc, other)
-		return get_node(prc, other_base).itype == .Param || !local_escapes(prc, ptr)
+		return(
+			get_node(prc, other_base).itype == .Param ||
+			!local_escapes(prc, ptr, state) \
+		)
 	}
 
-	local_escapes :: proc(prc: ^Proc, local: Node_ID) -> bool {
+	local_escapes :: proc(
+		prc: ^Proc,
+		local: Node_ID,
+		state: ^Base_State,
+	) -> (
+		ok: bool,
+	) {
 		walked: [dynamic; ANALISIS_LIMIT]Node_ID
 		work: [dynamic; ANALISIS_LIMIT]Node_ID
 		append(&walked, local)
@@ -1718,6 +1756,10 @@ is_noalias_ptrs_hard :: proc(
 
 		for len(work) != 0 {
 			for out in get_outputs(prc, pop(&work)) {
+				defer if ok {
+					append(&state.clobbbers, out.id)
+				}
+
 				#partial switch get_node(prc, out.id).itype {
 				case .Load, .Store, .Set:
 					if out.idx != 2 do return true
@@ -1754,7 +1796,18 @@ mem_op_dt :: proc(
 	return
 }
 
-mem_op_size :: proc(prc: ^Proc, n: Node_ID) -> (size: int, ok: bool = true) {
+mem_op_size :: proc(
+	prc: ^Proc,
+	n: Node_ID,
+	for_node: Node_ID = 0,
+) -> (
+	size: int,
+	ok: bool = true,
+) {
+	defer if !ok {
+		peep_ctx_add_trigger(prc, n, for_node)
+	}
+
 	node := expand_node(prc, n)
 	#partial switch node.itype {
 	case .Store:
@@ -1880,6 +1933,7 @@ Base_State :: struct {
 	visit_cache_cursor: int,
 	visit_cache:        #soa[ANALISIS_LIMIT]Base_State_Cache_Entry,
 	stack:              [dynamic; ANALISIS_LIMIT]Node_ID,
+	clobbbers:          [dynamic; ANALISIS_LIMIT]Node_ID,
 }
 
 base_ptr :: proc(
@@ -1950,6 +2004,8 @@ base_ptr :: proc(
 			anode.itype == .Add,
 		)
 	}
+
+	append(&state.clobbbers, addr)
 
 	return
 

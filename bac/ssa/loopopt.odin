@@ -673,7 +673,7 @@ loopopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 			sbase, soff := bac.base_and_offset(prc, src)
 			if dbase == sbase do return doff <= soff
 
-			return bac.is_noalias_ptrs_hard(prc, dbase, sbase, state)
+			return bac.is_noalias_ptrs_hard(prc, dbase, sbase, 0, state)
 		}
 
 		for ind in inductors {

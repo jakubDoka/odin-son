@@ -55,75 +55,56 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 	sroad := 0
 	total := 0
 	mismatches := 0
-	sroa: for mout in bac.get_outputs(prc, emem) {
+	for mout in bac.get_outputs(prc, emem) {
 		mnode, slot, addr_id, addr := expand_local(prc, mout.id) or_continue
 		if !bac.local_can_optimize(ctx, len(mnode.inps)) {continue}
 
 		total += 1
 
-		Slot :: struct {
-			start, end: int,
-			dt:         bac.Node_Datatype,
-		}
-
-		slots: [dynamic; 8]Slot
-		failed_sroa, failed_parallel: bool
-
-		iter := bac.offset_iter(addr_id)
-		collect_slot: for op in bac.offset_iter_next(prc, &iter) {
-			op_node := expand_node(prc, op.id)
-			size, ok := bac.mem_op_size(prc, op.id)
-			if !ok {
-				failed_sroa, failed_parallel = true, true
-				break
+		// NOTE: identify disjoint "fields" and split the local into scalars, they
+		// get renamed later, this is very pessimistic
+		sroa: {
+			Slot :: struct {
+				start, end: int,
+				dt:         bac.Node_Datatype,
 			}
 
-			if op.idx != 2 {
-				continue sroa
-			}
+			slots: [dynamic; 8]Slot
 
-			if op_node.itype == .Copy {
-				failed_parallel = true
-			}
+			iter := bac.offset_iter(addr_id)
+			collect_slot: for op in bac.offset_iter_next(prc, &iter) {
+				op_node := expand_node(prc, op.id)
+				size := bac.mem_op_size(prc, op.id) or_break sroa
 
-			if iter.offset + size > int(slot.size) {
-				failed_sroa = true
-				continue
-			}
+				if op.idx != 2 do break sroa
+				if iter.offset + size > int(slot.size) do break sroa
+				if op_node.itype == .Copy || op_node.itype == .Set do break sroa
 
-			if op_node.itype == .Copy || op_node.itype == .Set {
-				failed_sroa = true
-				continue
-			}
-
-			new_slot := Slot {
-				start = iter.offset,
-				end   = iter.offset + size,
-				dt    = op_node.dt,
-			}
-			if op_node.itype == .Store {
-				new_slot.dt = bac.node_dt(prc, op_node.inps[3])
-			}
-
-			for slot in slots {
-				if slot.end <= new_slot.start || new_slot.end <= slot.start {
-					continue
+				new_slot := Slot {
+					start = iter.offset,
+					end   = iter.offset + size,
+					dt    = op_node.dt,
+				}
+				if op_node.itype == .Store {
+					new_slot.dt = bac.node_dt(prc, op_node.inps[3])
 				}
 
-				if slot != new_slot {
-					mismatches += 1
-					failed_sroa = true
+				for slot in slots {
+					if slot.end <= new_slot.start || new_slot.end <= slot.start {
+						continue
+					}
+
+					if slot != new_slot {
+						mismatches += 1
+						break sroa
+					}
+
+					continue collect_slot
 				}
 
-				continue collect_slot
+				if append(&slots, new_slot) == 0 do break sroa
 			}
 
-			if append(&slots, new_slot) == 0 {
-				failed_sroa = true
-			}
-		}
-
-		if !failed_sroa {
 			// NOTE: the dead code elimination should ensure we always have some slots
 			// or fail sroa
 			assert(len(slots) > 0)
@@ -176,86 +157,27 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 				}
 			}
 
-		} else if !failed_parallel {
-			var_count += 1
+			continue
+		}
 
-			iter := bac.offset_iter(addr_id)
-			for op in bac.offset_iter_next(prc, &iter) {
-				ctx.nodes[bac.node_gvn(prc, op.id)] = {
-					id        = var_count,
-					is_thread = true,
-				}
+		// NOTE: try to gague if the local does not escape and is not already
+		// extracted into a separate memory thread, in which case we will do that
+		// instead of renaming
+		extract: {
+			Explore_Mode :: enum {
+				check,
+				mark,
 			}
 
-			already_loose := true
-
-			iter = bac.offset_iter(addr_id)
-			for op in bac.offset_iter_next(prc, &iter) {
-				op_node := expand_node(prc, op.id)
-
-				outs := op_node.outs
-				if op_node.itype == .Load do outs = {}
-
-				#partial switch op_node.itype {
-				case .Load, .Store, .Set:
-					for op_use in outs {
-						use_node := expand_node(prc, op_use.id)
-
-						if ctx.nodes[use_node.gvn].id == var_count {
-							continue
-						}
-
-						if use_node.itype == .Merge_Mem && len(use_node.outs) == 1 {
-							use_node = expand_node(ctx, use_node.outs[0].id)
-						}
-
-						ALLOWED :: bit_set[bac.Node_Type]{.Always, .Trap, .Return, .Phi}
-						if use_node.itype in ALLOWED do continue
-
-						already_loose = false
-					}
-
-					inp_restricted: {
-						pred_node := expand_node(prc, op_node.inps[1])
-
-						if ctx.nodes[pred_node.gvn].id == var_count {
-							break inp_restricted
-						}
-
-						if pred_node.itype == .Mem {
-							pred_node = expand_node(prc, pred_node.inps[0])
-
-							if pred_node.itype == .Split_Mem {
-								pred_node = expand_node(prc, pred_node.inps[0])
-							}
-
-							if pred_node.itype == .Mem {
-								pred_node = expand_node(prc, pred_node.inps[0])
-							}
-
-							if pred_node.itype == .Entry {
-								break inp_restricted
-							}
-						}
-
-						if pred_node.itype == .Phi {
-							break inp_restricted
-						}
-
-						already_loose = false
-					}
-				case:
-					fmt.panicf("%v", op_node)
-				}
+			explore_and :: proc(
+				mode: Explore_Mode,
+				ctx: ^Ctx,
+				root: Node_ID,
+			) -> bool {
+				return false
 			}
 
-			if already_loose {
-				iter := bac.offset_iter(addr_id)
-				for op in bac.offset_iter_next(prc, &iter) {
-					ctx.nodes[bac.node_gvn(prc, op.id)] = {}
-				}
-				var_count -= 1
-			}
+			if !explore_and(.check, &ctx, addr_id) do break extract
 		}
 	}
 

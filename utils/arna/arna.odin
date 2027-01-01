@@ -257,22 +257,31 @@ alloc :: proc(
 	base := mem.align_forward_uint(arena.pos, alignemnt)
 	end := base + size
 
-	if end > arena.reserved {
+	if intrinsics.expect(end > arena.reserved, false) {
 		return {}, .Out_Of_Memory
 	}
 
-	if end > arena.commited {
-		commit_chunk: uint = 1024 * 1024
-		commit_chunk = max(
-			min(commit_chunk, arena.reserved - arena.commited),
-			end - arena.commited,
-		)
-		commit_chunk = mem.align_forward_uint(commit_chunk, uint(mem.PAGE_SIZE))
-		commit_pos := uintptr(arena.ptr) + uintptr(arena.commited)
-		arena.commit(arena.asoc, rawptr(commit_pos), commit_chunk) or_return
-		arena.commited += commit_chunk
-		assert(arena.commited <= arena.reserved)
-		assert(end <= arena.commited)
+	if intrinsics.expect(end > arena.commited, false) {
+		grow :: #force_no_inline proc(
+			arena: ^Allocator,
+			end: uint,
+		) -> runtime.Allocator_Error {
+			commit_chunk: uint = 1024 * 1024
+			commit_chunk = max(
+				min(commit_chunk, arena.reserved - arena.commited),
+				end - arena.commited,
+			)
+			commit_chunk = mem.align_forward_uint(commit_chunk, uint(mem.PAGE_SIZE))
+			commit_pos := uintptr(arena.ptr) + uintptr(arena.commited)
+			arena.commit(arena.asoc, rawptr(commit_pos), commit_chunk) or_return
+			arena.commited += commit_chunk
+			assert(arena.commited <= arena.reserved)
+			assert(end <= arena.commited)
+
+			return nil
+		}
+
+		grow(arena, end) or_return
 	}
 
 	arena.pos = end

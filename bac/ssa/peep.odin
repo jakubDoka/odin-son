@@ -1296,10 +1296,33 @@ peep :: proc(
 					&base_state,
 					to_trigger = {cursor, cnode.inps[2]},
 				) {
-					// Disabled: the replacement load is created inside the
-					// peephole pass and can stay unscheduled when it reads a
-					// memory state shared with the Copy, crashing regalloc.
-					if false &&
+					source_scope_ok := true
+					if cnode.itype == .Copy &&
+					   get_node(ctx, cnode.inps[2]).itype == .Local_Addr {
+						src_base, _ := bac.base_and_offset(ctx, cnode.inps[3])
+						src_base_node := expand_node(ctx, src_base)
+						if src_base_node.itype == .Local_Addr {
+							dst_local := bac.get_inputs(ctx, cnode.inps[2])[0]
+							src_local := src_base_node.inps[0]
+							dst_scope := bac.get_inputs(ctx, dst_local)[1]
+							src_scope := bac.get_inputs(ctx, src_local)[1]
+
+							source_scope_ok = false
+
+							for scope := dst_scope; scope != 0 && scope != ctx.entry; {
+								if scope == src_scope {
+									source_scope_ok = true
+									break
+								}
+
+								snode := expand_node(ctx, scope)
+								if snode.itype != .Local_Scope do break
+								scope = snode.inps[0]
+							}
+						}
+					}
+
+					if source_scope_ok &&
 					   cnode.itype == .Copy &&
 					   get_node(ctx, cnode.inps[2]).itype == .Local_Addr &&
 					   bac.get_extra(ctx, bac.get_inputs(ctx, cnode.inps[2])[0], bac.Local).size ==

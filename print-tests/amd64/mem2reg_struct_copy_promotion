@@ -4,7 +4,7 @@ opaque:
     ret
 main:
     push rbx
-    sub rsp, 0x20
+    sub rsp, 0x10
     pxor xmm0, xmm0
     movups.x [rsp], xmm0
     mov rdi, 3
@@ -14,22 +14,16 @@ main:
     call opaque
     mov rcx, rax
     mov.q [rsp + 0x8], rcx
-    movups.x xmm0, [rsp]
-    movups.x [rsp + 0x10], xmm0
-    mov.q rdx, [rsp + 0x10]
-    add rdx, 1
-    mov.q [rsp + 0x10], rdx
-    mov.q rbx, [rsp + 0x18]
-    add rbx, 1
-    mov.q [rsp + 0x18], rbx
-    mov.q rax, [rsp]
-    imul rax, rax, 0x3e8
-    imul rcx, rcx, 0x64
-    add rax, rcx
-    imul rcx, rdx, 0xa
-    add rax, rcx
+    mov.q rdx, [rsp]
+    imul rax, rdx, 0x3e8
+    imul rbx, rcx, 0x64
     add rax, rbx
-    add rsp, 0x20
+    add rdx, 1
+    imul rdx, rdx, 0xa
+    add rax, rdx
+    add rcx, 1
+    add rax, rcx
+    add rsp, 0x10
     pop rbx
     ret
 =========== OPT LEVEL: none ===========
@@ -37,7 +31,7 @@ opaque:
     mov rax, rdi
     ret
 main:
-    sub rsp, 0x28
+    sub rsp, 0x18
     pxor xmm0, xmm0
     movups.x [rsp], xmm0
     mov rdi, 3
@@ -45,24 +39,18 @@ main:
     mov.q [rsp], rax
     mov rdi, 4
     call opaque
-    mov rcx, rax
     mov.q [rsp + 0x8], rax
-    movups.x xmm0, [rsp]
-    movups.x [rsp + 0x10], xmm0
-    mov.q rsi, [rsp + 0x10]
+    mov.q rsi, [rsp]
+    imul rcx, rsi, 0x3e8
+    imul rdx, rax, 0x64
+    add rcx, rdx
     add rsi, 1
-    mov.q [rsp + 0x10], rsi
-    mov.q rdx, [rsp + 0x18]
-    add rdx, 1
-    mov.q [rsp + 0x18], rdx
-    mov.q rax, [rsp]
-    imul rax, rax, 0x3e8
-    imul rcx, rcx, 0x64
-    add rax, rcx
-    imul rcx, rsi, 0xa
-    add rax, rcx
-    add rax, rdx
-    add rsp, 0x28
+    imul rdx, rsi, 0xa
+    add rcx, rdx
+    add rax, 1
+    add rcx, rax
+    mov rax, rcx
+    add rsp, 0x18
     ret
 =========== OPT LEVEL: moderate-quick ===========
 opaque:
@@ -70,7 +58,7 @@ opaque:
     ret
 main:
     push rbx
-    sub rsp, 0x20
+    sub rsp, 0x10
     pxor xmm0, xmm0
     movups.x [rsp], xmm0
     mov rdi, 3
@@ -80,22 +68,16 @@ main:
     call opaque
     mov rcx, rax
     mov.q [rsp + 0x8], rcx
-    movups.x xmm0, [rsp]
-    movups.x [rsp + 0x10], xmm0
-    mov.q rdx, [rsp + 0x10]
-    add rdx, 1
-    mov.q [rsp + 0x10], rdx
-    mov.q rbx, [rsp + 0x18]
-    add rbx, 1
-    mov.q [rsp + 0x18], rbx
-    mov.q rax, [rsp]
-    imul rax, rax, 0x3e8
-    imul rcx, rcx, 0x64
-    add rax, rcx
-    imul rcx, rdx, 0xa
-    add rax, rcx
+    mov.q rdx, [rsp]
+    imul rax, rdx, 0x3e8
+    imul rbx, rcx, 0x64
     add rax, rbx
-    add rsp, 0x20
+    add rdx, 1
+    imul rdx, rdx, 0xa
+    add rax, rdx
+    add rcx, 1
+    add rax, rcx
+    add rsp, 0x10
     pop rbx
     ret
 =========== OPT LEVEL: moderate ===========
@@ -103,7 +85,7 @@ opaque:
     mov rax, rdi
     ret
 main:
-    sub rsp, 0x28
+    sub rsp, 0x18
     pxor xmm0, xmm0
     movups.x [rsp], xmm0
     mov rdi, 3
@@ -111,31 +93,25 @@ main:
     mov.q [rsp], rax
     mov rdi, 4
     call opaque
-    mov rcx, rax
     mov.q [rsp + 0x8], rax
-    movups.x xmm0, [rsp]
-    movups.x [rsp + 0x10], xmm0
-    mov.q rsi, [rsp + 0x10]
+    mov.q rsi, [rsp]
+    imul rcx, rsi, 0x3e8
+    imul rdx, rax, 0x64
+    add rcx, rdx
     add rsi, 1
-    mov.q [rsp + 0x10], rsi
-    mov.q rdx, [rsp + 0x18]
-    add rdx, 1
-    mov.q [rsp + 0x18], rdx
-    mov.q rax, [rsp]
-    imul rax, rax, 0x3e8
-    imul rcx, rcx, 0x64
-    add rax, rcx
-    imul rcx, rsi, 0xa
-    add rax, rcx
-    add rax, rdx
-    add rsp, 0x28
+    imul rdx, rsi, 0xa
+    add rcx, rdx
+    add rax, 1
+    add rcx, rax
+    mov rax, rcx
+    add rsp, 0x18
     ret
 =========== OPT LEVEL: all ===========
 opaque:
     mov rax, rdi
     ret
 main:
-    sub rsp, 0x28
+    sub rsp, 0x18
     pxor xmm0, xmm0
     movups.x [rsp], xmm0
     mov rdi, 3
@@ -143,24 +119,18 @@ main:
     mov.q [rsp], rax
     mov rdi, 4
     call opaque
-    mov rcx, rax
     mov.q [rsp + 0x8], rax
-    movups.x xmm0, [rsp]
-    movups.x [rsp + 0x10], xmm0
-    mov.q rsi, [rsp + 0x10]
+    mov.q rsi, [rsp]
+    imul rcx, rsi, 0x3e8
+    imul rdx, rax, 0x64
+    add rcx, rdx
     add rsi, 1
-    mov.q [rsp + 0x10], rsi
-    mov.q rdx, [rsp + 0x18]
-    add rdx, 1
-    mov.q [rsp + 0x18], rdx
-    mov.q rax, [rsp]
-    imul rax, rax, 0x3e8
-    imul rcx, rcx, 0x64
-    add rax, rcx
-    imul rcx, rsi, 0xa
-    add rax, rcx
-    add rax, rdx
-    add rsp, 0x28
+    imul rdx, rsi, 0xa
+    add rcx, rdx
+    add rax, 1
+    add rcx, rax
+    mov rax, rcx
+    add rsp, 0x18
     ret
 =========== OPT LEVEL: aggresive ===========
 main:

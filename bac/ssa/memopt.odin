@@ -30,12 +30,15 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 	}
 
 	Ctx :: struct {
-		using prc:     ^bac.Proc,
-		cache:         map[Cache_Key]Node_ID,
+		using prc:           ^bac.Proc,
+		cache:               map[Cache_Key]Node_ID,
 		// NOTE: this is a cache, if we are full we loose entries, but that only
 		// causes us to rebuild the entry
-		reverse_cache: map[Node_ID][3]Cache_Key,
-		nodes:         []Meta,
+		reverse_cache:       map[Node_ID][3]Cache_Key,
+		extract_seen:        map[Node_ID]struct{},
+		extract_ops_to_mark: [dynamic]Node_ID,
+		nodes:               []Meta,
+		base_state:          bac.Base_State,
 	}
 
 	Meta :: bit_field u32 {
@@ -164,20 +167,95 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 		// extracted into a separate memory thread, in which case we will do that
 		// instead of renaming
 		extract: {
-			Explore_Mode :: enum {
-				check,
-				mark,
+			clear(&ctx.extract_seen)
+			clear(&ctx.extract_ops_to_mark)
+
+			for out in addr.outs {
+				if !explore(&ctx, addr_id, out) do break extract
 			}
 
-			explore_and :: proc(
-				mode: Explore_Mode,
+			var_count += 1
+
+			for op in ctx.extract_ops_to_mark {
+				ctx.nodes[bac.node_gvn(ctx, op)] = {
+					id        = var_count,
+					is_thread = true,
+				}
+			}
+
+			for op in ctx.extract_ops_to_mark {
+				op_node := expand_node(ctx, op)
+
+				to_check := [][]bac.Node_Output{{{id = op_node.inps[1]}}, op_node.outs}
+				if op_node.itype == .Load do to_check = to_check[:1]
+				for tc in to_check {
+					for tn in tc {
+						t_node := expand_node(ctx, tn.id)
+
+						if ctx.nodes[t_node.gvn].id == var_count do continue
+
+						if t_node.itype == .Phi do continue
+						if t_node.itype == .Always do continue
+						if t_node.itype == .Trap do continue
+
+						if t_node.itype == .Merge_Mem {
+							if bac.find_node(ctx, .Return, tn.id) != 0 do continue
+						}
+
+						for ty in ([]bac.Node_Type{.Mem, .Split_Mem, .Mem}) {
+							if t_node.itype == ty {
+								t_node = expand_node(ctx, t_node.inps[0])
+							}
+						}
+						if t_node.itype == .Entry do continue
+
+						break extract
+					}
+				}
+			}
+
+			for op in ctx.extract_ops_to_mark {
+				ctx.nodes[bac.node_gvn(ctx, op)] = {}
+			}
+			var_count -= 1
+
+			explore :: proc(
 				ctx: ^Ctx,
-				root: Node_ID,
+				base: Node_ID,
+				root: bac.Node_Output,
 			) -> bool {
-				return false
-			}
+				if root.id in ctx.extract_seen do return true
 
-			if !explore_and(.check, &ctx, addr_id) do break extract
+				rnode := expand_node(ctx, root.id)
+
+				#partial switch rnode.itype {
+				case .Store, .Load, .Set:
+					append(&ctx.extract_ops_to_mark, root.id)
+				}
+
+				#partial switch rnode.itype {
+				case .Store, .Write:
+					if root.idx == 3 do return false
+				case .Load, .Read:
+					assert(root.idx == 2)
+				case .Set:
+					// NOTE: somehow we are used for the size, lets be safe for now
+					if root.idx == 4 do return false
+				case .Add, .Sub, .Phi:
+					ptr, c := bac.base_ptr(ctx, root.id, &ctx.base_state)
+					if ptr != base do return false
+
+					ctx.extract_seen[root.id] = {}
+
+					for out in rnode.outs {
+						explore(ctx, base, out) or_return
+					}
+				case:
+					return false
+				}
+
+				return true
+			}
 		}
 	}
 
@@ -218,9 +296,13 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 			}
 
 			value: Node_ID
+			if sub_var.is_thread && sub_var == var {
+				value = bac.get_node_id(ctx, sub_node)
+			}
+
 			#partial switch sub_node.itype {
 			case .Store:
-				if sub_var == var {
+				if sub_var == var && !sub_var.is_thread {
 					value = sub_node.inps[3]
 				}
 				fallthrough

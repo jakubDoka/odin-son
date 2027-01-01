@@ -351,8 +351,8 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 	}
 
 	#partial matchx: switch atype(node) {
-	//case .Copy:
-	//	return bac.unroll_copy(ctx, node)
+	case .Copy:
+		return bac.unroll_copy({ctx, OPT_HINTS}, node)
 	case .Shl ..= .U_Shr:
 		if node.dt not_in bac.INT_DTS do break matchx
 		count := node.inps[1]

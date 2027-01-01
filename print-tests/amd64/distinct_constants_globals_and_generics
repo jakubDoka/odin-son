@@ -15,7 +15,7 @@ main:
     push rbp
     push r12
     push r13
-    sub rsp, 0x38
+    sub rsp, 0x48
     mov.q rbx, [rip + 0xf0c]
     mov rdi, 3
     add.q [rip + 0xefa], 0x10
@@ -29,30 +29,35 @@ main:
     call swap
     mov.q [rsp + 0x10], rax
     mov.q [rsp + 0x18], rdx
-    mov.q r12, [rsp + 0x10]
-    mov.q rsi, [rip + 0xed7]
-    mov.q r13, [rsp + 0x18]
-    mov.q rdi, [rip + 0xec3]
+    mov.q r12, [rsp + 0x18]
+    mov.q r13, [rsp + 0x10]
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x20], xmm0
+    mov.q rsi, [rip + 0xec7]
+    mov.q rdi, [rip + 0xeb8]
     mov rdx, 4
     call grow
     mov rcx, rax
     lea rax, [rbx + rbp + 0x48]
-    mov.q [rsp + 0x28], 1
-    lea rbx, [rsp + 0x20]
-    mov.q [rsp], rbx
+    mov.q [rsp + 0x20], rcx
+    mov.q [rsp + 0x28], rdx
+    mov.q rbx, [rsp + 0x28]
+    mov.q [rsp + 0x38], 1
+    lea rbp, [rsp + 0x30]
+    mov.q [rsp], rbp
     mov.q [rsp + 0x8], 2
-    lea rbx, [rsp]
-    mov.q [rsp + 0x20], rbx
-    imul rbx, r12, 2
-    add rbx, r13
-    add rax, rbx
+    lea rbp, [rsp]
+    mov.q [rsp + 0x30], rbp
+    imul rbp, r13, 2
+    add rbp, r12
+    add rax, rbp
     add rcx, rdx
     add rax, rcx
-    add rax, rdx
+    add rax, rbx
     mov.q rcx, [rsp]
     mov.q rcx, [rcx]
     add.q rax, [rcx + 0x8]
-    add rsp, 0x38
+    add rsp, 0x48
     pop r13
     pop r12
     pop rbp
@@ -80,7 +85,7 @@ main:
     push rbp
     push r12
     push r13
-    sub rsp, 0x38
+    sub rsp, 0x48
     mov.q r13, [rip + 0xf32]
     mov rdi, 3
     add.q [rip + 0xf20], 0x10
@@ -94,30 +99,35 @@ main:
     call swap
     mov.q [rsp + 0x10], rax
     mov.q [rsp + 0x18], rdx
-    mov.q rbp, [rsp + 0x10]
-    mov.q rsi, [rip + 0xefd]
     mov.q rbx, [rsp + 0x18]
-    mov.q rdi, [rip + 0xee9]
+    mov.q rbp, [rsp + 0x10]
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x20], xmm0
+    mov.q rsi, [rip + 0xeed]
+    mov.q rdi, [rip + 0xede]
     mov rdx, 4
     call grow
     lea rcx, [r13 + 0x48]
-    mov.q [rsp + 0x28], 1
-    lea rsi, [rsp + 0x20]
+    mov.q [rsp + 0x20], rax
+    mov.q [rsp + 0x28], rdx
+    mov.q rdi, [rsp + 0x28]
+    mov.q [rsp + 0x38], 1
+    lea rsi, [rsp + 0x30]
     mov.q [rsp], rsi
     mov.q [rsp + 0x8], 2
     lea rsi, [rsp]
-    mov.q [rsp + 0x20], rsi
+    mov.q [rsp + 0x30], rsi
     imul rsi, rbp, 2
     add rsi, rbx
     add rcx, rsi
     add rax, rdx
     add rcx, rax
-    add rcx, rdx
+    add rcx, rdi
     mov.q rax, [rsp]
     mov.q rax, [rax]
     add.q rcx, [rax + 0x8]
     mov rax, rcx
-    add rsp, 0x38
+    add rsp, 0x48
     pop r13
     pop r12
     pop rbp
@@ -143,7 +153,7 @@ main:
     push rbp
     push r12
     push r13
-    sub rsp, 0x28
+    sub rsp, 0x38
     mov.q rbx, [rip + 0xf1a]
     mov rdi, 3
     add.q [rip + 0xf08], 0x10
@@ -155,26 +165,31 @@ main:
     call swap
     mov r12, rax
     mov r13, rdx
-    mov.q rsi, [rip + 0xef9]
-    mov.q rdi, [rip + 0xeea]
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x20], xmm0
+    mov.q rdi, [rip + 0xee6]
+    mov.q rsi, [rip + 0xee7]
     mov rdx, 4
     call grow
     mov rcx, rax
     lea rax, [rbx + rbp + 0x48]
+    mov.q [rsp + 0x20], rcx
+    mov.q [rsp + 0x28], rdx
+    mov.q rbx, [rsp + 0x28]
     mov.q [rsp + 0x8], 1
-    lea rbx, [rsp]
-    mov.q [rsp + 0x10], rbx
+    lea rbp, [rsp]
+    mov.q [rsp + 0x10], rbp
     mov.q [rsp + 0x18], 2
-    lea rbx, [rsp + 0x10]
-    mov.q [rsp], rbx
-    imul rbx, r12, 2
-    add rbx, r13
-    add rax, rbx
+    lea rbp, [rsp + 0x10]
+    mov.q [rsp], rbp
+    imul rbp, r12, 2
+    add rbp, r13
+    add rax, rbp
     add rcx, rdx
     add rax, rcx
-    add rax, rdx
+    add rax, rbx
     add.q rax, [rsp + 0x18]
-    add rsp, 0x28
+    add rsp, 0x38
     pop r13
     pop r12
     pop rbp
@@ -200,7 +215,7 @@ main:
     push rbp
     push r12
     push r13
-    sub rsp, 0x28
+    sub rsp, 0x38
     mov.q rbp, [rip + 0xf40]
     mov rdi, 3
     add.q [rip + 0xf2e], 0x10
@@ -212,11 +227,16 @@ main:
     call swap
     mov r13, rax
     mov r12, rdx
-    mov.q rsi, [rip + 0xf1f]
-    mov.q rdi, [rip + 0xf10]
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x20], xmm0
+    mov.q rdi, [rip + 0xf0c]
+    mov.q rsi, [rip + 0xf0d]
     mov rdx, 4
     call grow
     lea rcx, [rbp + rbx + 0x48]
+    mov.q [rsp + 0x20], rax
+    mov.q [rsp + 0x28], rdx
+    mov.q r8, [rsp + 0x28]
     mov.q [rsp + 0x8], 1
     lea rsi, [rsp]
     mov.q [rsp + 0x10], rsi
@@ -228,10 +248,10 @@ main:
     add rcx, rdi
     add rax, rdx
     add rcx, rax
-    add rcx, rdx
+    add rcx, r8
     mov rax, rcx
     add.q rax, [rsp + 0x18]
-    add rsp, 0x28
+    add rsp, 0x38
     pop r13
     pop r12
     pop rbp
@@ -257,7 +277,7 @@ main:
     push rbp
     push r12
     push r13
-    sub rsp, 0x28
+    sub rsp, 0x38
     mov.q rbp, [rip + 0xf40]
     mov rdi, 3
     add.q [rip + 0xf2e], 0x10
@@ -269,11 +289,16 @@ main:
     call swap
     mov r13, rax
     mov r12, rdx
-    mov.q rsi, [rip + 0xf1f]
-    mov.q rdi, [rip + 0xf10]
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x20], xmm0
+    mov.q rdi, [rip + 0xf0c]
+    mov.q rsi, [rip + 0xf0d]
     mov rdx, 4
     call grow
     lea rcx, [rbp + rbx + 0x48]
+    mov.q [rsp + 0x20], rax
+    mov.q [rsp + 0x28], rdx
+    mov.q r8, [rsp + 0x28]
     mov.q [rsp + 0x8], 1
     lea rsi, [rsp]
     mov.q [rsp + 0x10], rsi
@@ -285,10 +310,10 @@ main:
     add rcx, rdi
     add rax, rdx
     add rcx, rax
-    add rcx, rdx
+    add rcx, r8
     mov rax, rcx
     add.q rax, [rsp + 0x18]
-    add rsp, 0x28
+    add rsp, 0x38
     pop r13
     pop r12
     pop rbp
@@ -301,23 +326,31 @@ pick main.My_Int:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    mov.q r8, [rip + 0xf61]
+    mov.q rcx, [rip + 0xf61]
     add.q [rip + 0xf56], 0x10
-    mov.q rdi, [rip + 0xf67]
-    mov.q rsi, [rip + 0xf58]
-    mov.q rdx, [rip + 0xf61]
-    mov.q rcx, [rip + 0xf42]
-    mov.q [rsp - 0x20], 1
-    lea rax, [rsp - 0x28]
+    mov.q r9, [rip + 0xf57]
+    mov.q r8, [rip + 0xf58]
+    pxor xmm0, xmm0
+    movups.x [rsp - 0x18], xmm0
+    mov.q rsi, [rip + 0xf4e]
+    mov.q rdx, [rip + 0xf4f]
+    mov rax, rsi
+    add rax, 4
     mov.q [rsp - 0x18], rax
-    mov.q [rsp - 0x10], 2
-    imul rax, rsi, 2
-    add rax, rcx
-    lea rcx, [r8 + rax + 0x51]
-    lea rax, [rsp - 0x18]
+    imul rax, rdx, 2
+    mov.q [rsp - 0x10], rax
+    mov.q rdi, [rsp - 0x10]
+    mov.q [rsp - 0x30], 1
+    lea rax, [rsp - 0x38]
     mov.q [rsp - 0x28], rax
-    lea rax, [rdi + rdx*2 + 0x4]
-    add rcx, rax
-    lea rax, [rcx + rdx*2]
-    add.q rax, [rsp - 0x10]
+    mov.q [rsp - 0x20], 2
+    imul rax, r8, 2
+    add rax, r9
+    lea rax, [rcx + rax + 0x51]
+    lea rcx, [rsp - 0x28]
+    mov.q [rsp - 0x38], rcx
+    lea rcx, [rsi + rdx*2 + 0x4]
+    add rax, rcx
+    add rax, rdi
+    add.q rax, [rsp - 0x20]
     ret

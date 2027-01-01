@@ -513,8 +513,10 @@ peep :: proc(
 				op_count += 1
 			}
 
-			rev_forward: if rev_copy != 0 && false {
+			rev_forward: if rev_copy != 0 {
 				cpnode := expand_node(ctx, rev_copy)
+
+				loads: [dynamic; 32]Node_ID
 
 				iter := bac.offset_iter(id)
 				for user in bac.offset_iter_next(ctx, &iter) {
@@ -523,6 +525,12 @@ peep :: proc(
 					unode := expand_node(ctx, user.id)
 					if unode.itype != .Load do break rev_forward
 					if unode.inps[1] != rev_copy do break rev_forward
+					if append(&loads, user.id) == 0 do break rev_forward
+				}
+
+				iter = bac.offset_iter(id)
+				for load in loads {
+					bac.set_input(ctx, load, 0, cpnode.inps[0], subsume_on_intern = true)
 				}
 
 				return cpnode.inps[3]

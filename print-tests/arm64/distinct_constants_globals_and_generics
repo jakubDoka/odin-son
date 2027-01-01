@@ -16,13 +16,14 @@ grow:
     madd x1, x1, x2, xzr
     ret
 main:
-    sub sp, sp, #112
+    sub sp, sp, #128
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     str x22, [xzr, #24]
     str x23, [xzr, #32]
-    stp x29, x30, [xzr, #40]
+    str x24, [xzr, #40]
+    stp x29, x30, [xzr, #48]
     adr x1, 0xf2c
     movz x0, #3
     ldr x19, [x1]
@@ -30,47 +31,53 @@ main:
     add x2, x2, x19
     str x2, [x1]
     movz x1, #9
-    bl 0x110
+    bl 0x130
     mov x20, x0
-    add x21, sp, #72
+    add x21, sp, #80
+    eor v8.16b, v8.16b, v8.16b
     movz x22, #8
-    eor v0.16b, v0.16b, v0.16b
-    str q0, [x21]
+    str q8, [x21]
     adr x1, 0xf34
     ldr x0, [x1]
     add x1, x1, x22
     ldr x1, [x1]
     bl 0xffffffc8
+    add x23, sp, #96
     add x2, x21, x22
     str x0, [x21]
     str x1, [x2]
-    adr x1, 0xf44
     ldr x21, [x21]
-    ldr x23, [x2]
+    ldr x24, [x2]
+    str q8, [x23]
+    adr x1, 0xf44
     ldr x0, [x1]
     add x1, x1, x22
     ldr x1, [x1]
     movz x2, #4
     bl 0xfffffff0
-    add x2, sp, #56
-    add x3, sp, #88
-    add x4, x3, x22
-    movz x5, #1
-    str x5, [x4]
+    add x2, sp, #64
+    add x3, sp, #112
+    add x4, x23, x22
+    add x5, x3, x22
+    str x0, [x23]
+    str x1, [x4]
+    ldr x4, [x4]
+    movz x6, #72
+    add x6, x6, x19
+    add x6, x6, x20
+    movz x7, #2
+    movz x8, #1
+    str x8, [x5]
     str x3, [x2]
-    movz x4, #2
-    movz x5, #72
-    add x5, x5, x19
-    add x5, x5, x20
-    add x6, x2, x22
-    str x4, [x6]
+    add x5, x2, x22
+    str x7, [x5]
     str x2, [x3]
-    madd x3, x21, x4, xzr
-    add x3, x3, x23
-    add x3, x5, x3
+    madd x3, x21, x7, xzr
+    add x3, x3, x24
+    add x3, x6, x3
     add x0, x0, x1
     add x0, x3, x0
-    add x0, x0, x1
+    add x0, x0, x4
     ldr x1, [x2]
     ldr x1, [x1]
     add x1, x1, x22
@@ -81,8 +88,9 @@ main:
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
-    ldp x29, x30, [xzr, #40]
-    add sp, sp, #112
+    ldr x24, [xzr, #40]
+    ldp x29, x30, [xzr, #48]
+    add sp, sp, #128
     ret
 pick main.My_Int:
     cmp x0, x1
@@ -106,62 +114,69 @@ grow:
     madd x1, x1, x2, xzr
     ret
 main:
-    sub sp, sp, #112
+    sub sp, sp, #128
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     str x22, [xzr, #24]
     str x23, [xzr, #32]
-    stp x29, x30, [xzr, #40]
-    adr x2, 0xf48
+    str x24, [xzr, #40]
+    stp x29, x30, [xzr, #48]
+    adr x1, 0xf48
     movz x0, #3
-    ldr x22, [x2]
-    movz x1, #16
-    add x1, x1, x22
-    str x1, [x2]
+    ldr x22, [x1]
+    movz x2, #16
+    add x2, x2, x22
+    str x2, [x1]
     movz x1, #9
-    bl 0x110
-    mov x23, x0
-    add x20, sp, #72
+    bl 0x130
+    mov x24, x0
+    add x20, sp, #80
+    eor v8.16b, v8.16b, v8.16b
     movz x19, #8
-    eor v0.16b, v0.16b, v0.16b
-    str q0, [x20]
+    str q8, [x20]
     adr x1, 0xf50
     ldr x0, [x1]
     add x1, x1, x19
     ldr x1, [x1]
     bl 0xffffffc8
+    add x23, sp, #96
     add x2, x20, x19
     str x0, [x20]
     str x1, [x2]
-    adr x1, 0xf60
     ldr x21, [x20]
     ldr x20, [x2]
+    str q8, [x23]
+    adr x1, 0xf60
     ldr x0, [x1]
     add x1, x1, x19
     ldr x1, [x1]
     movz x2, #4
     bl 0xfffffff0
-    add x6, sp, #56
-    add x5, sp, #88
-    add x3, x5, x19
-    movz x2, #1
-    str x2, [x3]
-    str x5, [x6]
-    movz x4, #2
+    add x8, sp, #64
+    add x7, sp, #112
+    add x2, x23, x19
+    add x6, x7, x19
+    str x0, [x23]
+    str x1, [x2]
+    ldr x5, [x2]
     movz x2, #72
     add x3, x2, x22
-    add x3, x3, x23
-    add x2, x6, x19
-    str x4, [x2]
-    str x6, [x5]
-    madd x2, x21, x4, xzr
+    add x4, x3, x24
+    movz x3, #2
+    movz x2, #1
+    str x2, [x6]
+    str x7, [x8]
+    add x2, x8, x19
+    str x3, [x2]
+    str x8, [x7]
+    madd x2, x21, x3, xzr
     add x2, x2, x20
-    add x2, x3, x2
+    add x2, x4, x2
     add x0, x0, x1
     add x0, x2, x0
-    add x1, x0, x1
-    ldr x0, [x6]
+    add x1, x0, x5
+    ldr x0, [x8]
     ldr x0, [x0]
     add x0, x0, x19
     ldr x0, [x0]
@@ -171,8 +186,9 @@ main:
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
-    ldp x29, x30, [xzr, #40]
-    add sp, sp, #112
+    ldr x24, [xzr, #40]
+    ldp x29, x30, [xzr, #48]
+    add sp, sp, #128
     ret
 pick main.My_Int:
     cmp x0, x1
@@ -190,13 +206,14 @@ grow:
     madd x1, x1, x2, xzr
     ret
 main:
-    sub sp, sp, #96
+    sub sp, sp, #112
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     str x22, [xzr, #24]
     str x23, [xzr, #32]
-    stp x29, x30, [xzr, #40]
+    str x24, [xzr, #40]
+    stp x29, x30, [xzr, #48]
     adr x1, 0xf44
     movz x0, #3
     ldr x19, [x1]
@@ -204,7 +221,7 @@ main:
     add x2, x2, x19
     str x2, [x1]
     movz x1, #9
-    bl 0xec
+    bl 0x110
     mov x20, x0
     adr x1, 0xf4c
     ldr x0, [x1]
@@ -214,40 +231,48 @@ main:
     bl 0xffffffe0
     mov x22, x0
     mov x23, x1
+    add x24, sp, #96
     adr x1, 0xf5c
+    eor v0.16b, v0.16b, v0.16b
+    str q0, [x24]
     ldr x0, [x1]
     add x1, x1, x21
     ldr x1, [x1]
     movz x2, #4
     bl 0xfffffff0
-    add x2, sp, #56
-    add x3, sp, #72
-    add x4, x2, x21
-    add x5, x3, x21
-    movz x6, #72
-    add x6, x6, x19
-    add x6, x6, x20
-    movz x7, #2
-    movz x8, #1
-    str x8, [x4]
+    add x2, sp, #64
+    add x3, sp, #80
+    add x4, x24, x21
+    add x5, x2, x21
+    add x6, x3, x21
+    str x0, [x24]
+    str x1, [x4]
+    movz x7, #72
+    add x7, x7, x19
+    add x7, x7, x20
+    movz x8, #2
+    ldr x4, [x4]
+    madd x9, x22, x8, xzr
+    add x9, x9, x23
+    add x7, x7, x9
+    movz x9, #1
+    str x9, [x5]
     str x2, [x3]
-    str x7, [x5]
+    str x8, [x6]
     str x3, [x2]
-    madd x2, x22, x7, xzr
-    add x2, x2, x23
-    add x2, x6, x2
     add x0, x0, x1
-    add x0, x2, x0
-    add x0, x0, x1
-    ldr x1, [x5]
+    add x0, x7, x0
+    add x0, x0, x4
+    ldr x1, [x6]
     add x0, x0, x1
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
-    ldp x29, x30, [xzr, #40]
-    add sp, sp, #96
+    ldr x24, [xzr, #40]
+    ldp x29, x30, [xzr, #48]
+    add sp, sp, #112
     ret
 pick main.My_Int:
     cmp x0, x1
@@ -265,13 +290,14 @@ grow:
     madd x1, x1, x2, xzr
     ret
 main:
-    sub sp, sp, #96
+    sub sp, sp, #112
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     str x22, [xzr, #24]
     str x23, [xzr, #32]
-    stp x29, x30, [xzr, #40]
+    str x24, [xzr, #40]
+    stp x29, x30, [xzr, #48]
     adr x2, 0xf60
     movz x0, #3
     ldr x19, [x2]
@@ -279,50 +305,58 @@ main:
     add x1, x1, x19
     str x1, [x2]
     movz x1, #9
-    bl 0xec
-    mov x23, x0
+    bl 0x110
+    mov x24, x0
     adr x1, 0xf68
     ldr x0, [x1]
-    movz x20, #8
-    add x1, x1, x20
+    movz x21, #8
+    add x1, x1, x21
     ldr x1, [x1]
     bl 0xffffffe0
-    mov x22, x0
-    mov x21, x1
+    mov x23, x0
+    mov x22, x1
+    add x20, sp, #96
     adr x1, 0xf78
+    eor v0.16b, v0.16b, v0.16b
+    str q0, [x20]
     ldr x0, [x1]
-    add x1, x1, x20
+    add x1, x1, x21
     ldr x1, [x1]
     movz x2, #4
     bl 0xfffffff0
-    add x8, sp, #56
-    add x7, sp, #72
-    add x6, x8, x20
-    add x5, x7, x20
+    add x10, sp, #64
+    add x9, sp, #80
+    add x4, x20, x21
+    add x8, x10, x21
+    add x7, x9, x21
+    str x0, [x20]
+    str x1, [x4]
     movz x2, #72
     add x3, x2, x19
-    add x4, x3, x23
-    movz x3, #2
+    add x6, x3, x24
+    movz x5, #2
+    ldr x4, [x4]
+    madd x3, x23, x5, xzr
+    add x2, x3, x22
+    add x3, x6, x2
     movz x2, #1
-    str x2, [x6]
-    str x8, [x7]
-    str x3, [x5]
-    str x7, [x8]
-    madd x3, x22, x3, xzr
-    add x2, x3, x21
-    add x2, x4, x2
+    str x2, [x8]
+    str x10, [x9]
+    str x5, [x7]
+    str x9, [x10]
     add x0, x0, x1
-    add x0, x2, x0
-    add x1, x0, x1
-    ldr x0, [x5]
+    add x0, x3, x0
+    add x1, x0, x4
+    ldr x0, [x7]
     add x0, x1, x0
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
-    ldp x29, x30, [xzr, #40]
-    add sp, sp, #96
+    ldr x24, [xzr, #40]
+    ldp x29, x30, [xzr, #48]
+    add sp, sp, #112
     ret
 pick main.My_Int:
     cmp x0, x1
@@ -340,13 +374,14 @@ grow:
     madd x1, x1, x2, xzr
     ret
 main:
-    sub sp, sp, #96
+    sub sp, sp, #112
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
     str x22, [xzr, #24]
     str x23, [xzr, #32]
-    stp x29, x30, [xzr, #40]
+    str x24, [xzr, #40]
+    stp x29, x30, [xzr, #48]
     adr x2, 0xf60
     movz x0, #3
     ldr x19, [x2]
@@ -354,50 +389,58 @@ main:
     add x1, x1, x19
     str x1, [x2]
     movz x1, #9
-    bl 0xec
-    mov x23, x0
+    bl 0x110
+    mov x24, x0
     adr x1, 0xf68
     ldr x0, [x1]
-    movz x20, #8
-    add x1, x1, x20
+    movz x21, #8
+    add x1, x1, x21
     ldr x1, [x1]
     bl 0xffffffe0
-    mov x22, x0
-    mov x21, x1
+    mov x23, x0
+    mov x22, x1
+    add x20, sp, #96
     adr x1, 0xf78
+    eor v0.16b, v0.16b, v0.16b
+    str q0, [x20]
     ldr x0, [x1]
-    add x1, x1, x20
+    add x1, x1, x21
     ldr x1, [x1]
     movz x2, #4
     bl 0xfffffff0
-    add x8, sp, #56
-    add x7, sp, #72
-    add x6, x8, x20
-    add x5, x7, x20
+    add x10, sp, #64
+    add x9, sp, #80
+    add x4, x20, x21
+    add x8, x10, x21
+    add x7, x9, x21
+    str x0, [x20]
+    str x1, [x4]
     movz x2, #72
     add x3, x2, x19
-    add x4, x3, x23
-    movz x3, #2
+    add x6, x3, x24
+    movz x5, #2
+    ldr x4, [x4]
+    madd x3, x23, x5, xzr
+    add x2, x3, x22
+    add x3, x6, x2
     movz x2, #1
-    str x2, [x6]
-    str x8, [x7]
-    str x3, [x5]
-    str x7, [x8]
-    madd x3, x22, x3, xzr
-    add x2, x3, x21
-    add x2, x4, x2
+    str x2, [x8]
+    str x10, [x9]
+    str x5, [x7]
+    str x9, [x10]
     add x0, x0, x1
-    add x0, x2, x0
-    add x1, x0, x1
-    ldr x0, [x5]
+    add x0, x3, x0
+    add x1, x0, x4
+    ldr x0, [x7]
     add x0, x1, x0
     ldr x19, [xzr]
     ldr x20, [xzr, #8]
     ldr x21, [xzr, #16]
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
-    ldp x29, x30, [xzr, #40]
-    add sp, sp, #96
+    ldr x24, [xzr, #40]
+    ldp x29, x30, [xzr, #48]
+    add sp, sp, #112
     ret
 pick main.My_Int:
     cmp x0, x1
@@ -405,43 +448,50 @@ pick main.My_Int:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    sub sp, sp, #32
+    sub sp, sp, #48
     adr x2, 0xf80
     ldr x1, [x2]
-    add x11, sp, #16
+    add x14, sp, #32
+    add x13, sp, #16
     movz x0, #16
     add x0, x0, x1
     str x0, [x2]
-    add x10, sp, #0
-    movz x9, #8
+    movz x3, #8
+    adr x0, 0xf88
+    add x12, x14, x3
     adr x2, 0xf98
+    ldr x11, [x0]
+    add x0, x0, x3
+    ldr x10, [x0]
     movz x0, #81
-    add x8, x0, x1
-    add x7, x10, x9
-    add x6, x11, x9
-    adr x1, 0xf88
-    ldr x5, [x1]
-    ldr x4, [x2]
-    add x0, x2, x9
-    ldr x2, [x0]
-    movz x3, #2
-    add x0, x1, x9
-    ldr x1, [x0]
-    movz x0, #1
-    str x0, [x7]
-    str x10, [x11]
-    str x3, [x6]
-    str x11, [x10]
-    madd x2, x2, x3, xzr
-    madd x0, x1, x3, xzr
-    add x0, x0, x5
-    add x1, x8, x0
+    add x9, x0, x1
+    add x8, sp, #0
+    add x7, x13, x3
+    eor v0.16b, v0.16b, v0.16b
+    str q0, [x14]
+    ldr x1, [x2]
+    add x6, x8, x3
+    add x0, x2, x3
+    ldr x0, [x0]
+    movz x5, #2
+    madd x4, x0, x5, xzr
     movz x0, #4
-    add x0, x4, x0
-    add x0, x0, x2
+    add x3, x1, x0
+    str x3, [x14]
+    str x4, [x12]
+    ldr x2, [x12]
+    madd x0, x10, x5, xzr
+    add x0, x0, x11
+    add x1, x9, x0
+    movz x0, #1
+    str x0, [x6]
+    str x8, [x13]
+    str x5, [x7]
+    str x13, [x8]
+    add x0, x3, x4
     add x0, x1, x0
     add x1, x0, x2
-    ldr x0, [x6]
+    ldr x0, [x7]
     add x0, x1, x0
-    add sp, sp, #32
+    add sp, sp, #48
     ret

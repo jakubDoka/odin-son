@@ -50,21 +50,21 @@ main:
     mov.q [rsp + 0x28], 2
     lea rdi, [rsp + 0x18]
     call classify
-    mov.q rsi, [rip + 0xe45]
-    mov rdi, 1
-    xor r8d, r8d
+    mov rsi, 1
+    xor edi, edi
     test bpl, bpl
-    cmovne r8, rdi
-    add r8, rbx
+    cmovne rdi, rsi
+    add rdi, rbx
     imul rbp, r12, 0x10
-    add r8, rbp
+    add rdi, rbp
     mov rbp, r13
     add rbp, rax
     mov rax, rbp
-    lea rax, [r8 + rax + 0x2]
-    mov.q rbp, [rip + 0xe1a]
-    imul rsi, rbp
-    add rax, rsi
+    lea rax, [rdi + rax + 0x2]
+    mov.q rbp, [rip + 0xe19]
+    mov.q rsi, [rip + 0xe1a]
+    imul rbp, rsi
+    add rax, rbp
     add rax, 0xf
     add rsp, 0x58
     pop r13
@@ -131,7 +131,6 @@ main:
     mov.q [rsp + 0x28], 2
     lea rdi, [rsp + 0x18]
     call classify
-    mov.q rsi, [rip + 0xe6e]
     mov rcx, 1
     xor edx, edx
     test r13b, r13b
@@ -142,9 +141,10 @@ main:
     mov rcx, r12
     add rcx, rax
     lea rax, [rdx + rcx + 0x2]
+    mov.q rdx, [rip + 0xe45]
     mov.q rcx, [rip + 0xe46]
-    imul rsi, rcx
-    add rax, rsi
+    imul rdx, rcx
+    add rax, rdx
     add rax, 0xf
     add rsp, 0x58
     pop r13
@@ -207,9 +207,9 @@ main:
     test bpl, bpl
     cmovne rdi, rsi
     add rdi, rbx
-    mov.q rbp, [rip + 0xe6e]
-    imul rsi, r12, 0x10
-    add rdi, rsi
+    imul rbp, r12, 0x10
+    add rdi, rbp
+    mov.q rbp, [rip + 0xe64]
     mov rsi, r13
     add rsi, rax
     mov rax, rsi
@@ -280,9 +280,9 @@ main:
     test r13b, r13b
     cmovne rsi, rcx
     add rsi, rbx
-    mov.q rdx, [rip + 0xe94]
     imul rcx, rbp, 0x10
     add rsi, rcx
+    mov.q rdx, [rip + 0xe8a]
     mov rcx, r12
     add rcx, rax
     lea rax, [rsi + rcx + 0x2]
@@ -361,9 +361,9 @@ main:
     test r13b, r13b
     cmovne rsi, rcx
     add rsi, rbx
-    mov.q rdx, [rip + 0xe68]
     imul rcx, rbp, 0x10
     add rsi, rcx
+    mov.q rdx, [rip + 0xe5e]
     mov rcx, r12
     add rcx, rax
     lea rax, [rsi + rcx + 0x2]

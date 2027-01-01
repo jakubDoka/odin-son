@@ -150,6 +150,7 @@ Codegen_Emit_Ctx :: struct {
 	cc_table:           []Call_Conv,
 	using buf:          Codegen_Emit_Buf,
 	emit_got_imports:   bool,
+	opt_config:         Opt_Config,
 	lib_calls:          Lib_Calls,
 	regalloc_mode:      Regalloc_Mode,
 	using ra_out:       Regalloc_Output,
@@ -449,11 +450,9 @@ call_reg_arg_count :: proc(prc: ^Proc, inps: []Node_ID) -> (count: int) {
 	return
 }
 
-unroll_copy :: proc(ctx: ^Peep_Ctx, node: Expanded_Node) -> Maybe(Node_ID) {
+unroll_copy :: proc(ctx: Peep_Ctx, node: Expanded_Node) -> Maybe(Node_ID) {
 	ctrl := node.inps[0]
 	mm := node.inps[1]
-	dst := node.inps[2]
-	src := node.inps[3]
 	sze := expand_node(ctx, node.inps[4])
 	sze_const := get_extra(ctx, sze, CInt)
 

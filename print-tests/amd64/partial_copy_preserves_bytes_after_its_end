@@ -1,12 +1,8 @@
 =========== OPT LEVEL: none-quick ===========
 copy_prefix:
-    sub rsp, 8
-    mov rax, rsi
-    lea rsi, [rsp]
-    mov.q [rsp], rax
-    mov rdx, 4
-    call -0xd9
-    add rsp, 8
+    mov.q [rsp - 0x8], rsi
+    mov.d eax, [rsp - 0x8]
+    mov.d [rdi], eax
     ret
 main:
     sub rsp, 8
@@ -23,13 +19,9 @@ main:
     ret
 =========== OPT LEVEL: none ===========
 copy_prefix:
-    sub rsp, 8
-    mov rax, rsi
-    lea rsi, [rsp]
-    mov.q [rsp], rax
-    mov rdx, 4
-    call -0xb3
-    add rsp, 8
+    mov.q [rsp - 0x8], rsi
+    mov.d eax, [rsp - 0x8]
+    mov.d [rdi], eax
     ret
 main:
     sub rsp, 8
@@ -46,13 +38,9 @@ main:
     ret
 =========== OPT LEVEL: moderate-quick ===========
 copy_prefix:
-    sub rsp, 8
-    mov rax, rsi
-    lea rsi, [rsp]
-    mov.q [rsp], rax
-    mov rdx, 4
-    call -0xd9
-    add rsp, 8
+    mov.q [rsp - 0x8], rsi
+    mov.d eax, [rsp - 0x8]
+    mov.d [rdi], eax
     ret
 main:
     sub rsp, 8
@@ -69,13 +57,9 @@ main:
     ret
 =========== OPT LEVEL: moderate ===========
 copy_prefix:
-    sub rsp, 8
-    mov rax, rsi
-    lea rsi, [rsp]
-    mov.q [rsp], rax
-    mov rdx, 4
-    call -0xb3
-    add rsp, 8
+    mov.q [rsp - 0x8], rsi
+    mov.d eax, [rsp - 0x8]
+    mov.d [rdi], eax
     ret
 main:
     sub rsp, 8
@@ -92,13 +76,9 @@ main:
     ret
 =========== OPT LEVEL: all ===========
 copy_prefix:
-    sub rsp, 8
-    mov rax, rsi
-    lea rsi, [rsp]
-    mov.q [rsp], rax
-    mov rdx, 4
-    call -0xb3
-    add rsp, 8
+    mov.q [rsp - 0x8], rsi
+    mov.d eax, [rsp - 0x8]
+    mov.d [rdi], eax
     ret
 main:
     sub rsp, 8
@@ -115,17 +95,13 @@ main:
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
-    sub rsp, 0x18
-    mov.d [rsp + 0x4], 0x17
+    mov.d [rsp - 0x14], 0x17
     movabs rax, 0x4700000025
-    mov.q [rsp + 0x8], rax
-    lea rdi, [rsp]
-    lea rsi, [rsp + 0x8]
-    mov rdx, 4
-    call -0xc9
-    mov.d eax, [rsp]
+    mov.q [rsp - 0x10], rax
+    mov.d eax, [rsp - 0x10]
+    mov.d [rsp - 0x18], eax
+    mov.d eax, [rsp - 0x18]
     imul eax, eax, 0x64
     add eax, 0x17
     mov eax, eax
-    add rsp, 0x18
     ret

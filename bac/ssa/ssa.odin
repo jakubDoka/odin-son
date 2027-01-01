@@ -99,7 +99,7 @@ compile :: proc(ctx: bac.Codegen_Emit_Ctx) -> (res: bac.Codegen_Output) {
 
 	gs: bac.Schedule
 	if ctx.schedule == nil {
-		bac.apply_peeps({ctx, {}})
+		bac.apply_peeps({ctx, ctx.opt_config})
 
 		bac.schedule_graph(ctx, &gs, .for_regalloc)
 		ctx.schedule = &gs
@@ -1053,7 +1053,8 @@ ordered_remove :: proc(ctx: ^bac.Proc, node: ^bac.Expanded_Node, i: int) {
 	nid := bac.intern(ctx, par)
 	if nid != par do bac.subsume(ctx, nid, par)
 	bac.remove_output(ctx, inp, {idx = i, id = par})
-	if ctx.triggers != nil && bac.get_node(ctx, par).rtype != bac.DEAD_NODE_KIND {
+	if ctx.triggers != nil &&
+	   bac.get_node(ctx, par).rtype != bac.DEAD_NODE_KIND {
 		bac.peep_ctx_flush_triggers(ctx, bac.get_node(ctx, par))
 	}
 	bac.worklist_add(ctx, ctx.worklist, inp)

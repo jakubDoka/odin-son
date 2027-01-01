@@ -90,11 +90,15 @@ Codegen_Spec :: struct {
 
 Opt_Config_Flags :: enum int {}
 
+@(rodata)
+COPY_UNIT_TABLE := [?]Node_Datatype{.I8, .I16, .I32, .I64, .V128}
+
 Opt_Config :: struct {
 	select_types:    bit_set[Node_Datatype],
 	smallest_type:   Node_Datatype,
 	min_popcnt_type: Node_Datatype,
 	min_ctz_type:    Node_Datatype,
+	copy_table_len:  u8,
 	// NOTE: the rest of the Atomic_Rmw ops are expanded to an Atomic_Cas loop
 	native_rmw:      bit_set[Atomic_Op],
 	// NOTE: superset of native_rmw, used when the old value is not used
@@ -443,6 +447,67 @@ call_reg_arg_count :: proc(prc: ^Proc, inps: []Node_ID) -> (count: int) {
 	count = len(inps)
 	for ; get_node(prc, inps[count - 1]).itype == .Local; count -= 1 {}
 	return
+}
+
+unroll_copy :: proc(ctx: ^Peep_Ctx, node: Expanded_Node) -> Maybe(Node_ID) {
+	ctrl := node.inps[0]
+	mm := node.inps[1]
+	dst := node.inps[2]
+	src := node.inps[3]
+	sze := expand_node(ctx, node.inps[4])
+	sze_const := get_extra(ctx, sze, CInt)
+
+	OP_LIMIT :: 8
+
+	if sze_const != nil &&
+	   sze_const.value <= OP_LIMIT * (1 << (ctx.copy_table_len - 1)) {
+
+		mem_thread := mm
+		loads: [dynamic; OP_LIMIT * 2]Node_ID
+
+		table_len := int(min(ctx.copy_table_len, len(COPY_UNIT_TABLE)))
+
+		for i in 0 ..< 2 {
+			offset := 0
+			size := int(sze_const.value)
+			cursor := 0
+			for size != 0 {
+				assert(size > 0)
+
+				idx := min(
+					table_len - 1,
+					size_of(type_of(size)) * 8 -
+					intrinsics.count_leading_zeros(size) -
+					1,
+				)
+				dt := COPY_UNIT_TABLE[idx]
+
+				for size >= DT_SIZE[dt] {
+					off := add_c_int(ctx, "zroffv", .I64, i64(offset))
+					dst := add_bin_op(ctx, "zroff", .Add, .I64, node.inps[3 - i], off)
+					worklist_add(ctx, ctx.worklist, dst)
+
+					if i == 0 {
+						ld := add_load(ctx, "cscpld", dt, ctrl, mem_thread, dst)
+						worklist_add(ctx, ctx.worklist, ld)
+						ok := append(&loads, ld) == 1; assert(ok)
+					} else {
+						ld := loads[cursor]
+						mem_thread = add_store(ctx, "cscpld", ctrl, mem_thread, dst, ld)
+						worklist_add(ctx, ctx.worklist, mem_thread)
+					}
+
+					size -= DT_SIZE[dt]
+					offset += DT_SIZE[dt]
+					cursor += 1
+				}
+			}
+		}
+
+		return mem_thread
+	}
+
+	return nil
 }
 
 cc_node_meta :: proc(

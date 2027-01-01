@@ -35,6 +35,7 @@ OPT_HINTS := bac.Opt_Config {
 	smallest_type   = .I32,
 	native_rmw      = {.Exchange, .Add, .Sub, .And, .Or, .Xor},
 	native_rmw_void = {.Exchange, .Add, .Sub, .And, .Or, .Xor},
+	copy_table_len  = 5,
 }
 
 @(tag = "api", rodata, export, link_name = "bac_wasm_CC_TABLE")

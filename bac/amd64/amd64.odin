@@ -95,6 +95,7 @@ OPT_HINTS := bac.Opt_Config {
 	min_popcnt_type = .I16,
 	native_rmw      = {.Exchange, .Add, .Sub},
 	native_rmw_void = {.Exchange, .Add, .Sub, .And, .Or, .Xor},
+	copy_table_len  = 5,
 }
 
 @(tag = "api", rodata, export, link_name = "bac_amd64_CC_TABLE")
@@ -350,6 +351,8 @@ peep :: proc(ctx: bac.Peep_Ctx, node: $N/bac.Expanded_Node) -> Maybe(Node_ID) {
 	}
 
 	#partial matchx: switch atype(node) {
+	//case .Copy:
+	//	return bac.unroll_copy(ctx, node)
 	case .Shl ..= .U_Shr:
 		if node.dt not_in bac.INT_DTS do break matchx
 		count := node.inps[1]

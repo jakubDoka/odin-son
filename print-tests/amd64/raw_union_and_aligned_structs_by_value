@@ -25,24 +25,19 @@ mix:
     ret
 wide:
     push rbx
-    push rbp
-    push r12
     sub rsp, 0x20
     mov rbx, rdi
-    mov.q rbp, [rsi + 0x8]
-    movzx.b r12d, [rsi]
     lea rdi, [rsp]
     mov rdx, 0x18
-    call -0x13a
-    add r12, rbp
-    mov.q [rsp + 0x10], r12
+    call -0x12e
+    movzx.b eax, [rsp]
+    add.q rax, [rsp + 0x8]
+    mov.q [rsp + 0x10], rax
     mov rdi, rbx
     lea rsi, [rsp]
     mov rdx, 0x18
-    call -0x155
+    call -0x150
     add rsp, 0x20
-    pop r12
-    pop rbp
     pop rbx
     ret
 aligned:
@@ -50,7 +45,7 @@ aligned:
     imul rax, rdx
     mov.q [rdi], rax
     movss.d xmm0, [rsi + 0x8]
-    addss.d xmm0, [rip + 0xe87]
+    addss.d xmm0, [rip + 0xe90]
     movss.d [rdi + 0x8], xmm0
     ret
 padded:
@@ -82,51 +77,66 @@ main:
     push r13
     push r14
     push r15
-    sub rsp, 0xd8
+    sub rsp, 0x118
     movabs rdi, 0x200000001
     call flip
     mov rbx, rax
-    mov.q [rsp + 0xc0], 0
-    mov.d [rsp + 0xc8], 0
-    mov.d [rsp + 0xcc], 0x10005
-    mov.d [rsp + 0xd0], 2
-    mov.d [rsp + 0xd4], 3
-    mov.q rdi, [rsp + 0xcc]
+    mov.q [rsp + 0xf8], 0
+    mov.d [rsp + 0x100], 0
+    mov.d [rsp + 0x104], 0x10005
+    mov.d [rsp + 0x108], 2
+    mov.d [rsp + 0x10c], 3
+    mov.q rdi, [rsp + 0x104]
     mov rsi, 3
     call mix
-    mov.q [rsp + 0xc0], rax
+    mov.q [rsp + 0xf8], rax
     mov rax, rdx
-    mov.d [rsp + 0xc8], eax
-    cmp.d [rsp + 0xc8], 8
+    mov.d [rsp + 0x100], eax
+    cmp.d [rsp + 0x100], 8
     sete al
     movzx eax, al
     test al, al
     jne 8
     jmp 9
 8:
-    cmp.w [rsp + 0xc0], 5
+    cmp.w [rsp + 0xf8], 5
     sete al
     movzx eax, al
 9:
     mov rbp, rax
-    lea rdi, [rsp + 0x80]
-    mov.q [rsp + 0x98], 5
-    mov.q [rsp + 0xa0], 6
-    mov.q [rsp + 0xa8], 7
-    lea rsi, [rsp + 0x98]
+    pxor xmm0, xmm0
+    movups.x [rsp + 0xa0], xmm0
+    mov.q [rsp + 0xb0], 0
+    mov.q [rsp + 0xd0], 5
+    mov.q [rsp + 0xd8], 6
+    mov.q [rsp + 0xe0], 7
+    lea rsi, [rsp + 0xd0]
+    lea rdi, [rsp + 0xb8]
     call wide
-    lea rdi, [rsp]
-    lea rsi, [rsp + 0x20]
-    mov.q r12, [rsp + 0x90]
+    lea rdi, [rsp + 0xa0]
+    mov rdx, 0x18
+    lea rsi, [rsp + 0xb8]
+    call -0x2fe
+    lea rsi, [rsp + 0x40]
+    mov.q r12, [rsp + 0xb0]
     pxor xmm0, xmm0
-    movups.x [rsp + 0x20], xmm0
+    movups.x [rsp], xmm0
     pxor xmm0, xmm0
-    movups.x [rsp + 0x30], xmm0
-    mov.q [rsp + 0x20], 3
-    movss.d xmm0, [rip + 0xcfa]
-    movss.d [rsp + 0x28], xmm0
+    movups.x [rsp + 0x10], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x40], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x50], xmm0
+    mov.q [rsp + 0x40], 3
+    movss.d xmm0, [rip + 0xcbc]
+    movss.d [rsp + 0x48], xmm0
     mov rdx, 4
+    lea rdi, [rsp + 0x20]
     call aligned
+    lea rdi, [rsp]
+    mov rdx, 0x20
+    lea rsi, [rsp + 0x20]
+    call -0x375
     cmp.q [rsp], 0xc
     sete al
     movzx eax, al
@@ -135,7 +145,7 @@ main:
     jmp 12
 10:
     movss.d xmm0, [rsp + 0x8]
-    ucomiss.d xmm0, [rip + 0xcbe]
+    ucomiss.d xmm0, [rip + 0xc66]
     sete al
     jnp 11
     mov al, 0
@@ -144,13 +154,13 @@ main:
 12:
     mov r13, rax
     pxor xmm0, xmm0
-    movups.x [rsp + 0xb0], xmm0
+    movups.x [rsp + 0xe8], xmm0
     mov rdi, 0x10
     mov rsi, 9
     call wrap
-    mov.q [rsp + 0xb0], rax
-    mov.q [rsp + 0xb8], rdx
-    cmp.d [rsp + 0xb0], 0x100
+    mov.q [rsp + 0xe8], rax
+    mov.q [rsp + 0xf0], rdx
+    cmp.d [rsp + 0xe8], 0x100
     sete al
     movzx eax, al
     test al, al
@@ -163,28 +173,28 @@ main:
 14:
     mov r14, rax
     pxor xmm0, xmm0
-    movups.x [rsp + 0x50], xmm0
+    movups.x [rsp + 0x70], xmm0
     pxor xmm0, xmm0
-    movups.x [rsp + 0x40], xmm0
-    mov.d [rsp + 0x40], 3
-    mov.q rdi, [rsp + 0x40]
-    mov.q rsi, [rsp + 0x48]
+    movups.x [rsp + 0x80], xmm0
+    mov.d [rsp + 0x80], 3
+    mov.q rdi, [rsp + 0x80]
+    mov.q rsi, [rsp + 0x88]
     pxor xmm0, xmm0
     movups.x [rsp + 0x60], xmm0
     mov.d [rsp + 0x60], 4
     mov.q rdx, [rsp + 0x60]
     mov.q rcx, [rsp + 0x68]
     call padded
-    mov.q [rsp + 0x50], rax
-    mov.q [rsp + 0x58], rdx
-    mov.d r15d, [rsp + 0x50]
-    movsd.q xmm0, [rip + 0xbed]
-    movsd.q [rsp + 0x70], xmm0
-    mov.q rdi, [rsp + 0x70]
+    mov.q [rsp + 0x70], rax
+    mov.q [rsp + 0x78], rdx
+    mov.d r15d, [rsp + 0x70]
+    movsd.q xmm0, [rip + 0xb89]
+    movsd.q [rsp + 0x90], xmm0
+    mov.q rdi, [rsp + 0x90]
     call swap_d
     mov rcx, 1
-    mov.q [rsp + 0x78], rax
-    movsd.q xmm0, [rsp + 0x78]
+    mov.q [rsp + 0x98], rax
+    movsd.q xmm0, [rsp + 0x98]
     movabs rax, 0x100000002
     mov rdx, rbx
     xor ebx, ebx
@@ -213,12 +223,12 @@ main:
     cmove rcx, rax
     mov rdx, rcx
     add rdx, 0x40
-    ucomisd.q xmm0, [rip + 0xb47]
+    ucomisd.q xmm0, [rip + 0xad7]
     mov rax, rcx
     jp 15
     cmove rax, rdx
 15:
-    add rsp, 0xd8
+    add rsp, 0x118
     pop r15
     pop r14
     pop r13
@@ -253,24 +263,19 @@ mix:
     ret
 wide:
     push rbx
-    push rbp
-    push r12
     sub rsp, 0x20
-    mov r12, rdi
-    mov.q rbp, [rsi + 0x8]
-    movzx.b ebx, [rsi]
+    mov rbx, rdi
     lea rdi, [rsp]
     mov rdx, 0x18
-    call -0x114
-    add rbx, rbp
-    mov.q [rsp + 0x10], rbx
-    mov rdi, r12
+    call -0x108
+    movzx.b eax, [rsp]
+    add.q rax, [rsp + 0x8]
+    mov.q [rsp + 0x10], rax
+    mov rdi, rbx
     lea rsi, [rsp]
     mov rdx, 0x18
-    call -0x12f
+    call -0x12a
     add rsp, 0x20
-    pop r12
-    pop rbp
     pop rbx
     ret
 aligned:
@@ -278,7 +283,7 @@ aligned:
     imul rax, rdx
     mov.q [rdi], rax
     movss.d xmm0, [rsi + 0x8]
-    addss.d xmm0, [rip + 0xead]
+    addss.d xmm0, [rip + 0xeb6]
     movss.d [rdi + 0x8], xmm0
     ret
 padded:
@@ -308,50 +313,65 @@ main:
     push r13
     push r14
     push r15
-    sub rsp, 0xd8
+    sub rsp, 0x118
     movabs rdi, 0x200000001
     call flip
     mov r15, rax
-    mov.q [rsp + 0xc0], 0
-    mov.d [rsp + 0xc8], 0
-    mov.d [rsp + 0xcc], 0x10005
-    mov.d [rsp + 0xd0], 2
-    mov.d [rsp + 0xd4], 3
-    mov.q rdi, [rsp + 0xcc]
+    mov.q [rsp + 0xf8], 0
+    mov.d [rsp + 0x100], 0
+    mov.d [rsp + 0x104], 0x10005
+    mov.d [rsp + 0x108], 2
+    mov.d [rsp + 0x10c], 3
+    mov.q rdi, [rsp + 0x104]
     mov rsi, 3
     call mix
-    mov.q [rsp + 0xc0], rax
+    mov.q [rsp + 0xf8], rax
     mov rax, rdx
-    mov.d [rsp + 0xc8], eax
-    cmp.d [rsp + 0xc8], 8
+    mov.d [rsp + 0x100], eax
+    cmp.d [rsp + 0x100], 8
     sete r14b
     movzx r14d, r14b
     test r14b, r14b
     jne 8
     jmp 9
 8:
-    cmp.w [rsp + 0xc0], 5
+    cmp.w [rsp + 0xf8], 5
     sete r14b
     movzx r14d, r14b
 9:
-    lea rdi, [rsp + 0x80]
-    mov.q [rsp + 0x98], 5
-    mov.q [rsp + 0xa0], 6
-    mov.q [rsp + 0xa8], 7
-    lea rsi, [rsp + 0x98]
+    pxor xmm0, xmm0
+    movups.x [rsp + 0xa0], xmm0
+    mov.q [rsp + 0xb0], 0
+    mov.q [rsp + 0xd0], 5
+    mov.q [rsp + 0xd8], 6
+    mov.q [rsp + 0xe0], 7
+    lea rsi, [rsp + 0xd0]
+    lea rdi, [rsp + 0xb8]
     call wide
-    lea rdi, [rsp]
-    lea rsi, [rsp + 0x20]
-    mov.q rbp, [rsp + 0x90]
+    lea rdi, [rsp + 0xa0]
+    mov rdx, 0x18
+    lea rsi, [rsp + 0xb8]
+    call -0x2cf
+    lea rsi, [rsp + 0x40]
+    mov.q rbp, [rsp + 0xb0]
     pxor xmm0, xmm0
-    movups.x [rsp + 0x20], xmm0
+    movups.x [rsp], xmm0
     pxor xmm0, xmm0
-    movups.x [rsp + 0x30], xmm0
-    mov.q [rsp + 0x20], 3
-    movss.d xmm0, [rip + 0xd29]
-    movss.d [rsp + 0x28], xmm0
+    movups.x [rsp + 0x10], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x40], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x50], xmm0
+    mov.q [rsp + 0x40], 3
+    movss.d xmm0, [rip + 0xceb]
+    movss.d [rsp + 0x48], xmm0
     mov rdx, 4
+    lea rdi, [rsp + 0x20]
     call aligned
+    lea rdi, [rsp]
+    mov rdx, 0x20
+    lea rsi, [rsp + 0x20]
+    call -0x346
     cmp.q [rsp], 0xc
     sete r13b
     movzx r13d, r13b
@@ -360,7 +380,7 @@ main:
     jmp 12
 10:
     movss.d xmm0, [rsp + 0x8]
-    ucomiss.d xmm0, [rip + 0xced]
+    ucomiss.d xmm0, [rip + 0xc95]
     sete r13b
     jnp 11
     mov r13b, 0
@@ -368,13 +388,13 @@ main:
     movzx r13d, r13b
 12:
     pxor xmm0, xmm0
-    movups.x [rsp + 0xb0], xmm0
+    movups.x [rsp + 0xe8], xmm0
     mov rdi, 0x10
     mov rsi, 9
     call wrap
-    mov.q [rsp + 0xb0], rax
-    mov.q [rsp + 0xb8], rdx
-    cmp.d [rsp + 0xb0], 0x100
+    mov.q [rsp + 0xe8], rax
+    mov.q [rsp + 0xf0], rdx
+    cmp.d [rsp + 0xe8], 0x100
     sete r12b
     movzx r12d, r12b
     test r12b, r12b
@@ -386,28 +406,28 @@ main:
     movzx r12d, r12b
 14:
     pxor xmm0, xmm0
-    movups.x [rsp + 0x50], xmm0
+    movups.x [rsp + 0x70], xmm0
     pxor xmm0, xmm0
-    movups.x [rsp + 0x40], xmm0
-    mov.d [rsp + 0x40], 3
-    mov.q rdi, [rsp + 0x40]
-    mov.q rsi, [rsp + 0x48]
+    movups.x [rsp + 0x80], xmm0
+    mov.d [rsp + 0x80], 3
+    mov.q rdi, [rsp + 0x80]
+    mov.q rsi, [rsp + 0x88]
     pxor xmm0, xmm0
     movups.x [rsp + 0x60], xmm0
     mov.d [rsp + 0x60], 4
     mov.q rdx, [rsp + 0x60]
     mov.q rcx, [rsp + 0x68]
     call padded
-    mov.q [rsp + 0x50], rax
-    mov.q [rsp + 0x58], rdx
-    mov.d ebx, [rsp + 0x50]
-    movsd.q xmm0, [rip + 0xc22]
-    movsd.q [rsp + 0x70], xmm0
-    mov.q rdi, [rsp + 0x70]
+    mov.q [rsp + 0x70], rax
+    mov.q [rsp + 0x78], rdx
+    mov.d ebx, [rsp + 0x70]
+    movsd.q xmm0, [rip + 0xbbe]
+    movsd.q [rsp + 0x90], xmm0
+    mov.q rdi, [rsp + 0x90]
     call swap_d
     mov rsi, 1
-    mov.q [rsp + 0x78], rax
-    movsd.q xmm0, [rsp + 0x78]
+    mov.q [rsp + 0x98], rax
+    movsd.q xmm0, [rsp + 0x98]
     movabs rdx, 0x100000002
     mov rcx, r15
     xor eax, eax
@@ -435,11 +455,11 @@ main:
     cmove rax, rcx
     mov rcx, rax
     add rcx, 0x40
-    ucomisd.q xmm0, [rip + 0xb7f]
+    ucomisd.q xmm0, [rip + 0xb0f]
     jp 15
     cmove rax, rcx
 15:
-    add rsp, 0xd8
+    add rsp, 0x118
     pop r15
     pop r14
     pop r13
@@ -473,24 +493,19 @@ mix:
     ret
 wide:
     push rbx
-    push rbp
-    push r12
     sub rsp, 0x20
     mov rbx, rdi
-    movzx.b ebp, [rsi]
-    mov.q r12, [rsi + 0x8]
     lea rdi, [rsp]
     mov rdx, 0x18
-    call -0x135
-    add rbp, r12
-    mov.q [rsp + 0x10], rbp
+    call -0x129
+    movzx.b eax, [rsp]
+    add.q rax, [rsp + 0x8]
+    mov.q [rsp + 0x10], rax
     mov rdi, rbx
     lea rsi, [rsp]
     mov rdx, 0x18
-    call -0x150
+    call -0x14b
     add rsp, 0x20
-    pop r12
-    pop rbp
     pop rbx
     ret
 aligned:
@@ -498,7 +513,7 @@ aligned:
     imul rax, rdx
     mov.q [rdi], rax
     movss.d xmm0, [rsi + 0x8]
-    addss.d xmm0, [rip + 0xe8c]
+    addss.d xmm0, [rip + 0xe95]
     movss.d [rdi + 0x8], xmm0
     ret
 padded:
@@ -530,21 +545,21 @@ main:
     push r13
     push r14
     push r15
-    sub rsp, 0xd8
+    sub rsp, 0x118
     movabs rdi, 0x200000001
     call flip
     mov rbx, rax
-    mov.q [rsp + 0xc0], 0
-    mov.d [rsp + 0xc8], 0
-    mov.d [rsp + 0xcc], 0x10005
-    mov.d [rsp + 0xd0], 2
-    mov.d [rsp + 0xd4], 3
-    mov.q rdi, [rsp + 0xcc]
+    mov.q [rsp + 0xf8], 0
+    mov.d [rsp + 0x100], 0
+    mov.d [rsp + 0x104], 0x10005
+    mov.d [rsp + 0x108], 2
+    mov.d [rsp + 0x10c], 3
+    mov.q rdi, [rsp + 0x104]
     mov rsi, 3
     call mix
     mov rcx, rdx
-    mov.q [rsp + 0xc0], rax
-    mov.d [rsp + 0xc8], ecx
+    mov.q [rsp + 0xf8], rax
+    mov.d [rsp + 0x100], ecx
     cmp ecx, 8
     sete al
     movzx eax, al
@@ -552,29 +567,44 @@ main:
     jne 8
     jmp 9
 8:
-    cmp.w [rsp + 0xc0], 5
+    cmp.w [rsp + 0xf8], 5
     sete al
     movzx eax, al
 9:
     mov rbp, rax
-    lea rdi, [rsp + 0x80]
-    mov.q [rsp + 0x98], 5
-    mov.q [rsp + 0xa0], 6
-    mov.q [rsp + 0xa8], 7
-    lea rsi, [rsp + 0x98]
+    pxor xmm0, xmm0
+    movups.x [rsp + 0xa0], xmm0
+    mov.q [rsp + 0xb0], 0
+    mov.q [rsp + 0xd0], 5
+    mov.q [rsp + 0xd8], 6
+    mov.q [rsp + 0xe0], 7
+    lea rsi, [rsp + 0xd0]
+    lea rdi, [rsp + 0xb8]
     call wide
-    lea rdi, [rsp]
-    lea rsi, [rsp + 0x20]
-    mov.q r12, [rsp + 0x90]
+    lea rdi, [rsp + 0xa0]
+    mov rdx, 0x18
+    lea rsi, [rsp + 0xb8]
+    call -0x2f4
+    lea rsi, [rsp + 0x40]
+    mov.q r12, [rsp + 0xb0]
     pxor xmm0, xmm0
-    movups.x [rsp + 0x20], xmm0
+    movups.x [rsp], xmm0
     pxor xmm0, xmm0
-    movups.x [rsp + 0x30], xmm0
-    mov.q [rsp + 0x20], 3
-    movss.d xmm0, [rip + 0xd04]
-    movss.d [rsp + 0x28], xmm0
+    movups.x [rsp + 0x10], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x40], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x50], xmm0
+    mov.q [rsp + 0x40], 3
+    movss.d xmm0, [rip + 0xcc6]
+    movss.d [rsp + 0x48], xmm0
     mov rdx, 4
+    lea rdi, [rsp + 0x20]
     call aligned
+    lea rdi, [rsp]
+    mov rdx, 0x20
+    lea rsi, [rsp + 0x20]
+    call -0x36b
     cmp.q [rsp], 0xc
     sete al
     movzx eax, al
@@ -583,7 +613,7 @@ main:
     jmp 12
 10:
     movss.d xmm0, [rsp + 0x8]
-    ucomiss.d xmm0, [rip + 0xcc8]
+    ucomiss.d xmm0, [rip + 0xc70]
     sete al
     jnp 11
     mov al, 0
@@ -592,13 +622,13 @@ main:
 12:
     mov r13, rax
     pxor xmm0, xmm0
-    movups.x [rsp + 0xb0], xmm0
+    movups.x [rsp + 0xe8], xmm0
     mov rdi, 0x10
     mov rsi, 9
     call wrap
-    mov.q [rsp + 0xb0], rax
-    mov.q [rsp + 0xb8], rdx
-    cmp.d [rsp + 0xb0], 0x100
+    mov.q [rsp + 0xe8], rax
+    mov.q [rsp + 0xf0], rdx
+    cmp.d [rsp + 0xe8], 0x100
     sete al
     movzx eax, al
     test al, al
@@ -611,28 +641,28 @@ main:
 14:
     mov r14, rax
     pxor xmm0, xmm0
-    movups.x [rsp + 0x50], xmm0
+    movups.x [rsp + 0x70], xmm0
     pxor xmm0, xmm0
-    movups.x [rsp + 0x40], xmm0
-    mov.d [rsp + 0x40], 3
-    mov.q rdi, [rsp + 0x40]
-    mov.q rsi, [rsp + 0x48]
+    movups.x [rsp + 0x80], xmm0
+    mov.d [rsp + 0x80], 3
+    mov.q rdi, [rsp + 0x80]
+    mov.q rsi, [rsp + 0x88]
     pxor xmm0, xmm0
     movups.x [rsp + 0x60], xmm0
     mov.d [rsp + 0x60], 4
     mov.q rdx, [rsp + 0x60]
     mov.q rcx, [rsp + 0x68]
     call padded
-    mov.q [rsp + 0x50], rax
-    mov.q [rsp + 0x58], rdx
-    mov.d r15d, [rsp + 0x50]
-    movsd.q xmm0, [rip + 0xbf7]
-    movsd.q [rsp + 0x70], xmm0
-    mov.q rdi, [rsp + 0x70]
+    mov.q [rsp + 0x70], rax
+    mov.q [rsp + 0x78], rdx
+    mov.d r15d, [rsp + 0x70]
+    movsd.q xmm0, [rip + 0xb93]
+    movsd.q [rsp + 0x90], xmm0
+    mov.q rdi, [rsp + 0x90]
     call swap_d
     mov rcx, 1
-    mov.q [rsp + 0x78], rax
-    movsd.q xmm0, [rsp + 0x78]
+    mov.q [rsp + 0x98], rax
+    movsd.q xmm0, [rsp + 0x98]
     movabs rax, 0x100000002
     mov rdx, rbx
     xor ebx, ebx
@@ -661,12 +691,12 @@ main:
     cmove rcx, rax
     mov rdx, rcx
     add rdx, 0x40
-    ucomisd.q xmm0, [rip + 0xb51]
+    ucomisd.q xmm0, [rip + 0xae1]
     mov rax, rcx
     jp 15
     cmove rax, rdx
 15:
-    add rsp, 0xd8
+    add rsp, 0x118
     pop r15
     pop r14
     pop r13
@@ -700,24 +730,19 @@ mix:
     ret
 wide:
     push rbx
-    push rbp
-    push r12
     sub rsp, 0x20
-    mov r12, rdi
-    movzx.b ebp, [rsi]
-    mov.q rbx, [rsi + 0x8]
+    mov rbx, rdi
     lea rdi, [rsp]
     mov rdx, 0x18
-    call -0x10f
-    add rbp, rbx
-    mov.q [rsp + 0x10], rbp
-    mov rdi, r12
+    call -0x103
+    movzx.b eax, [rsp]
+    add.q rax, [rsp + 0x8]
+    mov.q [rsp + 0x10], rax
+    mov rdi, rbx
     lea rsi, [rsp]
     mov rdx, 0x18
-    call -0x12a
+    call -0x125
     add rsp, 0x20
-    pop r12
-    pop rbp
     pop rbx
     ret
 aligned:
@@ -725,7 +750,7 @@ aligned:
     imul rax, rdx
     mov.q [rdi], rax
     movss.d xmm0, [rsi + 0x8]
-    addss.d xmm0, [rip + 0xeb2]
+    addss.d xmm0, [rip + 0xebb]
     movss.d [rdi + 0x8], xmm0
     ret
 padded:
@@ -755,21 +780,21 @@ main:
     push r13
     push r14
     push r15
-    sub rsp, 0xd8
+    sub rsp, 0x118
     movabs rdi, 0x200000001
     call flip
     mov r15, rax
-    mov.q [rsp + 0xc0], 0
-    mov.d [rsp + 0xc8], 0
-    mov.d [rsp + 0xcc], 0x10005
-    mov.d [rsp + 0xd0], 2
-    mov.d [rsp + 0xd4], 3
-    mov.q rdi, [rsp + 0xcc]
+    mov.q [rsp + 0xf8], 0
+    mov.d [rsp + 0x100], 0
+    mov.d [rsp + 0x104], 0x10005
+    mov.d [rsp + 0x108], 2
+    mov.d [rsp + 0x10c], 3
+    mov.q rdi, [rsp + 0x104]
     mov rsi, 3
     call mix
     mov rcx, rdx
-    mov.q [rsp + 0xc0], rax
-    mov.d [rsp + 0xc8], ecx
+    mov.q [rsp + 0xf8], rax
+    mov.d [rsp + 0x100], ecx
     cmp ecx, 8
     sete r14b
     movzx r14d, r14b
@@ -777,28 +802,43 @@ main:
     jne 8
     jmp 9
 8:
-    cmp.w [rsp + 0xc0], 5
+    cmp.w [rsp + 0xf8], 5
     sete r14b
     movzx r14d, r14b
 9:
-    lea rdi, [rsp + 0x80]
-    mov.q [rsp + 0x98], 5
-    mov.q [rsp + 0xa0], 6
-    mov.q [rsp + 0xa8], 7
-    lea rsi, [rsp + 0x98]
+    pxor xmm0, xmm0
+    movups.x [rsp + 0xa0], xmm0
+    mov.q [rsp + 0xb0], 0
+    mov.q [rsp + 0xd0], 5
+    mov.q [rsp + 0xd8], 6
+    mov.q [rsp + 0xe0], 7
+    lea rsi, [rsp + 0xd0]
+    lea rdi, [rsp + 0xb8]
     call wide
-    lea rdi, [rsp]
-    lea rsi, [rsp + 0x20]
-    mov.q rbp, [rsp + 0x90]
+    lea rdi, [rsp + 0xa0]
+    mov rdx, 0x18
+    lea rsi, [rsp + 0xb8]
+    call -0x2c5
+    lea rsi, [rsp + 0x40]
+    mov.q rbp, [rsp + 0xb0]
     pxor xmm0, xmm0
-    movups.x [rsp + 0x20], xmm0
+    movups.x [rsp], xmm0
     pxor xmm0, xmm0
-    movups.x [rsp + 0x30], xmm0
-    mov.q [rsp + 0x20], 3
-    movss.d xmm0, [rip + 0xd33]
-    movss.d [rsp + 0x28], xmm0
+    movups.x [rsp + 0x10], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x40], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x50], xmm0
+    mov.q [rsp + 0x40], 3
+    movss.d xmm0, [rip + 0xcf5]
+    movss.d [rsp + 0x48], xmm0
     mov rdx, 4
+    lea rdi, [rsp + 0x20]
     call aligned
+    lea rdi, [rsp]
+    mov rdx, 0x20
+    lea rsi, [rsp + 0x20]
+    call -0x33c
     cmp.q [rsp], 0xc
     sete r13b
     movzx r13d, r13b
@@ -807,7 +847,7 @@ main:
     jmp 12
 10:
     movss.d xmm0, [rsp + 0x8]
-    ucomiss.d xmm0, [rip + 0xcf7]
+    ucomiss.d xmm0, [rip + 0xc9f]
     sete r13b
     jnp 11
     mov r13b, 0
@@ -815,13 +855,13 @@ main:
     movzx r13d, r13b
 12:
     pxor xmm0, xmm0
-    movups.x [rsp + 0xb0], xmm0
+    movups.x [rsp + 0xe8], xmm0
     mov rdi, 0x10
     mov rsi, 9
     call wrap
-    mov.q [rsp + 0xb0], rax
-    mov.q [rsp + 0xb8], rdx
-    cmp.d [rsp + 0xb0], 0x100
+    mov.q [rsp + 0xe8], rax
+    mov.q [rsp + 0xf0], rdx
+    cmp.d [rsp + 0xe8], 0x100
     sete r12b
     movzx r12d, r12b
     test r12b, r12b
@@ -833,28 +873,28 @@ main:
     movzx r12d, r12b
 14:
     pxor xmm0, xmm0
-    movups.x [rsp + 0x50], xmm0
+    movups.x [rsp + 0x70], xmm0
     pxor xmm0, xmm0
-    movups.x [rsp + 0x40], xmm0
-    mov.d [rsp + 0x40], 3
-    mov.q rdi, [rsp + 0x40]
-    mov.q rsi, [rsp + 0x48]
+    movups.x [rsp + 0x80], xmm0
+    mov.d [rsp + 0x80], 3
+    mov.q rdi, [rsp + 0x80]
+    mov.q rsi, [rsp + 0x88]
     pxor xmm0, xmm0
     movups.x [rsp + 0x60], xmm0
     mov.d [rsp + 0x60], 4
     mov.q rdx, [rsp + 0x60]
     mov.q rcx, [rsp + 0x68]
     call padded
-    mov.q [rsp + 0x50], rax
-    mov.q [rsp + 0x58], rdx
-    mov.d ebx, [rsp + 0x50]
-    movsd.q xmm0, [rip + 0xc2c]
-    movsd.q [rsp + 0x70], xmm0
-    mov.q rdi, [rsp + 0x70]
+    mov.q [rsp + 0x70], rax
+    mov.q [rsp + 0x78], rdx
+    mov.d ebx, [rsp + 0x70]
+    movsd.q xmm0, [rip + 0xbc8]
+    movsd.q [rsp + 0x90], xmm0
+    mov.q rdi, [rsp + 0x90]
     call swap_d
     mov rsi, 1
-    mov.q [rsp + 0x78], rax
-    movsd.q xmm0, [rsp + 0x78]
+    mov.q [rsp + 0x98], rax
+    movsd.q xmm0, [rsp + 0x98]
     movabs rdx, 0x100000002
     mov rcx, r15
     xor eax, eax
@@ -882,11 +922,11 @@ main:
     cmove rax, rcx
     mov rcx, rax
     add rcx, 0x40
-    ucomisd.q xmm0, [rip + 0xb89]
+    ucomisd.q xmm0, [rip + 0xb19]
     jp 15
     cmove rax, rcx
 15:
-    add rsp, 0xd8
+    add rsp, 0x118
     pop r15
     pop r14
     pop r13
@@ -920,24 +960,19 @@ mix:
     ret
 wide:
     push rbx
-    push rbp
-    push r12
     sub rsp, 0x20
-    mov r12, rdi
-    movzx.b ebp, [rsi]
-    mov.q rbx, [rsi + 0x8]
+    mov rbx, rdi
     lea rdi, [rsp]
     mov rdx, 0x18
-    call -0x10f
-    add rbp, rbx
-    mov.q [rsp + 0x10], rbp
-    mov rdi, r12
+    call -0x103
+    movzx.b eax, [rsp]
+    add.q rax, [rsp + 0x8]
+    mov.q [rsp + 0x10], rax
+    mov rdi, rbx
     lea rsi, [rsp]
     mov rdx, 0x18
-    call -0x12a
+    call -0x125
     add rsp, 0x20
-    pop r12
-    pop rbp
     pop rbx
     ret
 aligned:
@@ -945,7 +980,7 @@ aligned:
     imul rax, rdx
     mov.q [rdi], rax
     movss.d xmm0, [rsi + 0x8]
-    addss.d xmm0, [rip + 0xeb2]
+    addss.d xmm0, [rip + 0xebb]
     movss.d [rdi + 0x8], xmm0
     ret
 padded:
@@ -975,21 +1010,21 @@ main:
     push r13
     push r14
     push r15
-    sub rsp, 0xd8
+    sub rsp, 0x118
     movabs rdi, 0x200000001
     call flip
     mov r15, rax
-    mov.q [rsp + 0xc0], 0
-    mov.d [rsp + 0xc8], 0
-    mov.d [rsp + 0xcc], 0x10005
-    mov.d [rsp + 0xd0], 2
-    mov.d [rsp + 0xd4], 3
-    mov.q rdi, [rsp + 0xcc]
+    mov.q [rsp + 0xf8], 0
+    mov.d [rsp + 0x100], 0
+    mov.d [rsp + 0x104], 0x10005
+    mov.d [rsp + 0x108], 2
+    mov.d [rsp + 0x10c], 3
+    mov.q rdi, [rsp + 0x104]
     mov rsi, 3
     call mix
     mov rcx, rdx
-    mov.q [rsp + 0xc0], rax
-    mov.d [rsp + 0xc8], ecx
+    mov.q [rsp + 0xf8], rax
+    mov.d [rsp + 0x100], ecx
     cmp ecx, 8
     sete r14b
     movzx r14d, r14b
@@ -997,28 +1032,43 @@ main:
     jne 8
     jmp 9
 8:
-    cmp.w [rsp + 0xc0], 5
+    cmp.w [rsp + 0xf8], 5
     sete r14b
     movzx r14d, r14b
 9:
-    lea rdi, [rsp + 0x80]
-    mov.q [rsp + 0x98], 5
-    mov.q [rsp + 0xa0], 6
-    mov.q [rsp + 0xa8], 7
-    lea rsi, [rsp + 0x98]
+    pxor xmm0, xmm0
+    movups.x [rsp + 0xa0], xmm0
+    mov.q [rsp + 0xb0], 0
+    mov.q [rsp + 0xd0], 5
+    mov.q [rsp + 0xd8], 6
+    mov.q [rsp + 0xe0], 7
+    lea rsi, [rsp + 0xd0]
+    lea rdi, [rsp + 0xb8]
     call wide
-    lea rdi, [rsp]
-    lea rsi, [rsp + 0x20]
-    mov.q rbp, [rsp + 0x90]
+    lea rdi, [rsp + 0xa0]
+    mov rdx, 0x18
+    lea rsi, [rsp + 0xb8]
+    call -0x2c5
+    lea rsi, [rsp + 0x40]
+    mov.q rbp, [rsp + 0xb0]
     pxor xmm0, xmm0
-    movups.x [rsp + 0x20], xmm0
+    movups.x [rsp], xmm0
     pxor xmm0, xmm0
-    movups.x [rsp + 0x30], xmm0
-    mov.q [rsp + 0x20], 3
-    movss.d xmm0, [rip + 0xd33]
-    movss.d [rsp + 0x28], xmm0
+    movups.x [rsp + 0x10], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x40], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x50], xmm0
+    mov.q [rsp + 0x40], 3
+    movss.d xmm0, [rip + 0xcf5]
+    movss.d [rsp + 0x48], xmm0
     mov rdx, 4
+    lea rdi, [rsp + 0x20]
     call aligned
+    lea rdi, [rsp]
+    mov rdx, 0x20
+    lea rsi, [rsp + 0x20]
+    call -0x33c
     cmp.q [rsp], 0xc
     sete r13b
     movzx r13d, r13b
@@ -1027,7 +1077,7 @@ main:
     jmp 12
 10:
     movss.d xmm0, [rsp + 0x8]
-    ucomiss.d xmm0, [rip + 0xcf7]
+    ucomiss.d xmm0, [rip + 0xc9f]
     sete r13b
     jnp 11
     mov r13b, 0
@@ -1035,13 +1085,13 @@ main:
     movzx r13d, r13b
 12:
     pxor xmm0, xmm0
-    movups.x [rsp + 0xb0], xmm0
+    movups.x [rsp + 0xe8], xmm0
     mov rdi, 0x10
     mov rsi, 9
     call wrap
-    mov.q [rsp + 0xb0], rax
-    mov.q [rsp + 0xb8], rdx
-    cmp.d [rsp + 0xb0], 0x100
+    mov.q [rsp + 0xe8], rax
+    mov.q [rsp + 0xf0], rdx
+    cmp.d [rsp + 0xe8], 0x100
     sete r12b
     movzx r12d, r12b
     test r12b, r12b
@@ -1053,28 +1103,28 @@ main:
     movzx r12d, r12b
 14:
     pxor xmm0, xmm0
-    movups.x [rsp + 0x50], xmm0
+    movups.x [rsp + 0x70], xmm0
     pxor xmm0, xmm0
-    movups.x [rsp + 0x40], xmm0
-    mov.d [rsp + 0x40], 3
-    mov.q rdi, [rsp + 0x40]
-    mov.q rsi, [rsp + 0x48]
+    movups.x [rsp + 0x80], xmm0
+    mov.d [rsp + 0x80], 3
+    mov.q rdi, [rsp + 0x80]
+    mov.q rsi, [rsp + 0x88]
     pxor xmm0, xmm0
     movups.x [rsp + 0x60], xmm0
     mov.d [rsp + 0x60], 4
     mov.q rdx, [rsp + 0x60]
     mov.q rcx, [rsp + 0x68]
     call padded
-    mov.q [rsp + 0x50], rax
-    mov.q [rsp + 0x58], rdx
-    mov.d ebx, [rsp + 0x50]
-    movsd.q xmm0, [rip + 0xc2c]
-    movsd.q [rsp + 0x70], xmm0
-    mov.q rdi, [rsp + 0x70]
+    mov.q [rsp + 0x70], rax
+    mov.q [rsp + 0x78], rdx
+    mov.d ebx, [rsp + 0x70]
+    movsd.q xmm0, [rip + 0xbc8]
+    movsd.q [rsp + 0x90], xmm0
+    mov.q rdi, [rsp + 0x90]
     call swap_d
     mov rsi, 1
-    mov.q [rsp + 0x78], rax
-    movsd.q xmm0, [rsp + 0x78]
+    mov.q [rsp + 0x98], rax
+    movsd.q xmm0, [rsp + 0x98]
     movabs rdx, 0x100000002
     mov rcx, r15
     xor eax, eax
@@ -1102,11 +1152,11 @@ main:
     cmove rax, rcx
     mov rcx, rax
     add rcx, 0x40
-    ucomisd.q xmm0, [rip + 0xb89]
+    ucomisd.q xmm0, [rip + 0xb19]
     jp 15
     cmove rax, rcx
 15:
-    add rsp, 0xd8
+    add rsp, 0x118
     pop r15
     pop r14
     pop r13
@@ -1117,72 +1167,83 @@ main:
 =========== OPT LEVEL: aggresive ===========
 main:
     push rbx
-    sub rsp, 0x60
+    push rbp
+    sub rsp, 0xf8
     movabs rax, 0x200000001
-    mov.q [rsp - 0x80], rax
-    mov.d eax, [rsp - 0x7c]
-    mov.d [rsp + 0x48], eax
-    mov.d eax, [rsp - 0x80]
-    mov.d [rsp + 0x4c], eax
-    mov.q rdx, [rsp + 0x48]
-    mov.q [rsp + 0x30], 0
-    mov.d [rsp + 0x38], 0
-    mov.d [rsp + 0x3c], 0x10005
-    mov.d [rsp + 0x40], 2
-    mov.d [rsp + 0x44], 3
-    mov.q rax, [rsp + 0x3c]
-    mov.q [rsp + 0x48], rax
-    mov.d [rsp + 0x50], 3
-    movzx.w ecx, [rsp + 0x48]
-    add ecx, 3
-    cmp ecx, 8
-    sete bl
-    movzx ebx, bl
-    mov.d [rsp + 0x50], ecx
-    mov.q [rsp + 0x30], rax
-    mov.d [rsp + 0x38], ecx
-    test bl, bl
+    mov.q [rsp], rax
+    mov.d eax, [rsp + 0x4]
+    mov.d [rsp + 0xe0], eax
+    mov.d eax, [rsp]
+    mov.d [rsp + 0xe4], eax
+    mov.q rbx, [rsp + 0xe0]
+    mov.q [rsp + 0xc8], 0
+    mov.d [rsp + 0xd0], 0
+    mov.d [rsp + 0xd4], 0x10005
+    mov.d [rsp + 0xd8], 2
+    mov.d [rsp + 0xdc], 3
+    mov.q rcx, [rsp + 0xd4]
+    mov.q [rsp + 0xe0], rcx
+    mov.d [rsp + 0xe8], 3
+    movzx.w eax, [rsp + 0xe0]
+    add eax, 3
+    cmp eax, 8
+    sete bpl
+    movzx ebp, bpl
+    mov.d [rsp + 0xe8], eax
+    mov.q [rsp + 0xc8], rcx
+    mov.d [rsp + 0xd0], eax
+    test bpl, bpl
     jne 1
     jmp 2
 1:
-    cmp.w [rsp + 0x30], 5
-    sete bl
-    movzx ebx, bl
+    cmp.w [rsp + 0xc8], 5
+    sete bpl
+    movzx ebp, bpl
 2:
-    mov.q [rsp + 0x48], 5
-    mov.q [rsp + 0x50], 6
-    mov.q [rsp + 0x58], 7
-    movzx.b eax, [rsp + 0x48]
-    pxor xmm1, xmm1
+    lea rdi, [rsp + 0xa0]
+    pxor xmm0, xmm0
+    lea rsi, [rsp + 0xe0]
+    movups.x [rsp + 0xa0], xmm0
+    mov.q [rsp + 0xb0], 0
+    mov.q [rsp + 0xe0], 5
+    mov.q [rsp + 0xe8], 6
+    mov.q [rsp + 0xf0], 7
+    movzx.b eax, [rsp + 0xe0]
     add rax, 6
-    mov.q [rsp + 0x58], rax
-    movups.x [rsp - 0x40], xmm1
-    movups.x [rsp - 0x30], xmm1
-    mov.q [rsp - 0x40], 3
-    movss.d xmm0, [rip + 0xe61]
-    movss.d [rsp - 0x38], xmm0
-    mov.q rcx, [rsp - 0x40]
+    mov.q [rsp + 0xf0], rax
+    mov rdx, 0x18
+    call -0x1f4
+    mov.q rax, [rsp + 0xb0]
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x40], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x50], xmm0
+    mov.q [rsp + 0x40], 3
+    movss.d xmm0, [rip + 0xddc]
+    movss.d [rsp + 0x48], xmm0
+    mov.q rcx, [rsp + 0x40]
     imul rcx, rcx, 4
     cmp rcx, 0xc
-    sete r11b
-    movzx r11d, r11b
-    test r11b, r11b
+    sete r10b
+    movzx r10d, r10b
+    test r10b, r10b
     jne 3
     jmp 5
 3:
-    movss.d xmm0, [rsp - 0x38]
-    addss.d xmm0, [rip + 0xe25]
-    ucomiss.d xmm0, [rip + 0xe21]
-    sete r11b
+    movss.d xmm0, [rsp + 0x48]
+    addss.d xmm0, [rip + 0xda0]
+    ucomiss.d xmm0, [rip + 0xd9c]
+    sete r10b
     jnp 4
-    mov r11b, 0
+    mov r10b, 0
 4:
-    movzx r11d, r11b
+    movzx r10d, r10b
 5:
-    movups.x [rsp + 0x20], xmm1
-    mov.q [rsp + 0x20], 0x100
-    mov.q [rsp + 0x28], 0xa
-    cmp.d [rsp + 0x20], 0x100
+    pxor xmm0, xmm0
+    movups.x [rsp + 0xb8], xmm0
+    mov.q [rsp + 0xb8], 0x100
+    mov.q [rsp + 0xc0], 0xa
+    cmp.d [rsp + 0xb8], 0x100
     sete cl
     movzx ecx, cl
     test cl, cl
@@ -1191,69 +1252,74 @@ main:
 6:
     mov cl, 1
 7:
-    mov r10, rcx
+    mov r9, rcx
     mov rcx, 1
-    movups.x [rsp - 0x10], xmm1
-    movups.x [rsp - 0x20], xmm1
-    mov.d [rsp - 0x20], 3
-    mov.q r9, [rsp - 0x20]
-    mov.q r8, [rsp - 0x18]
-    movups.x [rsp], xmm1
-    mov.d [rsp], 4
-    mov.q rdi, [rsp]
-    mov.q rsi, [rsp + 0x8]
-    mov.q [rsp - 0x78], r9
-    mov.q [rsp - 0x70], r8
-    mov.q [rsp - 0x68], rdi
-    mov.q [rsp - 0x60], rsi
-    movups.x [rsp + 0x50], xmm1
-    mov.d esi, [rsp - 0x78]
-    imul esi, esi, 0x10
-    add.d esi, [rsp - 0x68]
-    mov.d [rsp + 0x50], esi
-    mov.q rdi, [rsp + 0x50]
-    mov.q rsi, [rsp + 0x58]
-    mov.q [rsp - 0x10], rdi
-    mov.q [rsp - 0x8], rsi
-    mov.d esi, [rsp - 0x10]
-    movsd.q xmm0, [rip + 0xd51]
-    movsd.q [rsp + 0x10], xmm0
-    mov.q r8, [rsp + 0x10]
-    movabs rdi, -0x8000000000000000
-    xor r8, rdi
-    mov.q [rsp + 0x18], r8
-    movsd.q xmm0, [rsp + 0x18]
-    movabs r8, 0x100000002
-    xor edi, edi
-    cmp rdx, r8
-    cmove rdi, rcx
-    mov rcx, rdi
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x70], xmm0
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x80], xmm0
+    mov.d [rsp + 0x80], 3
+    mov.q r8, [rsp + 0x80]
+    mov.q rdi, [rsp + 0x88]
+    pxor xmm0, xmm0
+    movups.x [rsp + 0x60], xmm0
+    mov.d [rsp + 0x60], 4
+    mov.q rsi, [rsp + 0x60]
+    mov.q rdx, [rsp + 0x68]
+    mov.q [rsp + 0x8], r8
+    mov.q [rsp + 0x10], rdi
+    mov.q [rsp + 0x18], rsi
+    mov.q [rsp + 0x20], rdx
+    pxor xmm0, xmm0
+    movups.x [rsp + 0xe0], xmm0
+    mov.d edx, [rsp + 0x8]
+    imul edx, edx, 0x10
+    add.d edx, [rsp + 0x18]
+    mov.d [rsp + 0xe0], edx
+    mov.q rsi, [rsp + 0xe0]
+    mov.q rdx, [rsp + 0xe8]
+    mov.q [rsp + 0x70], rsi
+    mov.q [rsp + 0x78], rdx
+    mov.d edx, [rsp + 0x70]
+    movsd.q xmm0, [rip + 0xc8c]
+    movsd.q [rsp + 0x90], xmm0
+    mov.q rdi, [rsp + 0x90]
+    movabs rsi, -0x8000000000000000
+    xor rdi, rsi
+    mov.q [rsp + 0x98], rdi
+    movsd.q xmm0, [rsp + 0x98]
+    movabs rdi, 0x100000002
+    xor esi, esi
+    cmp rbx, rdi
+    cmove rsi, rcx
+    mov rcx, rsi
     add rcx, 2
-    test bl, bl
-    cmovne rdi, rcx
-    mov rcx, rdi
+    test bpl, bpl
+    cmovne rsi, rcx
+    mov rcx, rsi
     add rcx, 4
     cmp rax, 0xb
-    cmove rdi, rcx
-    mov rax, rdi
+    cmove rsi, rcx
+    mov rax, rsi
     add rax, 8
-    test r11b, r11b
-    cmovne rdi, rax
-    mov rax, rdi
-    add rax, 0x10
     test r10b, r10b
-    cmovne rdi, rax
-    mov rax, rdi
+    cmovne rsi, rax
+    mov rax, rsi
+    add rax, 0x10
+    test r9b, r9b
+    cmovne rsi, rax
+    mov rax, rsi
     add rax, 0x20
-    cmp esi, 0x34
-    cmove rdi, rax
-    mov rcx, rdi
+    cmp edx, 0x34
+    cmove rsi, rax
+    mov rcx, rsi
     add rcx, 0x40
-    ucomisd.q xmm0, [rip + 0xcb0]
-    mov rax, rdi
+    ucomisd.q xmm0, [rip + 0xbdf]
+    mov rax, rsi
     jp 8
     cmove rax, rcx
 8:
-    add rsp, 0x60
+    add rsp, 0xf8
+    pop rbp
     pop rbx
     ret

@@ -490,7 +490,7 @@ peep :: proc(
 			if root.itype != .Mem do break forward
 
 			op_count := 0
-			copy: Node_ID
+			copy, rev_copy: Node_ID
 			cp_size: int
 
 			iter := bac.offset_iter(id)
@@ -506,134 +506,153 @@ peep :: proc(
 					copy = user.id
 				}
 
+				if unode.itype == .Copy && user.idx == 2 && rev_copy == 0 {
+					rev_copy = user.id
+				}
+
 				op_count += 1
 			}
 
-			if copy == 0 do break forward
+			rev_forward: if rev_copy != 0 && false {
+				cpnode := expand_node(ctx, rev_copy)
 
-			cpnode := expand_node(ctx, copy)
+				iter := bac.offset_iter(id)
+				for user in bac.offset_iter_next(ctx, &iter) {
+					if user.id == rev_copy do continue
 
-			bse, _ := bac.base_and_offset(ctx, cpnode.inps[2])
-			subs := get_node(ctx, bse)
+					unode := expand_node(ctx, user.id)
+					if unode.itype != .Load do break rev_forward
+					if unode.inps[1] != rev_copy do break rev_forward
+				}
 
-			VALID :: bit_set[bac.Node_Type]{.Local_Addr, .Param, .Global_Addr}
-			if subs.itype not_in VALID {
-				bac.peep_ctx_add_trigger(ctx, bse, id)
-				break forward
+				return cpnode.inps[3]
 			}
 
-			if subs.itype == .Local_Addr {
-				dst_local := expand_node(ctx, bac.get_inputs(ctx, subs)[0])
-				if bac.get_extra(ctx, dst_local, bac.Local).size == bac.DEAD_LOCAL {
+			if copy != 0 {
+				cpnode := expand_node(ctx, copy)
+
+				bse, _ := bac.base_and_offset(ctx, cpnode.inps[2])
+				subs := get_node(ctx, bse)
+
+				VALID :: bit_set[bac.Node_Type]{.Local_Addr, .Param, .Global_Addr}
+				if subs.itype not_in VALID {
+					bac.peep_ctx_add_trigger(ctx, bse, id)
 					break forward
 				}
-			}
 
-			if !bac.is_noalias_ptrs_hard(ctx, id, bse, id, &base_state) {
-				break forward
-			}
+				if subs.itype == .Local_Addr {
+					dst_local := expand_node(ctx, bac.get_inputs(ctx, subs)[0])
+					if bac.get_extra(ctx, dst_local, bac.Local).size == bac.DEAD_LOCAL {
+						break forward
+					}
+				}
 
-			dead_stores: [dynamic; 16]Node_ID
+				if !bac.is_noalias_ptrs_hard(ctx, id, bse, id, &base_state) {
+					break forward
+				}
 
-			later := copy
-			cursor := cpnode.inps[1]
-			descend_forward: for op_count > 1 {
-				cnode := expand_node(ctx, cursor)
+				dead_stores: [dynamic; 16]Node_ID
 
-				for outs, i in ([][]bac.Node_Output{cnode.outs, {{id = cursor}}}) {
-					off_chain := i == 0
-					for out in outs {
-						if out.id == later do continue
+				later := copy
+				cursor := cpnode.inps[1]
+				descend_forward: for op_count > 1 {
+					cnode := expand_node(ctx, cursor)
 
-						onode := expand_node(ctx, out.id)
+					for outs, i in ([][]bac.Node_Output{cnode.outs, {{id = cursor}}}) {
+						off_chain := i == 0
+						for out in outs {
+							if out.id == later do continue
 
-						// A side store may feed another operation that observes the old destination.
-						if off_chain && onode.itype != .Load {
-							bac.peep_ctx_add_trigger(ctx, out.id, id)
-							break descend_forward
-						}
+							onode := expand_node(ctx, out.id)
 
-						cur_size := bac.mem_op_size(
-							ctx,
-							out.id,
-							id,
-						) or_break descend_forward
-
-						if onode.itype == .Copy {
-							if !bac.is_noalias_ptrs_full(
-								ctx,
-								cpnode.inps[2],
-								onode.inps[3],
-								id,
-								cp_size,
-								cur_size,
-								&base_state,
-								to_trigger = {out.id},
-							) {break descend_forward}
-						}
-
-						base, offset := bac.base_and_offset(ctx, onode.inps[2])
-						if base == id {
-							if offset < 0 {
+							// A side store may feed another operation that observes the old destination.
+							if off_chain && onode.itype != .Load {
 								bac.peep_ctx_add_trigger(ctx, out.id, id)
 								break descend_forward
 							}
-							if offset >= cp_size {
-								if off_chain {
+
+							cur_size := bac.mem_op_size(
+								ctx,
+								out.id,
+								id,
+							) or_break descend_forward
+
+							if onode.itype == .Copy {
+								if !bac.is_noalias_ptrs_full(
+									ctx,
+									cpnode.inps[2],
+									onode.inps[3],
+									id,
+									cp_size,
+									cur_size,
+									&base_state,
+									to_trigger = {out.id},
+								) {break descend_forward}
+							}
+
+							base, offset := bac.base_and_offset(ctx, onode.inps[2])
+							if base == id {
+								if offset < 0 {
 									bac.peep_ctx_add_trigger(ctx, out.id, id)
 									break descend_forward
 								}
-								if append(&dead_stores, cursor) == 0 do break descend_forward
-							} else if cur_size > cp_size - offset {
-								bac.peep_ctx_add_trigger(ctx, out.id, id)
-								bac.peep_ctx_add_trigger(ctx, copy, id)
-								break descend_forward
+								if offset >= cp_size {
+									if off_chain {
+										bac.peep_ctx_add_trigger(ctx, out.id, id)
+										break descend_forward
+									}
+									if append(&dead_stores, cursor) == 0 do break descend_forward
+								} else if cur_size > cp_size - offset {
+									bac.peep_ctx_add_trigger(ctx, out.id, id)
+									bac.peep_ctx_add_trigger(ctx, copy, id)
+									break descend_forward
+								}
+
+								// Only loads of the same memory state as the copy can follow the redirect.
+								if off_chain && later != copy {
+									bac.peep_ctx_add_trigger(ctx, out.id, id)
+									bac.peep_ctx_add_trigger(ctx, later, id)
+									break descend_forward
+								}
+
+								op_count -= 1
+							} else {
+								if !bac.is_noalias_ptrs_hard(
+									ctx,
+									id,
+									onode.inps[2],
+									id,
+									&base_state,
+									to_trigger = {out.id},
+								) {break descend_forward}
+
+								if !bac.is_noalias_ptrs_full(
+									ctx,
+									cpnode.inps[2],
+									onode.inps[2],
+									id,
+									cp_size,
+									cur_size,
+									&base_state,
+									to_trigger = {out.id},
+								) {break descend_forward}
 							}
-
-							// Only loads of the same memory state as the copy can follow the redirect.
-							if off_chain && later != copy {
-								bac.peep_ctx_add_trigger(ctx, out.id, id)
-								bac.peep_ctx_add_trigger(ctx, later, id)
-								break descend_forward
-							}
-
-							op_count -= 1
-						} else {
-							if !bac.is_noalias_ptrs_hard(
-								ctx,
-								id,
-								onode.inps[2],
-								id,
-								&base_state,
-								to_trigger = {out.id},
-							) {break descend_forward}
-
-							if !bac.is_noalias_ptrs_full(
-								ctx,
-								cpnode.inps[2],
-								onode.inps[2],
-								id,
-								cp_size,
-								cur_size,
-								&base_state,
-								to_trigger = {out.id},
-							) {break descend_forward}
 						}
+
+						if op_count == 1 do break
 					}
 
-					if op_count == 1 do break
+					later = cursor
+					cursor = cnode.inps[1]
 				}
 
-				later = cursor
-				cursor = cnode.inps[1]
-			}
+				if op_count == 1 {
+					for dead in dead_stores {
+						bac.peep_subsume(ctx, bac.get_inputs(ctx, dead)[1], dead)
+					}
 
-			if op_count == 1 {
-				for dead in dead_stores {
-					bac.peep_subsume(ctx, bac.get_inputs(ctx, dead)[1], dead)
+					return cpnode.inps[2]
 				}
-
-				return cpnode.inps[2]
 			}
 		}
 	case .Loop:
@@ -1269,6 +1288,9 @@ peep :: proc(
 					&base_state,
 					to_trigger = {cursor, cnode.inps[2]},
 				) {
+					// Disabled: the replacement load is created inside the
+					// peephole pass and can stay unscheduled when it reads a
+					// memory state shared with the Copy, crashing regalloc.
 					if false &&
 					   cnode.itype == .Copy &&
 					   get_node(ctx, cnode.inps[2]).itype == .Local_Addr &&
@@ -1447,6 +1469,7 @@ peep :: proc(
 			}
 		}
 
+		store_deps: [dynamic; 16]Node_ID
 		eliminate: {
 			cursor := id
 			size := bac.mem_op_size(ctx, id) or_else fmt.panicf("")
@@ -1500,6 +1523,7 @@ peep :: proc(
 						&base_state,
 					) {
 						clobbered = false
+						_ = append(&store_deps, out.id)
 						#partial switch onode.itype {
 						case .Store, .Set, .Copy:
 							if cursor != 0 || elimintated {
@@ -1516,6 +1540,7 @@ peep :: proc(
 
 					if base == obase && ooff <= off && off + size <= ooff + osize {
 						clobbered = false
+						_ = append(&store_deps, out.id)
 						elimintated = true
 						continue
 					}
@@ -1527,6 +1552,9 @@ peep :: proc(
 				if cursor == 0 do return node.inps[1]
 				if elimintated do break eliminate
 			}
+		}
+		for dep in store_deps {
+			bac.peep_ctx_add_trigger(ctx, dep, id)
 		}
 	case .Set:
 		if !is_complete do break
@@ -1556,6 +1584,7 @@ peep :: proc(
 		}
 
 		eliminate_set: {
+			if ctx.copy_table_len == 0 do break eliminate_set
 			if val_const == nil do break eliminate_set
 			if val_const.value != 0 do break eliminate_set
 
@@ -1573,6 +1602,7 @@ peep :: proc(
 			}
 
 			ranges: [dynamic; 32]Range
+			set_deps: [dynamic; 16]Node_ID
 
 			cursor := id
 			descend: for {
@@ -1585,6 +1615,7 @@ peep :: proc(
 					bac.mem_op_size(ctx, out.id, id) or_break descend
 
 					if onode.dt == .Mem {
+						_ = append(&set_deps, out.id)
 						if cursor != 0 do break descend
 						cursor = out.id
 					}
@@ -1661,7 +1692,13 @@ peep :: proc(
 				size += range.end - range.start
 			}
 
-			if uint(size) > 48 do break eliminate_set
+			if uint(size) > 3 * (1 << (ctx.copy_table_len - 1)) {
+				// Re-peep the set if a memory op along the path it examined changes.
+				for dep in set_deps {
+					bac.peep_ctx_add_trigger(ctx, dep, id)
+				}
+				break eliminate_set
+			}
 
 			Bias :: bit_field u64 {
 				start: int | 32,
@@ -1711,9 +1748,6 @@ peep :: proc(
 				for size != 0 {
 					assert(size > 0)
 
-					@(static, rodata)
-					TABLE := [?]bac.Node_Datatype{.I8, .I16, .I32, .I64, .V128}
-
 					for ; bias_cursor < len(biases) && biases[bias_cursor].end <= offset;
 					    bias_cursor += 1 {}
 
@@ -1724,13 +1758,15 @@ peep :: proc(
 						lsize = min(bias.end - bias.start, bac.DT_SIZE[.V128], size)
 					}
 
+					table_len := int(min(ctx.copy_table_len, len(bac.COPY_UNIT_TABLE)))
+
 					idx := min(
-						len(TABLE) - 1,
+						table_len - 1,
 						size_of(type_of(lsize)) * 8 -
 						intrinsics.count_leading_zeros(lsize) -
 						1,
 					)
-					dt := TABLE[idx]
+					dt := bac.COPY_UNIT_TABLE[idx]
 
 					for lsize >= bac.DT_SIZE[dt] {
 						vl := bac.add_c_int(ctx, "zrsp", dt, 0)

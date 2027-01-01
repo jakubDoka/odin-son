@@ -138,27 +138,31 @@ main:
     push r13
     push r14
     push r15
-    sub rsp, 0xb8
-    movabs rax, -0x400000005
-    mov.q [rsp], rax
-    mov.q [rsp + 0x8], rax
-    mov.q [rsp + 0x10], rax
+    sub rsp, 0xa8
+    mov.d [rsp], -5
+    mov.d [rsp + 0x4], -5
+    mov.d [rsp + 0x8], -5
+    mov.d [rsp + 0xc], -5
+    mov.d [rsp + 0x10], -5
+    mov.d [rsp + 0x14], -5
     mov rdi, -9
     lea rsi, [rsp]
     call msrc
-    mov.q [rsp + 0x90], rax
+    mov rbx, rax
     mov rdi, -5
     lea rsi, [rsp]
     call msrc
-    mov rbx, rax
+    mov rbp, rax
     mov rdi, 3
     lea rsi, [rsp]
     call msrc
-    mov rbp, rax
-    movabs r12, 0x2625a0002625a00
-    mov.q [rsp + 0x18], r12
-    mov.q [rsp + 0x20], r12
-    mov.q [rsp + 0x28], r12
+    mov r12, rax
+    mov.d [rsp + 0x18], 0x2625a00
+    mov.d [rsp + 0x1c], 0x2625a00
+    mov.d [rsp + 0x20], 0x2625a00
+    mov.d [rsp + 0x24], 0x2625a00
+    mov.d [rsp + 0x28], 0x2625a00
+    mov.d [rsp + 0x2c], 0x2625a00
     mov rdi, 5
     lea rsi, [rsp + 0x18]
     call usrc
@@ -170,48 +174,58 @@ main:
     mov rdi, 0x2625a01
     lea rsi, [rsp + 0x18]
     call usrc
-    mov.q [rsp + 0x98], rax
-    movabs r15, 0x300000003
-    mov.q [rsp + 0x30], r15
-    mov.q [rsp + 0x38], r15
-    mov.q [rsp + 0x40], r15
+    mov r15, rax
+    mov.d [rsp + 0x30], 3
+    mov.d [rsp + 0x34], 3
+    mov.d [rsp + 0x38], 3
+    mov.d [rsp + 0x3c], 3
+    mov.d [rsp + 0x40], 3
+    mov.d [rsp + 0x44], 3
     lea rdi, [rsp + 0x30]
     call mdst
-    mov.q [rsp + 0xa0], rax
-    movabs rax, 0x900000009
-    mov.q [rsp + 0x48], rax
-    mov.q [rsp + 0x50], rax
-    mov.q [rsp + 0x58], rax
+    mov.q [rsp + 0x90], rax
+    mov.d [rsp + 0x48], 9
+    mov.d [rsp + 0x4c], 9
+    mov.d [rsp + 0x50], 9
+    mov.d [rsp + 0x54], 9
+    mov.d [rsp + 0x58], 9
+    mov.d [rsp + 0x5c], 9
     lea rdi, [rsp + 0x48]
     call mdst
-    mov.q [rsp + 0xa8], rax
-    mov.q [rsp + 0x60], r15
-    mov.q [rsp + 0x68], r15
-    mov.q [rsp + 0x70], r15
+    mov.q [rsp + 0x98], rax
+    mov.d [rsp + 0x60], 3
+    mov.d [rsp + 0x64], 3
+    mov.d [rsp + 0x68], 3
+    mov.d [rsp + 0x6c], 3
+    mov.d [rsp + 0x70], 3
+    mov.d [rsp + 0x74], 3
     lea rdi, [rsp + 0x60]
     call udst
-    mov r15, rax
-    mov.q [rsp + 0x78], r12
-    mov.q [rsp + 0x80], r12
-    mov.q [rsp + 0x88], r12
+    mov.q [rsp + 0xa0], rax
+    mov.d [rsp + 0x78], 0x2625a00
+    mov.d [rsp + 0x7c], 0x2625a00
+    mov.d [rsp + 0x80], 0x2625a00
+    mov.d [rsp + 0x84], 0x2625a00
+    mov.d [rsp + 0x88], 0x2625a00
+    mov.d [rsp + 0x8c], 0x2625a00
     lea rdi, [rsp + 0x78]
     call udst
-    mov.q rcx, [rsp + 0x90]
-    add rcx, rbx
+    mov rcx, rbx
     add rcx, rbp
+    add rcx, r12
     mov rdx, r13
     add rdx, r14
-    mov.q rbx, [rsp + 0x98]
-    add rdx, rbx
+    add rdx, r15
+    add rcx, rdx
+    mov.q rdx, [rsp + 0x90]
+    add rcx, rdx
+    mov.q rdx, [rsp + 0x98]
     add rcx, rdx
     mov.q rdx, [rsp + 0xa0]
     add rcx, rdx
-    mov.q rdx, [rsp + 0xa8]
-    add rcx, rdx
-    add rcx, r15
     add rcx, rax
     mov rax, rcx
-    add rsp, 0xb8
+    add rsp, 0xa8
     pop r15
     pop r14
     pop r13
@@ -359,81 +373,95 @@ main:
     push r13
     push r14
     push r15
-    sub rsp, 0xb8
-    movabs rax, -0x400000005
-    mov.q [rsp], rax
-    mov.q [rsp + 0x8], rax
-    mov.q [rsp + 0x10], rax
+    sub rsp, 0xa8
+    mov.d [rsp], -5
+    mov.d [rsp + 0x4], -5
+    mov.d [rsp + 0x8], -5
+    mov.d [rsp + 0xc], -5
+    mov.d [rsp + 0x10], -5
+    mov.d [rsp + 0x14], -5
     mov rdi, -9
     lea rsi, [rsp]
     call msrc
-    mov.q [rsp + 0xa8], rax
+    mov.q [rsp + 0xa0], rax
     mov rdi, -5
     lea rsi, [rsp]
     call msrc
-    mov.q [rsp + 0xa0], rax
+    mov.q [rsp + 0x98], rax
     mov rdi, 3
     lea rsi, [rsp]
     call msrc
-    mov.q [rsp + 0x98], rax
-    movabs rbx, 0x2625a0002625a00
-    mov.q [rsp + 0x18], rbx
-    mov.q [rsp + 0x20], rbx
-    mov.q [rsp + 0x28], rbx
+    mov.q [rsp + 0x90], rax
+    mov.d [rsp + 0x18], 0x2625a00
+    mov.d [rsp + 0x1c], 0x2625a00
+    mov.d [rsp + 0x20], 0x2625a00
+    mov.d [rsp + 0x24], 0x2625a00
+    mov.d [rsp + 0x28], 0x2625a00
+    mov.d [rsp + 0x2c], 0x2625a00
     mov rdi, 5
     lea rsi, [rsp + 0x18]
     call usrc
-    mov.q [rsp + 0x90], rax
+    mov r15, rax
     mov rdi, 0x2625a00
     lea rsi, [rsp + 0x18]
     call usrc
-    mov r15, rax
+    mov r14, rax
     mov rdi, 0x2625a01
     lea rsi, [rsp + 0x18]
     call usrc
-    mov r14, rax
-    movabs rbp, 0x300000003
-    mov.q [rsp + 0x30], rbp
-    mov.q [rsp + 0x38], rbp
-    mov.q [rsp + 0x40], rbp
+    mov r13, rax
+    mov.d [rsp + 0x30], 3
+    mov.d [rsp + 0x34], 3
+    mov.d [rsp + 0x38], 3
+    mov.d [rsp + 0x3c], 3
+    mov.d [rsp + 0x40], 3
+    mov.d [rsp + 0x44], 3
     lea rdi, [rsp + 0x30]
     call mdst
-    mov r13, rax
-    movabs rax, 0x900000009
-    mov.q [rsp + 0x48], rax
-    mov.q [rsp + 0x50], rax
-    mov.q [rsp + 0x58], rax
+    mov r12, rax
+    mov.d [rsp + 0x48], 9
+    mov.d [rsp + 0x4c], 9
+    mov.d [rsp + 0x50], 9
+    mov.d [rsp + 0x54], 9
+    mov.d [rsp + 0x58], 9
+    mov.d [rsp + 0x5c], 9
     lea rdi, [rsp + 0x48]
     call mdst
-    mov r12, rax
-    mov.q [rsp + 0x60], rbp
-    mov.q [rsp + 0x68], rbp
-    mov.q [rsp + 0x70], rbp
+    mov rbp, rax
+    mov.d [rsp + 0x60], 3
+    mov.d [rsp + 0x64], 3
+    mov.d [rsp + 0x68], 3
+    mov.d [rsp + 0x6c], 3
+    mov.d [rsp + 0x70], 3
+    mov.d [rsp + 0x74], 3
     lea rdi, [rsp + 0x60]
     call udst
-    mov rbp, rax
-    mov.q [rsp + 0x78], rbx
-    mov.q [rsp + 0x80], rbx
-    mov.q [rsp + 0x88], rbx
+    mov rbx, rax
+    mov.d [rsp + 0x78], 0x2625a00
+    mov.d [rsp + 0x7c], 0x2625a00
+    mov.d [rsp + 0x80], 0x2625a00
+    mov.d [rsp + 0x84], 0x2625a00
+    mov.d [rsp + 0x88], 0x2625a00
+    mov.d [rsp + 0x8c], 0x2625a00
     lea rdi, [rsp + 0x78]
     call udst
     mov rsi, rax
-    mov.q rdx, [rsp + 0xa8]
-    mov.q rax, [rsp + 0xa0]
-    add rdx, rax
+    mov.q rdx, [rsp + 0xa0]
     mov.q rax, [rsp + 0x98]
     add rdx, rax
     mov.q rax, [rsp + 0x90]
-    add rax, r15
+    add rdx, rax
+    mov rax, r15
     add rax, r14
+    add rax, r13
     mov rcx, rdx
     add rcx, rax
-    add rcx, r13
     add rcx, r12
     add rcx, rbp
+    add rcx, rbx
     add rcx, rsi
     mov rax, rcx
-    add rsp, 0xb8
+    add rsp, 0xa8
     pop r15
     pop r14
     pop r13
@@ -581,27 +609,31 @@ main:
     push r13
     push r14
     push r15
-    sub rsp, 0xb8
-    movabs rax, -0x400000005
-    mov.q [rsp], rax
-    mov.q [rsp + 0x8], rax
-    mov.q [rsp + 0x10], rax
+    sub rsp, 0xa8
+    mov.d [rsp], -5
+    mov.d [rsp + 0x4], -5
+    mov.d [rsp + 0x8], -5
+    mov.d [rsp + 0xc], -5
+    mov.d [rsp + 0x10], -5
+    mov.d [rsp + 0x14], -5
     mov rdi, -9
     lea rsi, [rsp]
     call msrc
-    mov.q [rsp + 0x90], rax
+    mov rbx, rax
     mov rdi, -5
     lea rsi, [rsp]
     call msrc
-    mov rbx, rax
+    mov rbp, rax
     mov rdi, 3
     lea rsi, [rsp]
     call msrc
-    mov rbp, rax
-    movabs r12, 0x2625a0002625a00
-    mov.q [rsp + 0x18], r12
-    mov.q [rsp + 0x20], r12
-    mov.q [rsp + 0x28], r12
+    mov r12, rax
+    mov.d [rsp + 0x18], 0x2625a00
+    mov.d [rsp + 0x1c], 0x2625a00
+    mov.d [rsp + 0x20], 0x2625a00
+    mov.d [rsp + 0x24], 0x2625a00
+    mov.d [rsp + 0x28], 0x2625a00
+    mov.d [rsp + 0x2c], 0x2625a00
     mov rdi, 5
     lea rsi, [rsp + 0x18]
     call usrc
@@ -613,48 +645,58 @@ main:
     mov rdi, 0x2625a01
     lea rsi, [rsp + 0x18]
     call usrc
-    mov.q [rsp + 0x98], rax
-    movabs r15, 0x300000003
-    mov.q [rsp + 0x30], r15
-    mov.q [rsp + 0x38], r15
-    mov.q [rsp + 0x40], r15
+    mov r15, rax
+    mov.d [rsp + 0x30], 3
+    mov.d [rsp + 0x34], 3
+    mov.d [rsp + 0x38], 3
+    mov.d [rsp + 0x3c], 3
+    mov.d [rsp + 0x40], 3
+    mov.d [rsp + 0x44], 3
     lea rdi, [rsp + 0x30]
     call mdst
-    mov.q [rsp + 0xa0], rax
-    movabs rax, 0x900000009
-    mov.q [rsp + 0x48], rax
-    mov.q [rsp + 0x50], rax
-    mov.q [rsp + 0x58], rax
+    mov.q [rsp + 0x90], rax
+    mov.d [rsp + 0x48], 9
+    mov.d [rsp + 0x4c], 9
+    mov.d [rsp + 0x50], 9
+    mov.d [rsp + 0x54], 9
+    mov.d [rsp + 0x58], 9
+    mov.d [rsp + 0x5c], 9
     lea rdi, [rsp + 0x48]
     call mdst
-    mov.q [rsp + 0xa8], rax
-    mov.q [rsp + 0x60], r15
-    mov.q [rsp + 0x68], r15
-    mov.q [rsp + 0x70], r15
+    mov.q [rsp + 0x98], rax
+    mov.d [rsp + 0x60], 3
+    mov.d [rsp + 0x64], 3
+    mov.d [rsp + 0x68], 3
+    mov.d [rsp + 0x6c], 3
+    mov.d [rsp + 0x70], 3
+    mov.d [rsp + 0x74], 3
     lea rdi, [rsp + 0x60]
     call udst
-    mov r15, rax
-    mov.q [rsp + 0x78], r12
-    mov.q [rsp + 0x80], r12
-    mov.q [rsp + 0x88], r12
+    mov.q [rsp + 0xa0], rax
+    mov.d [rsp + 0x78], 0x2625a00
+    mov.d [rsp + 0x7c], 0x2625a00
+    mov.d [rsp + 0x80], 0x2625a00
+    mov.d [rsp + 0x84], 0x2625a00
+    mov.d [rsp + 0x88], 0x2625a00
+    mov.d [rsp + 0x8c], 0x2625a00
     lea rdi, [rsp + 0x78]
     call udst
-    mov.q rcx, [rsp + 0x90]
-    add rcx, rbx
+    mov rcx, rbx
     add rcx, rbp
+    add rcx, r12
     mov rdx, r13
     add rdx, r14
-    mov.q rbx, [rsp + 0x98]
-    add rdx, rbx
+    add rdx, r15
+    add rcx, rdx
+    mov.q rdx, [rsp + 0x90]
+    add rcx, rdx
+    mov.q rdx, [rsp + 0x98]
     add rcx, rdx
     mov.q rdx, [rsp + 0xa0]
     add rcx, rdx
-    mov.q rdx, [rsp + 0xa8]
-    add rcx, rdx
-    add rcx, r15
     add rcx, rax
     mov rax, rcx
-    add rsp, 0xb8
+    add rsp, 0xa8
     pop r15
     pop r14
     pop r13
@@ -802,81 +844,95 @@ main:
     push r13
     push r14
     push r15
-    sub rsp, 0xb8
-    movabs rax, -0x400000005
-    mov.q [rsp], rax
-    mov.q [rsp + 0x8], rax
-    mov.q [rsp + 0x10], rax
+    sub rsp, 0xa8
+    mov.d [rsp], -5
+    mov.d [rsp + 0x4], -5
+    mov.d [rsp + 0x8], -5
+    mov.d [rsp + 0xc], -5
+    mov.d [rsp + 0x10], -5
+    mov.d [rsp + 0x14], -5
     mov rdi, -9
     lea rsi, [rsp]
     call msrc
-    mov.q [rsp + 0xa8], rax
+    mov.q [rsp + 0xa0], rax
     mov rdi, -5
     lea rsi, [rsp]
     call msrc
-    mov.q [rsp + 0xa0], rax
+    mov.q [rsp + 0x98], rax
     mov rdi, 3
     lea rsi, [rsp]
     call msrc
-    mov.q [rsp + 0x98], rax
-    movabs rbx, 0x2625a0002625a00
-    mov.q [rsp + 0x18], rbx
-    mov.q [rsp + 0x20], rbx
-    mov.q [rsp + 0x28], rbx
+    mov.q [rsp + 0x90], rax
+    mov.d [rsp + 0x18], 0x2625a00
+    mov.d [rsp + 0x1c], 0x2625a00
+    mov.d [rsp + 0x20], 0x2625a00
+    mov.d [rsp + 0x24], 0x2625a00
+    mov.d [rsp + 0x28], 0x2625a00
+    mov.d [rsp + 0x2c], 0x2625a00
     mov rdi, 5
     lea rsi, [rsp + 0x18]
     call usrc
-    mov.q [rsp + 0x90], rax
+    mov r15, rax
     mov rdi, 0x2625a00
     lea rsi, [rsp + 0x18]
     call usrc
-    mov r15, rax
+    mov r14, rax
     mov rdi, 0x2625a01
     lea rsi, [rsp + 0x18]
     call usrc
-    mov r14, rax
-    movabs rbp, 0x300000003
-    mov.q [rsp + 0x30], rbp
-    mov.q [rsp + 0x38], rbp
-    mov.q [rsp + 0x40], rbp
+    mov r13, rax
+    mov.d [rsp + 0x30], 3
+    mov.d [rsp + 0x34], 3
+    mov.d [rsp + 0x38], 3
+    mov.d [rsp + 0x3c], 3
+    mov.d [rsp + 0x40], 3
+    mov.d [rsp + 0x44], 3
     lea rdi, [rsp + 0x30]
     call mdst
-    mov r13, rax
-    movabs rax, 0x900000009
-    mov.q [rsp + 0x48], rax
-    mov.q [rsp + 0x50], rax
-    mov.q [rsp + 0x58], rax
+    mov r12, rax
+    mov.d [rsp + 0x48], 9
+    mov.d [rsp + 0x4c], 9
+    mov.d [rsp + 0x50], 9
+    mov.d [rsp + 0x54], 9
+    mov.d [rsp + 0x58], 9
+    mov.d [rsp + 0x5c], 9
     lea rdi, [rsp + 0x48]
     call mdst
-    mov r12, rax
-    mov.q [rsp + 0x60], rbp
-    mov.q [rsp + 0x68], rbp
-    mov.q [rsp + 0x70], rbp
+    mov rbp, rax
+    mov.d [rsp + 0x60], 3
+    mov.d [rsp + 0x64], 3
+    mov.d [rsp + 0x68], 3
+    mov.d [rsp + 0x6c], 3
+    mov.d [rsp + 0x70], 3
+    mov.d [rsp + 0x74], 3
     lea rdi, [rsp + 0x60]
     call udst
-    mov rbp, rax
-    mov.q [rsp + 0x78], rbx
-    mov.q [rsp + 0x80], rbx
-    mov.q [rsp + 0x88], rbx
+    mov rbx, rax
+    mov.d [rsp + 0x78], 0x2625a00
+    mov.d [rsp + 0x7c], 0x2625a00
+    mov.d [rsp + 0x80], 0x2625a00
+    mov.d [rsp + 0x84], 0x2625a00
+    mov.d [rsp + 0x88], 0x2625a00
+    mov.d [rsp + 0x8c], 0x2625a00
     lea rdi, [rsp + 0x78]
     call udst
     mov rsi, rax
-    mov.q rdx, [rsp + 0xa8]
-    mov.q rax, [rsp + 0xa0]
-    add rdx, rax
+    mov.q rdx, [rsp + 0xa0]
     mov.q rax, [rsp + 0x98]
     add rdx, rax
     mov.q rax, [rsp + 0x90]
-    add rax, r15
+    add rdx, rax
+    mov rax, r15
     add rax, r14
+    add rax, r13
     mov rcx, rdx
     add rcx, rax
-    add rcx, r13
     add rcx, r12
     add rcx, rbp
+    add rcx, rbx
     add rcx, rsi
     mov rax, rcx
-    add rsp, 0xb8
+    add rsp, 0xa8
     pop r15
     pop r14
     pop r13
@@ -1024,81 +1080,95 @@ main:
     push r13
     push r14
     push r15
-    sub rsp, 0xb8
-    movabs rax, -0x400000005
-    mov.q [rsp], rax
-    mov.q [rsp + 0x8], rax
-    mov.q [rsp + 0x10], rax
+    sub rsp, 0xa8
+    mov.d [rsp], -5
+    mov.d [rsp + 0x4], -5
+    mov.d [rsp + 0x8], -5
+    mov.d [rsp + 0xc], -5
+    mov.d [rsp + 0x10], -5
+    mov.d [rsp + 0x14], -5
     mov rdi, -9
     lea rsi, [rsp]
     call msrc
-    mov.q [rsp + 0xa8], rax
+    mov.q [rsp + 0xa0], rax
     mov rdi, -5
     lea rsi, [rsp]
     call msrc
-    mov.q [rsp + 0xa0], rax
+    mov.q [rsp + 0x98], rax
     mov rdi, 3
     lea rsi, [rsp]
     call msrc
-    mov.q [rsp + 0x98], rax
-    movabs rbx, 0x2625a0002625a00
-    mov.q [rsp + 0x18], rbx
-    mov.q [rsp + 0x20], rbx
-    mov.q [rsp + 0x28], rbx
+    mov.q [rsp + 0x90], rax
+    mov.d [rsp + 0x18], 0x2625a00
+    mov.d [rsp + 0x1c], 0x2625a00
+    mov.d [rsp + 0x20], 0x2625a00
+    mov.d [rsp + 0x24], 0x2625a00
+    mov.d [rsp + 0x28], 0x2625a00
+    mov.d [rsp + 0x2c], 0x2625a00
     mov rdi, 5
     lea rsi, [rsp + 0x18]
     call usrc
-    mov.q [rsp + 0x90], rax
+    mov r15, rax
     mov rdi, 0x2625a00
     lea rsi, [rsp + 0x18]
     call usrc
-    mov r15, rax
+    mov r14, rax
     mov rdi, 0x2625a01
     lea rsi, [rsp + 0x18]
     call usrc
-    mov r14, rax
-    movabs rbp, 0x300000003
-    mov.q [rsp + 0x30], rbp
-    mov.q [rsp + 0x38], rbp
-    mov.q [rsp + 0x40], rbp
+    mov r13, rax
+    mov.d [rsp + 0x30], 3
+    mov.d [rsp + 0x34], 3
+    mov.d [rsp + 0x38], 3
+    mov.d [rsp + 0x3c], 3
+    mov.d [rsp + 0x40], 3
+    mov.d [rsp + 0x44], 3
     lea rdi, [rsp + 0x30]
     call mdst
-    mov r13, rax
-    movabs rax, 0x900000009
-    mov.q [rsp + 0x48], rax
-    mov.q [rsp + 0x50], rax
-    mov.q [rsp + 0x58], rax
+    mov r12, rax
+    mov.d [rsp + 0x48], 9
+    mov.d [rsp + 0x4c], 9
+    mov.d [rsp + 0x50], 9
+    mov.d [rsp + 0x54], 9
+    mov.d [rsp + 0x58], 9
+    mov.d [rsp + 0x5c], 9
     lea rdi, [rsp + 0x48]
     call mdst
-    mov r12, rax
-    mov.q [rsp + 0x60], rbp
-    mov.q [rsp + 0x68], rbp
-    mov.q [rsp + 0x70], rbp
+    mov rbp, rax
+    mov.d [rsp + 0x60], 3
+    mov.d [rsp + 0x64], 3
+    mov.d [rsp + 0x68], 3
+    mov.d [rsp + 0x6c], 3
+    mov.d [rsp + 0x70], 3
+    mov.d [rsp + 0x74], 3
     lea rdi, [rsp + 0x60]
     call udst
-    mov rbp, rax
-    mov.q [rsp + 0x78], rbx
-    mov.q [rsp + 0x80], rbx
-    mov.q [rsp + 0x88], rbx
+    mov rbx, rax
+    mov.d [rsp + 0x78], 0x2625a00
+    mov.d [rsp + 0x7c], 0x2625a00
+    mov.d [rsp + 0x80], 0x2625a00
+    mov.d [rsp + 0x84], 0x2625a00
+    mov.d [rsp + 0x88], 0x2625a00
+    mov.d [rsp + 0x8c], 0x2625a00
     lea rdi, [rsp + 0x78]
     call udst
     mov rsi, rax
-    mov.q rdx, [rsp + 0xa8]
-    mov.q rax, [rsp + 0xa0]
-    add rdx, rax
+    mov.q rdx, [rsp + 0xa0]
     mov.q rax, [rsp + 0x98]
     add rdx, rax
     mov.q rax, [rsp + 0x90]
-    add rax, r15
+    add rdx, rax
+    mov rax, r15
     add rax, r14
+    add rax, r13
     mov rcx, rdx
     add rcx, rax
-    add rcx, r13
     add rcx, r12
     add rcx, rbp
+    add rcx, rbx
     add rcx, rsi
     mov rax, rcx
-    add rsp, 0xb8
+    add rsp, 0xa8
     pop r15
     pop r14
     pop r13

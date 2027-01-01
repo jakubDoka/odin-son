@@ -1695,7 +1695,9 @@ is_noalias_ptrs_full :: proc(
 
 	if abase == bbase {
 		aend, bend := aoffset + as, boffset + bs
-		return aoffset >= bend || boffset >= aend
+		if aoffset >= bend || boffset >= aend do return true
+		peep_ctx_add_trigger(prc, abase, for_node)
+		return false
 	}
 
 	return is_noalias_ptrs_hard(prc, abase, bbase, for_node, state)
@@ -1732,14 +1734,16 @@ is_noalias_ptrs_hard :: proc(
 		ptr, other: Node_ID,
 		state: ^Base_State,
 	) -> bool {
-		if get_node(prc, ptr).itype != .Local_Addr do return false
-
 		// A weak base_ptr result can name one operand of an address that also uses a load.
 		other_base, _ := base_and_offset(prc, other)
-		return(
-			get_node(prc, other_base).itype == .Param ||
-			!local_escapes(prc, ptr, state) \
-		)
+		if get_node(prc, ptr).itype != .Local_Addr do return false
+
+		if get_node(prc, other_base).itype == .Param do return true
+		if local_escapes(prc, ptr, state) {
+			append(&state.clobbbers, ptr, other_base)
+			return false
+		}
+		return true
 	}
 
 	local_escapes :: proc(

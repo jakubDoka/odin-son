@@ -7,7 +7,6 @@ import "base:runtime"
 import "core:encoding/varint"
 import "core:mem"
 import "core:slice"
-import "core:sort"
 
 _ :: varint
 

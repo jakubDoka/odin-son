@@ -40,7 +40,7 @@ grow:
     str x1, [x0]
     ret
 main:
-    sub sp, sp, #128
+    sub sp, sp, #144
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -50,11 +50,17 @@ main:
     add x19, sp, #120
     movz x20, #0
     str x20, [x19]
-    movz x0, #3
-    movk x0, #5, lsl #32
+    add x0, sp, #128
+    movz x1, #3
+    str w1, [x0]
+    movz x1, #4
+    add x1, x1, x0
+    movz x2, #5
+    str w2, [x1]
+    ldr x0, [x0]
     bl 0xffffff6c
     mov x1, x0
-    add x21, sp, #80
+    add x21, sp, #56
     movz x0, #2
     movz x22, #8
     add x23, x21, x22
@@ -65,7 +71,7 @@ main:
     ldr d0, [x1]
     movz x1, #4
     bl 0xffffffa4
-    add x1, sp, #56
+    add x1, sp, #72
     add x2, x1, x22
     movz x20, #16
     str x0, [x21]
@@ -108,7 +114,7 @@ main:
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
     ldp x29, x30, [xzr, #40]
-    add sp, sp, #128
+    add sp, sp, #144
     ret
 =========== OPT LEVEL: none ===========
 swap:
@@ -152,7 +158,7 @@ grow:
     str x0, [x4]
     ret
 main:
-    sub sp, sp, #128
+    sub sp, sp, #144
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -160,30 +166,36 @@ main:
     str x23, [xzr, #32]
     stp x29, x30, [xzr, #40]
     add x20, sp, #120
-    movz x23, #0
-    str x23, [x20]
+    movz x22, #0
+    str x22, [x20]
+    add x2, sp, #128
     movz x0, #3
-    movk x0, #5, lsl #32
+    str w0, [x2]
+    movz x0, #4
+    add x1, x0, x2
+    movz x0, #5
+    str w0, [x1]
+    ldr x0, [x2]
     bl 0xffffff6c
     mov x1, x0
-    add x22, sp, #80
+    add x23, sp, #56
     movz x0, #2
     movz x21, #8
-    add x19, x22, x21
+    add x19, x23, x21
     str x1, [x20]
-    str x23, [x22]
-    str x23, [x19]
+    str x22, [x23]
+    str x22, [x19]
     adr x1, 0xeec
     ldr d0, [x1]
     movz x1, #4
     bl 0xffffffa4
-    add x1, sp, #56
+    add x1, sp, #72
     add x2, x1, x21
-    movz x23, #16
-    str x0, [x22]
+    movz x22, #16
+    str x0, [x23]
     str d0, [x19]
-    str x23, [x1]
-    add x3, x1, x23
+    str x22, [x1]
+    add x3, x1, x22
     movz x0, #32
     str x0, [x2]
     movz x0, #48
@@ -192,10 +204,10 @@ main:
     bl 0xffffffb4
     ldr w0, [x20]
     sxtw x0, w0
-    madd x5, x0, x23, xzr
-    ldr x1, [x22]
+    madd x5, x0, x22, xzr
+    ldr x1, [x23]
     add x0, sp, #96
-    add x0, x0, x23
+    add x0, x0, x22
     ldr x4, [x0]
     add x0, sp, #96
     ldr x3, [x0]
@@ -220,7 +232,7 @@ main:
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
     ldp x29, x30, [xzr, #40]
-    add sp, sp, #128
+    add sp, sp, #144
     ret
 =========== OPT LEVEL: moderate-quick ===========
 swap:
@@ -264,7 +276,7 @@ grow:
     str x1, [x0]
     ret
 main:
-    sub sp, sp, #128
+    sub sp, sp, #144
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -274,11 +286,17 @@ main:
     add x19, sp, #120
     movz x20, #0
     str x20, [x19]
-    movz x0, #3
-    movk x0, #5, lsl #32
+    add x0, sp, #128
+    movz x1, #3
+    str w1, [x0]
+    movz x1, #4
+    add x1, x1, x0
+    movz x2, #5
+    str w2, [x1]
+    ldr x0, [x0]
     bl 0xffffff6c
     mov x1, x0
-    add x21, sp, #80
+    add x21, sp, #56
     movz x0, #2
     movz x22, #8
     add x23, x21, x22
@@ -289,7 +307,7 @@ main:
     ldr d0, [x1]
     movz x1, #4
     bl 0xffffffa4
-    add x1, sp, #56
+    add x1, sp, #72
     add x2, x1, x22
     movz x20, #16
     str x0, [x21]
@@ -332,7 +350,7 @@ main:
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
     ldp x29, x30, [xzr, #40]
-    add sp, sp, #128
+    add sp, sp, #144
     ret
 =========== OPT LEVEL: moderate ===========
 swap:
@@ -376,7 +394,7 @@ grow:
     str x0, [x4]
     ret
 main:
-    sub sp, sp, #128
+    sub sp, sp, #144
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -384,30 +402,36 @@ main:
     str x23, [xzr, #32]
     stp x29, x30, [xzr, #40]
     add x20, sp, #120
-    movz x23, #0
-    str x23, [x20]
+    movz x22, #0
+    str x22, [x20]
+    add x2, sp, #128
     movz x0, #3
-    movk x0, #5, lsl #32
+    str w0, [x2]
+    movz x0, #4
+    add x1, x0, x2
+    movz x0, #5
+    str w0, [x1]
+    ldr x0, [x2]
     bl 0xffffff6c
     mov x1, x0
-    add x22, sp, #80
+    add x23, sp, #56
     movz x0, #2
     movz x21, #8
-    add x19, x22, x21
+    add x19, x23, x21
     str x1, [x20]
-    str x23, [x22]
-    str x23, [x19]
+    str x22, [x23]
+    str x22, [x19]
     adr x1, 0xeec
     ldr d0, [x1]
     movz x1, #4
     bl 0xffffffa4
-    add x1, sp, #56
+    add x1, sp, #72
     add x2, x1, x21
-    movz x23, #16
-    str x0, [x22]
+    movz x22, #16
+    str x0, [x23]
     str d0, [x19]
-    str x23, [x1]
-    add x3, x1, x23
+    str x22, [x1]
+    add x3, x1, x22
     movz x0, #32
     str x0, [x2]
     movz x0, #48
@@ -416,10 +440,10 @@ main:
     bl 0xffffffb4
     ldr w0, [x20]
     sxtw x0, w0
-    madd x5, x0, x23, xzr
-    ldr x1, [x22]
+    madd x5, x0, x22, xzr
+    ldr x1, [x23]
     add x0, sp, #96
-    add x0, x0, x23
+    add x0, x0, x22
     ldr x4, [x0]
     add x0, sp, #96
     ldr x3, [x0]
@@ -444,7 +468,7 @@ main:
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
     ldp x29, x30, [xzr, #40]
-    add sp, sp, #128
+    add sp, sp, #144
     ret
 =========== OPT LEVEL: all ===========
 swap:
@@ -488,7 +512,7 @@ grow:
     str x0, [x4]
     ret
 main:
-    sub sp, sp, #128
+    sub sp, sp, #144
     str x19, [xzr]
     str x20, [xzr, #8]
     str x21, [xzr, #16]
@@ -496,30 +520,36 @@ main:
     str x23, [xzr, #32]
     stp x29, x30, [xzr, #40]
     add x20, sp, #120
-    movz x23, #0
-    str x23, [x20]
+    movz x22, #0
+    str x22, [x20]
+    add x2, sp, #128
     movz x0, #3
-    movk x0, #5, lsl #32
+    str w0, [x2]
+    movz x0, #4
+    add x1, x0, x2
+    movz x0, #5
+    str w0, [x1]
+    ldr x0, [x2]
     bl 0xffffff6c
     mov x1, x0
-    add x22, sp, #80
+    add x23, sp, #56
     movz x0, #2
     movz x21, #8
-    add x19, x22, x21
+    add x19, x23, x21
     str x1, [x20]
-    str x23, [x22]
-    str x23, [x19]
+    str x22, [x23]
+    str x22, [x19]
     adr x1, 0xeec
     ldr d0, [x1]
     movz x1, #4
     bl 0xffffffa4
-    add x1, sp, #56
+    add x1, sp, #72
     add x2, x1, x21
-    movz x23, #16
-    str x0, [x22]
+    movz x22, #16
+    str x0, [x23]
     str d0, [x19]
-    str x23, [x1]
-    add x3, x1, x23
+    str x22, [x1]
+    add x3, x1, x22
     movz x0, #32
     str x0, [x2]
     movz x0, #48
@@ -528,10 +558,10 @@ main:
     bl 0xffffffb4
     ldr w0, [x20]
     sxtw x0, w0
-    madd x5, x0, x23, xzr
-    ldr x1, [x22]
+    madd x5, x0, x22, xzr
+    ldr x1, [x23]
     add x0, sp, #96
-    add x0, x0, x23
+    add x0, x0, x22
     ldr x4, [x0]
     add x0, sp, #96
     ldr x3, [x0]
@@ -556,33 +586,38 @@ main:
     ldr x22, [xzr, #24]
     ldr x23, [xzr, #32]
     ldp x29, x30, [xzr, #40]
-    add sp, sp, #128
+    add sp, sp, #144
     ret
 =========== OPT LEVEL: aggresive ===========
 main:
     sub sp, sp, #32
-    add x4, sp, #8
+    add x6, sp, #8
     movz x0, #0
-    str x0, [x4]
-    add x1, sp, #0
+    str x0, [x6]
+    add x5, sp, #16
     movz x0, #3
-    movk x0, #5, lsl #32
-    str x0, [x1]
-    add x3, sp, #16
-    movz x2, #4
-    add x0, x1, x2
+    str w0, [x5]
+    movz x4, #4
+    add x3, sp, #24
+    add x2, sp, #0
+    add x1, x5, x4
+    movz x0, #5
+    str w0, [x1]
+    ldr x0, [x5]
+    str x0, [x2]
+    add x0, x2, x4
     ldr w0, [x0]
     str w0, [x3]
-    ldr w1, [x1]
-    add x0, x3, x2
+    ldr w1, [x2]
+    add x0, x3, x4
     str w1, [x0]
     ldr x0, [x3]
-    str x0, [x4]
-    ldr w0, [x4]
+    str x0, [x6]
+    ldr w0, [x6]
     sxtw x1, w0
     movz x0, #16
     madd x1, x1, x0, xzr
-    add x0, x4, x2
+    add x0, x6, x4
     ldr w0, [x0]
     sxtw x0, w0
     add x1, x1, x0

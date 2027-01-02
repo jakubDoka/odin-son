@@ -376,6 +376,10 @@ peep :: proc(
 		return bac.add_un_op(ctx, "umhn", .U_Conv, node.dt, high)
 	}
 
+	if btype(node) == .Mem_Scaffold {
+		return node.inps[0]
+	}
+
 	#partial match: switch node.itype {
 	case .End:
 		zcnt := 0

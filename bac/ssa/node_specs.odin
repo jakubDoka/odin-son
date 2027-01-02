@@ -2,7 +2,7 @@ package bac_ssa
 import bac ".."
 Reg_Kind :: bac.Reg_Kind
 Class_Flag :: bac.Class_Flag
-import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta2/meta2.odin(23:3)
+import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/personal/odin/odinc2/vendored/odin-son/bac/meta2/meta2.odin(29:3)
 
 @(tag = "api", rodata, export, link_name = "bac_ssa_SPEC")SPEC := bac.Node_Spec{
 	datatype_to_reg_kind = {.Void = 0, .Mem = 0, .I8 = 0, .I16 = 0, .I32 = 0, .I64 = 0, .F32 = 0, .F64 = 0, .V128 = 0, .V256 = 0, .V512 = 0},
@@ -14,18 +14,22 @@ import "base:intrinsics"// NOTE: this file is generated, see: /home/mlokis/perso
 	inheritance_table = intrinsics.concatenate(bac.INHERITANCE_TABLE, []u16{
 		0b10000000000, // Scope
 		0b100, // Lazy_Phi
+		0b100000000000, // Mem_Scaffold
 	}),
 	node_extra_sizes = intrinsics.concatenate(bac.NODE_EXTRA_SIZES, []u8{
 		1, // Scope -> Scope
 		0, // Lazy_Phi -> No_Extra
+		1, // Mem_Scaffold -> Mem_Scaffold
 	}),
 	node_flags = intrinsics.concatenate(bac.NODE_FLAGS, []bac.Class_Flags{
 		{}, // Scope
 		{}, // Lazy_Phi
+		{}, // Mem_Scaffold
 	}),
 	node_extra_types = ({}) when #config(NO_FMT, false) else (intrinsics.concatenate(bac.NODE_EXTRA_TYPES, []typeid{
 		Scope,
 		bac.No_Extra,
+		Mem_Scaffold,
 	})),
 	node_kind = nil when #config(NO_FMT, false) else Node_Type,
 }
@@ -114,6 +118,7 @@ Node_Type :: enum u16 {
 	Uniform_Addr,
 	Scope,
 	Lazy_Phi,
+	Mem_Scaffold,
 }
 
 @(tag = "api")
@@ -123,6 +128,11 @@ add_scope :: #force_inline proc(prc: ^bac.Proc, name: string, cfg: bac.Node_ID) 
 }
 add_lazy_phi :: #force_inline proc(prc: ^bac.Proc, name: string, dt: bac.Node_Datatype, reg: bac.Node_ID, lhs: bac.Node_ID) -> (_id: bac.Node_ID) {
 	return bac.add_raw(prc, name, u16(Node_Type.Lazy_Phi), dt, {reg, lhs}, meta = {extra_capacity = 1,})
+}
+add_mem_scaffold :: #force_inline proc(prc: ^bac.Proc, name: string, prev: bac.Node_ID, direct_to: bac.Node_ID, id: u32) -> (_id: bac.Node_ID) {
+	return bac.add_raw(prc, name, u16(Node_Type.Mem_Scaffold), .Mem, {prev, direct_to}, extra = &Mem_Scaffold{
+		id = id,
+	})
 }
 
 inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
@@ -134,6 +144,7 @@ inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 	else when T == bac.Dbg_Sym {return 3}
 	else when T == bac.Global {return 6}
 	else when T == bac.Local {return 5}
+	else when T == Mem_Scaffold {return 11}
 	else when T == bac.No_Extra {return 2}
 	else when T == bac.Region {return 1}
 	else when T == Scope {return 10}
@@ -147,6 +158,7 @@ inherit_idx_of :: #force_inline proc($T: typeid) -> u8 {
 #assert(size_of(bac.Dbg_Sym) % bac.PRECISION == 0)
 #assert(size_of(bac.Global) % bac.PRECISION == 0)
 #assert(size_of(bac.Local) % bac.PRECISION == 0)
+#assert(size_of(Mem_Scaffold) % bac.PRECISION == 0)
 #assert(size_of(bac.No_Extra) % bac.PRECISION == 0)
 #assert(size_of(bac.Region) % bac.PRECISION == 0)
 #assert(size_of(Scope) % bac.PRECISION == 0)

@@ -16,7 +16,7 @@ Local :: bac.Local
 get_node :: bac.get_node
 expand_node :: bac.expand_node
 
-btype :: #force_inline proc(node: bac.Expanded_Node) -> Node_Type {
+btype :: #force_inline proc(node: ^bac.Node) -> Node_Type {
 	return Node_Type(node.rtype)
 }
 

@@ -736,6 +736,7 @@ struct bac_Opt_Config {
 	bac_Node_Datatype smallest_type;
 	bac_Node_Datatype min_popcnt_type;
 	bac_Node_Datatype min_ctz_type;
+	bac_u8 copy_table_len;
 	bac_Bs_Atomic_Op native_rmw;
 	bac_Bs_Atomic_Op native_rmw_void;
 	bac_Bs_Opt_Config_Flags flags;
@@ -962,6 +963,7 @@ struct bac_Codegen_Emit_Ctx {
 	Slice_Of_bac_Call_Conv cc_table;
 	bac_Codegen_Emit_Buf buf;
 	_Bool emit_got_imports;
+	bac_Opt_Config opt_config;
 	bac_Lib_Calls lib_calls;
 	bac_Regalloc_Mode regalloc_mode;
 	bac_Regalloc_Output ra_out;
@@ -1228,7 +1230,7 @@ extern _Bool bac_lane_from_dt(bac_Node_Datatype ty, bac_Lane_Type *ret0);
 extern void bac_pin(bac_Proc *prc, bac_Node_ID id);
 extern void bac_schedule_peeps(bac_Proc *prc, bac_Schedule *schedule);
 extern bac_Node_ID bac_set_input(bac_Proc *prc, bac_Node_ID id, bac_int idx, bac_Node_ID value, _Bool subsume_on_intern);
-extern void bac_set_local_size(bac_Proc *prc, bac_Node_ID loc, bac_i32 size);
+extern void bac_set_local_layout(bac_Proc *prc, bac_Node_ID loc, bac_i32 size, bac_u32 align);
 extern bac_Sloc bac_sloc_scope(bac_Proc *prc, bac_Sloc sloc, bac_Proc **out_prc);
 extern _Bool bac_sym_iter_next(bac_Proc *prc, bac_Node_ID sym, bac_int *iter, bac_Sym_Ref *res);
 extern void bac_unpin(bac_Proc *prc, bac_Node_ID id, _Bool no_delete);
@@ -1248,6 +1250,7 @@ extern bac_Node_ID bac_add_field_load(bac_Proc *ctx, bac_String name, bac_Node_D
 extern bac_Node_ID bac_add_field_offset(bac_Proc *prc, bac_Node_ID base, bac_int offset);
 extern bac_Node_ID bac_add_field_store(bac_Proc *ctx, bac_String name, bac_Node_ID cfg, bac_Node_ID mem, bac_Node_ID base, bac_int offset, bac_Node_ID value);
 extern bac_Node_ID bac_add_lazy_phi(bac_Proc *prc, bac_String name, bac_Node_Datatype dt, bac_Node_ID reg, bac_Node_ID lhs);
+extern bac_Node_ID bac_add_mem_scaffold(bac_Proc *prc, bac_String name, bac_Node_ID prev, bac_Node_ID direct_to, bac_u32 id);
 extern bac_Node_ID bac_add_scope(bac_Proc *prc, bac_String name, bac_Node_ID cfg);
 extern Slice_Of_bac_Param_Spec bac_arg_gen_finalize(bac_Proc *ctx, bac_ssa_Param_Gen *gen);
 extern bac_Node_ID bac_arg_gen_next(bac_Proc *ctx, bac_Node_ID mem, bac_ssa_Param_Gen *gen, bac_String name, bac_ssa_Abi_Param apa, bac_Node_ID *omem);

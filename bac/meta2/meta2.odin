@@ -18,6 +18,12 @@ main :: proc() {
 				api = true,
 			},
 			.Lazy_Phi = {args = {"reg", "lhs"}, extra_capacity = 1},
+			.Mem_Scaffold = {
+				id = ssa.Mem_Scaffold,
+				args = {"prev", "direct_to"},
+				default_type = .Mem,
+				extra_args = {"id"},
+			},
 		}
 
 		meta.generate_spec(

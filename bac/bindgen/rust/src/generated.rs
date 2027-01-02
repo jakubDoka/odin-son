@@ -514,8 +514,8 @@ impl Proc<'_> {
         let result = NodeId(result);
         result
     }
-    pub unsafe fn r#set_local_size(&self, r#loc: NodeId, r#size: i32) {
-        let result = unsafe { sys::bac_set_local_size(self.raw_ptr(), r#loc.0, r#size) };
+    pub unsafe fn r#set_local_layout(&self, r#loc: NodeId, r#size: i32, r#align: u32) {
+        let result = unsafe { sys::bac_set_local_layout(self.raw_ptr(), r#loc.0, r#size, r#align) };
         result
     }
     pub unsafe fn r#unpin(&self, r#id: NodeId, r#no_delete: bool) {
@@ -630,6 +630,19 @@ impl Proc<'_> {
     ) -> NodeId {
         let result =
             unsafe { sys::bac_add_lazy_phi(self.raw_ptr(), r#name.into(), r#dt, r#reg.0, r#lhs.0) };
+        let result = NodeId(result);
+        result
+    }
+    pub unsafe fn r#add_mem_scaffold(
+        &self,
+        r#name: &str,
+        r#prev: NodeId,
+        r#direct_to: NodeId,
+        r#id: u32,
+    ) -> NodeId {
+        let result = unsafe {
+            sys::bac_add_mem_scaffold(self.raw_ptr(), r#name.into(), r#prev.0, r#direct_to.0, r#id)
+        };
         let result = NodeId(result);
         result
     }
@@ -1224,9 +1237,9 @@ impl Builder<'_> {
         let result = unsafe { self.proc.get_node(result) };
         result
     }
-    pub fn r#set_local_size(&self, r#loc: &Node, r#size: i32) {
+    pub fn r#set_local_layout(&self, r#loc: &Node, r#size: i32, r#align: u32) {
         let r#loc = self.check(r#loc);
-        let result = unsafe { self.proc.r#set_local_size(r#loc, r#size) };
+        let result = unsafe { self.proc.r#set_local_layout(r#loc, r#size, r#align) };
         result
     }
     pub fn r#unpin(&self, r#id: &Node, r#no_delete: bool) {
@@ -1336,6 +1349,22 @@ impl Builder<'_> {
         let r#reg = self.check(r#reg);
         let r#lhs = self.check(r#lhs);
         let result = unsafe { self.proc.r#add_lazy_phi(r#name, r#dt, r#reg, r#lhs) };
+        let result = unsafe { self.proc.get_node(result) };
+        result
+    }
+    pub fn r#add_mem_scaffold(
+        &self,
+        r#name: &'static str,
+        r#prev: &Node,
+        r#direct_to: &Node,
+        r#id: u32,
+    ) -> &Node {
+        let r#prev = self.check(r#prev);
+        let r#direct_to = self.check(r#direct_to);
+        let result = unsafe {
+            self.proc
+                .r#add_mem_scaffold(r#name, r#prev, r#direct_to, r#id)
+        };
         let result = unsafe { self.proc.get_node(result) };
         result
     }

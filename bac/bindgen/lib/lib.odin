@@ -6,13 +6,13 @@ import "base:runtime"
 Proc :: bac.Proc
 Node_ID :: bac.Node_ID
 import bac "../.."
-import arna "../../../utils/arna/"
-import bac_amd64 "../../amd64"
-import bac_arm64 "../../arm64"
-import bac_intel_xelp "../../intel_xelp/"
-import bac_regalloc "../../regalloc/"
 import bac_ssa "../../ssa"
+import bac_arm64 "../../arm64"
+import bac_amd64 "../../amd64"
+import bac_intel_xelp "../../intel_xelp/"
 import bac_wasm "../../wasm"
+import bac_regalloc "../../regalloc/"
+import arna "../../../utils/arna/"
 
 _ :: bac
 _ :: bac_ssa
@@ -23,7 +23,11 @@ _ :: bac_wasm
 _ :: bac_regalloc
 _ :: arna
 @(export)
-arna_init_from_buffer :: proc "c" (buf: []u8) -> arna.Allocator {
+arna_init_from_buffer :: proc "c" (
+	buf: []u8,
+) -> (
+	arna.Allocator,
+) {
 	context = {}
 	return arna.init_from_buffer(buf)
 }
@@ -33,13 +37,18 @@ bac_start_proc :: proc "c" (
 	prc: ^bac.Proc,
 	mem: ^arna.Allocator,
 	temps: ^arna.Temps,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac_ssa.start_proc(prc, mem, temps)
 }
 
 @(export)
-bac_delete_scope :: proc "c" (prc: ^bac.Proc, scope: bac.Node_ID) {
+bac_delete_scope :: proc "c" (
+	prc: ^bac.Proc,
+	scope: bac.Node_ID,
+) {
 	context = {}
 	bac_ssa.delete_scope(prc, scope)
 }
@@ -48,7 +57,9 @@ bac_delete_scope :: proc "c" (prc: ^bac.Proc, scope: bac.Node_ID) {
 bac_merge_return :: proc "c" (
 	prc: ^bac.Proc,
 	args: []bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac_ssa.merge_return(prc, args)
 }
@@ -58,7 +69,9 @@ bac_push_scope_value :: proc "c" (
 	prc: ^bac.Proc,
 	scope: bac.Node_ID,
 	value: bac.Node_ID,
-) -> int {
+) -> (
+	int,
+) {
 	context = {}
 	return bac_ssa.push_scope_value(prc, scope, value)
 }
@@ -85,25 +98,37 @@ bac_truncate_scope :: proc "c" (
 }
 
 @(export)
-bac_compile :: proc "c" (ctx: bac.Codegen_Emit_Ctx) -> bac.Codegen_Output {
+bac_compile :: proc "c" (
+	ctx: bac.Codegen_Emit_Ctx,
+) -> (
+	bac.Codegen_Output,
+) {
 	context = {}
 	return bac_ssa.compile(ctx)
 }
 
 @(export)
-bac_opt :: proc "c" (ctx: bac.Peep_Ctx) {
+bac_opt :: proc "c" (
+	ctx: bac.Peep_Ctx,
+) {
 	context = {}
 	bac_ssa.opt(ctx)
 }
 
 @(export)
-bac_apply_peeps :: proc "c" (ctx: bac.Peep_Ctx) -> bool {
+bac_apply_peeps :: proc "c" (
+	ctx: bac.Peep_Ctx,
+) -> (
+	bool,
+) {
 	context = {}
 	return bac.apply_peeps(ctx)
 }
 
 @(export)
-bac_compact :: proc "c" (prc: ^bac.Proc) {
+bac_compact :: proc "c" (
+	prc: ^bac.Proc,
+) {
 	context = {}
 	bac.compact(prc)
 }
@@ -112,19 +137,28 @@ bac_compact :: proc "c" (prc: ^bac.Proc) {
 bac_compute_latices :: proc "c" (
 	ctx: ^bac.Proc,
 	scratch: runtime.Allocator,
-) -> bool {
+) -> (
+	bool,
+) {
 	context = {}
 	return bac.compute_latices(ctx, scratch)
 }
 
 @(export)
-bac_get_stencil :: proc "c" (prc: ^bac.Proc) -> bac.Stencil {
+bac_get_stencil :: proc "c" (
+	prc: ^bac.Proc,
+) -> (
+	bac.Stencil,
+) {
 	context = {}
 	return bac.get_stencil(prc)
 }
 
 @(export)
-bac_mount_stencil :: proc "c" (prc: ^bac.Proc, stencil: bac.Stencil) {
+bac_mount_stencil :: proc "c" (
+	prc: ^bac.Proc,
+	stencil: bac.Stencil,
+) {
 	context = {}
 	bac.mount_stencil(prc, stencil)
 }
@@ -150,13 +184,21 @@ bac_inline_stencil :: proc "c" (
 }
 
 @(export)
-bac_loopopt :: proc "c" (prc: ^bac.Proc) -> bool {
+bac_loopopt :: proc "c" (
+	prc: ^bac.Proc,
+) -> (
+	bool,
+) {
 	context = {}
 	return bac_ssa.loopopt(prc)
 }
 
 @(export)
-bac_memopt :: proc "c" (prc: ^bac.Proc) -> bool {
+bac_memopt :: proc "c" (
+	prc: ^bac.Proc,
+) -> (
+	bool,
+) {
 	context = {}
 	return bac_ssa.memopt(prc)
 }
@@ -167,7 +209,9 @@ bac_schedule_graph :: proc "c" (
 	gs: ^bac.Schedule,
 	purpose: bac.Schedule_Mode,
 	scratch: runtime.Allocator,
-) -> bool {
+) -> (
+	bool,
+) {
 	context = {}
 	return bac.schedule_graph(prc, gs, purpose, scratch)
 }
@@ -190,7 +234,9 @@ bac_regalloc :: proc "c" (
 	sched: ^bac.Schedule,
 	mode: bac.Regalloc_Mode,
 	scratch: runtime.Allocator,
-) -> bac.Regalloc_Output {
+) -> (
+	bac.Regalloc_Output,
+) {
 	context = {}
 	return bac_regalloc.regalloc(ra, prc, sched, mode, scratch)
 }
@@ -200,7 +246,9 @@ bac_add_always :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	inputs: []bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_always(prc, name, inputs)
 }
@@ -217,20 +265,11 @@ bac_add_atomic_cas :: proc "c" (
 	desired: bac.Node_ID,
 	order: bac.Memory_Order,
 	failure: bac.Memory_Order,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
-	return bac.add_atomic_cas(
-		prc,
-		name,
-		dt,
-		ctrl,
-		mem,
-		addr,
-		expected,
-		desired,
-		order,
-		failure,
-	)
+	return bac.add_atomic_cas(prc, name, dt, ctrl, mem, addr, expected, desired, order, failure)
 }
 
 @(export)
@@ -242,7 +281,9 @@ bac_add_atomic_load :: proc "c" (
 	mem: bac.Node_ID,
 	addr: bac.Node_ID,
 	order: bac.Memory_Order,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_atomic_load(prc, name, dt, ctrl, mem, addr, order)
 }
@@ -258,7 +299,9 @@ bac_add_atomic_rmw :: proc "c" (
 	value: bac.Node_ID,
 	op: bac.Atomic_Op,
 	order: bac.Memory_Order,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_atomic_rmw(prc, name, dt, ctrl, mem, addr, value, op, order)
 }
@@ -272,7 +315,9 @@ bac_add_atomic_store :: proc "c" (
 	addr: bac.Node_ID,
 	value: bac.Node_ID,
 	order: bac.Memory_Order,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_atomic_store(prc, name, ctrl, mem, addr, value, order)
 }
@@ -286,7 +331,9 @@ bac_add_bin_op :: proc "c" (
 	lhs: bac.Node_ID,
 	rhs: bac.Node_ID,
 	lane: bac.Lane_Type,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_bin_op(prc, name, type, dt, lhs, rhs, lane)
 }
@@ -297,7 +344,9 @@ bac_add_c_int :: proc "c" (
 	name: string,
 	dt: bac.Node_Datatype,
 	value: i64,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_c_int(prc, name, dt, value)
 }
@@ -308,7 +357,9 @@ bac_add_call :: proc "c" (
 	name: string,
 	inputs: []bac.Node_ID,
 	extra: bac.Call,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_call(prc, name, inputs, extra)
 }
@@ -318,7 +369,9 @@ bac_add_call_end :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	call: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_call_end(prc, name, call)
 }
@@ -332,7 +385,9 @@ bac_add_copy :: proc "c" (
 	dst: bac.Node_ID,
 	src: bac.Node_ID,
 	size: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_copy(prc, name, ctrl, mem, dst, src, size)
 }
@@ -341,7 +396,9 @@ bac_add_copy :: proc "c" (
 bac_add_dbg_sym_decl :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_dbg_sym_decl(prc, name)
 }
@@ -362,7 +419,9 @@ bac_add_else :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	ctrl: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_else(prc, name, ctrl)
 }
@@ -372,13 +431,20 @@ bac_add_end :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	inputs: []bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_end(prc, name, inputs)
 }
 
 @(export)
-bac_add_entry :: proc "c" (prc: ^bac.Proc, name: string) -> bac.Node_ID {
+bac_add_entry :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_entry(prc, name)
 }
@@ -390,7 +456,9 @@ bac_add_fence :: proc "c" (
 	ctrl: bac.Node_ID,
 	mem: bac.Node_ID,
 	order: bac.Memory_Order,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_fence(prc, name, ctrl, mem, order)
 }
@@ -400,7 +468,9 @@ bac_add_global :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	extra: bac.Global,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_global(prc, name, extra)
 }
@@ -410,7 +480,9 @@ bac_add_global_addr :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	global: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_global_addr(prc, name, global)
 }
@@ -421,7 +493,9 @@ bac_add_if :: proc "c" (
 	name: string,
 	ctrl: bac.Node_ID,
 	cond: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_if(prc, name, ctrl, cond)
 }
@@ -431,7 +505,9 @@ bac_add_jump :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	ctrl: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_jump(prc, name, ctrl)
 }
@@ -444,7 +520,9 @@ bac_add_load :: proc "c" (
 	ctrl: bac.Node_ID,
 	mem: bac.Node_ID,
 	addr: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_load(prc, name, dt, ctrl, mem, addr)
 }
@@ -455,7 +533,9 @@ bac_add_local :: proc "c" (
 	name: string,
 	mem: bac.Node_ID,
 	scope: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_local(prc, name, mem, scope)
 }
@@ -465,7 +545,9 @@ bac_add_local_addr :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	local: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_local_addr(prc, name, local)
 }
@@ -475,7 +557,9 @@ bac_add_local_scope :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	parent: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_local_scope(prc, name, parent)
 }
@@ -485,7 +569,9 @@ bac_add_loop :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	ctrl: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_loop(prc, name, ctrl)
 }
@@ -495,7 +581,9 @@ bac_add_mem :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	ctrl: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_mem(prc, name, ctrl)
 }
@@ -505,7 +593,9 @@ bac_add_merge_mem :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	inputs: []bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_merge_mem(prc, name, inputs)
 }
@@ -517,7 +607,9 @@ bac_add_param :: proc "c" (
 	dt: bac.Node_Datatype,
 	entry: bac.Node_ID,
 	idx: u32,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_param(prc, name, dt, entry, idx)
 }
@@ -530,13 +622,20 @@ bac_add_phi :: proc "c" (
 	reg: bac.Node_ID,
 	lhs: bac.Node_ID,
 	rhs: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_phi(prc, name, dt, reg, lhs, rhs)
 }
 
 @(export)
-bac_add_poison :: proc "c" (prc: ^bac.Proc, name: string) -> bac.Node_ID {
+bac_add_poison :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_poison(prc, name)
 }
@@ -546,7 +645,9 @@ bac_add_proc_addr :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	idx: u32,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_proc_addr(prc, name, idx)
 }
@@ -559,7 +660,9 @@ bac_add_read :: proc "c" (
 	ctrl: bac.Node_ID,
 	mem: bac.Node_ID,
 	addr: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_read(prc, name, dt, ctrl, mem, addr)
 }
@@ -569,7 +672,9 @@ bac_add_region :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	inputs: []bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_region(prc, name, inputs)
 }
@@ -581,7 +686,9 @@ bac_add_ret :: proc "c" (
 	dt: bac.Node_Datatype,
 	call_end: bac.Node_ID,
 	idx: u32,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_ret(prc, name, dt, call_end, idx)
 }
@@ -591,7 +698,9 @@ bac_add_return :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	inputs: []bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_return(prc, name, inputs)
 }
@@ -604,7 +713,9 @@ bac_add_select :: proc "c" (
 	on_true: bac.Node_ID,
 	on_false: bac.Node_ID,
 	condition: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_select(prc, name, dt, on_true, on_false, condition)
 }
@@ -618,7 +729,9 @@ bac_add_set :: proc "c" (
 	dst: bac.Node_ID,
 	value: bac.Node_ID,
 	size: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_set(prc, name, ctrl, mem, dst, value, size)
 }
@@ -629,7 +742,9 @@ bac_add_split :: proc "c" (
 	name: string,
 	dt: bac.Node_Datatype,
 	dest: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_split(prc, name, dt, dest)
 }
@@ -639,7 +754,9 @@ bac_add_split_mem :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	mem: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_split_mem(prc, name, mem)
 }
@@ -652,7 +769,9 @@ bac_add_store :: proc "c" (
 	mem: bac.Node_ID,
 	addr: bac.Node_ID,
 	value: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_store(prc, name, ctrl, mem, addr, value)
 }
@@ -662,7 +781,9 @@ bac_add_sym :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	entry: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_sym(prc, name, entry)
 }
@@ -672,7 +793,9 @@ bac_add_then :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	ctrl: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_then(prc, name, ctrl)
 }
@@ -682,7 +805,9 @@ bac_add_trap :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	inputs: []bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_trap(prc, name, inputs)
 }
@@ -695,7 +820,9 @@ bac_add_un_op :: proc "c" (
 	dt: bac.Node_Datatype,
 	oprnd: bac.Node_ID,
 	lane: bac.Lane_Type,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_un_op(prc, name, type, dt, oprnd, lane)
 }
@@ -708,13 +835,20 @@ bac_add_write :: proc "c" (
 	mem: bac.Node_ID,
 	addr: bac.Node_ID,
 	value: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.add_write(prc, name, ctrl, mem, addr, value)
 }
 
 @(export)
-bac_apply_peep :: proc "c" (prc: ^bac.Proc, id: bac.Node_ID) -> bac.Node_ID {
+bac_apply_peep :: proc "c" (
+	prc: ^bac.Proc,
+	id: bac.Node_ID,
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.apply_peep(prc, id)
 }
@@ -722,7 +856,9 @@ bac_apply_peep :: proc "c" (prc: ^bac.Proc, id: bac.Node_ID) -> bac.Node_ID {
 @(export)
 bac_buf_checkpoint :: proc "c" (
 	buf: ^bac.Codegen_Emit_Buf,
-) -> bac.Codegen_Emit_Buf_Checkpoint {
+) -> (
+	bac.Codegen_Emit_Buf_Checkpoint,
+) {
 	context = {}
 	return bac.buf_checkpoint(buf)
 }
@@ -731,7 +867,9 @@ bac_buf_checkpoint :: proc "c" (
 bac_buf_output :: proc "c" (
 	buf: bac.Codegen_Emit_Buf,
 	check: bac.Codegen_Emit_Buf_Checkpoint,
-) -> bac.Codegen_Output {
+) -> (
+	bac.Codegen_Output,
+) {
 	context = {}
 	return bac.buf_output(buf, check)
 }
@@ -741,19 +879,27 @@ bac_connect :: proc "c" (
 	prc: ^bac.Proc,
 	use: bac.Node_ID,
 	def: bac.Node_ID,
-) -> int {
+) -> (
+	int,
+) {
 	context = {}
 	return bac.connect(prc, use, def)
 }
 
 @(export)
-bac_delete_node_node :: proc "c" (prc: ^bac.Proc, node: ^bac.Node) {
+bac_delete_node_node :: proc "c" (
+	prc: ^bac.Proc,
+	node: ^bac.Node,
+) {
 	context = {}
 	bac.delete_node_node(prc, node)
 }
 
 @(export)
-bac_delete_node_node_id :: proc "c" (prc: ^bac.Proc, id: bac.Node_ID) {
+bac_delete_node_node_id :: proc "c" (
+	prc: ^bac.Proc,
+	id: bac.Node_ID,
+) {
 	context = {}
 	bac.delete_node_node_id(prc, id)
 }
@@ -762,7 +908,9 @@ bac_delete_node_node_id :: proc "c" (prc: ^bac.Proc, id: bac.Node_ID) {
 bac_expand_node :: proc "c" (
 	prc: ^bac.Proc,
 	id: bac.Node_ID,
-) -> bac.Expanded_Node {
+) -> (
+	bac.Expanded_Node,
+) {
 	context = {}
 	return bac.expand_node(prc, id)
 }
@@ -773,7 +921,9 @@ bac_find_node :: proc "c" (
 	kind: bac.Node_Type,
 	on: bac.Node_ID,
 	binding_out_0: ^bac.Node_ID,
-) -> bool {
+) -> (
+	bool,
+) {
 	context = {}
 	binding_result_0, binding_result_1 := bac.find_node(prc, kind, on)
 	binding_out_0^ = binding_result_0
@@ -784,7 +934,9 @@ bac_find_node :: proc "c" (
 bac_find_or_create_node :: proc "c" (
 	prc: ^bac.Proc,
 	kind: bac.Node_Type,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.find_or_create_node(prc, kind)
 }
@@ -793,7 +945,9 @@ bac_find_or_create_node :: proc "c" (
 bac_get_inputs_node :: proc "c" (
 	prc: ^bac.Proc,
 	node: ^bac.Node,
-) -> []bac.Node_ID {
+) -> (
+	[]bac.Node_ID,
+) {
 	context = {}
 	return bac.get_inputs_node(prc, node)
 }
@@ -802,13 +956,20 @@ bac_get_inputs_node :: proc "c" (
 bac_get_inputs_node_id :: proc "c" (
 	prc: ^bac.Proc,
 	id: bac.Node_ID,
-) -> []bac.Node_ID {
+) -> (
+	[]bac.Node_ID,
+) {
 	context = {}
 	return bac.get_inputs_node_id(prc, id)
 }
 
 @(export)
-bac_get_node :: proc "c" (prc: ^bac.Proc, id: bac.Node_ID) -> ^bac.Node {
+bac_get_node :: proc "c" (
+	prc: ^bac.Proc,
+	id: bac.Node_ID,
+) -> (
+	^bac.Node,
+) {
 	context = {}
 	return bac.get_node(prc, id)
 }
@@ -817,7 +978,9 @@ bac_get_node :: proc "c" (prc: ^bac.Proc, id: bac.Node_ID) -> ^bac.Node {
 bac_get_sym_count :: proc "c" (
 	prc: ^bac.Proc,
 	binding_out_0: ^bac.Node_ID,
-) -> int {
+) -> (
+	int,
+) {
 	context = {}
 	binding_result_0, binding_result_1 := bac.get_sym_count(prc)
 	binding_out_0^ = binding_result_0
@@ -825,7 +988,8 @@ bac_get_sym_count :: proc "c" (
 }
 
 @(export)
-bac_init_custom_fmt :: proc "c" () {
+bac_init_custom_fmt :: proc "c" (
+) {
 	context = {}
 	bac.init_custom_fmt()
 }
@@ -834,7 +998,9 @@ bac_init_custom_fmt :: proc "c" () {
 bac_lane_from_dt :: proc "c" (
 	ty: bac.Node_Datatype,
 	binding_out_0: ^bac.Lane_Type,
-) -> bool {
+) -> (
+	bool,
+) {
 	context = {}
 	binding_result_0, binding_result_1 := bac.lane_from_dt(ty)
 	binding_out_0^ = binding_result_0
@@ -842,13 +1008,19 @@ bac_lane_from_dt :: proc "c" (
 }
 
 @(export)
-bac_pin :: proc "c" (prc: ^bac.Proc, id: bac.Node_ID) {
+bac_pin :: proc "c" (
+	prc: ^bac.Proc,
+	id: bac.Node_ID,
+) {
 	context = {}
 	bac.pin(prc, id)
 }
 
 @(export)
-bac_schedule_peeps :: proc "c" (prc: ^bac.Proc, schedule: ^bac.Schedule) {
+bac_schedule_peeps :: proc "c" (
+	prc: ^bac.Proc,
+	schedule: ^bac.Schedule,
+) {
 	context = {}
 	bac.schedule_peeps(prc, schedule)
 }
@@ -860,15 +1032,22 @@ bac_set_input :: proc "c" (
 	idx: int,
 	value: bac.Node_ID,
 	subsume_on_intern: bool,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac.set_input(prc, id, idx, value, subsume_on_intern)
 }
 
 @(export)
-bac_set_local_size :: proc "c" (prc: ^bac.Proc, loc: bac.Node_ID, size: i32) {
+bac_set_local_layout :: proc "c" (
+	prc: ^bac.Proc,
+	loc: bac.Node_ID,
+	size: i32,
+	align: u32,
+) {
 	context = {}
-	bac.set_local_layout(prc, loc, size)
+	bac.set_local_layout(prc, loc, size, align)
 }
 
 @(export)
@@ -876,7 +1055,9 @@ bac_sloc_scope :: proc "c" (
 	prc: ^bac.Proc,
 	sloc: bac.Sloc,
 	binding_out_0: ^^bac.Proc,
-) -> bac.Sloc {
+) -> (
+	bac.Sloc,
+) {
 	context = {}
 	binding_result_0, binding_result_1 := bac.sloc_scope(prc, sloc)
 	binding_out_0^ = binding_result_0
@@ -889,7 +1070,9 @@ bac_sym_iter_next :: proc "c" (
 	sym: bac.Node_ID,
 	iter: ^int,
 	binding_out_0: ^bac.Sym_Ref,
-) -> bool {
+) -> (
+	bool,
+) {
 	context = {}
 	binding_result_0, binding_result_1 := bac.sym_iter_next(prc, sym, iter)
 	binding_out_0^ = binding_result_0
@@ -897,7 +1080,11 @@ bac_sym_iter_next :: proc "c" (
 }
 
 @(export)
-bac_unpin :: proc "c" (prc: ^bac.Proc, id: bac.Node_ID, no_delete: bool) {
+bac_unpin :: proc "c" (
+	prc: ^bac.Proc,
+	id: bac.Node_ID,
+	no_delete: bool,
+) {
 	context = {}
 	bac.unpin(prc, id, no_delete)
 }
@@ -911,17 +1098,11 @@ bac_add_arbitrary_load :: proc "c" (
 	rsize: int,
 	extra_offset: int,
 	unit: bac.Node_Datatype,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
-	return bac_ssa.add_arbitrary_load(
-		ctx,
-		cfg,
-		mem,
-		addr,
-		rsize,
-		extra_offset,
-		unit,
-	)
+	return bac_ssa.add_arbitrary_load(ctx, cfg, mem, addr, rsize, extra_offset, unit)
 }
 
 @(export)
@@ -934,18 +1115,11 @@ bac_add_arbitrary_store :: proc "c" (
 	rsize: int,
 	extra_offset: int,
 	unit: bac.Node_Datatype,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
-	return bac_ssa.add_arbitrary_store(
-		ctx,
-		cfg,
-		mem,
-		addr,
-		rvalue,
-		rsize,
-		extra_offset,
-		unit,
-	)
+	return bac_ssa.add_arbitrary_store(ctx, cfg, mem, addr, rvalue, rsize, extra_offset, unit)
 }
 
 @(export)
@@ -957,7 +1131,9 @@ bac_add_field_load :: proc "c" (
 	mem: bac.Node_ID,
 	base: bac.Node_ID,
 	offset: int,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac_ssa.add_field_load(ctx, name, dt, cfg, mem, base, offset)
 }
@@ -967,7 +1143,9 @@ bac_add_field_offset :: proc "c" (
 	prc: ^bac.Proc,
 	base: bac.Node_ID,
 	offset: int,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac_ssa.add_field_offset(prc, base, offset)
 }
@@ -981,7 +1159,9 @@ bac_add_field_store :: proc "c" (
 	base: bac.Node_ID,
 	offset: int,
 	value: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac_ssa.add_field_store(ctx, name, cfg, mem, base, offset, value)
 }
@@ -993,9 +1173,25 @@ bac_add_lazy_phi :: proc "c" (
 	dt: bac.Node_Datatype,
 	reg: bac.Node_ID,
 	lhs: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac_ssa.add_lazy_phi(prc, name, dt, reg, lhs)
+}
+
+@(export)
+bac_add_mem_scaffold :: proc "c" (
+	prc: ^bac.Proc,
+	name: string,
+	prev: bac.Node_ID,
+	direct_to: bac.Node_ID,
+	id: u32,
+) -> (
+	bac.Node_ID,
+) {
+	context = {}
+	return bac_ssa.add_mem_scaffold(prc, name, prev, direct_to, id)
 }
 
 @(export)
@@ -1003,7 +1199,9 @@ bac_add_scope :: proc "c" (
 	prc: ^bac.Proc,
 	name: string,
 	cfg: bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac_ssa.add_scope(prc, name, cfg)
 }
@@ -1012,7 +1210,9 @@ bac_add_scope :: proc "c" (
 bac_arg_gen_finalize :: proc "c" (
 	ctx: ^bac.Proc,
 	gen: ^bac_ssa.Param_Gen,
-) -> []bac.Param_Spec {
+) -> (
+	[]bac.Param_Spec,
+) {
 	context = {}
 	context.allocator = arna.allocator(ctx.mem)
 	return bac_ssa.arg_gen_finalize(ctx, gen)
@@ -1026,15 +1226,11 @@ bac_arg_gen_next :: proc "c" (
 	name: string,
 	apa: bac_ssa.Abi_Param,
 	binding_out_0: ^bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
-	binding_result_0, binding_result_1 := bac_ssa.arg_gen_next(
-		ctx,
-		mem,
-		gen,
-		name,
-		apa,
-	)
+	binding_result_0, binding_result_1 := bac_ssa.arg_gen_next(ctx, mem, gen, name, apa)
 	binding_out_0^ = binding_result_0
 	return binding_result_1
 }
@@ -1055,7 +1251,9 @@ bac_compute_index_offset :: proc "c" (
 	base: bac.Node_ID,
 	index: bac.Node_ID,
 	stride: i64,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac_ssa.compute_index_offset(ctx, base, index, stride)
 }
@@ -1116,7 +1314,9 @@ bac_get_scope_value :: proc "c" (
 	prc: ^bac.Proc,
 	scope: bac.Node_ID,
 	idx: int,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	return bac_ssa.get_scope_value(prc, scope, idx)
 }
@@ -1144,19 +1344,11 @@ bac_make_atomic_cas :: proc "c" (
 	order: bac.Memory_Order,
 	failure: bac.Memory_Order,
 	binding_out_0: ^bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
-	binding_result_0, binding_result_1 := bac_ssa.make_atomic_cas(
-		prc,
-		name,
-		ctrl,
-		mem,
-		addr,
-		expected,
-		desired,
-		order,
-		failure,
-	)
+	binding_result_0, binding_result_1 := bac_ssa.make_atomic_cas(prc, name, ctrl, mem, addr, expected, desired, order, failure)
 	binding_out_0^ = binding_result_0
 	return binding_result_1
 }
@@ -1171,17 +1363,11 @@ bac_make_atomic_load :: proc "c" (
 	addr: bac.Node_ID,
 	order: bac.Memory_Order,
 	binding_out_0: ^bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
-	binding_result_0, binding_result_1 := bac_ssa.make_atomic_load(
-		prc,
-		name,
-		dt,
-		ctrl,
-		mem,
-		addr,
-		order,
-	)
+	binding_result_0, binding_result_1 := bac_ssa.make_atomic_load(prc, name, dt, ctrl, mem, addr, order)
 	binding_out_0^ = binding_result_0
 	return binding_result_1
 }
@@ -1197,18 +1383,11 @@ bac_make_atomic_rmw :: proc "c" (
 	value: bac.Node_ID,
 	order: bac.Memory_Order,
 	binding_out_0: ^bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
-	binding_result_0, binding_result_1 := bac_ssa.make_atomic_rmw(
-		prc,
-		name,
-		op,
-		ctrl,
-		mem,
-		addr,
-		value,
-		order,
-	)
+	binding_result_0, binding_result_1 := bac_ssa.make_atomic_rmw(prc, name, op, ctrl, mem, addr, value, order)
 	binding_out_0^ = binding_result_0
 	return binding_result_1
 }
@@ -1219,7 +1398,9 @@ bac_make_call :: proc "c" (
 	args: []bac.Node_ID,
 	extra: bac.Call,
 	binding_out_0: ^bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
 	binding_result_0, binding_result_1 := bac_ssa.make_call(prc, args, extra)
 	binding_out_0^ = binding_result_0
@@ -1235,22 +1416,19 @@ bac_make_read :: proc "c" (
 	mem: bac.Node_ID,
 	addr: bac.Node_ID,
 	binding_out_0: ^bac.Node_ID,
-) -> bac.Node_ID {
+) -> (
+	bac.Node_ID,
+) {
 	context = {}
-	binding_result_0, binding_result_1 := bac_ssa.make_read(
-		prc,
-		name,
-		dt,
-		ctrl,
-		mem,
-		addr,
-	)
+	binding_result_0, binding_result_1 := bac_ssa.make_read(prc, name, dt, ctrl, mem, addr)
 	binding_out_0^ = binding_result_0
 	return binding_result_1
 }
 
 @(export)
-bac_start_block :: proc "c" (state: ^bac_ssa.Block_State) {
+bac_start_block :: proc "c" (
+	state: ^bac_ssa.Block_State,
+) {
 	context = {}
 	bac_ssa.start_block(state)
 }
@@ -1295,3 +1473,4 @@ bac_start_loop_increment :: proc "c" (
 	context = {}
 	bac_ssa.start_loop_increment(prc, node_scope, state)
 }
+

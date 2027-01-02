@@ -450,7 +450,7 @@ call_reg_arg_count :: proc(prc: ^Proc, inps: []Node_ID) -> (count: int) {
 	return
 }
 
-unroll_copy :: proc(ctx: Peep_Ctx, node: Expanded_Node) -> Maybe(Node_ID) {
+unroll_copy :: proc(ctx: Peep_Ctx, node: $N/Expanded_Node) -> Maybe(Node_ID) {
 	ctrl := node.inps[0]
 	mm := node.inps[1]
 	sze := expand_node(ctx, node.inps[4])

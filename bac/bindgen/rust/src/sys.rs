@@ -324,7 +324,7 @@ unsafe extern "C" {
         r#value: Node_ID,
         r#subsume_on_intern: bool,
     ) -> Node_ID;
-    pub fn bac_set_local_size(r#prc: *mut Proc, r#loc: Node_ID, r#size: i32);
+    pub fn bac_set_local_layout(r#prc: *mut Proc, r#loc: Node_ID, r#size: i32, r#align: u32);
     pub fn bac_sloc_scope(r#prc: *mut Proc, r#sloc: Sloc, out0: *mut *mut Proc) -> Sloc;
     pub fn bac_sym_iter_next(
         r#prc: *mut Proc,
@@ -387,6 +387,13 @@ unsafe extern "C" {
         r#dt: Node_Datatype,
         r#reg: Node_ID,
         r#lhs: Node_ID,
+    ) -> Node_ID;
+    pub fn bac_add_mem_scaffold(
+        r#prc: *mut Proc,
+        r#name: String,
+        r#prev: Node_ID,
+        r#direct_to: Node_ID,
+        r#id: u32,
     ) -> Node_ID;
     pub fn bac_add_scope(r#prc: *mut Proc, r#name: String, r#cfg: Node_ID) -> Node_ID;
     pub fn bac_arg_gen_finalize(r#ctx: *mut Proc, r#gen: *mut ssa_Param_Gen) -> Slice<Param_Spec>;
@@ -571,6 +578,7 @@ crate::abi_enum! {
         Uniform_Addr,
         Scope,
         Lazy_Phi,
+        Mem_Scaffold,
     }
 }
 crate::abi_struct! {
@@ -616,7 +624,7 @@ const _: () = assert!(core::mem::align_of::<Node_ID>() == 4);
 crate::abi_struct! {
     #[derive(AbiStruct)]
     #[repr(C, align(8))]
-    #[abi(size = 256)]
+    #[abi(size = 272)]
     pub struct Codegen_Emit_Ctx {
         #[abi(offset = 0)] pub r#prc: *mut Proc,
         #[abi(offset = 8)] pub r#schedule: *mut Schedule,
@@ -625,17 +633,18 @@ crate::abi_struct! {
         #[abi(offset = 32)] pub r#cc_table: Slice<Call_Conv>,
         #[abi(offset = 48)] pub r#buf: Codegen_Emit_Buf,
         #[abi(offset = 96)] pub r#emit_got_imports: bool,
-        #[abi(offset = 100)] pub r#lib_calls: Lib_Calls,
-        #[abi(offset = 112)] pub r#regalloc_mode: Regalloc_Mode,
-        #[abi(offset = 120)] pub r#ra_out: Regalloc_Output,
-        #[abi(offset = 160)] pub r#param_specs: Slice<Param_Spec>,
-        #[abi(offset = 176)] pub r#stack_param_offset: Slice<DynamicArray<i32>>,
-        #[abi(offset = 192)] pub r#spill_slot_base: Slice<i32>,
-        #[abi(offset = 208)] pub r#spill_slot_size: Slice<i32>,
-        #[abi(offset = 224)] pub r#code_start: usize,
-        #[abi(offset = 232)] pub r#constants_start: usize,
-        #[abi(offset = 240)] pub r#last_off: usize,
-        #[abi(offset = 248)] pub r#sloc: Sloc,
+        #[abi(offset = 104)] pub r#opt_config: Opt_Config,
+        #[abi(offset = 120)] pub r#lib_calls: Lib_Calls,
+        #[abi(offset = 128)] pub r#regalloc_mode: Regalloc_Mode,
+        #[abi(offset = 136)] pub r#ra_out: Regalloc_Output,
+        #[abi(offset = 176)] pub r#param_specs: Slice<Param_Spec>,
+        #[abi(offset = 192)] pub r#stack_param_offset: Slice<DynamicArray<i32>>,
+        #[abi(offset = 208)] pub r#spill_slot_base: Slice<i32>,
+        #[abi(offset = 224)] pub r#spill_slot_size: Slice<i32>,
+        #[abi(offset = 240)] pub r#code_start: usize,
+        #[abi(offset = 248)] pub r#constants_start: usize,
+        #[abi(offset = 256)] pub r#last_off: usize,
+        #[abi(offset = 264)] pub r#sloc: Sloc,
     }
 }
 crate::abi_struct! {
@@ -1163,8 +1172,9 @@ crate::abi_struct! {
         #[abi(offset = 2)] pub r#smallest_type: Node_Datatype,
         #[abi(offset = 3)] pub r#min_popcnt_type: Node_Datatype,
         #[abi(offset = 4)] pub r#min_ctz_type: Node_Datatype,
-        #[abi(offset = 5)] pub r#native_rmw: Opt_Config_native_rmw,
-        #[abi(offset = 6)] pub r#native_rmw_void: Opt_Config_native_rmw,
+        #[abi(offset = 5)] pub r#copy_table_len: u8,
+        #[abi(offset = 6)] pub r#native_rmw: Opt_Config_native_rmw,
+        #[abi(offset = 7)] pub r#native_rmw_void: Opt_Config_native_rmw,
         #[abi(offset = 8)] pub r#flags: Opt_Config_flags,
     }
 }

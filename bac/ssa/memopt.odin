@@ -37,20 +37,34 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 		reverse_cache:       map[Node_ID][3]Cache_Key,
 		extract_seen:        map[Node_ID]struct{},
 		extract_ops_to_mark: [dynamic]Node_ID,
+		thread_roots:        []Node_ID,
 		nodes:               []Meta,
 		base_state:          bac.Base_State,
 	}
 
 	Meta :: bit_field u32 {
-		id:        Var_ID | 31,
-		is_thread: bool   | 1,
+		id:   Var_ID | 31,
+		done: bool   | 1,
+	}
+
+	Replace_Op_Kind :: enum u32 {
+		Rename,
+		Extract,
+		Pull,
+	}
+
+	Replace_Op :: struct {
+		kind: Replace_Op_Kind,
+		var:  Var_ID,
+		id:   Node_ID,
 	}
 
 	ctx: Ctx
 	ctx.prc = prc
 	ctx.nodes = make([]Meta, prc.gvn)
 
-	rename_loads: [dynamic]Node_ID
+	replace_ops: [dynamic]Replace_Op
+	thread_vars: [dynamic]Var_ID
 
 	emem := bac.find_node(prc, .Mem)
 	var_count: Var_ID
@@ -155,7 +169,7 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 						id = var_count,
 					}
 					if out_node.itype == .Load {
-						append(&rename_loads, out.id)
+						append(&replace_ops, {kind = .Rename, id = out.id})
 					}
 				}
 			}
@@ -178,8 +192,7 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 
 			for op in ctx.extract_ops_to_mark {
 				ctx.nodes[bac.node_gvn(ctx, op)] = {
-					id        = var_count,
-					is_thread = true,
+					id = var_count,
 				}
 			}
 
@@ -209,6 +222,11 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 						}
 						if t_node.itype == .Entry do continue
 
+						for op in ctx.extract_ops_to_mark {
+							append(&replace_ops, {kind = .Extract, id = op})
+						}
+
+						append(&thread_vars, var_count)
 						break extract
 					}
 				}
@@ -259,15 +277,59 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 		}
 	}
 
+	ctx.thread_roots = make([]Node_ID, var_count)
+	split := bac.find_node(ctx, .Split_Mem, emem)
+
+	if len(thread_vars) != 0 && split == 0 {
+		split = bac.add_split_mem(ctx, "ptspl", emem)
+		split_mem := bac.add_mem(ctx, "mscm", split)
+		for out in bac.get_outputs(ctx, emem) {
+			if out.id != split && get_node(prc, out.id).itype != .Local {
+				bac.set_input(ctx, out.id, out.idx, split_mem)
+			}
+		}
+	}
+
+	for var in thread_vars {
+		ctx.thread_roots[var] = bac.add_mem(ctx, "mtcm", split)
+	}
+
+	for inp in bac.get_inputs(prc, prc.end) {
+		inp_node := expand_node(prc, inp)
+
+		id := inp
+		#partial switch inp_node.itype {
+		case .Return:
+			id = inp_node.inps[1]
+			if get_node(ctx, id).itype != .Merge_Mem {
+				id = bac.add_merge_mem(ctx, "mmrg", {id})
+				bac.set_input(ctx, inp, 1, id)
+			}
+		case .Always, .Trap:
+		case:
+			fmt.panicf("TODO: %v", inp_node)
+		}
+
+		for var in thread_vars {
+			append(&replace_ops, {kind = .Pull, var = var, id = id})
+		}
+	}
+
 	bac.add_efficiency_stat(prc, .sroa_slot_mismatch, mismatches, 0)
 	bac.add_efficiency_stat(prc, .sroad_locals, total, sroad)
 
-	Sub_Frame :: struct {
-		phi:     Node_ID,
-		new_phy: Node_ID,
+	Sub_Frame :: struct #raw_union {
+		using merge_frame: struct {
+			merge: Node_ID,
+			idx:   u32,
+		},
+		using phy_frame:   struct {
+			phi:     Node_ID,
+			new_phy: Node_ID,
+		},
 	}
 
-	optimized = len(rename_loads) != 0
+	optimized = len(replace_ops) != 0
 
 	sub_frounter: [dynamic]Sub_Frame
 	trivial_phy_frontier: [dynamic]Node_ID
@@ -281,14 +343,22 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 		bac.connect(prc, hold, 0)
 	}
 
-	for load in rename_loads {
-		out_node := expand_node(prc, load)
-		var, _ := slice.get(ctx.nodes, int(out_node.gvn))
+	for ro in replace_ops {
+		ro_node := expand_node(prc, ro.id)
+		var := Meta {
+			id = ro.var,
+		}
+		if ro.kind != .Pull {
+			var = ctx.nodes[ro_node.gvn]
+		}
 
-		fmt.assertf(var.id != 0 && !var.is_thread, "%v", out_node)
-		sub_node := expand_node(prc, out_node.inps[1])
+		idx := 1
+		if ro_node.itype == .Merge_Mem do idx = 0
+
+		sub_node := expand_node(prc, ro_node.inps[idx])
 		for {
-			sub_var := ctx.nodes[sub_node.gvn]
+			sub_var_meta, _ := slice.get(ctx.nodes, int(sub_node.gvn))
+			sub_var := sub_var_meta.id
 			sub_id := bac.get_node_id(prc, sub_node)
 			key := Cache_Key {
 				var = var.id,
@@ -296,13 +366,13 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 			}
 
 			value: Node_ID
-			if sub_var.is_thread && sub_var == var {
+			if ro.kind == .Extract && sub_var == var.id {
 				value = bac.get_node_id(ctx, sub_node)
 			}
 
 			#partial switch sub_node.itype {
 			case .Store:
-				if sub_var == var && !sub_var.is_thread {
+				if sub_var == var.id && ro.kind == .Rename {
 					value = sub_node.inps[3]
 				}
 				fallthrough
@@ -320,26 +390,56 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 						prc,
 						"m2rph",
 						u16(Node_Type.Lazy_Phi),
-						out_node.dt,
+						ro_node.dt,
 						sub_node.inps[:1],
 					)
 					ctx.cache[key] = phi
 					ctx.reverse_cache[phi] = {
 						0 = key,
 					}
-					append(&sub_frounter, Sub_Frame{phi = sub_id, new_phy = phi})
+					append(
+						&sub_frounter,
+						Sub_Frame{phy_frame = {phi = sub_id, new_phy = phi}},
+					)
 
 					sub_node = expand_node(prc, sub_node.inps[1])
 				}
+			case .Merge_Mem:
+				append(&sub_frounter, Sub_Frame{merge_frame = {merge = sub_id}})
+				fallthrough
 			case .Mem:
 				sub_node = expand_node(prc, sub_node.inps[0])
+			case .Split_Mem:
+				frame := pop(&sub_frounter)
+				frame.idx += 1
+
+				if elem, ok := slice.get(
+					bac.get_inputs(prc, frame.merge),
+					int(frame.idx),
+				); ok {
+					sub_node = expand_node(prc, elem)
+					append(&sub_frounter, frame)
+				} else {
+					sub_node = expand_node(prc, sub_node.inps[0])
+				}
 			case .Call_End:
 				sub_node = expand_node(prc, sub_node.inps[0])
 				sub_node = expand_node(prc, sub_node.inps[1])
 			case .Entry:
-				value = bac.add_poison(prc, "m2rpsn")
+				value = ctx.thread_roots[var.id]
+				if value == 0 {
+					value = bac.add_poison(prc, "m2rpsn")
+				}
 			case:
-				fmt.panicf("\n%v\n%v", sub_node)
+				if btype(sub_node) == .Mem_Scaffold {
+					ext := ssa_extra(ctx, sub_node, Mem_Scaffold)
+					if var.id == Var_ID(ext.id) {
+						value = sub_node.inps[1]
+					}
+					sub_node = expand_node(prc, sub_node.inps[0])
+				} else {
+					fmt.panicf("\n%v\n%v", sub_node)
+				}
 			}
 
 			if value != 0 {
@@ -396,7 +496,37 @@ memopt :: proc(prc: ^bac.Proc) -> (optimized: bool) {
 			bac.get_inputs(prc, hold)[1] = 0
 
 			if value != 0 && len(sub_frounter) == 0 {
-				bac.subsume(prc, value, load)
+				switch ro.kind {
+				case .Rename:
+					bac.subsume(prc, value, ro.id)
+				case .Extract:
+					bac.set_input(prc, ro.id, 1, value)
+
+					if ro_node.itype != .Load {
+						scaff := add_mem_scaffold(
+							ctx,
+							"scff",
+							ro_node.inps[1],
+							ro.id,
+							u32(var.id),
+						)
+
+						#reverse for out in bac.get_outputs(ctx, ro.id) {
+							out_node := get_node(prc, out.id)
+							ovar, ok := slice.get(ctx.nodes, int(out_node.gvn))
+							if (ovar.id != var.id || !ovar.done) &&
+							   (ok || btype(out_node) == .Mem_Scaffold) {
+								bac.set_input(prc, out.id, out.idx, scaff)
+							}
+						}
+
+						bac.delete_node(prc, scaff)
+					}
+				case .Pull:
+					bac.connect(prc, ro.id, value)
+				}
+
+				ctx.nodes[ro_node.gvn].done = true
 				break
 			}
 		}

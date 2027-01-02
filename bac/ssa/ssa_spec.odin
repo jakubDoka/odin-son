@@ -10,6 +10,10 @@ Scope :: struct #align (4) {
 	done: bool,
 }
 
+Mem_Scaffold :: struct {
+	id: u32,
+}
+
 when SPEC_NOT_PRESENT {
 	@(rodata)
 	SPEC := bac.Node_Spec{}
@@ -19,6 +23,7 @@ when SPEC_NOT_PRESENT {
 	Node_Type :: enum u16 {
 		Scope,
 		Lazy_Phi,
+		Mem_Scaffold,
 	}
 
 	add_lazy_phi :: proc(
@@ -33,6 +38,14 @@ when SPEC_NOT_PRESENT {
 		prc: ^bac.Proc,
 		name: string,
 		cfg: Node_ID,
+	) -> Node_ID {return 0}
+
+	add_mem_scaffold :: proc(
+		prc: ^bac.Proc,
+		name: string,
+		prev: Node_ID,
+		direct_to: Node_ID,
+		id: u32,
 	) -> Node_ID {return 0}
 
 	add_dead :: proc(prc: ^bac.Proc, name: string) -> Node_ID {return 0}
